@@ -57,6 +57,13 @@ export type VerifiedBioSuitePeer = {
 
 export type CopilotProviderId = "claude" | "codex" | "gemini" | "ollama";
 export type CopilotEffort = "low" | "medium" | "high" | "xhigh" | "max";
+export type CopilotAuthStatus =
+  | "signed_in"
+  | "signed_out"
+  | "local_running"
+  | "local_stopped"
+  | "not_installed"
+  | "unknown";
 
 export type CopilotProviderInfo = {
   provider: CopilotProviderId;
@@ -67,6 +74,25 @@ export type CopilotProviderInfo = {
   allowedUnderPrivacy: boolean;
   blockedReason: string | null;
   detectedModels?: string[];
+  authStatus?: CopilotAuthStatus;
+  authLabel?: string | null;
+  canSignIn?: boolean;
+};
+
+export type CopilotAuthEvent = {
+  provider: CopilotProviderId;
+  status: "starting" | "browser_opened" | "signed_in" | "failed" | "cancelled";
+  message: string;
+  authUrl?: string | null;
+};
+
+export type CopilotSignInResult = {
+  provider: CopilotProviderId;
+  signedIn: boolean;
+  authStatus: CopilotAuthStatus;
+  authLabel?: string | null;
+  message: string;
+  authUrl?: string | null;
 };
 
 export type CopilotProvidersReport = {
@@ -93,10 +119,19 @@ export type McpToolActivityEvent = {
 
 export type CopilotStreamEvent = {
   requestId: string;
-  kind: "status" | "tool_start" | "delta" | "done" | "error";
+  kind:
+    | "status"
+    | "thinking_delta"
+    | "tool_start"
+    | "tool_done"
+    | "delta"
+    | "done"
+    | "cancelled"
+    | "error";
   phase?: string | null;
   tool?: string | null;
   text?: string | null;
+  ok?: boolean | null;
 };
 
 export type CopilotPromptRequest = {
@@ -122,6 +157,8 @@ export type CopilotPromptResponse = {
   executed: boolean;
   exitCode: number | null;
   timedOut: boolean;
+  cancelled?: boolean;
+  thinking?: string;
   stdout: string;
   stderr: string;
   modifiedDocs?: McpDocSyncEvent[];
@@ -455,6 +492,34 @@ export async function runCopilotPrompt(
     request,
     ...(requestId ? { requestId } : {}),
   });
+}
+
+export async function cancelCopilotPrompt(requestId: string): Promise<boolean> {
+  if (isOsiMobileHost()) return false;
+  if (!(await hasNativeCommands())) return false;
+  try {
+    return await tauriInvoke<boolean>("copilot_cancel_prompt", { requestId });
+  } catch {
+    return false;
+  }
+}
+
+export async function signInCopilotProvider(
+  provider: CopilotProviderId,
+): Promise<CopilotSignInResult | null> {
+  if (isOsiMobileHost()) return null;
+  if (!(await hasNativeCommands())) return null;
+  return await tauriInvoke<CopilotSignInResult>("copilot_sign_in", { provider });
+}
+
+export async function cancelCopilotSignIn(provider: CopilotProviderId): Promise<boolean> {
+  if (isOsiMobileHost()) return false;
+  if (!(await hasNativeCommands())) return false;
+  try {
+    return await tauriInvoke<boolean>("copilot_cancel_sign_in", { provider });
+  } catch {
+    return false;
+  }
 }
 
 // ---- Native Desktop Motion Video Export IPC (Tauri v2 raw binary frame streaming) ----

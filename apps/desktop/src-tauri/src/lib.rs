@@ -34,9 +34,11 @@ use crate::clipboard::{
     ClipboardCopyMode, ClipboardSelectionPayload, ClipboardWriteReport, DesktopClipboardManager,
 };
 use crate::copilot::{
-    default_cli_search_dirs, detect_providers_in_dirs, is_animate_mode, locate_figure_harness_skill,
-    run_copilot_prompt_with_mcp_streaming, CopilotPromptRequest, CopilotPromptResponse,
-    CopilotProvidersReport, CopilotStreamEvent, McpLaunchAuth,
+    default_cli_search_dirs, detect_providers_with_auth_in_dirs, is_animate_mode,
+    locate_figure_harness_skill, run_copilot_prompt_with_mcp_streaming_cancellable,
+    run_copilot_sign_in, CopilotAuthEvent, CopilotPromptRequest, CopilotPromptResponse,
+    CopilotProvider, CopilotProvidersReport, CopilotRunRegistry, CopilotSignInResult,
+    CopilotStreamEvent, McpLaunchAuth,
 };
 use crate::error::DesktopError;
 use crate::macos::{
@@ -244,10 +246,58 @@ pub mod commands {
         tauri::async_runtime::spawn_blocking(move || {
             let dirs = default_cli_search_dirs();
             let skill = locate_figure_harness_skill();
-            detect_providers_in_dirs(tier, &mcp_url, skill.as_deref(), &dirs)
+            detect_providers_with_auth_in_dirs(tier, &mcp_url, skill.as_deref(), &dirs)
         })
         .await
         .map_err(|e| DesktopError::ToolError(format!("Provider detect worker failed: {e}")))
+    }
+
+    #[tauri::command]
+    pub fn copilot_cancel_prompt(
+        runs: State<'_, Arc<CopilotRunRegistry>>,
+        request_id: String,
+    ) -> bool {
+        runs.cancel_run(&request_id)
+    }
+
+    #[tauri::command]
+    pub async fn copilot_sign_in(
+        window: tauri::WebviewWindow,
+        privacy: State<'_, PrivacyState>,
+        runs: State<'_, Arc<CopilotRunRegistry>>,
+        provider: String,
+    ) -> Result<CopilotSignInResult, DesktopError> {
+        use tauri::Emitter as _;
+        let server_tier = privacy.get()?;
+        let parsed = CopilotProvider::parse(&provider)?;
+        let audit_dir = default_figsmith_dir().ok();
+        let (cancel_flag, _cancel_guard) = runs.inner().register_auth(parsed);
+        let auth_window = window.clone();
+        let on_event: Arc<dyn Fn(CopilotAuthEvent) + Send + Sync> = Arc::new(move |ev| {
+            let _ = auth_window.emit("figsmith:copilot-auth", ev);
+        });
+        tauri::async_runtime::spawn_blocking(move || {
+            let dirs = default_cli_search_dirs();
+            run_copilot_sign_in(
+                &provider,
+                server_tier,
+                audit_dir.as_deref(),
+                &dirs,
+                Some(cancel_flag),
+                Some(on_event),
+            )
+        })
+        .await
+        .map_err(|e| DesktopError::ToolError(format!("Sign-in worker failed: {e}")))?
+    }
+
+    #[tauri::command]
+    pub fn copilot_cancel_sign_in(
+        runs: State<'_, Arc<CopilotRunRegistry>>,
+        provider: String,
+    ) -> Result<bool, DesktopError> {
+        let parsed = CopilotProvider::parse(&provider)?;
+        Ok(runs.cancel_auth(parsed))
     }
 
     #[tauri::command]
@@ -273,10 +323,19 @@ pub mod commands {
         privacy: State<'_, PrivacyState>,
         runtime: State<'_, DesktopRuntimeInfo>,
         bridge: State<'_, ManagedRuntimeBridge>,
+        runs: State<'_, Arc<CopilotRunRegistry>>,
         request: CopilotPromptRequest,
         request_id: Option<String>,
     ) -> Result<CopilotPromptResponse, DesktopError> {
         use tauri::Emitter as _;
+        let req_id_for_run = request_id
+            .clone()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(crate::copilot::unique_copilot_request_id);
+        // Register at the very top so an early `copilot_cancel_prompt` is never missed.
+        let (run_handle, _cancel_guard) = runs.inner().register_run(&req_id_for_run);
+
         let server_tier = privacy.get()?;
         let animate_mode = is_animate_mode(request.mode.as_deref())?;
         let mcp_url = runtime.mcp_http_url.clone();
@@ -351,12 +410,11 @@ pub mod commands {
         let on_stream_event: Arc<dyn Fn(CopilotStreamEvent) + Send + Sync> = Arc::new(move |ev| {
             let _ = stream_window.emit("figsmith:copilot-stream", ev);
         });
-        let req_id_for_run = request_id.clone();
 
         let mut resp = tauri::async_runtime::spawn_blocking(move || {
             let dirs = default_cli_search_dirs();
             let skill = locate_figure_harness_skill();
-            run_copilot_prompt_with_mcp_streaming(
+            run_copilot_prompt_with_mcp_streaming_cancellable(
                 &request,
                 server_tier,
                 &mcp_url,
@@ -364,7 +422,9 @@ pub mod commands {
                 audit_dir.as_deref(),
                 &dirs,
                 &mcp_auth,
-                req_id_for_run.as_deref(),
+                Some(req_id_for_run.as_str()),
+                Some(run_handle),
+                true,
                 Some(on_stream_event),
             )
         })
@@ -378,11 +438,13 @@ pub mod commands {
         if !is_dry_run {
             if let Ok(guard) = bridge.0.lock() {
                 if let Some(handle) = guard.as_ref() {
-                    // Roll back ONLY `doc.motion` when it actually changed AND the run failed or
-                    // produced invalid motion, incrementing `rev` monotonically (`#48 #1`).
+                    // Roll back ONLY `doc.motion` when it actually changed AND the run failed,
+                    // was cancelled, or produced invalid motion, incrementing `rev` monotonically.
+                    let mut needs_rollback = false;
                     let mut rolled_back = false;
                     if let Some((doc_id, pre_motion)) = pre_motion_snap {
-                        let run_failed = resp.timed_out || resp.exit_code != Some(0);
+                        let run_failed =
+                            resp.cancelled || resp.timed_out || resp.exit_code != Some(0);
                         let (motion_changed, motion_invalid) = handle
                             .snapshot_doc(&doc_id)
                             .map(|(cur_doc, _)| {
@@ -393,13 +455,16 @@ pub mod commands {
                             })
                             .unwrap_or((false, false));
                         if motion_changed && (run_failed || motion_invalid) {
+                            needs_rollback = true;
                             rolled_back = handle.restore_motion_snapshot(
                                 &doc_id,
                                 pre_motion,
                                 "copilot_animate_rollback",
                             );
                             if rolled_back {
-                                let reason = if motion_invalid {
+                                let reason = if resp.cancelled {
+                                    "Copilot Animate run was cancelled; rolled back partial motion changes."
+                                } else if motion_invalid {
                                     "Generated animation failed motion validation; rolled back motion changes."
                                 } else {
                                     "Copilot Animate run did not complete cleanly; rolled back partial motion changes."
@@ -414,7 +479,7 @@ pub mod commands {
                             }
                         }
                     }
-                    if !rolled_back {
+                    if !needs_rollback && !rolled_back {
                         resp.modified_docs = handle.collect_modified_docs_since(&before_revs);
                     }
                 }
@@ -688,6 +753,7 @@ pub fn run() {
         .manage(LastExportDir::default())
         .manage(MotionExportState::default())
         .manage(PendingUpdateState::default())
+        .manage(Arc::new(CopilotRunRegistry::default()))
         .manage(runtime_info)
         .manage(ManagedRuntimeBridge(Mutex::new(Some(bridge_handle))))
         .register_uri_scheme_protocol(FIGASSET_SCHEME, move |_ctx, request| {
@@ -753,6 +819,9 @@ pub fn run() {
             commands::mark_document_dirty,
             commands::discover_biosuite_peers,
             commands::copilot_detect_providers,
+            commands::copilot_cancel_prompt,
+            commands::copilot_sign_in,
+            commands::copilot_cancel_sign_in,
             commands::sync_active_document,
             commands::copilot_run_prompt,
             commands::save_export_file,
@@ -783,6 +852,7 @@ pub fn run() {
             handle_opened_file_paths(app_handle, &paths);
         }
         RunEvent::ExitRequested { .. } | RunEvent::Exit => {
+            app_handle.state::<Arc<CopilotRunRegistry>>().cancel_all();
             app_handle
                 .state::<MotionExportState>()
                 .cancel_all_on_exit();

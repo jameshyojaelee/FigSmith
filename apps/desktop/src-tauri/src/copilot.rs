@@ -15,12 +15,14 @@ use crate::bridge::{format_utc_rfc3339, McpDocSyncEvent};
 use crate::error::DesktopError;
 use crate::privacy::{append_privacy_audit_log, PrivacyAuditRecord, PrivacyTier};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
@@ -78,6 +80,19 @@ impl CopilotProvider {
     }
 }
 
+/// Real subscription/session authentication state for a local AI CLI provider.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CopilotAuthStatus {
+    SignedIn,
+    SignedOut,
+    LocalRunning,
+    LocalStopped,
+    NotInstalled,
+    #[default]
+    Unknown,
+}
+
 /// Detection status of one locally installed personal AI CLI provider.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -91,6 +106,253 @@ pub struct CopilotProviderInfo {
     pub blocked_reason: Option<String>,
     #[serde(default)]
     pub detected_models: Vec<String>,
+    #[serde(default)]
+    pub auth_status: CopilotAuthStatus,
+    #[serde(default)]
+    pub auth_label: Option<String>,
+    #[serde(default)]
+    pub can_sign_in: bool,
+}
+
+/// Live status event emitted during `copilot_sign_in`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopilotAuthEvent {
+    pub provider: CopilotProvider,
+    /// `"starting"` | `"browser_opened"` | `"signed_in"` | `"failed"` | `"cancelled"`
+    pub status: String,
+    pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub auth_url: Option<String>,
+}
+
+/// Result returned by `copilot_sign_in`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopilotSignInResult {
+    pub provider: CopilotProvider,
+    pub signed_in: bool,
+    pub auth_status: CopilotAuthStatus,
+    pub auth_label: Option<String>,
+    pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub auth_url: Option<String>,
+}
+
+/// Per-run cancellation handle tracking both an atomic flag and (on Unix) the child process group
+/// ID so cancellation and app exit terminate subprocess trees cleanly without pipe-join hangs.
+#[derive(Default)]
+pub struct CancelHandle {
+    cancelled: AtomicBool,
+    child_pgid: AtomicI32,
+}
+
+impl CancelHandle {
+    pub fn new(already_cancelled: bool) -> Self {
+        Self {
+            cancelled: AtomicBool::new(already_cancelled),
+            child_pgid: AtomicI32::new(0),
+        }
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.cancelled.load(Ordering::Acquire)
+    }
+
+    pub fn attach_child_pid(&self, pid: u32) {
+        if let Ok(p) = i32::try_from(pid) {
+            self.child_pgid.store(p, Ordering::Release);
+            if self.is_cancelled() {
+                kill_process_group_raw(p);
+            }
+        }
+    }
+
+    pub fn clear_child_pid(&self) {
+        self.child_pgid.store(0, Ordering::Release);
+    }
+
+    pub fn trigger(&self) {
+        self.cancelled.store(true, Ordering::Release);
+        let pgid = self.child_pgid.load(Ordering::Acquire);
+        if pgid > 0 {
+            kill_process_group_raw(pgid);
+        }
+    }
+}
+
+#[cfg(unix)]
+fn configure_isolated_process_group(cmd: &mut Command) {
+    use std::os::unix::process::CommandExt;
+    cmd.process_group(0);
+}
+
+#[cfg(not(unix))]
+fn configure_isolated_process_group(_cmd: &mut Command) {}
+
+#[cfg(unix)]
+fn kill_process_group_raw(pgid: i32) {
+    if pgid <= 0 {
+        return;
+    }
+    extern "C" {
+        fn kill(pid: i32, sig: i32) -> i32;
+    }
+    // SIGKILL (-9) to the isolated process group prevents orphan grandchildren from holding pipes.
+    unsafe {
+        let _ = kill(-pgid, 9);
+    }
+}
+
+#[cfg(not(unix))]
+fn kill_process_group_raw(_pgid: i32) {}
+
+fn kill_child_tree(child: &mut std::process::Child) {
+    let pid = child.id();
+    if let Ok(p) = i32::try_from(pid) {
+        kill_process_group_raw(p);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+/// Generate a unique request ID when a caller omits `request_id`.
+pub fn unique_copilot_request_id() -> String {
+    format!("copilot-req-{}", random_nonce_hex())
+}
+
+#[derive(Default)]
+struct RunRegistryInner {
+    runs: HashMap<String, Arc<CancelHandle>>,
+    pending_run_cancels: HashMap<String, Instant>,
+}
+
+/// Managed registry for cancelling in-flight copilot runs and sign-in flows cleanly.
+#[derive(Default)]
+pub struct CopilotRunRegistry {
+    run_state: Mutex<RunRegistryInner>,
+    auths: Mutex<HashMap<String, Arc<CancelHandle>>>,
+}
+
+pub struct RunCancelGuard {
+    registry: Arc<CopilotRunRegistry>,
+    key: String,
+    handle: Arc<CancelHandle>,
+    is_auth: bool,
+}
+
+impl Drop for RunCancelGuard {
+    fn drop(&mut self) {
+        self.handle.clear_child_pid();
+        if self.is_auth {
+            if let Ok(mut g) = self.registry.auths.lock() {
+                if g.get(&self.key)
+                    .is_some_and(|cur| Arc::ptr_eq(cur, &self.handle))
+                {
+                    g.remove(&self.key);
+                }
+            }
+        } else if let Ok(mut state) = self.registry.run_state.lock() {
+            // Only evict if this guard still owns the active entry (never delete a superseding run!).
+            if state
+                .runs
+                .get(&self.key)
+                .is_some_and(|cur| Arc::ptr_eq(cur, &self.handle))
+            {
+                state.runs.remove(&self.key);
+            }
+        }
+    }
+}
+
+impl CopilotRunRegistry {
+    pub fn register_run(self: &Arc<Self>, request_id: &str) -> (Arc<CancelHandle>, RunCancelGuard) {
+        let key = request_id.trim().to_string();
+        let handle = if let Ok(mut state) = self.run_state.lock() {
+            let now = Instant::now();
+            state
+                .pending_run_cancels
+                .retain(|_, ts| now.duration_since(*ts) < Duration::from_secs(30));
+            let pre_cancelled = state.pending_run_cancels.remove(&key).is_some();
+            let h = Arc::new(CancelHandle::new(pre_cancelled));
+            if let Some(prev) = state.runs.insert(key.clone(), Arc::clone(&h)) {
+                prev.trigger();
+            }
+            h
+        } else {
+            Arc::new(CancelHandle::new(false))
+        };
+        (
+            Arc::clone(&handle),
+            RunCancelGuard {
+                registry: Arc::clone(self),
+                key,
+                handle,
+                is_auth: false,
+            },
+        )
+    }
+
+    pub fn cancel_run(&self, request_id: &str) -> bool {
+        let key = request_id.trim();
+        if let Ok(mut state) = self.run_state.lock() {
+            if let Some(handle) = state.runs.get(key) {
+                handle.trigger();
+                return true;
+            }
+            let now = Instant::now();
+            state
+                .pending_run_cancels
+                .retain(|_, ts| now.duration_since(*ts) < Duration::from_secs(30));
+            state.pending_run_cancels.insert(key.to_string(), now);
+        }
+        false
+    }
+
+    pub fn register_auth(
+        self: &Arc<Self>,
+        provider: CopilotProvider,
+    ) -> (Arc<CancelHandle>, RunCancelGuard) {
+        let key = provider.binary_name().to_string();
+        let handle = Arc::new(CancelHandle::new(false));
+        if let Ok(mut g) = self.auths.lock() {
+            if let Some(prev) = g.insert(key.clone(), Arc::clone(&handle)) {
+                prev.trigger();
+            }
+        }
+        (
+            Arc::clone(&handle),
+            RunCancelGuard {
+                registry: Arc::clone(self),
+                key,
+                handle,
+                is_auth: true,
+            },
+        )
+    }
+
+    pub fn cancel_auth(&self, provider: CopilotProvider) -> bool {
+        if let Ok(g) = self.auths.lock() {
+            if let Some(handle) = g.get(provider.binary_name()) {
+                handle.trigger();
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn cancel_all(&self) {
+        if let Ok(state) = self.run_state.lock() {
+            for handle in state.runs.values() {
+                handle.trigger();
+            }
+        }
+        if let Ok(g) = self.auths.lock() {
+            for handle in g.values() {
+                handle.trigger();
+            }
+        }
+    }
 }
 
 /// Summary returned by `copilot_detect_providers`.
@@ -190,6 +452,10 @@ pub struct CopilotPromptResponse {
     pub executed: bool,
     pub exit_code: Option<i32>,
     pub timed_out: bool,
+    #[serde(default)]
+    pub cancelled: bool,
+    #[serde(default)]
+    pub thinking: String,
     pub stdout: String,
     pub stderr: String,
     #[serde(default)]
@@ -553,22 +819,255 @@ pub fn resolve_binary_in_dirs(bin_name: &str, search_dirs: &[PathBuf]) -> Option
     None
 }
 
-fn probe_ollama_models(binary: &Path) -> Vec<String> {
-    let Ok(out) = Command::new(binary)
-        .arg("list")
-        .env("OLLAMA_HOST", "http://127.0.0.1:11434")
+const AUTH_PROBE_TIMEOUT_MS: u64 = 2_500;
+const SIGN_IN_TIMEOUT_MS: u64 = 180_000;
+const OLLAMA_LOOPBACK_ADDR: &str = "127.0.0.1:11434";
+const MAX_STREAM_LINE_BYTES: usize = 256 * 1024;
+const MAX_HTTP_HEADER_BYTES: usize = 16 * 1024;
+
+/// Read a single `\n`-delimited line at the byte layer with a hard per-line memory bound,
+/// draining excess bytes to `\n` so invalid UTF-8 or giant lines can never OOM or deadlock pipes.
+/// Returns `Ok(true)` if bytes were read, `Ok(false)` on clean EOF.
+fn read_line_bounded_lossy<R: BufRead>(
+    reader: &mut R,
+    max_line_bytes: usize,
+) -> std::io::Result<Option<String>> {
+    let mut out = Vec::new();
+    let mut saw_any = false;
+    loop {
+        let buf = match reader.fill_buf() {
+            Ok(b) => b,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e),
+        };
+        if buf.is_empty() {
+            return Ok(if saw_any {
+                Some(String::from_utf8_lossy(&out).into_owned())
+            } else {
+                None
+            });
+        }
+        saw_any = true;
+        if let Some(nl_pos) = buf.iter().position(|&b| b == b'\n') {
+            let take = nl_pos + 1;
+            let room = max_line_bytes.saturating_sub(out.len());
+            if room > 0 {
+                out.extend_from_slice(&buf[..take.min(room)]);
+            }
+            reader.consume(take);
+            return Ok(Some(String::from_utf8_lossy(&out).into_owned()));
+        } else {
+            let len = buf.len();
+            let room = max_line_bytes.saturating_sub(out.len());
+            if room > 0 {
+                out.extend_from_slice(&buf[..len.min(room)]);
+            }
+            reader.consume(len);
+        }
+    }
+}
+
+fn run_command_bounded_timeout(
+    binary: &Path,
+    args: &[&str],
+    timeout: Duration,
+    extra_env: &[(&str, &str)],
+) -> Option<(Option<i32>, String, String)> {
+    let mut cmd = Command::new(binary);
+    cmd.args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .output()
-    else {
+        .stderr(Stdio::piped());
+    for &(k, v) in extra_env {
+        cmd.env(k, v);
+    }
+    configure_isolated_process_group(&mut cmd);
+    let mut child = cmd.spawn().ok()?;
+
+    let out_h = child
+        .stdout
+        .take()
+        .map(|r| thread::spawn(move || read_bounded(r, 64 * 1024)));
+    let err_h = child
+        .stderr
+        .take()
+        .map(|r| thread::spawn(move || read_bounded(r, 64 * 1024)));
+
+    let start = Instant::now();
+    let code = loop {
+        match child.try_wait() {
+            Ok(Some(st)) => break st.code(),
+            Ok(None) => {
+                if start.elapsed() >= timeout {
+                    kill_child_tree(&mut child);
+                    break None;
+                }
+                thread::sleep(Duration::from_millis(15));
+            }
+            Err(_) => {
+                kill_child_tree(&mut child);
+                break None;
+            }
+        }
+    };
+
+    let stdout = out_h.and_then(|h| h.join().ok()).unwrap_or_default();
+    let stderr = err_h.and_then(|h| h.join().ok()).unwrap_or_default();
+    Some((code, stdout, stderr))
+}
+
+fn user_home_dir() -> Option<PathBuf> {
+    std::env::var_os("HOME")
+        .filter(|s| !s.is_empty())
+        .or_else(|| std::env::var_os("USERPROFILE").filter(|s| !s.is_empty()))
+        .map(PathBuf::from)
+}
+
+fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    haystack.windows(needle.len()).position(|w| w == needle)
+}
+
+/// Decode RFC 9112 HTTP/1.1 `Transfer-Encoding: chunked` strictly at the byte layer before UTF-8
+/// decoding, preventing panics on split multi-byte UTF-8 chars and supporting chunk extensions.
+pub fn decode_http_chunked_bytes(body: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut rest = body;
+    while !rest.is_empty() {
+        let Some(crlf) = find_bytes(rest, b"\r\n") else {
+            break;
+        };
+        let header_slice = &rest[..crlf];
+        let size_part = match header_slice.iter().position(|&b| b == b';') {
+            Some(semi) => &header_slice[..semi],
+            None => header_slice,
+        };
+        let Ok(size_str) = std::str::from_utf8(size_part) else {
+            return body.to_vec();
+        };
+        let Ok(size) = usize::from_str_radix(size_str.trim(), 16) else {
+            return body.to_vec();
+        };
+        rest = &rest[crlf + 2..];
+        if size == 0 {
+            break;
+        }
+        if size > rest.len() {
+            out.extend_from_slice(rest);
+            break;
+        }
+        out.extend_from_slice(&rest[..size]);
+        rest = &rest[size..];
+        if rest.starts_with(b"\r\n") {
+            rest = &rest[2..];
+        }
+    }
+    out
+}
+
+fn read_tcp_bounded_deadline(
+    stream: &mut TcpStream,
+    max_bytes: usize,
+    deadline: Instant,
+) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut chunk = [0u8; 4096];
+    loop {
+        if Instant::now() >= deadline || out.len() >= max_bytes {
+            break;
+        }
+        match stream.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => {
+                let take = n.min(max_bytes.saturating_sub(out.len()));
+                out.extend_from_slice(&chunk[..take]);
+                if out.len() >= max_bytes {
+                    break;
+                }
+            }
+            Err(e)
+                if e.kind() == std::io::ErrorKind::WouldBlock
+                    || e.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                if Instant::now() >= deadline {
+                    break;
+                }
+            }
+            Err(_) => break,
+        }
+    }
+    out
+}
+
+/// Fast loopback-only HTTP `GET /api/tags` probe against `127.0.0.1:11434`.
+/// Enforces a strict total wall-clock deadline and hard byte cap, decoding chunks at the byte layer.
+pub fn probe_ollama_http_tags_at(addr: &str) -> Option<Vec<String>> {
+    let sock: SocketAddr = addr.parse().ok()?;
+    if !sock.ip().is_loopback() {
+        return None;
+    }
+    let deadline = Instant::now() + Duration::from_millis(1_200);
+    let mut stream = TcpStream::connect_timeout(&sock, Duration::from_millis(400)).ok()?;
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(250)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(400)));
+    let req = format!("GET /api/tags HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n");
+    stream.write_all(req.as_bytes()).ok()?;
+    let _ = stream.flush();
+
+    let raw = read_tcp_bounded_deadline(&mut stream, 256 * 1024, deadline);
+    let hdr_end = find_bytes(&raw, b"\r\n\r\n")?;
+    let headers = String::from_utf8_lossy(&raw[..hdr_end]);
+    let status_line = headers.lines().next().unwrap_or("");
+    if !status_line.contains(" 200 ") {
+        return None;
+    }
+    let body_bytes = &raw[hdr_end + 4..];
+    let is_chunked = headers.lines().any(|l| {
+        let lower = l.to_ascii_lowercase();
+        lower.starts_with("transfer-encoding:") && lower.contains("chunked")
+    });
+    let decoded_bytes = if is_chunked {
+        decode_http_chunked_bytes(body_bytes)
+    } else {
+        body_bytes.to_vec()
+    };
+    let json_body = String::from_utf8_lossy(&decoded_bytes);
+    let val: serde_json::Value = serde_json::from_str(json_body.trim()).ok()?;
+    let models = val
+        .get("models")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|m| m.get("name").and_then(|n| n.as_str()))
+                .filter(|name| validate_model_name(name).is_ok())
+                .take(32)
+                .map(str::to_string)
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    Some(models)
+}
+
+fn probe_ollama_models(binary: &Path, try_http: bool) -> Vec<String> {
+    if try_http {
+        if let Some(models) = probe_ollama_http_tags_at(OLLAMA_LOOPBACK_ADDR) {
+            if !models.is_empty() {
+                return models;
+            }
+        }
+    }
+    let Some((code, stdout, _stderr)) = run_command_bounded_timeout(
+        binary,
+        &["list"],
+        Duration::from_millis(AUTH_PROBE_TIMEOUT_MS),
+        &[("OLLAMA_HOST", "http://127.0.0.1:11434")],
+    ) else {
         return Vec::new();
     };
-    if !out.status.success() {
+    if code != Some(0) {
         return Vec::new();
     }
-    let text = String::from_utf8_lossy(&out.stdout);
-    text.lines()
+    stdout
+        .lines()
         .skip(1)
         .filter_map(|line| line.split_whitespace().next())
         .filter(|name| validate_model_name(name).is_ok())
@@ -577,40 +1076,256 @@ fn probe_ollama_models(binary: &Path) -> Vec<String> {
         .collect()
 }
 
+/// Safely probe Claude Code CLI subscription sign-in state without exposing secrets.
+pub fn probe_claude_auth(binary: &Path) -> (CopilotAuthStatus, Option<String>) {
+    let Some((code, stdout, stderr)) = run_command_bounded_timeout(
+        binary,
+        &["auth", "status"],
+        Duration::from_millis(AUTH_PROBE_TIMEOUT_MS),
+        &[],
+    ) else {
+        return (CopilotAuthStatus::Unknown, None);
+    };
+    let trimmed = stdout.trim();
+    if let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) {
+        if let Some(logged_in) = val.get("loggedIn").and_then(|v| v.as_bool()) {
+            if logged_in {
+                let sub = val
+                    .get("subscriptionType")
+                    .and_then(|v| v.as_str())
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty());
+                let method = val
+                    .get("authMethod")
+                    .and_then(|v| v.as_str())
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty());
+                let label = match sub.map(|s| s.to_ascii_lowercase()).as_deref() {
+                    Some("max") => "Claude Max".to_string(),
+                    Some("pro") => "Claude Pro".to_string(),
+                    Some("team") => "Claude Team".to_string(),
+                    Some("enterprise") => "Claude Enterprise".to_string(),
+                    _ => match method {
+                        Some("claude.ai") => "Claude.ai".to_string(),
+                        Some("apiKey") | Some("api_key") => "Anthropic API".to_string(),
+                        _ => "Signed in".to_string(),
+                    },
+                };
+                return (CopilotAuthStatus::SignedIn, Some(label));
+            }
+            return (CopilotAuthStatus::SignedOut, None);
+        }
+    }
+    let combined = format!("{stdout}\n{stderr}").to_ascii_lowercase();
+    if combined.contains("not logged in") || combined.contains("logged out") {
+        (CopilotAuthStatus::SignedOut, None)
+    } else if code == Some(0) && combined.contains("logged in") {
+        (CopilotAuthStatus::SignedIn, Some("Claude".to_string()))
+    } else {
+        (CopilotAuthStatus::Unknown, None)
+    }
+}
+
+/// Safely probe Codex CLI sign-in state (`codex login status`).
+pub fn probe_codex_auth(binary: &Path) -> (CopilotAuthStatus, Option<String>) {
+    let Some((code, stdout, stderr)) = run_command_bounded_timeout(
+        binary,
+        &["login", "status"],
+        Duration::from_millis(AUTH_PROBE_TIMEOUT_MS),
+        &[],
+    ) else {
+        return (CopilotAuthStatus::Unknown, None);
+    };
+    let combined = format!("{stdout}\n{stderr}").to_ascii_lowercase();
+    if combined.contains("not logged in") || combined.contains("logged out") {
+        return (CopilotAuthStatus::SignedOut, None);
+    }
+    if code == Some(0) && combined.contains("logged in") {
+        let label = if combined.contains("chatgpt") {
+            "ChatGPT"
+        } else if combined.contains("api key") {
+            "OpenAI API"
+        } else {
+            "Codex"
+        };
+        return (CopilotAuthStatus::SignedIn, Some(label.to_string()));
+    }
+    if code.is_some_and(|c| c != 0) && !combined.trim().is_empty() {
+        return (CopilotAuthStatus::SignedOut, None);
+    }
+    (CopilotAuthStatus::Unknown, None)
+}
+
+/// Safely probe Gemini CLI OAuth/API-key state using file presence/metadata only (NEVER reading tokens).
+pub fn probe_gemini_auth_in_home(home_dir: Option<&Path>) -> (CopilotAuthStatus, Option<String>) {
+    if std::env::var("GEMINI_API_KEY")
+        .ok()
+        .is_some_and(|v| !v.trim().is_empty())
+    {
+        return (CopilotAuthStatus::SignedIn, Some("Gemini API Key".to_string()));
+    }
+    if let Some(home) = home_dir {
+        let gemini_dir = home.join(".gemini");
+        let oauth_path = gemini_dir.join("oauth_creds.json");
+        if fs::metadata(&oauth_path)
+            .map(|m| m.is_file() && m.len() > 10)
+            .unwrap_or(false)
+        {
+            return (CopilotAuthStatus::SignedIn, Some("Google OAuth".to_string()));
+        }
+        let accounts_path = gemini_dir.join("google_accounts.json");
+        if let Ok(raw) = fs::read_to_string(&accounts_path) {
+            if let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) {
+                if val
+                    .get("active")
+                    .and_then(|v| v.as_str())
+                    .is_some_and(|s| !s.trim().is_empty())
+                {
+                    return (CopilotAuthStatus::SignedIn, Some("Google Account".to_string()));
+                }
+            }
+        }
+    }
+    (CopilotAuthStatus::SignedOut, None)
+}
+
 /// Detect all 4 personal AI CLI providers in `search_dirs` with Privacy Shield allowance flags.
+/// Skips live auth subcommand probing so unit tests with mock scripts remain fast & deterministic.
 pub fn detect_providers_in_dirs(
     privacy_tier: PrivacyTier,
     mcp_http_url: &str,
     skill_path: Option<&Path>,
     search_dirs: &[PathBuf],
 ) -> CopilotProvidersReport {
-    let providers = CopilotProvider::ALL
-        .iter()
-        .map(|&provider| {
-            let resolved = resolve_binary_in_dirs(provider.binary_name(), search_dirs);
-            let allowed_under_privacy =
-                privacy_tier != PrivacyTier::AirgappedLocalOnly || provider.is_local_only();
-            let blocked_reason = if allowed_under_privacy {
-                None
-            } else {
-                Some("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED".to_string())
-            };
-            let detected_models = match (&provider, &resolved) {
-                (CopilotProvider::Ollama, Some(bin)) => probe_ollama_models(bin),
-                _ => Vec::new(),
-            };
-            CopilotProviderInfo {
-                provider,
-                display_name: provider.display_name().to_string(),
-                local_only: provider.is_local_only(),
-                available: resolved.is_some(),
-                binary_path: resolved.map(|p| p.to_string_lossy().to_string()),
-                allowed_under_privacy,
-                blocked_reason,
-                detected_models,
-            }
-        })
-        .collect();
+    detect_providers_internal(privacy_tier, mcp_http_url, skill_path, search_dirs, false)
+}
+
+/// Full desktop provider detection: locates CLI binaries AND probes real subscription sign-in
+/// status & local Ollama daemon in parallel (< 350ms typical).
+pub fn detect_providers_with_auth_in_dirs(
+    privacy_tier: PrivacyTier,
+    mcp_http_url: &str,
+    skill_path: Option<&Path>,
+    search_dirs: &[PathBuf],
+) -> CopilotProvidersReport {
+    detect_providers_internal(privacy_tier, mcp_http_url, skill_path, search_dirs, true)
+}
+
+fn detect_providers_internal(
+    privacy_tier: PrivacyTier,
+    mcp_http_url: &str,
+    skill_path: Option<&Path>,
+    search_dirs: &[PathBuf],
+    probe_auth: bool,
+) -> CopilotProvidersReport {
+    let home = user_home_dir();
+    let providers: Vec<CopilotProviderInfo> = thread::scope(|s| {
+        let handles: Vec<_> = CopilotProvider::ALL
+            .iter()
+            .map(|&provider| {
+                let home_ref = home.as_deref();
+                s.spawn(move || {
+                    let resolved = resolve_binary_in_dirs(provider.binary_name(), search_dirs);
+                    let allowed_under_privacy =
+                        privacy_tier != PrivacyTier::AirgappedLocalOnly || provider.is_local_only();
+                    let blocked_reason = if allowed_under_privacy {
+                        None
+                    } else {
+                        Some("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED".to_string())
+                    };
+
+                    if provider == CopilotProvider::Ollama {
+                        let http_models = if probe_auth {
+                            probe_ollama_http_tags_at(OLLAMA_LOOPBACK_ADDR)
+                        } else {
+                            None
+                        };
+                        let (available, auth_status, auth_label, detected_models) =
+                            if let Some(models) = http_models {
+                                let label = if models.is_empty() {
+                                    "Running locally".to_string()
+                                } else {
+                                    format!(
+                                        "Running · {} local {}",
+                                        models.len(),
+                                        if models.len() == 1 { "model" } else { "models" }
+                                    )
+                                };
+                                (true, CopilotAuthStatus::LocalRunning, Some(label), models)
+                            } else if let Some(ref bin) = resolved {
+                                // Skip redundant HTTP probe when `probe_auth` just checked it above.
+                                let cli_models = probe_ollama_models(bin, !probe_auth);
+                                if !cli_models.is_empty() {
+                                    let label = format!(
+                                        "{} local {}",
+                                        cli_models.len(),
+                                        if cli_models.len() == 1 { "model" } else { "models" }
+                                    );
+                                    (true, CopilotAuthStatus::LocalRunning, Some(label), cli_models)
+                                } else if probe_auth {
+                                    (
+                                        true,
+                                        CopilotAuthStatus::LocalStopped,
+                                        Some("Daemon stopped".to_string()),
+                                        Vec::new(),
+                                    )
+                                } else {
+                                    (true, CopilotAuthStatus::Unknown, None, Vec::new())
+                                }
+                            } else {
+                                (false, CopilotAuthStatus::NotInstalled, None, Vec::new())
+                            };
+                        return CopilotProviderInfo {
+                            provider,
+                            display_name: provider.display_name().to_string(),
+                            local_only: true,
+                            available,
+                            binary_path: resolved.map(|p| p.to_string_lossy().to_string()),
+                            allowed_under_privacy,
+                            blocked_reason,
+                            detected_models,
+                            auth_status,
+                            auth_label,
+                            can_sign_in: false,
+                        };
+                    }
+
+                    // R-18 Air-Gap invariant: NEVER spawn blocked cloud CLIs to probe auth!
+                    let (auth_status, auth_label) = match (&resolved, probe_auth && allowed_under_privacy) {
+                        (None, _) => (CopilotAuthStatus::NotInstalled, None),
+                        (Some(_), false) => (CopilotAuthStatus::Unknown, None),
+                        (Some(bin), true) => match provider {
+                            CopilotProvider::Claude => probe_claude_auth(bin),
+                            CopilotProvider::Codex => probe_codex_auth(bin),
+                            CopilotProvider::Gemini => probe_gemini_auth_in_home(home_ref),
+                            CopilotProvider::Ollama => unreachable!(),
+                        },
+                    };
+                    let can_sign_in = resolved.is_some()
+                        && allowed_under_privacy
+                        && !matches!(auth_status, CopilotAuthStatus::SignedIn);
+
+                    CopilotProviderInfo {
+                        provider,
+                        display_name: provider.display_name().to_string(),
+                        local_only: false,
+                        available: resolved.is_some(),
+                        binary_path: resolved.map(|p| p.to_string_lossy().to_string()),
+                        allowed_under_privacy,
+                        blocked_reason,
+                        detected_models: Vec::new(),
+                        auth_status,
+                        auth_label,
+                        can_sign_in,
+                    }
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .filter_map(|h| h.join().ok())
+            .collect()
+    });
 
     CopilotProvidersReport {
         privacy_tier,
@@ -619,6 +1334,502 @@ pub fn detect_providers_in_dirs(
             || !figsmith_cli::mcp::EMBEDDED_SKILL_MD.is_empty(),
         providers,
     }
+}
+
+fn strip_ansi_sequences(raw: &str) -> String {
+    let bytes = raw.as_bytes();
+    let mut out = String::with_capacity(raw.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == 0x1b {
+            i += 1;
+            if i < bytes.len() && bytes[i] == b'[' {
+                // CSI sequence: ESC [ ... final byte 0x40..=0x7e
+                i += 1;
+                while i < bytes.len() && !(0x40..=0x7e).contains(&bytes[i]) {
+                    i += 1;
+                }
+                if i < bytes.len() {
+                    i += 1;
+                }
+                continue;
+            } else if i < bytes.len() && bytes[i] == b']' {
+                // OSC sequence: ESC ] ... BEL (0x07) or ST (ESC \)
+                i += 1;
+                while i < bytes.len() {
+                    if bytes[i] == 0x07 {
+                        i += 1;
+                        break;
+                    }
+                    if bytes[i] == 0x1b && i + 1 < bytes.len() && bytes[i + 1] == b'\\' {
+                        i += 2;
+                        break;
+                    }
+                    i += 1;
+                }
+                continue;
+            }
+            continue;
+        }
+        let ch = raw[i..].chars().next().unwrap_or('\0');
+        if !ch.is_control() || ch == '\t' || ch == '\n' {
+            out.push(ch);
+        }
+        i += ch.len_utf8();
+    }
+    out
+}
+
+fn is_official_auth_host(provider: CopilotProvider, host: &str) -> bool {
+    let h = host.to_ascii_lowercase();
+    let matches_domain = |domain: &str| h == domain || h.ends_with(&format!(".{domain}"));
+    match provider {
+        CopilotProvider::Claude => {
+            matches_domain("claude.ai")
+                || matches_domain("anthropic.com")
+                || matches_domain("console.anthropic.com")
+        }
+        CopilotProvider::Codex => {
+            matches_domain("auth.openai.com")
+                || matches_domain("chatgpt.com")
+                || matches_domain("openai.com")
+        }
+        CopilotProvider::Gemini => matches_domain("accounts.google.com"),
+        CopilotProvider::Ollama => false,
+    }
+}
+
+/// Extract an official provider HTTPS OAuth URL, stripping ANSI/control codes, rejecting userinfo
+/// and sensitive token query parameters, and enforcing a strict per-provider host allowlist.
+pub fn extract_official_auth_url(provider: CopilotProvider, raw_line: &str) -> Option<String> {
+    let cleaned = strip_ansi_sequences(raw_line);
+    let mut cursor = cleaned.as_str();
+    while let Some(idx) = cursor.find("https://") {
+        let rest = &cursor[idx..];
+        let end = rest
+            .find(|c: char| {
+                c.is_whitespace() || c.is_control() || matches!(c, '"' | '\'' | ')' | '>' | ']')
+            })
+            .unwrap_or(rest.len());
+        let candidate = &rest[..end];
+        cursor = &rest[end..];
+        if candidate.len() <= "https://".len() || candidate.len() > 1024 {
+            continue;
+        }
+        let after_scheme = &candidate["https://".len()..];
+        let authority_end = after_scheme
+            .find(['/', '?', '#'])
+            .unwrap_or(after_scheme.len());
+        let authority = &after_scheme[..authority_end];
+        if authority.is_empty() || authority.contains('@') {
+            continue;
+        }
+        let host = authority.split(':').next().unwrap_or("");
+        if !is_official_auth_host(provider, host) {
+            continue;
+        }
+        let lower = candidate.to_ascii_lowercase();
+        if lower.contains("access_token=")
+            || lower.contains("refresh_token=")
+            || lower.contains("id_token=")
+            || lower.contains("client_secret=")
+        {
+            continue;
+        }
+        return Some(candidate.to_string());
+    }
+    None
+}
+
+/// Launch the official CLI OAuth sign-in flow for `provider` (zero shell invocation, zero secrets
+/// stored by FigSmith, strictly gated by R-18 Privacy Shield).
+#[allow(clippy::too_many_arguments)]
+pub fn run_copilot_sign_in(
+    provider_raw: &str,
+    server_tier: PrivacyTier,
+    audit_dir: Option<&Path>,
+    search_dirs: &[PathBuf],
+    cancel_handle: Option<Arc<CancelHandle>>,
+    on_event: Option<Arc<dyn Fn(CopilotAuthEvent) + Send + Sync>>,
+) -> Result<CopilotSignInResult, DesktopError> {
+    let provider = CopilotProvider::parse(provider_raw)?;
+    let emit = |status: &str, message: String, auth_url: Option<String>| {
+        if let Some(cb) = &on_event {
+            cb(CopilotAuthEvent {
+                provider,
+                status: status.to_string(),
+                message,
+                auth_url,
+            });
+        }
+    };
+
+    if server_tier == PrivacyTier::AirgappedLocalOnly && !provider.is_local_only() {
+        log_copilot_audit_action(
+            audit_dir,
+            server_tier,
+            "copilot_sign_in",
+            provider,
+            "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED",
+        );
+        return Err(DesktopError::PrivacyAirgapBlocked(format!(
+            "Air-gapped local-only mode blocks cloud sign-in for '{}'. Switch to Open Local or use local Ollama.",
+            provider.display_name()
+        )));
+    }
+
+    if provider == CopilotProvider::Ollama {
+        if let Some(models) = probe_ollama_http_tags_at(OLLAMA_LOOPBACK_ADDR) {
+            let label = format!(
+                "Running · {} local {}",
+                models.len(),
+                if models.len() == 1 { "model" } else { "models" }
+            );
+            emit("signed_in", "Local Ollama is running.".to_string(), None);
+            return Ok(CopilotSignInResult {
+                provider,
+                signed_in: true,
+                auth_status: CopilotAuthStatus::LocalRunning,
+                auth_label: Some(label),
+                message: "Local Ollama daemon is running on 127.0.0.1:11434.".to_string(),
+                auth_url: None,
+            });
+        }
+        return Ok(CopilotSignInResult {
+            provider,
+            signed_in: false,
+            auth_status: CopilotAuthStatus::LocalStopped,
+            auth_label: Some("Daemon stopped".to_string()),
+            message: "Start the Ollama desktop app or run `ollama serve` locally, then refresh."
+                .to_string(),
+            auth_url: None,
+        });
+    }
+
+    let binary = resolve_binary_in_dirs(provider.binary_name(), search_dirs).ok_or_else(|| {
+        DesktopError::ToolError(format!(
+            "CLI '{}' is not installed on PATH. Install it first to sign in.",
+            provider.binary_name()
+        ))
+    })?;
+
+    // Short-circuit immediately if the user is already signed in!
+    let home = user_home_dir();
+    let (pre_status, pre_label) = match provider {
+        CopilotProvider::Claude => probe_claude_auth(&binary),
+        CopilotProvider::Codex => probe_codex_auth(&binary),
+        CopilotProvider::Gemini => probe_gemini_auth_in_home(home.as_deref()),
+        CopilotProvider::Ollama => unreachable!(),
+    };
+    if pre_status == CopilotAuthStatus::SignedIn {
+        let msg = format!(
+            "Already signed in to {}.",
+            pre_label.as_deref().unwrap_or(provider.display_name())
+        );
+        emit("signed_in", msg.clone(), None);
+        return Ok(CopilotSignInResult {
+            provider,
+            signed_in: true,
+            auth_status: pre_status,
+            auth_label: pre_label,
+            message: msg,
+            auth_url: None,
+        });
+    }
+
+    // Gemini CLI performs Google OAuth interactively; on macOS launch Terminal cleanly (reaped)
+    // and poll for credentials; on non-macOS return an actionable instruction without spinning.
+    if provider == CopilotProvider::Gemini {
+        #[cfg(not(target_os = "macos"))]
+        {
+            let msg =
+                "Run `gemini` once in your terminal to complete Google OAuth, then click Refresh."
+                    .to_string();
+            emit("failed", msg.clone(), None);
+            return Ok(CopilotSignInResult {
+                provider,
+                signed_in: false,
+                auth_status: CopilotAuthStatus::SignedOut,
+                auth_label: None,
+                message: msg,
+                auth_url: None,
+            });
+        }
+        #[cfg(target_os = "macos")]
+        {
+            emit(
+                "browser_opened",
+                "Complete Google sign-in in the Terminal window opened for Gemini CLI — FigSmith will detect it automatically."
+                    .to_string(),
+                None,
+            );
+            if let Ok(mut open_child) = Command::new("/usr/bin/open")
+                .args(["-a", "Terminal", "--"])
+                .arg(&binary)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+            {
+                thread::spawn(move || {
+                    let _ = open_child.wait();
+                });
+            }
+            let start = Instant::now();
+            let timeout = Duration::from_millis(SIGN_IN_TIMEOUT_MS);
+            while start.elapsed() < timeout {
+                if cancel_handle.as_ref().is_some_and(|h| h.is_cancelled()) {
+                    emit("cancelled", "Sign-in cancelled.".to_string(), None);
+                    return Ok(CopilotSignInResult {
+                        provider,
+                        signed_in: false,
+                        auth_status: CopilotAuthStatus::SignedOut,
+                        auth_label: None,
+                        message: "Sign-in cancelled.".to_string(),
+                        auth_url: None,
+                    });
+                }
+                let (st, lbl) = probe_gemini_auth_in_home(home.as_deref());
+                if st == CopilotAuthStatus::SignedIn {
+                    let msg = format!(
+                        "Signed in to {}.",
+                        lbl.as_deref().unwrap_or("Gemini CLI")
+                    );
+                    log_copilot_audit_action(
+                        audit_dir,
+                        server_tier,
+                        "copilot_sign_in",
+                        provider,
+                        "signed_in",
+                    );
+                    emit("signed_in", msg.clone(), None);
+                    return Ok(CopilotSignInResult {
+                        provider,
+                        signed_in: true,
+                        auth_status: st,
+                        auth_label: lbl,
+                        message: msg,
+                        auth_url: None,
+                    });
+                }
+                thread::sleep(Duration::from_millis(1_000));
+            }
+            log_copilot_audit_action(
+                audit_dir,
+                server_tier,
+                "copilot_sign_in",
+                provider,
+                "failed",
+            );
+            emit(
+                "failed",
+                "Timed out waiting for Gemini CLI sign-in. Run `gemini` in Terminal and click Refresh."
+                    .to_string(),
+                None,
+            );
+            return Ok(CopilotSignInResult {
+                provider,
+                signed_in: false,
+                auth_status: CopilotAuthStatus::SignedOut,
+                auth_label: None,
+                message: "Timed out waiting for Gemini sign-in.".to_string(),
+                auth_url: None,
+            });
+        }
+    }
+
+    // Claude Code (`claude auth login`) and Codex CLI (`codex login`) run official browser OAuth directly.
+    let login_args: &[&str] = match provider {
+        CopilotProvider::Claude => &["auth", "login"],
+        CopilotProvider::Codex => &["login"],
+        _ => unreachable!(),
+    };
+
+    if cancel_handle.as_ref().is_some_and(|h| h.is_cancelled()) {
+        emit("cancelled", "Sign-in cancelled.".to_string(), None);
+        return Ok(CopilotSignInResult {
+            provider,
+            signed_in: false,
+            auth_status: CopilotAuthStatus::SignedOut,
+            auth_label: None,
+            message: "Sign-in cancelled.".to_string(),
+            auth_url: None,
+        });
+    }
+
+    emit(
+        "starting",
+        format!("Opening browser to sign in to {}…", provider.display_name()),
+        None,
+    );
+
+    let mut cmd = Command::new(&binary);
+    cmd.args(login_args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    configure_isolated_process_group(&mut cmd);
+
+    let mut child = cmd.spawn().map_err(|e| {
+        DesktopError::ToolError(format!(
+            "Failed to launch '{}' login: {e}",
+            provider.binary_name()
+        ))
+    })?;
+    if let Some(ref h) = cancel_handle {
+        h.attach_child_pid(child.id());
+    }
+
+    let captured_url: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
+    let spawn_url_watcher = |reader: Box<dyn Read + Send>,
+                             url_slot: Arc<Mutex<Option<String>>>,
+                             cb: Option<Arc<dyn Fn(CopilotAuthEvent) + Send + Sync>>,
+                             prov: CopilotProvider| {
+        thread::spawn(move || {
+            let mut br = BufReader::new(reader);
+            let mut total = String::new();
+            while let Ok(Some(line)) = read_line_bounded_lossy(&mut br, 16 * 1024) {
+                if let Some(url) = extract_official_auth_url(prov, &line) {
+                    let should_emit = if let Ok(mut slot) = url_slot.lock() {
+                        if slot.is_none() {
+                            *slot = Some(url.clone());
+                            true
+                        } else {
+                            false
+                        }
+                    } else {
+                        false
+                    };
+                    if should_emit {
+                        if let Some(ref emit_cb) = cb {
+                            emit_cb(CopilotAuthEvent {
+                                provider: prov,
+                                status: "browser_opened".to_string(),
+                                message: format!(
+                                    "Finish signing in to {} in your browser…",
+                                    prov.display_name()
+                                ),
+                                auth_url: Some(url),
+                            });
+                        }
+                    }
+                }
+                push_bounded(&mut total, &line, 32 * 1024);
+            }
+            total
+        })
+    };
+
+    let out_h = child.stdout.take().map(|r| {
+        spawn_url_watcher(
+            Box::new(r),
+            Arc::clone(&captured_url),
+            on_event.clone(),
+            provider,
+        )
+    });
+    let err_h = child.stderr.take().map(|r| {
+        spawn_url_watcher(
+            Box::new(r),
+            Arc::clone(&captured_url),
+            on_event.clone(),
+            provider,
+        )
+    });
+
+    let start = Instant::now();
+    let timeout = Duration::from_millis(SIGN_IN_TIMEOUT_MS);
+    let mut cancelled = false;
+    let mut timed_out = false;
+    let exit_code = loop {
+        if cancel_handle.as_ref().is_some_and(|h| h.is_cancelled()) {
+            cancelled = true;
+            kill_child_tree(&mut child);
+            break None;
+        }
+        match child.try_wait() {
+            Ok(Some(st)) => break st.code(),
+            Ok(None) => {
+                if start.elapsed() >= timeout {
+                    timed_out = true;
+                    kill_child_tree(&mut child);
+                    break None;
+                }
+                thread::sleep(Duration::from_millis(40));
+            }
+            Err(_) => {
+                kill_child_tree(&mut child);
+                break None;
+            }
+        }
+    };
+    if let Some(ref h) = cancel_handle {
+        h.clear_child_pid();
+    }
+
+    let _ = out_h.and_then(|h| h.join().ok());
+    let _ = err_h.and_then(|h| h.join().ok());
+    let auth_url = captured_url.lock().ok().and_then(|g| g.clone());
+
+    if cancelled {
+        emit("cancelled", "Sign-in cancelled.".to_string(), auth_url.clone());
+        return Ok(CopilotSignInResult {
+            provider,
+            signed_in: false,
+            auth_status: CopilotAuthStatus::SignedOut,
+            auth_label: None,
+            message: "Sign-in cancelled.".to_string(),
+            auth_url,
+        });
+    }
+
+    let (post_status, post_label) = match provider {
+        CopilotProvider::Claude => probe_claude_auth(&binary),
+        CopilotProvider::Codex => probe_codex_auth(&binary),
+        _ => (CopilotAuthStatus::Unknown, None),
+    };
+    // Never override an explicit SignedOut probe with exit_code == 0.
+    let signed_in = post_status == CopilotAuthStatus::SignedIn
+        || (post_status == CopilotAuthStatus::Unknown && exit_code == Some(0));
+    let final_status = if signed_in {
+        CopilotAuthStatus::SignedIn
+    } else {
+        post_status
+    };
+    let msg = if signed_in {
+        format!(
+            "Signed in to {}.",
+            post_label.as_deref().unwrap_or(provider.display_name())
+        )
+    } else if timed_out {
+        format!("Sign-in for {} timed out. Try again.", provider.display_name())
+    } else {
+        format!(
+            "Sign-in for {} did not complete (exit {:?}).",
+            provider.display_name(),
+            exit_code
+        )
+    };
+    log_copilot_audit_action(
+        audit_dir,
+        server_tier,
+        "copilot_sign_in",
+        provider,
+        if signed_in { "signed_in" } else { "failed" },
+    );
+    emit(
+        if signed_in { "signed_in" } else { "failed" },
+        msg.clone(),
+        auth_url.clone(),
+    );
+    Ok(CopilotSignInResult {
+        provider,
+        signed_in,
+        auth_status: final_status,
+        auth_label: post_label,
+        message: msg,
+        auth_url,
+    })
 }
 
 /// Locate bundled `skills/figsmith-figure-harness/SKILL.md` relative to current exe or workspace.
@@ -861,9 +2072,10 @@ fn extract_document_id_only(doc_json: Option<&str>) -> Option<String> {
         .map(str::to_string)
 }
 
-fn log_copilot_audit(
+fn log_copilot_audit_action(
     audit_dir: Option<&Path>,
     tier: PrivacyTier,
+    action_prefix: &str,
     provider: CopilotProvider,
     outcome: &str,
 ) {
@@ -873,11 +2085,20 @@ fn log_copilot_audit(
             &PrivacyAuditRecord {
                 timestamp_utc: format_utc_rfc3339(SystemTime::now()),
                 tier,
-                action: format!("copilot_run_prompt:{}", provider.binary_name()),
+                action: format!("{action_prefix}:{}", provider.binary_name()),
                 outcome: outcome.to_string(),
             },
         );
     }
+}
+
+fn log_copilot_audit(
+    audit_dir: Option<&Path>,
+    tier: PrivacyTier,
+    provider: CopilotProvider,
+    outcome: &str,
+) {
+    log_copilot_audit_action(audit_dir, tier, "copilot_run_prompt", provider, outcome);
 }
 
 fn sanitize_user_prompt_for_tier(user_prompt: &str, tier: PrivacyTier) -> String {
@@ -903,7 +2124,7 @@ fn sanitize_user_prompt_for_tier(user_prompt: &str, tier: PrivacyTier) -> String
 #[serde(rename_all = "camelCase")]
 pub struct CopilotStreamEvent {
     pub request_id: String,
-    /// `"status"` | `"tool_start"` | `"delta"` | `"done"` | `"error"`
+    /// `"status"` | `"thinking_delta"` | `"tool_start"` | `"tool_done"` | `"delta"` | `"done"` | `"cancelled"` | `"error"`
     pub kind: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub phase: Option<String>,
@@ -911,13 +2132,28 @@ pub struct CopilotStreamEvent {
     pub tool: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ok: Option<bool>,
+}
+
+fn clean_mcp_tool_name(raw: &str) -> String {
+    let stripped = raw
+        .strip_prefix("mcp__figsmith__")
+        .or_else(|| raw.strip_prefix("mcp__figsmith_desktop__"))
+        .or_else(|| raw.strip_prefix("figsmith_desktop::"))
+        .or_else(|| raw.strip_prefix("figsmith_desktop/"))
+        .or_else(|| raw.strip_prefix("figsmith::"))
+        .or_else(|| raw.strip_prefix("figsmith__"))
+        .unwrap_or(raw);
+    stripped.to_string()
 }
 
 enum ClaudeStreamLine {
     TextDelta(String),
-    ThinkingDelta,
-    ToolUseStart(String),
-    AssistantSnapshot(String),
+    ThinkingDelta(String),
+    ToolUseStart { id: Option<String>, name: String },
+    ToolResults(Vec<(Option<String>, bool)>),
+    AssistantSnapshot { text: String, thinking: String },
     Result { text: String },
     Control,
     PlainText,
@@ -925,10 +2161,7 @@ enum ClaudeStreamLine {
 
 fn parse_claude_stream_line(raw_line: &str) -> ClaudeStreamLine {
     let trimmed = raw_line.trim();
-    if trimmed.is_empty() {
-        return ClaudeStreamLine::PlainText;
-    }
-    if !trimmed.starts_with('{') {
+    if trimmed.is_empty() || !trimmed.starts_with('{') {
         return ClaudeStreamLine::PlainText;
     }
     let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) else {
@@ -954,7 +2187,14 @@ fn parse_claude_stream_line(raw_line: &str) -> ClaudeStreamLine {
                             .filter(|s| !s.is_empty())
                             .map(|s| ClaudeStreamLine::TextDelta(s.to_string()))
                             .unwrap_or(ClaudeStreamLine::Control),
-                        Some("thinking_delta") => ClaudeStreamLine::ThinkingDelta,
+                        Some("thinking_delta") => {
+                            let thought = delta
+                                .get("thinking")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or_default()
+                                .to_string();
+                            ClaudeStreamLine::ThinkingDelta(thought)
+                        }
                         _ => ClaudeStreamLine::Control,
                     }
                 }
@@ -962,14 +2202,26 @@ fn parse_claude_stream_line(raw_line: &str) -> ClaudeStreamLine {
                     let Some(cb) = event.get("content_block") else {
                         return ClaudeStreamLine::Control;
                     };
-                    if cb.get("type").and_then(|v| v.as_str()) == Some("tool_use") {
-                        if let Some(name) = cb.get("name").and_then(|v| v.as_str()) {
-                            if !name.is_empty() {
-                                return ClaudeStreamLine::ToolUseStart(name.to_string());
+                    match cb.get("type").and_then(|v| v.as_str()) {
+                        Some("tool_use") => {
+                            if let Some(name) = cb.get("name").and_then(|v| v.as_str()) {
+                                if !name.is_empty() {
+                                    let id = cb
+                                        .get("id")
+                                        .and_then(|v| v.as_str())
+                                        .filter(|s| !s.is_empty())
+                                        .map(str::to_string);
+                                    return ClaudeStreamLine::ToolUseStart {
+                                        id,
+                                        name: name.to_string(),
+                                    };
+                                }
                             }
+                            ClaudeStreamLine::Control
                         }
+                        Some("thinking") => ClaudeStreamLine::ThinkingDelta(String::new()),
+                        _ => ClaudeStreamLine::Control,
                     }
-                    ClaudeStreamLine::Control
                 }
                 _ => ClaudeStreamLine::Control,
             }
@@ -980,16 +2232,58 @@ fn parse_claude_stream_line(raw_line: &str) -> ClaudeStreamLine {
                 .and_then(|m| m.get("content"))
                 .and_then(|c| c.as_array())
             {
-                let mut combined = String::new();
+                let mut combined_text = String::new();
+                let mut combined_thinking = String::new();
                 for block in blocks {
-                    if block.get("type").and_then(|v| v.as_str()) == Some("text") {
-                        if let Some(text) = block.get("text").and_then(|v| v.as_str()) {
-                            combined.push_str(text);
+                    match block.get("type").and_then(|v| v.as_str()) {
+                        Some("text") => {
+                            if let Some(text) = block.get("text").and_then(|v| v.as_str()) {
+                                combined_text.push_str(text);
+                            }
                         }
+                        Some("thinking") => {
+                            if let Some(th) = block.get("thinking").and_then(|v| v.as_str()) {
+                                if !combined_thinking.is_empty() {
+                                    combined_thinking.push('\n');
+                                }
+                                combined_thinking.push_str(th);
+                            }
+                        }
+                        _ => {}
                     }
                 }
-                if !combined.is_empty() {
-                    return ClaudeStreamLine::AssistantSnapshot(combined);
+                if !combined_text.is_empty() || !combined_thinking.is_empty() {
+                    return ClaudeStreamLine::AssistantSnapshot {
+                        text: combined_text,
+                        thinking: combined_thinking,
+                    };
+                }
+            }
+            ClaudeStreamLine::Control
+        }
+        "user" => {
+            if let Some(blocks) = val
+                .get("message")
+                .and_then(|m| m.get("content"))
+                .and_then(|c| c.as_array())
+            {
+                let mut results = Vec::new();
+                for block in blocks {
+                    if block.get("type").and_then(|v| v.as_str()) == Some("tool_result") {
+                        let tool_use_id = block
+                            .get("tool_use_id")
+                            .and_then(|v| v.as_str())
+                            .filter(|s| !s.is_empty())
+                            .map(str::to_string);
+                        let is_err = block
+                            .get("is_error")
+                            .and_then(|v| v.as_bool())
+                            .unwrap_or(false);
+                        results.push((tool_use_id, !is_err));
+                    }
+                }
+                if !results.is_empty() {
+                    return ClaudeStreamLine::ToolResults(results);
                 }
             }
             ClaudeStreamLine::Control
@@ -1001,9 +2295,77 @@ fn parse_claude_stream_line(raw_line: &str) -> ClaudeStreamLine {
                 .unwrap_or_default()
                 .to_string(),
         },
-        "system" | "user" | "rate_limit_event" => ClaudeStreamLine::Control,
+        "system" | "rate_limit_event" => ClaudeStreamLine::Control,
         _ => ClaudeStreamLine::PlainText,
     }
+}
+
+fn extract_item_text(item: &serde_json::Value) -> String {
+    if let Some(s) = item.get("text").and_then(|v| v.as_str()) {
+        return s.to_string();
+    }
+    if let Some(arr) = item.get("summary").and_then(|v| v.as_array()) {
+        let mut out = String::new();
+        for entry in arr {
+            let chunk = entry
+                .as_str()
+                .or_else(|| entry.get("text").and_then(|v| v.as_str()));
+            if let Some(c) = chunk {
+                if !out.is_empty() && !out.ends_with('\n') {
+                    out.push('\n');
+                }
+                out.push_str(c);
+            }
+        }
+        if !out.is_empty() {
+            return out;
+        }
+    }
+    if let Some(arr) = item.get("content").and_then(|v| v.as_array()) {
+        let mut out = String::new();
+        for entry in arr {
+            if let Some(c) = entry.get("text").and_then(|v| v.as_str()) {
+                out.push_str(c);
+            }
+        }
+        return out;
+    }
+    String::new()
+}
+
+/// Compute safe incremental suffix against the previously emitted string for an item ID,
+/// preserving UTF-8 char boundaries even if the upstream text is revised or contains multi-byte chars.
+fn incremental_suffix(seen: &mut HashMap<String, String>, key: &str, full: &str) -> String {
+    if full.is_empty() {
+        return String::new();
+    }
+    if let Some(prev) = seen.get(key) {
+        if full == prev {
+            return String::new();
+        }
+        if let Some(suffix) = full.strip_prefix(prev.as_str()) {
+            let out = suffix.to_string();
+            seen.insert(key.to_string(), full.to_string());
+            return out;
+        }
+        // Compute longest common UTF-8 char prefix so revised text never slices mid-character.
+        let mut common_bytes = 0usize;
+        for (a, b) in prev.chars().zip(full.chars()) {
+            if a == b {
+                common_bytes += a.len_utf8();
+            } else {
+                break;
+            }
+        }
+        let remainder = full[common_bytes..].to_string();
+        seen.insert(key.to_string(), full.to_string());
+        if !remainder.is_empty() {
+            return remainder;
+        }
+        return String::new();
+    }
+    seen.insert(key.to_string(), full.to_string());
+    full.to_string()
 }
 
 fn push_bounded(out: &mut String, piece: &str, limit: usize) {
@@ -1022,24 +2384,37 @@ fn push_bounded(out: &mut String, piece: &str, limit: usize) {
     }
 }
 
+struct StreamReadOutput {
+    stdout: String,
+    thinking: String,
+}
+
 fn read_stdout_streaming<R: Read>(
     reader: R,
     limit: usize,
-    claude_ndjson: bool,
+    provider: CopilotProvider,
     request_id: String,
     mcp_auth: McpLaunchAuth,
     on_event: Option<Arc<dyn Fn(CopilotStreamEvent) + Send + Sync>>,
-) -> String {
+) -> StreamReadOutput {
     let mut buf_reader = BufReader::new(reader);
-    let mut raw_line = String::new();
     let mut streamed = String::new();
+    let mut thinking_buf = String::new();
     let mut plain_buf = String::new();
-    let mut saw_claude_frame = false;
+    let mut saw_structured_frame = false;
     let mut saw_text_delta = false;
+    let mut saw_thinking_delta = false;
     let mut needs_turn_break = false;
+    let mut needs_thinking_break = false;
     let mut in_thinking = false;
+    let mut last_tool: Option<String> = None;
     let mut last_assistant: Option<String> = None;
+    let mut last_assistant_thinking: Option<String> = None;
     let mut final_result: Option<String> = None;
+    let mut item_seen_text: HashMap<String, String> = HashMap::new();
+    let mut claude_tool_names: HashMap<String, String> = HashMap::new();
+    let mut gemini_tool_names: HashMap<String, String> = HashMap::new();
+    let mut codex_anon_counter: usize = 0;
 
     let emit = |ev: CopilotStreamEvent| {
         if let Some(cb) = &on_event {
@@ -1047,97 +2422,591 @@ fn read_stdout_streaming<R: Read>(
         }
     };
 
+    let emit_thinking = |delta_raw: String,
+                         in_thinking: &mut bool,
+                         needs_thinking_break: &mut bool,
+                         saw_thinking_delta: &mut bool,
+                         thinking_buf: &mut String| {
+        if !*in_thinking {
+            *in_thinking = true;
+            emit(CopilotStreamEvent {
+                request_id: request_id.clone(),
+                kind: "status".to_string(),
+                phase: Some("Reasoning…".to_string()),
+                tool: None,
+                text: None,
+                ok: None,
+            });
+        }
+        if !delta_raw.is_empty() {
+            let safe = scrub_secrets(delta_raw, &mcp_auth);
+            if !safe.is_empty() {
+                *saw_thinking_delta = true;
+                let mut chunk = String::new();
+                if *needs_thinking_break
+                    && !thinking_buf.is_empty()
+                    && !thinking_buf.ends_with('\n')
+                {
+                    push_bounded(thinking_buf, "\n\n", limit);
+                    chunk.push_str("\n\n");
+                }
+                *needs_thinking_break = false;
+                push_bounded(thinking_buf, &safe, limit);
+                chunk.push_str(&safe);
+                emit(CopilotStreamEvent {
+                    request_id: request_id.clone(),
+                    kind: "thinking_delta".to_string(),
+                    phase: Some("Reasoning…".to_string()),
+                    tool: None,
+                    text: Some(chunk),
+                    ok: None,
+                });
+            }
+        }
+    };
+
+    let emit_text = |delta_raw: String,
+                     in_thinking: &mut bool,
+                     needs_thinking_break: &mut bool,
+                     needs_turn_break: &mut bool,
+                     saw_text_delta: &mut bool,
+                     streamed: &mut String| {
+        *saw_text_delta = true;
+        if *in_thinking {
+            *needs_thinking_break = true;
+        }
+        *in_thinking = false;
+        let safe_delta = scrub_secrets(delta_raw, &mcp_auth);
+        let mut emit_chunk = String::new();
+        if *needs_turn_break && !streamed.is_empty() && !streamed.ends_with('\n') {
+            push_bounded(streamed, "\n\n", limit);
+            emit_chunk.push_str("\n\n");
+        }
+        *needs_turn_break = false;
+        push_bounded(streamed, &safe_delta, limit);
+        emit_chunk.push_str(&safe_delta);
+        if !emit_chunk.is_empty() {
+            emit(CopilotStreamEvent {
+                request_id: request_id.clone(),
+                kind: "delta".to_string(),
+                phase: Some("Responding…".to_string()),
+                tool: None,
+                text: Some(emit_chunk),
+                ok: None,
+            });
+        }
+    };
+
     loop {
-        raw_line.clear();
-        match buf_reader.read_line(&mut raw_line) {
-            Ok(0) => break,
-            Ok(_) => {
-                if claude_ndjson {
-                    match parse_claude_stream_line(&raw_line) {
-                        ClaudeStreamLine::TextDelta(delta) => {
-                            saw_claude_frame = true;
-                            saw_text_delta = true;
-                            in_thinking = false;
-                            let safe_delta = scrub_secrets(delta, &mcp_auth);
-                            let mut emit_chunk = String::new();
-                            if needs_turn_break
-                                && !streamed.is_empty()
-                                && !streamed.ends_with('\n')
-                            {
-                                push_bounded(&mut streamed, "\n\n", limit);
-                                emit_chunk.push_str("\n\n");
-                            }
-                            needs_turn_break = false;
-                            push_bounded(&mut streamed, &safe_delta, limit);
-                            emit_chunk.push_str(&safe_delta);
-                            if !emit_chunk.is_empty() {
-                                emit(CopilotStreamEvent {
-                                    request_id: request_id.clone(),
-                                    kind: "delta".to_string(),
-                                    phase: Some("Responding…".to_string()),
-                                    tool: None,
-                                    text: Some(emit_chunk),
-                                });
-                            }
+        match read_line_bounded_lossy(&mut buf_reader, MAX_STREAM_LINE_BYTES) {
+            Ok(None) => break,
+            Ok(Some(raw_line)) => match provider {
+                CopilotProvider::Claude => match parse_claude_stream_line(&raw_line) {
+                    ClaudeStreamLine::TextDelta(delta) => {
+                        saw_structured_frame = true;
+                        emit_text(
+                            delta,
+                            &mut in_thinking,
+                            &mut needs_thinking_break,
+                            &mut needs_turn_break,
+                            &mut saw_text_delta,
+                            &mut streamed,
+                        );
+                    }
+                    ClaudeStreamLine::ThinkingDelta(thought) => {
+                        saw_structured_frame = true;
+                        emit_thinking(
+                            thought,
+                            &mut in_thinking,
+                            &mut needs_thinking_break,
+                            &mut saw_thinking_delta,
+                            &mut thinking_buf,
+                        );
+                    }
+                    ClaudeStreamLine::ToolUseStart { id, name } => {
+                        saw_structured_frame = true;
+                        if in_thinking {
+                            needs_thinking_break = true;
                         }
-                        ClaudeStreamLine::ThinkingDelta => {
-                            saw_claude_frame = true;
-                            if !in_thinking {
-                                in_thinking = true;
-                                emit(CopilotStreamEvent {
-                                    request_id: request_id.clone(),
-                                    kind: "status".to_string(),
-                                    phase: Some("Reasoning…".to_string()),
-                                    tool: None,
-                                    text: None,
-                                });
-                            }
+                        in_thinking = false;
+                        needs_turn_break = true;
+                        let clean_name = clean_mcp_tool_name(&name);
+                        if let Some(tid) = id {
+                            claude_tool_names.insert(tid, clean_name.clone());
                         }
-                        ClaudeStreamLine::ToolUseStart(name) => {
-                            saw_claude_frame = true;
-                            in_thinking = false;
-                            needs_turn_break = true;
-                            let clean_name = name
-                                .strip_prefix("mcp__figsmith__")
-                                .unwrap_or(&name)
-                                .to_string();
+                        last_tool = Some(clean_name.clone());
+                        emit(CopilotStreamEvent {
+                            request_id: request_id.clone(),
+                            kind: "tool_start".to_string(),
+                            phase: Some(format!("Running {clean_name}…")),
+                            tool: Some(clean_name),
+                            text: None,
+                            ok: None,
+                        });
+                    }
+                    ClaudeStreamLine::ToolResults(results) => {
+                        saw_structured_frame = true;
+                        for (tool_use_id, ok) in results {
+                            let resolved_tool = tool_use_id
+                                .as_deref()
+                                .and_then(|id| claude_tool_names.get(id).cloned())
+                                .or_else(|| last_tool.clone());
                             emit(CopilotStreamEvent {
                                 request_id: request_id.clone(),
-                                kind: "tool_start".to_string(),
-                                phase: Some(format!("Running {clean_name}…")),
-                                tool: Some(clean_name),
+                                kind: "tool_done".to_string(),
+                                phase: Some(if ok {
+                                    "Tool finished".to_string()
+                                } else {
+                                    "Tool warning".to_string()
+                                }),
+                                tool: resolved_tool,
                                 text: None,
+                                ok: Some(ok),
                             });
                         }
-                        ClaudeStreamLine::AssistantSnapshot(text) => {
-                            saw_claude_frame = true;
+                    }
+                    ClaudeStreamLine::AssistantSnapshot { text, thinking } => {
+                        saw_structured_frame = true;
+                        if !text.is_empty() {
                             last_assistant = Some(scrub_secrets(text, &mcp_auth));
                         }
-                        ClaudeStreamLine::Result { text } => {
-                            saw_claude_frame = true;
-                            if !text.is_empty() {
-                                final_result = Some(scrub_secrets(text, &mcp_auth));
-                            }
-                        }
-                        ClaudeStreamLine::Control => {
-                            saw_claude_frame = true;
-                        }
-                        ClaudeStreamLine::PlainText => {
-                            let safe = scrub_secrets(raw_line.clone(), &mcp_auth);
-                            push_bounded(&mut plain_buf, &safe, limit);
-                            if !saw_claude_frame && !safe.is_empty() {
-                                emit(CopilotStreamEvent {
-                                    request_id: request_id.clone(),
-                                    kind: "delta".to_string(),
-                                    phase: Some("Responding…".to_string()),
-                                    tool: None,
-                                    text: Some(safe),
-                                });
-                            }
+                        if !thinking.is_empty() {
+                            last_assistant_thinking = Some(scrub_secrets(thinking, &mcp_auth));
                         }
                     }
-                } else {
-                    let safe = scrub_secrets(raw_line.clone(), &mcp_auth);
+                    ClaudeStreamLine::Result { text } => {
+                        saw_structured_frame = true;
+                        if !text.is_empty() {
+                            final_result = Some(scrub_secrets(text, &mcp_auth));
+                        }
+                    }
+                    ClaudeStreamLine::Control => {
+                        saw_structured_frame = true;
+                    }
+                    ClaudeStreamLine::PlainText => {
+                        let safe = scrub_secrets(raw_line, &mcp_auth);
+                        push_bounded(&mut plain_buf, &safe, limit);
+                        if !saw_structured_frame && !safe.is_empty() {
+                            emit(CopilotStreamEvent {
+                                request_id: request_id.clone(),
+                                kind: "delta".to_string(),
+                                phase: Some("Responding…".to_string()),
+                                tool: None,
+                                text: Some(safe),
+                                ok: None,
+                            });
+                        }
+                    }
+                },
+                CopilotProvider::Codex => {
+                    let trimmed = raw_line.trim();
+                    if let Some(val) = trimmed
+                        .starts_with('{')
+                        .then(|| serde_json::from_str::<serde_json::Value>(trimmed).ok())
+                        .flatten()
+                    {
+                        if let Some(ev_type) = val.get("type").and_then(|v| v.as_str()) {
+                            saw_structured_frame = true;
+                            match ev_type {
+                                "item.started" | "item.updated" | "item.completed" => {
+                                    if let Some(item) = val.get("item") {
+                                        let item_id = item
+                                            .get("id")
+                                            .and_then(|v| v.as_str())
+                                            .filter(|s| !s.is_empty())
+                                            .map(str::to_string)
+                                            .unwrap_or_else(|| {
+                                                codex_anon_counter += 1;
+                                                format!("codex-anon-{codex_anon_counter}")
+                                            });
+                                        let item_type = item
+                                            .get("type")
+                                            .and_then(|v| v.as_str())
+                                            .unwrap_or("");
+                                        match item_type {
+                                            "reasoning" | "reasoning_summary" => {
+                                                let full = extract_item_text(item);
+                                                let delta = incremental_suffix(
+                                                    &mut item_seen_text,
+                                                    &format!("r:{item_id}"),
+                                                    &full,
+                                                );
+                                                if !delta.is_empty() || ev_type == "item.started" {
+                                                    emit_thinking(
+                                                        delta,
+                                                        &mut in_thinking,
+                                                        &mut needs_thinking_break,
+                                                        &mut saw_thinking_delta,
+                                                        &mut thinking_buf,
+                                                    );
+                                                }
+                                            }
+                                            "mcp_tool_call" | "tool_call" | "function_call" => {
+                                                let raw_name = item
+                                                    .get("tool")
+                                                    .or_else(|| item.get("name"))
+                                                    .and_then(|v| v.as_str())
+                                                    .unwrap_or("mcp_tool");
+                                                let clean_name = clean_mcp_tool_name(raw_name);
+                                                if ev_type == "item.started" {
+                                                    if in_thinking {
+                                                        needs_thinking_break = true;
+                                                    }
+                                                    in_thinking = false;
+                                                    needs_turn_break = true;
+                                                    last_tool = Some(clean_name.clone());
+                                                    emit(CopilotStreamEvent {
+                                                        request_id: request_id.clone(),
+                                                        kind: "tool_start".to_string(),
+                                                        phase: Some(format!("Running {clean_name}…")),
+                                                        tool: Some(clean_name),
+                                                        text: None,
+                                                        ok: None,
+                                                    });
+                                                } else if ev_type == "item.completed" {
+                                                    let status_str = item
+                                                        .get("status")
+                                                        .and_then(|v| v.as_str())
+                                                        .unwrap_or("completed");
+                                                    let has_err_field = item
+                                                        .get("error")
+                                                        .is_some_and(|e| !e.is_null());
+                                                    let result_is_err = item
+                                                        .get("result")
+                                                        .and_then(|r| r.get("isError"))
+                                                        .and_then(|b| b.as_bool())
+                                                        .unwrap_or(false);
+                                                    let ok = !has_err_field
+                                                        && !result_is_err
+                                                        && !matches!(
+                                                            status_str,
+                                                            "failed"
+                                                                | "error"
+                                                                | "cancelled"
+                                                                | "canceled"
+                                                        );
+                                                    emit(CopilotStreamEvent {
+                                                        request_id: request_id.clone(),
+                                                        kind: "tool_done".to_string(),
+                                                        phase: Some(if ok {
+                                                            "Tool finished".to_string()
+                                                        } else {
+                                                            "Tool warning".to_string()
+                                                        }),
+                                                        tool: Some(clean_name),
+                                                        text: None,
+                                                        ok: Some(ok),
+                                                    });
+                                                }
+                                            }
+                                            "agent_message" | "message" => {
+                                                let full = extract_item_text(item);
+                                                let delta = incremental_suffix(
+                                                    &mut item_seen_text,
+                                                    &format!("m:{item_id}"),
+                                                    &full,
+                                                );
+                                                if !delta.is_empty() {
+                                                    emit_text(
+                                                        delta,
+                                                        &mut in_thinking,
+                                                        &mut needs_thinking_break,
+                                                        &mut needs_turn_break,
+                                                        &mut saw_text_delta,
+                                                        &mut streamed,
+                                                    );
+                                                }
+                                            }
+                                            _ => {}
+                                        }
+                                    }
+                                }
+                                "response.reasoning_summary_text.delta" | "reasoning_delta" => {
+                                    if let Some(d) = val
+                                        .get("delta")
+                                        .or_else(|| val.get("text"))
+                                        .and_then(|v| v.as_str())
+                                        .filter(|s| !s.is_empty())
+                                    {
+                                        if let Some(iid) = val
+                                            .get("item_id")
+                                            .or_else(|| val.get("id"))
+                                            .and_then(|v| v.as_str())
+                                        {
+                                            item_seen_text
+                                                .entry(format!("r:{iid}"))
+                                                .or_default()
+                                                .push_str(d);
+                                        }
+                                        emit_thinking(
+                                            d.to_string(),
+                                            &mut in_thinking,
+                                            &mut needs_thinking_break,
+                                            &mut saw_thinking_delta,
+                                            &mut thinking_buf,
+                                        );
+                                    }
+                                }
+                                "response.output_text.delta" | "agent_message_delta" => {
+                                    if let Some(d) = val
+                                        .get("delta")
+                                        .or_else(|| val.get("text"))
+                                        .and_then(|v| v.as_str())
+                                        .filter(|s| !s.is_empty())
+                                    {
+                                        if let Some(iid) = val
+                                            .get("item_id")
+                                            .or_else(|| val.get("id"))
+                                            .and_then(|v| v.as_str())
+                                        {
+                                            item_seen_text
+                                                .entry(format!("m:{iid}"))
+                                                .or_default()
+                                                .push_str(d);
+                                        }
+                                        emit_text(
+                                            d.to_string(),
+                                            &mut in_thinking,
+                                            &mut needs_thinking_break,
+                                            &mut needs_turn_break,
+                                            &mut saw_text_delta,
+                                            &mut streamed,
+                                        );
+                                    }
+                                }
+                                "error" | "turn.failed" => {
+                                    let msg = val
+                                        .get("message")
+                                        .or_else(|| val.get("error").and_then(|e| e.get("message")))
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or("Codex turn failed");
+                                    let safe_msg = scrub_secrets(msg.to_string(), &mcp_auth);
+                                    emit(CopilotStreamEvent {
+                                        request_id: request_id.clone(),
+                                        kind: "error".to_string(),
+                                        phase: Some("Error".to_string()),
+                                        tool: None,
+                                        text: Some(safe_msg),
+                                        ok: Some(false),
+                                    });
+                                }
+                                _ => {}
+                            }
+                            continue;
+                        }
+                    }
+                    let safe = scrub_secrets(raw_line, &mcp_auth);
+                    push_bounded(&mut plain_buf, &safe, limit);
+                    if !saw_structured_frame && !safe.is_empty() {
+                        emit(CopilotStreamEvent {
+                            request_id: request_id.clone(),
+                            kind: "delta".to_string(),
+                            phase: Some("Responding…".to_string()),
+                            tool: None,
+                            text: Some(safe),
+                            ok: None,
+                        });
+                    }
+                }
+                CopilotProvider::Gemini => {
+                    let trimmed = raw_line.trim();
+                    if let Some(val) = trimmed
+                        .starts_with('{')
+                        .then(|| serde_json::from_str::<serde_json::Value>(trimmed).ok())
+                        .flatten()
+                    {
+                        if let Some(ev_type) = val.get("type").and_then(|v| v.as_str()) {
+                            saw_structured_frame = true;
+                            match ev_type {
+                                "thought" | "thinking" => {
+                                    let text = val
+                                        .get("content")
+                                        .or_else(|| val.get("text"))
+                                        .or_else(|| val.get("thinking"))
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or_default()
+                                        .to_string();
+                                    emit_thinking(
+                                        text,
+                                        &mut in_thinking,
+                                        &mut needs_thinking_break,
+                                        &mut saw_thinking_delta,
+                                        &mut thinking_buf,
+                                    );
+                                }
+                                "message" => {
+                                    let role = val
+                                        .get("role")
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or("assistant");
+                                    if role == "assistant" || role == "model" {
+                                        let is_thought = val
+                                            .get("thought")
+                                            .and_then(|v| v.as_bool())
+                                            .unwrap_or(false)
+                                            || val.get("part_type").and_then(|v| v.as_str())
+                                                == Some("thought");
+                                        let content = val
+                                            .get("content")
+                                            .or_else(|| val.get("text"))
+                                            .and_then(|v| v.as_str())
+                                            .unwrap_or_default();
+                                        let is_delta = val
+                                            .get("delta")
+                                            .and_then(|v| v.as_bool())
+                                            .unwrap_or(true);
+                                        if is_thought {
+                                            if !content.is_empty() {
+                                                if is_delta {
+                                                    emit_thinking(
+                                                        content.to_string(),
+                                                        &mut in_thinking,
+                                                        &mut needs_thinking_break,
+                                                        &mut saw_thinking_delta,
+                                                        &mut thinking_buf,
+                                                    );
+                                                } else {
+                                                    last_assistant_thinking = Some(scrub_secrets(
+                                                        content.to_string(),
+                                                        &mcp_auth,
+                                                    ));
+                                                }
+                                            }
+                                        } else if !content.is_empty() {
+                                            if is_delta {
+                                                emit_text(
+                                                    content.to_string(),
+                                                    &mut in_thinking,
+                                                    &mut needs_thinking_break,
+                                                    &mut needs_turn_break,
+                                                    &mut saw_text_delta,
+                                                    &mut streamed,
+                                                );
+                                            } else {
+                                                last_assistant = Some(scrub_secrets(
+                                                    content.to_string(),
+                                                    &mcp_auth,
+                                                ));
+                                            }
+                                        }
+                                    }
+                                }
+                                "tool_use" => {
+                                    if in_thinking {
+                                        needs_thinking_break = true;
+                                    }
+                                    in_thinking = false;
+                                    needs_turn_break = true;
+                                    let raw_name = val
+                                        .get("tool_name")
+                                        .or_else(|| val.get("name"))
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or("mcp_tool");
+                                    let clean_name = clean_mcp_tool_name(raw_name);
+                                    if let Some(tid) = val.get("tool_id").and_then(|v| v.as_str()) {
+                                        gemini_tool_names.insert(tid.to_string(), clean_name.clone());
+                                    }
+                                    last_tool = Some(clean_name.clone());
+                                    emit(CopilotStreamEvent {
+                                        request_id: request_id.clone(),
+                                        kind: "tool_start".to_string(),
+                                        phase: Some(format!("Running {clean_name}…")),
+                                        tool: Some(clean_name),
+                                        text: None,
+                                        ok: None,
+                                    });
+                                }
+                                "tool_result" => {
+                                    let tool_name = val
+                                        .get("tool_id")
+                                        .and_then(|v| v.as_str())
+                                        .and_then(|tid| gemini_tool_names.get(tid).cloned())
+                                        .or_else(|| last_tool.clone());
+                                    let status_str = val
+                                        .get("status")
+                                        .and_then(|v| v.as_str())
+                                        .unwrap_or("success");
+                                    let ok = !matches!(status_str, "error" | "failed");
+                                    emit(CopilotStreamEvent {
+                                        request_id: request_id.clone(),
+                                        kind: "tool_done".to_string(),
+                                        phase: Some(if ok {
+                                            "Tool finished".to_string()
+                                        } else {
+                                            "Tool warning".to_string()
+                                        }),
+                                        tool: tool_name,
+                                        text: None,
+                                        ok: Some(ok),
+                                    });
+                                }
+                                "error" => {
+                                    let msg = val
+                                        .get("message")
+                                        .and_then(|v| v.as_str())
+                                        .or_else(|| {
+                                            val.get("error").and_then(|e| {
+                                                e.as_str().or_else(|| {
+                                                    e.get("message").and_then(|m| m.as_str())
+                                                })
+                                            })
+                                        })
+                                        .unwrap_or("Gemini stream error");
+                                    let safe_msg = scrub_secrets(msg.to_string(), &mcp_auth);
+                                    emit(CopilotStreamEvent {
+                                        request_id: request_id.clone(),
+                                        kind: "error".to_string(),
+                                        phase: Some("Error".to_string()),
+                                        tool: None,
+                                        text: Some(safe_msg),
+                                        ok: Some(false),
+                                    });
+                                }
+                                "result" => {
+                                    if val.get("status").and_then(|v| v.as_str()) == Some("error") {
+                                        let msg = val
+                                            .get("error")
+                                            .and_then(|e| e.as_str().or_else(|| e.get("message").and_then(|m| m.as_str())))
+                                            .unwrap_or("Gemini turn failed");
+                                        emit(CopilotStreamEvent {
+                                            request_id: request_id.clone(),
+                                            kind: "error".to_string(),
+                                            phase: Some("Error".to_string()),
+                                            tool: None,
+                                            text: Some(scrub_secrets(msg.to_string(), &mcp_auth)),
+                                            ok: Some(false),
+                                        });
+                                    } else if let Some(res) = val
+                                        .get("response")
+                                        .or_else(|| val.get("result"))
+                                        .and_then(|v| v.as_str())
+                                    {
+                                        if !res.is_empty() {
+                                            final_result =
+                                                Some(scrub_secrets(res.to_string(), &mcp_auth));
+                                        }
+                                    }
+                                }
+                                _ => {}
+                            }
+                            continue;
+                        }
+                    }
+                    let safe = scrub_secrets(raw_line, &mcp_auth);
+                    push_bounded(&mut plain_buf, &safe, limit);
+                    if !saw_structured_frame && !safe.is_empty() {
+                        emit(CopilotStreamEvent {
+                            request_id: request_id.clone(),
+                            kind: "delta".to_string(),
+                            phase: Some("Responding…".to_string()),
+                            tool: None,
+                            text: Some(safe),
+                            ok: None,
+                        });
+                    }
+                }
+                CopilotProvider::Ollama => {
+                    let safe = scrub_secrets(raw_line, &mcp_auth);
                     push_bounded(&mut plain_buf, &safe, limit);
                     if !safe.is_empty() {
                         emit(CopilotStreamEvent {
@@ -1146,15 +3015,31 @@ fn read_stdout_streaming<R: Read>(
                             phase: Some("Responding…".to_string()),
                             tool: None,
                             text: Some(safe),
+                            ok: None,
                         });
                     }
                 }
-            }
+            },
             Err(_) => break,
         }
     }
 
-    if claude_ndjson && saw_claude_frame {
+    if saw_structured_frame {
+        if !saw_thinking_delta {
+            if let Some(ref th) = last_assistant_thinking {
+                if !th.is_empty() {
+                    push_bounded(&mut thinking_buf, th, limit);
+                    emit(CopilotStreamEvent {
+                        request_id: request_id.clone(),
+                        kind: "thinking_delta".to_string(),
+                        phase: Some("Reasoning…".to_string()),
+                        tool: None,
+                        text: Some(th.clone()),
+                        ok: None,
+                    });
+                }
+            }
+        }
         if !saw_text_delta {
             if let Some(ref res) = final_result {
                 if !res.is_empty() {
@@ -1164,6 +3049,7 @@ fn read_stdout_streaming<R: Read>(
                         phase: Some("Responding…".to_string()),
                         tool: None,
                         text: Some(res.clone()),
+                        ok: None,
                     });
                 }
             } else if let Some(ref snap) = last_assistant {
@@ -1174,19 +3060,453 @@ fn read_stdout_streaming<R: Read>(
                         phase: Some("Responding…".to_string()),
                         tool: None,
                         text: Some(snap.clone()),
+                        ok: None,
                     });
                 }
             }
         }
-        if !streamed.trim().is_empty() {
+        let stdout = if !streamed.trim().is_empty() {
             streamed
         } else if let Some(res) = final_result.filter(|s| !s.trim().is_empty()) {
             res
         } else {
             last_assistant.unwrap_or_default()
+        };
+        StreamReadOutput {
+            stdout,
+            thinking: thinking_buf,
         }
     } else {
-        plain_buf
+        StreamReadOutput {
+            stdout: plain_buf,
+            thinking: thinking_buf,
+        }
+    }
+}
+
+/// Outcome of a loopback Ollama `/api/chat` HTTP streaming request, distinguishing
+/// "daemon unreachable" (safe to fall back to `ollama run`) from "daemon returned HTTP error"
+/// (MUST NOT fall back to `ollama run`, preventing outbound model pulls in Air-Gap mode).
+pub enum OllamaHttpOutcome {
+    Unreachable,
+    HttpError {
+        status_code: u16,
+        message: String,
+    },
+    Completed {
+        stdout: String,
+        thinking: String,
+        stderr: String,
+        timed_out: bool,
+        cancelled: bool,
+        had_error: bool,
+    },
+}
+
+enum ChunkState {
+    SizeLine,
+    Data(usize),
+    TrailerCrlf,
+    Done,
+}
+
+/// Stream local Ollama `/api/chat` NDJSON directly from loopback (`127.0.0.1:11434`) using a
+/// byte-level RFC 9112 HTTP/1.1 framing decoder (handles split UTF-8, split JSON across chunks,
+/// chunk extensions, `Content-Length`, `WouldBlock`/`TimedOut` without dropping buffered bytes,
+/// cancellation, `{"error":...}` frames, and final secret scrubbing).
+#[allow(clippy::too_many_arguments)]
+pub fn run_ollama_http_chat_streaming(
+    addr: &str,
+    model: &str,
+    prompt: &str,
+    timeout: Duration,
+    request_id: &str,
+    mcp_auth: &McpLaunchAuth,
+    cancel_handle: Option<&Arc<CancelHandle>>,
+    on_event: Option<&Arc<dyn Fn(CopilotStreamEvent) + Send + Sync>>,
+) -> OllamaHttpOutcome {
+    if cancel_handle.is_some_and(|h| h.is_cancelled()) {
+        return OllamaHttpOutcome::Completed {
+            stdout: String::new(),
+            thinking: String::new(),
+            stderr: String::new(),
+            timed_out: false,
+            cancelled: true,
+            had_error: false,
+        };
+    }
+    let Ok(sock) = addr.parse::<SocketAddr>() else {
+        return OllamaHttpOutcome::Unreachable;
+    };
+    if !sock.ip().is_loopback() {
+        return OllamaHttpOutcome::Unreachable;
+    }
+    let Ok(mut stream) = TcpStream::connect_timeout(&sock, Duration::from_millis(500)) else {
+        return OllamaHttpOutcome::Unreachable;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(150)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
+
+    let body = serde_json::json!({
+        "model": model,
+        "stream": true,
+        "messages": [
+            { "role": "user", "content": prompt }
+        ]
+    })
+    .to_string();
+    let req = format!(
+        "POST /api/chat HTTP/1.1\r\nHost: {addr}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+        body.len(),
+        body
+    );
+    if stream.write_all(req.as_bytes()).is_err() || stream.flush().is_err() {
+        return OllamaHttpOutcome::Unreachable;
+    }
+
+    let start = Instant::now();
+    let mut raw_buf: Vec<u8> = Vec::new();
+    let mut tmp = [0u8; 4096];
+
+    // 1. Read HTTP response headers cleanly without ever dropping partial bytes on TimedOut.
+    let hdr_end = loop {
+        if cancel_handle.is_some_and(|h| h.is_cancelled()) {
+            return OllamaHttpOutcome::Completed {
+                stdout: String::new(),
+                thinking: String::new(),
+                stderr: String::new(),
+                timed_out: false,
+                cancelled: true,
+                had_error: false,
+            };
+        }
+        if start.elapsed() >= timeout {
+            return OllamaHttpOutcome::Completed {
+                stdout: String::new(),
+                thinking: String::new(),
+                stderr: String::new(),
+                timed_out: true,
+                cancelled: false,
+                had_error: false,
+            };
+        }
+        if let Some(pos) = find_bytes(&raw_buf, b"\r\n\r\n") {
+            break pos;
+        }
+        if raw_buf.len() >= MAX_HTTP_HEADER_BYTES {
+            return OllamaHttpOutcome::HttpError {
+                status_code: 502,
+                message: "Local Ollama HTTP response headers exceeded 16 KiB limit.".to_string(),
+            };
+        }
+        match stream.read(&mut tmp) {
+            Ok(0) => return OllamaHttpOutcome::Unreachable,
+            Ok(n) => raw_buf.extend_from_slice(&tmp[..n]),
+            Err(e)
+                if e.kind() == std::io::ErrorKind::WouldBlock
+                    || e.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                continue;
+            }
+            Err(_) => return OllamaHttpOutcome::Unreachable,
+        }
+    };
+
+    let headers_str = String::from_utf8_lossy(&raw_buf[..hdr_end]).into_owned();
+    let status_line = headers_str.lines().next().unwrap_or("");
+    let status_code = status_line
+        .split_whitespace()
+        .nth(1)
+        .and_then(|s| s.parse::<u16>().ok())
+        .unwrap_or(0);
+    let mut is_chunked = false;
+    let mut content_length: Option<usize> = None;
+    for hline in headers_str.lines().skip(1) {
+        let lower = hline.to_ascii_lowercase();
+        if lower.starts_with("transfer-encoding:") && lower.contains("chunked") {
+            is_chunked = true;
+        } else if let Some(val) = lower.strip_prefix("content-length:") {
+            content_length = val.trim().parse::<usize>().ok();
+        }
+    }
+
+    // Remove headers from `raw_buf`, keeping any initial body bytes intact.
+    raw_buf.drain(..hdr_end + 4);
+
+    if status_code != 200 {
+        let err_deadline = Instant::now() + Duration::from_millis(800);
+        let mut err_body = raw_buf;
+        while err_body.len() < 16 * 1024 && Instant::now() < err_deadline {
+            match stream.read(&mut tmp) {
+                Ok(0) => break,
+                Ok(n) => err_body.extend_from_slice(&tmp[..n]),
+                Err(_) => break,
+            }
+        }
+        let decoded = if is_chunked {
+            decode_http_chunked_bytes(&err_body)
+        } else {
+            err_body
+        };
+        let body_text = String::from_utf8_lossy(&decoded);
+        let extracted = serde_json::from_str::<serde_json::Value>(body_text.trim())
+            .ok()
+            .and_then(|v| v.get("error").and_then(|e| e.as_str()).map(str::to_string))
+            .unwrap_or_else(|| body_text.trim().to_string());
+        let msg = if extracted.is_empty() {
+            format!("Local Ollama returned HTTP {status_code} for model '{model}'.")
+        } else {
+            format!("Local Ollama HTTP {status_code}: {extracted}")
+        };
+        return OllamaHttpOutcome::HttpError {
+            status_code,
+            message: scrub_secrets(msg, mcp_auth),
+        };
+    }
+
+    let emit = |ev: CopilotStreamEvent| {
+        if let Some(cb) = on_event {
+            cb(ev);
+        }
+    };
+
+    let mut out_text = String::new();
+    let mut out_thinking = String::new();
+    let mut out_err = String::new();
+    let mut in_thinking = false;
+    let mut timed_out = false;
+    let mut cancelled = false;
+    let mut done_frame = false;
+    let mut had_error = false;
+    let mut line_bytes: Vec<u8> = Vec::new();
+    let mut chunk_state = ChunkState::SizeLine;
+    let mut total_body_bytes: usize = 0;
+
+    let mut process_ndjson_line = |raw_line_bytes: &[u8]| -> bool {
+        let line_str = String::from_utf8_lossy(raw_line_bytes);
+        let trimmed = line_str.trim();
+        if trimmed.is_empty() {
+            return false;
+        }
+        let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) else {
+            return false;
+        };
+        if let Some(err_str) = val
+            .get("error")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+        {
+            had_error = true;
+            let safe_err = scrub_secrets(err_str.to_string(), mcp_auth);
+            push_bounded(&mut out_err, &safe_err, MAX_OUTPUT_BYTES);
+            emit(CopilotStreamEvent {
+                request_id: request_id.to_string(),
+                kind: "error".to_string(),
+                phase: Some("Error".to_string()),
+                tool: None,
+                text: Some(safe_err),
+                ok: Some(false),
+            });
+            return true;
+        }
+        if let Some(msg) = val.get("message") {
+            if let Some(th) = msg
+                .get("thinking")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            {
+                let safe = scrub_secrets(th.to_string(), mcp_auth);
+                if !in_thinking {
+                    in_thinking = true;
+                    emit(CopilotStreamEvent {
+                        request_id: request_id.to_string(),
+                        kind: "status".to_string(),
+                        phase: Some("Reasoning…".to_string()),
+                        tool: None,
+                        text: None,
+                        ok: None,
+                    });
+                }
+                push_bounded(&mut out_thinking, &safe, MAX_OUTPUT_BYTES);
+                emit(CopilotStreamEvent {
+                    request_id: request_id.to_string(),
+                    kind: "thinking_delta".to_string(),
+                    phase: Some("Reasoning…".to_string()),
+                    tool: None,
+                    text: Some(safe),
+                    ok: None,
+                });
+            }
+            if let Some(content) = msg
+                .get("content")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            {
+                in_thinking = false;
+                let safe = scrub_secrets(content.to_string(), mcp_auth);
+                push_bounded(&mut out_text, &safe, MAX_OUTPUT_BYTES);
+                emit(CopilotStreamEvent {
+                    request_id: request_id.to_string(),
+                    kind: "delta".to_string(),
+                    phase: Some("Responding…".to_string()),
+                    tool: None,
+                    text: Some(safe),
+                    ok: None,
+                });
+            }
+        }
+        val.get("done").and_then(|v| v.as_bool()) == Some(true)
+    };
+
+    let feed_payload_bytes = |payload: &[u8],
+                              line_bytes: &mut Vec<u8>,
+                              done_frame: &mut bool,
+                              process: &mut dyn FnMut(&[u8]) -> bool| {
+        for &b in payload {
+            if b == b'\n' {
+                if process(line_bytes) {
+                    *done_frame = true;
+                }
+                line_bytes.clear();
+            } else if line_bytes.len() < MAX_STREAM_LINE_BYTES {
+                line_bytes.push(b);
+            }
+        }
+    };
+
+    let mut eof = false;
+    loop {
+        // Drain decoded payload out of `raw_buf`
+        if is_chunked {
+            loop {
+                match chunk_state {
+                    ChunkState::SizeLine => {
+                        let Some(crlf) = find_bytes(&raw_buf, b"\r\n") else {
+                            break;
+                        };
+                        let hdr_part = &raw_buf[..crlf];
+                        let size_part = match hdr_part.iter().position(|&b| b == b';') {
+                            Some(semi) => &hdr_part[..semi],
+                            None => hdr_part,
+                        };
+                        let parsed = std::str::from_utf8(size_part)
+                            .ok()
+                            .and_then(|s| usize::from_str_radix(s.trim(), 16).ok());
+                        raw_buf.drain(..crlf + 2);
+                        match parsed {
+                            Some(0) => {
+                                chunk_state = ChunkState::Done;
+                                break;
+                            }
+                            Some(sz) => {
+                                chunk_state = ChunkState::Data(sz);
+                            }
+                            None => {
+                                chunk_state = ChunkState::Done;
+                                break;
+                            }
+                        }
+                    }
+                    ChunkState::Data(rem) => {
+                        if raw_buf.is_empty() {
+                            break;
+                        }
+                        let take = rem.min(raw_buf.len());
+                        feed_payload_bytes(
+                            &raw_buf[..take],
+                            &mut line_bytes,
+                            &mut done_frame,
+                            &mut process_ndjson_line,
+                        );
+                        raw_buf.drain(..take);
+                        total_body_bytes = total_body_bytes.saturating_add(take);
+                        if take == rem {
+                            chunk_state = ChunkState::TrailerCrlf;
+                        } else {
+                            chunk_state = ChunkState::Data(rem - take);
+                        }
+                    }
+                    ChunkState::TrailerCrlf => {
+                        if raw_buf.len() < 2 {
+                            break;
+                        }
+                        if &raw_buf[..2] == b"\r\n" {
+                            raw_buf.drain(..2);
+                        }
+                        chunk_state = ChunkState::SizeLine;
+                    }
+                    ChunkState::Done => break,
+                }
+            }
+            if matches!(chunk_state, ChunkState::Done) {
+                break;
+            }
+        } else if !raw_buf.is_empty() {
+            let take = match content_length {
+                Some(cl) => raw_buf.len().min(cl.saturating_sub(total_body_bytes)),
+                None => raw_buf.len(),
+            };
+            if take > 0 {
+                feed_payload_bytes(
+                    &raw_buf[..take],
+                    &mut line_bytes,
+                    &mut done_frame,
+                    &mut process_ndjson_line,
+                );
+                raw_buf.drain(..take);
+                total_body_bytes = total_body_bytes.saturating_add(take);
+            }
+            if content_length.is_some_and(|cl| total_body_bytes >= cl) {
+                break;
+            }
+        }
+
+        if done_frame || eof || total_body_bytes >= MAX_OUTPUT_BYTES * 2 {
+            break;
+        }
+        if cancel_handle.is_some_and(|h| h.is_cancelled()) {
+            cancelled = true;
+            break;
+        }
+        if start.elapsed() >= timeout {
+            timed_out = true;
+            break;
+        }
+
+        match stream.read(&mut tmp) {
+            Ok(0) => {
+                eof = true;
+            }
+            Ok(n) => {
+                raw_buf.extend_from_slice(&tmp[..n]);
+            }
+            Err(e)
+                if e.kind() == std::io::ErrorKind::WouldBlock
+                    || e.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                continue;
+            }
+            Err(_) => {
+                eof = true;
+            }
+        }
+    }
+
+    if !line_bytes.is_empty() {
+        let _ = process_ndjson_line(&line_bytes);
+    }
+
+    // Final full-buffer secret scrub catches tokens split across adjacent streaming chunks.
+    let final_stdout = scrub_secrets(out_text, mcp_auth);
+    let final_thinking = scrub_secrets(out_thinking, mcp_auth);
+    let final_stderr = scrub_secrets(out_err, mcp_auth);
+    OllamaHttpOutcome::Completed {
+        stdout: final_stdout,
+        thinking: final_thinking,
+        stderr: final_stderr,
+        timed_out,
+        cancelled,
+        had_error,
     }
 }
 
@@ -1253,9 +3573,8 @@ pub fn run_copilot_prompt_with_mcp(
     )
 }
 
-/// Streaming variant of [`run_copilot_prompt_with_mcp`] that runs Claude Code CLI with
-/// `--output-format stream-json --verbose --include-partial-messages` and forwards live
-/// thinking/tool/token events to `on_event` after secret scrubbing.
+/// Streaming variant of [`run_copilot_prompt_with_mcp`] supporting live thinking, tool calls,
+/// and token deltas across Claude, Codex, Gemini, and Ollama.
 #[allow(clippy::too_many_arguments)]
 pub fn run_copilot_prompt_with_mcp_streaming(
     req: &CopilotPromptRequest,
@@ -1266,6 +3585,36 @@ pub fn run_copilot_prompt_with_mcp_streaming(
     search_dirs: &[PathBuf],
     mcp_auth: &McpLaunchAuth,
     request_id: Option<&str>,
+    on_event: Option<Arc<dyn Fn(CopilotStreamEvent) + Send + Sync>>,
+) -> Result<CopilotPromptResponse, DesktopError> {
+    run_copilot_prompt_with_mcp_streaming_cancellable(
+        req,
+        server_tier,
+        mcp_http_url,
+        skill_path,
+        audit_dir,
+        search_dirs,
+        mcp_auth,
+        request_id,
+        None,
+        false,
+        on_event,
+    )
+}
+
+/// Full cancellable streaming runner invoked by Tauri Desktop commands.
+#[allow(clippy::too_many_arguments)]
+pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
+    req: &CopilotPromptRequest,
+    server_tier: PrivacyTier,
+    mcp_http_url: &str,
+    skill_path: Option<&Path>,
+    audit_dir: Option<&Path>,
+    search_dirs: &[PathBuf],
+    mcp_auth: &McpLaunchAuth,
+    request_id: Option<&str>,
+    cancel_handle: Option<Arc<CancelHandle>>,
+    prefer_ollama_http: bool,
     on_event: Option<Arc<dyn Fn(CopilotStreamEvent) + Send + Sync>>,
 ) -> Result<CopilotPromptResponse, DesktopError> {
     let provider = CopilotProvider::parse(&req.provider)?;
@@ -1346,6 +3695,8 @@ pub fn run_copilot_prompt_with_mcp_streaming(
             executed: false,
             exit_code: None,
             timed_out: false,
+            cancelled: false,
+            thinking: String::new(),
             stdout: String::new(),
             stderr: String::new(),
             modified_docs: Vec::new(),
@@ -1357,6 +3708,188 @@ pub fn run_copilot_prompt_with_mcp_streaming(
         return Err(DesktopError::BadRequest(
             "Local Ollama CLI (`ollama run`) does not support live MCP tool calls in Animate mode. Use deterministic offline Auto-Animate recipes in the Motion Timeline, or configure `plugins/ollama/mcp-bridge.json`.".to_string(),
         ));
+    }
+
+    let safe_user_prompt = sanitize_user_prompt_for_tier(&req.prompt, effective_tier);
+    let stdin_payload = if animate_mode {
+        let active_doc_id = extract_document_id_only(req.active_doc_json.as_deref());
+        build_motion_stdin_payload(
+            mcp_http_url,
+            effective_tier,
+            active_doc_id.as_deref(),
+            req.active_doc_rev,
+            req.motion_brief.as_ref(),
+            &safe_user_prompt,
+        )
+    } else {
+        let skill_text = skill_path
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .or_else(|| Some(figsmith_cli::mcp::EMBEDDED_SKILL_MD.to_string()));
+        build_stdin_payload(mcp_http_url, skill_text.as_deref(), &safe_user_prompt)
+    };
+
+    let timeout = Duration::from_millis(
+        req.timeout_ms
+            .unwrap_or(DEFAULT_TIMEOUT_MS)
+            .clamp(MIN_TIMEOUT_MS, MAX_TIMEOUT_MS),
+    );
+
+    let req_id_owned = request_id
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("copilot-stream")
+        .to_string();
+
+    // Check cancellation before opening sockets, creating temp fixtures, or spawning subprocesses.
+    if cancel_handle.as_ref().is_some_and(|h| h.is_cancelled()) {
+        log_copilot_audit(audit_dir, effective_tier, provider, "cancelled");
+        if let Some(cb) = &on_event {
+            cb(CopilotStreamEvent {
+                request_id: req_id_owned,
+                kind: "cancelled".to_string(),
+                phase: None,
+                tool: None,
+                text: None,
+                ok: Some(false),
+            });
+        }
+        return Ok(CopilotPromptResponse {
+            provider,
+            binary_path: resolved.map(|p| p.to_string_lossy().to_string()),
+            args: base_args,
+            privacy_tier: effective_tier,
+            executed: false,
+            exit_code: None,
+            timed_out: false,
+            cancelled: true,
+            thinking: String::new(),
+            stdout: String::new(),
+            stderr: String::new(),
+            modified_docs: Vec::new(),
+        });
+    }
+
+    // Fast path for local Ollama: stream directly from loopback 127.0.0.1:11434/api/chat so
+    // reasoning models (DeepSeek-R1, Qwen3) stream live thinking + content tokens even if only
+    // the Ollama desktop daemon is running. Only falls back to `ollama run` when the daemon is
+    // unreachable (NEVER on HTTP 4xx/5xx, preventing outbound model pulls in Air-Gap mode).
+    if provider == CopilotProvider::Ollama && prefer_ollama_http {
+        let ollama_model = validated_model
+            .as_deref()
+            .unwrap_or(DEFAULT_OLLAMA_MODEL);
+        if let Some(cb) = &on_event {
+            cb(CopilotStreamEvent {
+                request_id: req_id_owned.clone(),
+                kind: "status".to_string(),
+                phase: Some("Thinking…".to_string()),
+                tool: None,
+                text: None,
+                ok: None,
+            });
+        }
+        match run_ollama_http_chat_streaming(
+            OLLAMA_LOOPBACK_ADDR,
+            ollama_model,
+            &stdin_payload,
+            timeout,
+            &req_id_owned,
+            mcp_auth,
+            cancel_handle.as_ref(),
+            on_event.as_ref(),
+        ) {
+            OllamaHttpOutcome::Completed {
+                stdout,
+                thinking,
+                stderr,
+                timed_out,
+                cancelled,
+                had_error,
+            } => {
+                let outcome = if cancelled {
+                    "cancelled"
+                } else if timed_out {
+                    "timeout"
+                } else if had_error {
+                    "nonzero_exit"
+                } else {
+                    "ok"
+                };
+                log_copilot_audit(audit_dir, effective_tier, provider, outcome);
+                if let Some(cb) = &on_event {
+                    cb(CopilotStreamEvent {
+                        request_id: req_id_owned,
+                        kind: if cancelled { "cancelled" } else { "done" }.to_string(),
+                        phase: None,
+                        tool: None,
+                        text: None,
+                        ok: Some(!cancelled && !timed_out && !had_error),
+                    });
+                }
+                return Ok(CopilotPromptResponse {
+                    provider,
+                    binary_path: resolved
+                        .map(|p| p.to_string_lossy().to_string())
+                        .or_else(|| Some("http://127.0.0.1:11434/api/chat".to_string())),
+                    args: base_args,
+                    privacy_tier: effective_tier,
+                    executed: true,
+                    exit_code: if cancelled || timed_out {
+                        None
+                    } else if had_error {
+                        Some(1)
+                    } else {
+                        Some(0)
+                    },
+                    timed_out,
+                    cancelled,
+                    thinking,
+                    stdout,
+                    stderr,
+                    modified_docs: Vec::new(),
+                });
+            }
+            OllamaHttpOutcome::HttpError {
+                status_code,
+                message,
+            } => {
+                log_copilot_audit(audit_dir, effective_tier, provider, "ollama_http_error");
+                if let Some(cb) = &on_event {
+                    cb(CopilotStreamEvent {
+                        request_id: req_id_owned.clone(),
+                        kind: "error".to_string(),
+                        phase: Some(format!("HTTP {status_code}")),
+                        tool: None,
+                        text: Some(message.clone()),
+                        ok: Some(false),
+                    });
+                    cb(CopilotStreamEvent {
+                        request_id: req_id_owned,
+                        kind: "done".to_string(),
+                        phase: None,
+                        tool: None,
+                        text: None,
+                        ok: Some(false),
+                    });
+                }
+                return Ok(CopilotPromptResponse {
+                    provider,
+                    binary_path: resolved
+                        .map(|p| p.to_string_lossy().to_string())
+                        .or_else(|| Some("http://127.0.0.1:11434/api/chat".to_string())),
+                    args: base_args,
+                    privacy_tier: effective_tier,
+                    executed: true,
+                    exit_code: Some(1),
+                    timed_out: false,
+                    cancelled: false,
+                    thinking: String::new(),
+                    stdout: String::new(),
+                    stderr: message,
+                    modified_docs: Vec::new(),
+                });
+            }
+            OllamaHttpOutcome::Unreachable => {}
+        }
     }
 
     let binary = resolved.ok_or_else(|| {
@@ -1402,9 +3935,11 @@ pub fn run_copilot_prompt_with_mcp_streaming(
             }
         }
         CopilotProvider::Codex => {
-            // Unconditional Codex isolation: ignore ~/.codex/config.toml (prevents spawning user
-            // stdio `figsmith` or arbitrary MCP servers), disable built-in shell/exec/image/web
-            // tools and subagents, and keep sessions ephemeral (`#48 #2`, `#53 #5`).
+            // Enable structured JSONL event streaming with reasoning summaries while keeping
+            // `base_args` untouched for dry-run inspection, plus unconditional Codex isolation.
+            exec_args.push("--json".to_string());
+            exec_args.push("--reasoning-summary".to_string());
+            exec_args.push("auto".to_string());
             exec_args.push("--ignore-user-config".to_string());
             exec_args.push("--ephemeral".to_string());
             exec_args.push("--no-subagents".to_string());
@@ -1430,6 +3965,8 @@ pub fn run_copilot_prompt_with_mcp_streaming(
             }
         }
         CopilotProvider::Gemini => {
+            exec_args.push("-o".to_string());
+            exec_args.push("stream-json".to_string());
             exec_args.push("--extensions".to_string());
             exec_args.push(String::new());
             if mcp_fixture.gemini_work_dir.is_some() && mcp_auth.bearer_token.is_some() {
@@ -1439,30 +3976,6 @@ pub fn run_copilot_prompt_with_mcp_streaming(
         }
         CopilotProvider::Ollama => {}
     }
-
-    let safe_user_prompt = sanitize_user_prompt_for_tier(&req.prompt, effective_tier);
-    let stdin_payload = if animate_mode {
-        let active_doc_id = extract_document_id_only(req.active_doc_json.as_deref());
-        build_motion_stdin_payload(
-            mcp_http_url,
-            effective_tier,
-            active_doc_id.as_deref(),
-            req.active_doc_rev,
-            req.motion_brief.as_ref(),
-            &safe_user_prompt,
-        )
-    } else {
-        let skill_text = skill_path
-            .and_then(|p| std::fs::read_to_string(p).ok())
-            .or_else(|| Some(figsmith_cli::mcp::EMBEDDED_SKILL_MD.to_string()));
-        build_stdin_payload(mcp_http_url, skill_text.as_deref(), &safe_user_prompt)
-    };
-
-    let timeout = Duration::from_millis(
-        req.timeout_ms
-            .unwrap_or(DEFAULT_TIMEOUT_MS)
-            .clamp(MIN_TIMEOUT_MS, MAX_TIMEOUT_MS),
-    );
 
     let mut cmd = Command::new(&binary);
     cmd.args(&exec_args)
@@ -1485,6 +3998,7 @@ pub fn run_copilot_prompt_with_mcp_streaming(
     if provider == CopilotProvider::Ollama {
         cmd.env("OLLAMA_HOST", "http://127.0.0.1:11434");
     }
+    configure_isolated_process_group(&mut cmd);
 
     let mut child = cmd.spawn().map_err(|e| {
         log_copilot_audit(audit_dir, effective_tier, provider, "spawn_failed");
@@ -1493,12 +4007,10 @@ pub fn run_copilot_prompt_with_mcp_streaming(
             provider.binary_name()
         ))
     })?;
+    if let Some(ref h) = cancel_handle {
+        h.attach_child_pid(child.id());
+    }
 
-    let req_id_owned = request_id
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .unwrap_or("copilot-stream")
-        .to_string();
     if let Some(cb) = &on_event {
         cb(CopilotStreamEvent {
             request_id: req_id_owned.clone(),
@@ -1506,12 +4018,12 @@ pub fn run_copilot_prompt_with_mcp_streaming(
             phase: Some("Thinking…".to_string()),
             tool: None,
             text: None,
+            ok: None,
         });
     }
 
     // Spawn stdout/stderr draining readers and stdin writer thread BEFORE timeout loop so large
     // stdin payloads or chatty children can never deadlock on OS pipe buffers (`SEC-11`, `H5`).
-    let claude_ndjson = provider == CopilotProvider::Claude;
     let stream_cb = on_event.clone();
     let stream_req_id = req_id_owned.clone();
     let stream_auth = mcp_auth.clone();
@@ -1520,7 +4032,7 @@ pub fn run_copilot_prompt_with_mcp_streaming(
             read_stdout_streaming(
                 r,
                 MAX_OUTPUT_BYTES,
-                claude_ndjson,
+                provider,
                 stream_req_id,
                 stream_auth,
                 stream_cb,
@@ -1541,31 +4053,44 @@ pub fn run_copilot_prompt_with_mcp_streaming(
 
     let start = Instant::now();
     let mut timed_out = false;
+    let mut cancelled = false;
     let exit_code = loop {
+        if cancel_handle.as_ref().is_some_and(|h| h.is_cancelled()) {
+            cancelled = true;
+            kill_child_tree(&mut child);
+            break None;
+        }
         match child.try_wait() {
             Ok(Some(status)) => break status.code(),
             Ok(None) => {
                 if start.elapsed() >= timeout {
                     timed_out = true;
-                    let _ = child.kill();
-                    let _ = child.wait();
+                    kill_child_tree(&mut child);
                     break None;
                 }
                 thread::sleep(Duration::from_millis(20));
             }
-            Err(_) => break None,
+            Err(_) => {
+                kill_child_tree(&mut child);
+                break None;
+            }
         }
     };
+    if let Some(ref h) = cancel_handle {
+        h.clear_child_pid();
+    }
 
     if let Some(h) = stdin_handle {
         let _ = h.join();
     }
-    let stdout = scrub_secrets(
-        stdout_handle
-            .and_then(|h| h.join().ok())
-            .unwrap_or_default(),
-        mcp_auth,
-    );
+    let stream_out = stdout_handle
+        .and_then(|h| h.join().ok())
+        .unwrap_or(StreamReadOutput {
+            stdout: String::new(),
+            thinking: String::new(),
+        });
+    let stdout = scrub_secrets(stream_out.stdout, mcp_auth);
+    let thinking = scrub_secrets(stream_out.thinking, mcp_auth);
     let stderr = scrub_secrets(
         stderr_handle
             .and_then(|h| h.join().ok())
@@ -1573,7 +4098,9 @@ pub fn run_copilot_prompt_with_mcp_streaming(
         mcp_auth,
     );
 
-    let outcome = if timed_out {
+    let outcome = if cancelled {
+        "cancelled"
+    } else if timed_out {
         "timeout"
     } else if exit_code == Some(0) {
         "ok"
@@ -1585,10 +4112,11 @@ pub fn run_copilot_prompt_with_mcp_streaming(
     if let Some(cb) = &on_event {
         cb(CopilotStreamEvent {
             request_id: req_id_owned,
-            kind: "done".to_string(),
+            kind: if cancelled { "cancelled" } else { "done" }.to_string(),
             phase: None,
             tool: None,
             text: None,
+            ok: Some(!cancelled && !timed_out && exit_code == Some(0)),
         });
     }
 
@@ -1602,6 +4130,8 @@ pub fn run_copilot_prompt_with_mcp_streaming(
         executed: true,
         exit_code,
         timed_out,
+        cancelled,
+        thinking,
         stdout,
         stderr,
         modified_docs: Vec::new(),
@@ -2352,9 +4882,361 @@ echo '{"type":"result","subtype":"success","is_error":false,"result":"Built figu
         assert!(captured.iter().all(|e| e.request_id == "req-42"));
         assert!(captured.iter().any(|e| e.kind == "status" && e.phase.as_deref() == Some("Thinking…")));
         assert!(captured.iter().any(|e| e.kind == "status" && e.phase.as_deref() == Some("Reasoning…")));
+        assert!(captured.iter().any(|e| e.kind == "thinking_delta" && e.text.as_deref() == Some("planning")));
         assert!(captured.iter().any(|e| e.kind == "tool_start" && e.tool.as_deref() == Some("create_journal_plate")));
         assert!(captured.iter().any(|e| e.kind == "delta" && e.text.as_deref() == Some("Built figure ")));
         assert!(captured.iter().all(|e| !e.text.as_deref().unwrap_or("").contains(secret)));
+        assert_eq!(res.thinking, "planning");
         assert_eq!(captured.last().map(|e| e.kind.as_str()), Some("done"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn codex_json_and_gemini_stream_json_emit_live_thinking_tools_and_deltas() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let secret = "deadbeefcafebabe0123456789abcdef";
+        let auth = McpLaunchAuth {
+            bearer_token: Some(secret.to_string()),
+            runtime_dir: Some(runtime_dir.clone()),
+            extra_scrub_secrets: Vec::new(),
+        };
+
+        make_mock_exec(
+            dir.path(),
+            "codex",
+            r#"#!/bin/sh
+echo '{"type":"thread.started","thread_id":"t-1"}'
+echo '{"type":"item.started","item":{"id":"r1","type":"reasoning","text":"Checking panel layout"}}'
+echo '{"type":"item.updated","item":{"id":"r1","type":"reasoning","text":"Checking panel layout and scale bars"}}'
+echo '{"type":"item.started","item":{"id":"tc1","type":"mcp_tool_call","tool":"figsmith_desktop::add_scale_bar"}}'
+echo '{"type":"item.completed","item":{"id":"tc1","type":"mcp_tool_call","tool":"figsmith_desktop::add_scale_bar","status":"completed"}}'
+echo '{"type":"item.updated","item":{"id":"m1","type":"agent_message","text":"Added 50 um "}}'
+echo '{"type":"item.completed","item":{"id":"m1","type":"agent_message","text":"Added 50 um scale bar."}}'
+"#,
+        );
+
+        let codex_events = Arc::new(Mutex::new(Vec::<CopilotStreamEvent>::new()));
+        let sink = Arc::clone(&codex_events);
+        let res = run_copilot_prompt_with_mcp_streaming(
+            &CopilotPromptRequest {
+                provider: "codex".to_string(),
+                prompt: "Add a 50 um scale bar".to_string(),
+                model: Some("gpt-6.3-astra".to_string()),
+                effort: Some("high".to_string()),
+                privacy_tier: None,
+                has_image_attachment: false,
+                timeout_ms: Some(15_000),
+                active_doc_json: None,
+                active_doc_rev: None,
+                dry_run: false,
+                mode: None,
+                motion_brief: None,
+            },
+            PrivacyTier::OpenLocalDefault,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            Some(&runtime_dir),
+            &[dir.path().to_path_buf()],
+            &auth,
+            Some("req-codex"),
+            Some(Arc::new(move |ev| sink.lock().unwrap().push(ev))),
+        )
+        .unwrap();
+
+        assert_eq!(res.exit_code, Some(0));
+        assert_eq!(res.stdout, "Added 50 um scale bar.");
+        assert_eq!(res.thinking, "Checking panel layout and scale bars");
+        let ce = codex_events.lock().unwrap();
+        assert!(ce.iter().any(|e| e.kind == "thinking_delta" && e.text.as_deref() == Some("Checking panel layout")));
+        assert!(ce.iter().any(|e| e.kind == "thinking_delta" && e.text.as_deref() == Some(" and scale bars")));
+        assert!(ce.iter().any(|e| e.kind == "tool_start" && e.tool.as_deref() == Some("add_scale_bar")));
+        assert!(ce.iter().any(|e| e.kind == "tool_done" && e.tool.as_deref() == Some("add_scale_bar") && e.ok == Some(true)));
+
+        // Gemini stream-json test
+        make_mock_exec(
+            dir.path(),
+            "gemini",
+            r#"#!/bin/sh
+echo '{"type":"init","session_id":"g-1"}'
+echo '{"type":"message","role":"assistant","thought":true,"content":"Planning lipid bilayer curvature"}'
+echo '{"type":"tool_use","tool_id":"u1","tool_name":"figsmith__search_icons"}'
+echo '{"type":"tool_result","tool_id":"u1","status":"success"}'
+echo '{"type":"message","role":"assistant","delta":true,"content":"Placed curved bilayer."}'
+echo '{"type":"result","status":"success"}'
+"#,
+        );
+        let gemini_events = Arc::new(Mutex::new(Vec::<CopilotStreamEvent>::new()));
+        let gsink = Arc::clone(&gemini_events);
+        let gres = run_copilot_prompt_with_mcp_streaming(
+            &CopilotPromptRequest {
+                provider: "gemini".to_string(),
+                prompt: "Add curved bilayer".to_string(),
+                model: Some("gemini-4-neon".to_string()),
+                effort: None,
+                privacy_tier: None,
+                has_image_attachment: false,
+                timeout_ms: Some(15_000),
+                active_doc_json: None,
+                active_doc_rev: None,
+                dry_run: false,
+                mode: None,
+                motion_brief: None,
+            },
+            PrivacyTier::OpenLocalDefault,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            Some(&runtime_dir),
+            &[dir.path().to_path_buf()],
+            &auth,
+            Some("req-gemini"),
+            Some(Arc::new(move |ev| gsink.lock().unwrap().push(ev))),
+        )
+        .unwrap();
+
+        assert_eq!(gres.exit_code, Some(0));
+        assert_eq!(gres.stdout, "Placed curved bilayer.");
+        assert_eq!(gres.thinking, "Planning lipid bilayer curvature");
+        let ge = gemini_events.lock().unwrap();
+        assert!(ge.iter().any(|e| e.kind == "thinking_delta" && e.text.as_deref() == Some("Planning lipid bilayer curvature")));
+        assert!(ge.iter().any(|e| e.kind == "tool_start" && e.tool.as_deref() == Some("search_icons")));
+        assert!(ge.iter().any(|e| e.kind == "tool_done" && e.tool.as_deref() == Some("search_icons") && e.ok == Some(true)));
+    }
+
+    #[test]
+    fn ollama_loopback_http_streams_thinking_and_content_and_tags() {
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap().to_string();
+        let server = thread::spawn(move || {
+            for _ in 0..2 {
+                let Ok((mut sock, _)) = listener.accept() else { break };
+                let mut buf = [0u8; 4096];
+                let n = sock.read(&mut buf).unwrap_or(0);
+                let req = String::from_utf8_lossy(&buf[..n]);
+                if req.starts_with("GET /api/tags") {
+                    let body = r#"{"models":[{"name":"qwen3:14b"},{"name":"deepseek-r1:14b"}]}"#;
+                    let resp = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        body.len(),
+                        body
+                    );
+                    let _ = sock.write_all(resp.as_bytes());
+                } else if req.starts_with("POST /api/chat") {
+                    let chunk1 = "{\"message\":{\"role\":\"assistant\",\"thinking\":\"Analyzing pathway...\"},\"done\":false}\n";
+                    let chunk2 = "{\"message\":{\"role\":\"assistant\",\"content\":\"Done locally.\"},\"done\":true}\n";
+                    let resp = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n{:x}\r\n{}\r\n{:x}\r\n{}\r\n0\r\n\r\n",
+                        chunk1.len(),
+                        chunk1,
+                        chunk2.len(),
+                        chunk2
+                    );
+                    let _ = sock.write_all(resp.as_bytes());
+                }
+            }
+        });
+
+        let tags = probe_ollama_http_tags_at(&addr).unwrap();
+        assert_eq!(tags, vec!["qwen3:14b", "deepseek-r1:14b"]);
+
+        let events = Arc::new(Mutex::new(Vec::<CopilotStreamEvent>::new()));
+        let sink = Arc::clone(&events);
+        let cb: Arc<dyn Fn(CopilotStreamEvent) + Send + Sync> =
+            Arc::new(move |ev| sink.lock().unwrap().push(ev));
+        let OllamaHttpOutcome::Completed {
+            stdout: out,
+            thinking,
+            timed_out,
+            cancelled,
+            had_error,
+            ..
+        } = run_ollama_http_chat_streaming(
+            &addr,
+            "qwen3:14b",
+            "Explain CRISPRi",
+            Duration::from_secs(5),
+            "req-ollama",
+            &McpLaunchAuth::default(),
+            None,
+            Some(&cb),
+        )
+        else {
+            panic!("expected Completed outcome from mock local Ollama");
+        };
+        let _ = server.join();
+        assert!(!timed_out && !cancelled && !had_error);
+        assert_eq!(thinking, "Analyzing pathway...");
+        assert_eq!(out, "Done locally.");
+        let evs = events.lock().unwrap();
+        assert!(evs.iter().any(|e| e.kind == "thinking_delta" && e.text.as_deref() == Some("Analyzing pathway...")));
+        assert!(evs.iter().any(|e| e.kind == "delta" && e.text.as_deref() == Some("Done locally.")));
+
+        // Regression: byte-level chunked decoding handles split multi-byte UTF-8 (`μm`) and chunk extensions safely
+        let utf8_body = "{\"models\":[{\"name\":\"qwen3:14b\"}],\"unit\":\"50 μm\"}".as_bytes();
+        let split_at = utf8_body.iter().position(|&b| b == 0xce).unwrap() + 1; // split mid-UTF-8 char!
+        let mut chunked = Vec::new();
+        chunked.extend_from_slice(format!("{:x};ext=1\r\n", split_at).as_bytes());
+        chunked.extend_from_slice(&utf8_body[..split_at]);
+        chunked.extend_from_slice(b"\r\n");
+        chunked.extend_from_slice(format!("{:x}\r\n", utf8_body.len() - split_at).as_bytes());
+        chunked.extend_from_slice(&utf8_body[split_at..]);
+        chunked.extend_from_slice(b"\r\n00\r\n\r\n");
+        let decoded = decode_http_chunked_bytes(&chunked);
+        assert_eq!(decoded, utf8_body);
+    }
+
+    #[test]
+    fn regression_auth_url_allowlist_airgap_no_cloud_probe_and_cancel_guard_non_eviction() {
+        // 1. Official OAuth URL extraction strips ANSI codes and enforces host allowlist
+        assert_eq!(
+            extract_official_auth_url(
+                CopilotProvider::Codex,
+                "\x1b[32mOpen https://auth.openai.com/oauth/authorize?state=1\x1b[0m"
+            )
+            .as_deref(),
+            Some("https://auth.openai.com/oauth/authorize?state=1")
+        );
+        assert!(extract_official_auth_url(
+            CopilotProvider::Codex,
+            "Docs: https://evil.example.com/phish"
+        )
+        .is_none());
+        assert!(extract_official_auth_url(
+            CopilotProvider::Claude,
+            "https://user:pass@claude.ai/login"
+        )
+        .is_none());
+        assert!(extract_official_auth_url(
+            CopilotProvider::Claude,
+            "https://claude.ai/login?access_token=secret"
+        )
+        .is_none());
+
+        // 2. RunCancelGuard drop MUST NOT evict a superseding active run with the same key
+        let reg = Arc::new(CopilotRunRegistry::default());
+        let (h1, g1) = reg.register_run("same-key");
+        let (h2, g2) = reg.register_run("same-key");
+        assert!(h1.is_cancelled());
+        assert!(!h2.is_cancelled());
+        drop(g1);
+        assert!(reg.cancel_run("same-key"));
+        assert!(h2.is_cancelled());
+        drop(g2);
+
+        // 3. Air-Gap detect_providers_with_auth_in_dirs MUST NOT spawn blocked cloud CLIs!
+        #[cfg(unix)]
+        {
+            let dir = tempdir().unwrap();
+            let marker = dir.path().join("cloud_spawned.txt");
+            make_mock_exec(
+                dir.path(),
+                "claude",
+                &format!("#!/bin/sh\necho spawned > {}\n", marker.display()),
+            );
+            let report = detect_providers_with_auth_in_dirs(
+                PrivacyTier::AirgappedLocalOnly,
+                "http://127.0.0.1:47861/mcp",
+                None,
+                &[dir.path().to_path_buf()],
+            );
+            let claude = report
+                .providers
+                .iter()
+                .find(|p| p.provider == CopilotProvider::Claude)
+                .unwrap();
+            assert!(!claude.allowed_under_privacy);
+            assert!(!marker.exists(), "AirgappedLocalOnly must NEVER spawn cloud CLI auth probe");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn cancellation_kills_running_copilot_and_auth_probes_work_safely() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        make_mock_exec(
+            dir.path(),
+            "claude",
+            "#!/bin/sh\nif [ \"$1\" = \"auth\" ] && [ \"$2\" = \"status\" ]; then\n  echo '{\"loggedIn\":true,\"subscriptionType\":\"max\",\"authMethod\":\"claude.ai\"}'\n  exit 0\nfi\nsleep 10\n",
+        );
+        make_mock_exec(
+            dir.path(),
+            "codex",
+            "#!/bin/sh\nif [ \"$1\" = \"login\" ] && [ \"$2\" = \"status\" ]; then\n  echo 'Logged in using ChatGPT'\n  exit 0\nfi\nexit 1\n",
+        );
+
+        let (c_st, c_lbl) = probe_claude_auth(&dir.path().join("claude"));
+        assert_eq!(c_st, CopilotAuthStatus::SignedIn);
+        assert_eq!(c_lbl.as_deref(), Some("Claude Max"));
+
+        let (x_st, x_lbl) = probe_codex_auth(&dir.path().join("codex"));
+        assert_eq!(x_st, CopilotAuthStatus::SignedIn);
+        assert_eq!(x_lbl.as_deref(), Some("ChatGPT"));
+
+        let fake_home = dir.path().join("home");
+        fs::create_dir_all(fake_home.join(".gemini")).unwrap();
+        assert_eq!(probe_gemini_auth_in_home(Some(&fake_home)).0, CopilotAuthStatus::SignedOut);
+        fs::write(fake_home.join(".gemini").join("oauth_creds.json"), "{\"access_token\":\"stub\"}").unwrap();
+        assert_eq!(probe_gemini_auth_in_home(Some(&fake_home)).0, CopilotAuthStatus::SignedIn);
+
+        // Air-gap hard blocks cloud sign-in
+        let sign_in_err = run_copilot_sign_in(
+            "claude",
+            PrivacyTier::AirgappedLocalOnly,
+            Some(&runtime_dir),
+            &[dir.path().to_path_buf()],
+            None,
+            None,
+        )
+        .unwrap_err();
+        assert_eq!(sign_in_err.code(), "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED");
+
+        // Cancel running prompt promptly
+        let reg = Arc::new(CopilotRunRegistry::default());
+        let (flag, _guard) = reg.register_run("req-cancel-1");
+        let reg_clone = Arc::clone(&reg);
+        thread::spawn(move || {
+            thread::sleep(Duration::from_millis(80));
+            assert!(reg_clone.cancel_run("req-cancel-1"));
+        });
+        let events = Arc::new(Mutex::new(Vec::<CopilotStreamEvent>::new()));
+        let sink = Arc::clone(&events);
+        let auth = McpLaunchAuth {
+            bearer_token: None,
+            runtime_dir: Some(runtime_dir.clone()),
+            extra_scrub_secrets: Vec::new(),
+        };
+        let res = run_copilot_prompt_with_mcp_streaming_cancellable(
+            &CopilotPromptRequest {
+                provider: "claude".to_string(),
+                prompt: "Slow task".to_string(),
+                model: None,
+                effort: None,
+                privacy_tier: None,
+                has_image_attachment: false,
+                timeout_ms: Some(15_000),
+                active_doc_json: None,
+                active_doc_rev: None,
+                dry_run: false,
+                mode: None,
+                motion_brief: None,
+            },
+            PrivacyTier::OpenLocalDefault,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            Some(&runtime_dir),
+            &[dir.path().to_path_buf()],
+            &auth,
+            Some("req-cancel-1"),
+            Some(flag),
+            false,
+            Some(Arc::new(move |ev| sink.lock().unwrap().push(ev))),
+        )
+        .unwrap();
+        assert!(res.cancelled);
+        assert!(!res.timed_out);
+        assert_eq!(events.lock().unwrap().last().map(|e| e.kind.as_str()), Some("cancelled"));
     }
 }

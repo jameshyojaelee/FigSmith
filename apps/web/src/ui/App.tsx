@@ -776,7 +776,7 @@ export function App() {
             )}
             <div className="home-stage-wrap">
               <HomeView />
-              {aiDrawerOpen && <PersonalAiDrawer mode="sheet" />}
+              <PersonalAiDrawer mode="sheet" />
             </div>
           </div>
         ) : (
@@ -822,27 +822,31 @@ export function App() {
                 {motionDockOpen && layout.motionDock.open && <MotionDock height={layout.motionDock.height} />}
               </div>
 
-              {layout.inspector.mode === "dock" && rightWidth > 0 ? (
-                <div className="right-track">
-                  <ResizeSash
-                    side="right"
-                    value={rightWidth}
-                    min={INSPECTOR_MIN_W}
-                    max={INSPECTOR_MAX_W}
-                    defaultWidth={INSPECTOR_W}
-                    onChange={(next) => studio.set({ inspectorWidth: next })}
-                  />
-                  <div
-                    style={{
-                      display: aiDrawerOpen ? "none" : "flex",
-                      flexDirection: "column",
-                      height: "100%",
-                      minHeight: 0,
-                    }}
-                  >
-                    <Inspector bodyRef={inspectorBodyRef} />
-                  </div>
-                  {aiDrawerOpen && <PersonalAiDrawer mode="dock" />}
+              {layout.inspector.mode === "dock" ? (
+                <div className={rightWidth > 0 ? "right-track" : undefined}>
+                  {rightWidth > 0 && (
+                    <>
+                      <ResizeSash
+                        side="right"
+                        value={rightWidth}
+                        min={INSPECTOR_MIN_W}
+                        max={INSPECTOR_MAX_W}
+                        defaultWidth={INSPECTOR_W}
+                        onChange={(next) => studio.set({ inspectorWidth: next })}
+                      />
+                      <div
+                        style={{
+                          display: aiDrawerOpen ? "none" : "flex",
+                          flexDirection: "column",
+                          height: "100%",
+                          minHeight: 0,
+                        }}
+                      >
+                        <Inspector bodyRef={inspectorBodyRef} />
+                      </div>
+                    </>
+                  )}
+                  <PersonalAiDrawer mode="dock" />
                 </div>
               ) : (
                 <div />
@@ -863,7 +867,7 @@ export function App() {
               )}
 
               {/* Dismissible drawer sheet below 1000 px */}
-              {layout.inspector.mode === "sheet" && aiDrawerOpen && <PersonalAiDrawer mode="sheet" />}
+              {layout.inspector.mode === "sheet" && <PersonalAiDrawer mode="sheet" />}
               {layout.inspector.mode === "sheet" && !aiDrawerOpen && inspectorOpen && (
                 <div className="center-sheet" role="dialog" aria-label="Inspector">
                   <div className="ai-header">

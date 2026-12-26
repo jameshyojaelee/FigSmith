@@ -1,14 +1,41 @@
 // Personal AI Copilot & MCP Hub — Pixelogy monochrome obsidian craft (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §2).
-// Supports both Build Figure and Animate Figure modes using the user's own AI CLI subscription ($0 FigSmith AI fees).
-import { Check, Clapperboard, ClipboardCopy, Repeat, Send, Shield, Sparkles, Terminal, Wand2, X } from "lucide-react";
+// Supports real-time streaming thinking/tools across Claude, Codex, Gemini & Ollama, multi-turn
+// per-figure threads with `/compact` and cross-model context handoff, effortless 1-click CLI
+// subscription sign-in, and both Build Figure and Animate Figure modes ($0 FigSmith AI fees).
+import {
+  ArrowRightLeft,
+  Brain,
+  Check,
+  ChevronRight,
+  Clapperboard,
+  ClipboardCopy,
+  ExternalLink,
+  LogIn,
+  Minimize2,
+  RefreshCw,
+  Repeat,
+  Send,
+  Shield,
+  Sparkles,
+  Square,
+  Terminal,
+  Trash2,
+  Wand2,
+  Wrench,
+  X,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  cancelCopilotPrompt,
+  cancelCopilotSignIn,
   copyText,
   detectCopilotProviders,
   env,
   getDesktopRuntimeInfo,
   listenTauriEvent,
   runCopilotPrompt,
+  signInCopilotProvider,
+  type CopilotAuthEvent,
   type CopilotEffort,
   type CopilotMotionBrief,
   type CopilotProviderId,
@@ -40,6 +67,22 @@ import {
 } from "../state/studio";
 import { Picker, type PickerOption } from "./Picker";
 import {
+  PROVIDER_INSTALL_HINTS,
+  buildMultiTurnPrompt,
+  compactThreadDeterministic,
+  createEmptyThread,
+  estimateThreadTokens,
+  isModelTransition,
+  loadCopilotThread,
+  parseSlashCommand,
+  safeHttpsUrl,
+  saveCopilotThread,
+  shouldRedactHistoryForTier,
+  stripSensitiveHistoryPayloads,
+  type CopilotChatTurn,
+  type CopilotThreadState,
+} from "./copilotChat";
+import {
   CLI_DEFAULT_MODEL,
   CUSTOM_MODEL,
   DEFAULT_PREFS,
@@ -64,10 +107,10 @@ const CHAT_PLUGINS: { id: string; name: string; path: string; snippet: string }[
 ];
 
 const DEFAULT_PROVIDERS: CopilotProviderInfo[] = [
-  { provider: "claude", displayName: "Claude Code", localOnly: false, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null },
-  { provider: "codex", displayName: "Codex CLI", localOnly: false, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null },
-  { provider: "gemini", displayName: "Gemini CLI", localOnly: false, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null },
-  { provider: "ollama", displayName: "Ollama (Local)", localOnly: true, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null },
+  { provider: "claude", displayName: "Claude Code", localOnly: false, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null, authStatus: "unknown", authLabel: null, canSignIn: false },
+  { provider: "codex", displayName: "Codex CLI", localOnly: false, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null, authStatus: "unknown", authLabel: null, canSignIn: false },
+  { provider: "gemini", displayName: "Gemini CLI", localOnly: false, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null, authStatus: "unknown", authLabel: null, canSignIn: false },
+  { provider: "ollama", displayName: "Ollama (Local)", localOnly: true, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null, authStatus: "unknown", authLabel: null, canSignIn: false },
 ];
 
 const ANIMATE_PROMPT_CHIPS: { id: string; label: string; recipe: MotionRecipeId; prompt: string }[] = [
@@ -94,6 +137,70 @@ const ANIMATE_PROMPT_CHIPS: { id: string; label: string; recipe: MotionRecipeId;
   },
 ];
 
+function providerOptionBadge(p: CopilotProviderInfo): string | undefined {
+  if (!p.allowedUnderPrivacy) return "Blocked";
+  if (p.authStatus === "signed_in") return p.authLabel || "Signed in";
+  if (p.authStatus === "local_running") return "Running";
+  if (p.authStatus === "signed_out") return "Sign in";
+  if (p.authStatus === "local_stopped") return "Stopped";
+  if (p.available) return "Installed";
+  if (p.localOnly) return "Local";
+  return undefined;
+}
+
+function providerOptionSubtitle(p: CopilotProviderInfo): string | undefined {
+  if (!p.allowedUnderPrivacy) return "Blocked in Air-Gapped mode";
+  if (p.authStatus === "signed_in" && p.authLabel) return `Connected (${p.authLabel})`;
+  if (p.authStatus === "local_running" && p.authLabel) return p.authLabel;
+  if (p.authStatus === "signed_out") return "Installed · click Sign in below";
+  if (p.authStatus === "local_stopped") return "Installed · start Ollama daemon";
+  if (p.authStatus === "not_installed") return "CLI not found on PATH";
+  return undefined;
+}
+
+function formatTokenCount(tokens: number): string {
+  if (tokens < 1000) return `${tokens}`;
+  return `${(tokens / 1000).toFixed(1)}k`;
+}
+
+/**
+ * Controlled-safe disclosure for live Thinking traces: auto-opens while thinking before answer text
+ * arrives, collapses smoothly once answer text streams in, and respects manual user toggle at all
+ * times without fighting React re-renders.
+ */
+function ThinkingDisclosure({
+  thinking,
+  isStreaming,
+  hasAnswerText,
+}: {
+  thinking: string;
+  isStreaming: boolean;
+  hasAnswerText: boolean;
+}) {
+  const [manualOpen, setManualOpen] = useState<boolean | null>(null);
+  const autoOpen = isStreaming && !hasAnswerText;
+  const isOpen = manualOpen !== null ? manualOpen : autoOpen;
+
+  return (
+    <details className="ai-thinking-details" data-testid="ai-thinking-trace" open={isOpen}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setManualOpen(!isOpen);
+        }}
+      >
+        <ChevronRight size={11} className="ai-think-chev" />
+        <Brain size={11} />
+        <span>{isStreaming && !hasAnswerText ? "Thinking live…" : "Thinking"}</span>
+        <span className="mono muted">{thinking.length} chars</span>
+      </summary>
+      <pre className="ai-thinking-body">{thinking}</pre>
+    </details>
+  );
+}
+
+type AuthBannerInfo = { message: string; authUrl?: string | null };
+
 export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" }) {
   const open = useStudio((s) => s.aiDrawerOpen);
   const drawerMode = useStudio((s) => s.aiDrawerMode);
@@ -101,19 +208,38 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const hasActiveDoc = useStudio((s) => s.hasActiveDoc);
   const privacyTier = useStudio((s) => s.privacyTier);
   const snap = useDoc();
+  const threadDocKey = hasActiveDoc ? snap.doc.documentId : "__home__";
+
   const [runtime, setRuntime] = useState<DesktopRuntimeInfo | null>(null);
   const [mcpConnected, setMcpConnected] = useState(false);
   const [providers, setProviders] = useState<CopilotProviderInfo[]>(DEFAULT_PROVIDERS);
+  const [refreshingProviders, setRefreshingProviders] = useState(false);
+  const [signingInMap, setSigningInMap] = useState<Partial<Record<CopilotProviderId, boolean>>>({});
+  const [authBanners, setAuthBanners] = useState<Partial<Record<CopilotProviderId, AuthBannerInfo>>>({});
   const [prefs, setPrefs] = useState<CopilotPrefs>(() => loadCopilotPrefs());
   const [prompt, setPrompt] = useState("");
   const [running, setRunning] = useState(false);
   const [streamPhase, setStreamPhase] = useState<string>("Thinking…");
   const [elapsedMs, setElapsedMs] = useState<number>(0);
   const [liveActivity, setLiveActivity] = useState<{ count: number; lastTool: string; ok: boolean } | null>(null);
-  const [output, setOutput] = useState<string | null>(null);
+  const [thread, setThread] = useState<CopilotThreadState>(() => loadCopilotThread(threadDocKey));
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
   const activeRequestIdRef = useRef<string | null>(null);
-  const outputRef = useRef<HTMLPreElement | null>(null);
+  const activeRunOriginDocRef = useRef<string | null>(null);
+  const activeUserTurnIdRef = useRef<string | null>(null);
+  const activeHandoffTurnIdRef = useRef<string | null>(null);
+  const activeAssistantTurnIdRef = useRef<string | null>(null);
+  const activeRunStartRef = useRef<number>(0);
+  const refreshSeqRef = useRef<number>(0);
+  const persistTimerRef = useRef<number | null>(null);
+  const pendingPersistRef = useRef<CopilotThreadState | null>(null);
+  const threadScrollRef = useRef<HTMLDivElement | null>(null);
+  const nearBottomRef = useRef<boolean>(true);
+  const threadDocKeyRef = useRef<string>(threadDocKey);
+  threadDocKeyRef.current = threadDocKey;
+  const threadRef = useRef<CopilotThreadState>(thread);
+  threadRef.current = thread;
 
   // Animate mode structured brief state (resets per active document tab)
   const [animPreset, setAnimPreset] = useState<MotionPreset>(snap.doc.motion?.preset ?? "tweet-16x9");
@@ -127,9 +253,91 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const promptRef = useRef<HTMLTextAreaElement | null>(null);
 
   const selectedProvider = prefs.provider;
+  const anySigningIn = Object.values(signingInMap).some(Boolean);
 
-  // Reset per-document Animate brief, stale output, and stale auto-prefilled prompt on tab switch
+  const flushPendingPersist = useCallback(() => {
+    if (persistTimerRef.current !== null) {
+      window.clearTimeout(persistTimerRef.current);
+      persistTimerRef.current = null;
+    }
+    if (pendingPersistRef.current !== null) {
+      const toSave = pendingPersistRef.current;
+      pendingPersistRef.current = null;
+      saveCopilotThread(toSave);
+    }
+  }, []);
+
+  const schedulePersistThread = useCallback(
+    (next: CopilotThreadState, immediate = false) => {
+      if (persistTimerRef.current !== null) {
+        window.clearTimeout(persistTimerRef.current);
+        persistTimerRef.current = null;
+      }
+      if (immediate) {
+        if (
+          pendingPersistRef.current &&
+          pendingPersistRef.current.documentId !== next.documentId
+        ) {
+          saveCopilotThread(pendingPersistRef.current);
+        }
+        pendingPersistRef.current = null;
+        saveCopilotThread(next);
+        return;
+      }
+      if (
+        pendingPersistRef.current &&
+        pendingPersistRef.current.documentId !== next.documentId
+      ) {
+        saveCopilotThread(pendingPersistRef.current);
+      }
+      pendingPersistRef.current = next;
+      persistTimerRef.current = window.setTimeout(() => {
+        persistTimerRef.current = null;
+        const toSave = pendingPersistRef.current;
+        pendingPersistRef.current = null;
+        if (toSave) saveCopilotThread(toSave);
+      }, 350);
+    },
+    [],
+  );
+
   useEffect(() => {
+    return () => {
+      flushPendingPersist();
+    };
+  }, [flushPendingPersist]);
+
+  /**
+   * Update a specific document's thread safely. Flushes any pending debounced snapshot before
+   * touching storage so an out-of-band timer can NEVER overwrite a finalized or migrated tab!
+   */
+  const updateDocThread = useCallback(
+    (
+      targetDocKey: string,
+      updater: (cur: CopilotThreadState) => CopilotThreadState,
+      immediate = false,
+    ) => {
+      if (threadDocKeyRef.current === targetDocKey) {
+        setThread((cur) => {
+          const base = cur.documentId === targetDocKey ? cur : loadCopilotThread(targetDocKey);
+          const next = updater(base);
+          threadRef.current = next;
+          schedulePersistThread(next, immediate);
+          return next;
+        });
+      } else {
+        flushPendingPersist();
+        const stored = loadCopilotThread(targetDocKey);
+        const next = updater(stored);
+        saveCopilotThread(next);
+      }
+    },
+    [flushPendingPersist, schedulePersistThread],
+  );
+
+  // Sync Animate brief & load per-document conversation thread on tab switch
+  useEffect(() => {
+    flushPendingPersist();
     const m = docStore.doc.motion;
     const nextPreset: MotionPreset = m?.preset ?? "tweet-16x9";
     const nextDur = m?.durationS ?? MOTION_PRESETS[nextPreset].defaultDurationS;
@@ -141,12 +349,15 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     setPaperTitle(m?.citation?.title ?? "");
     setPaperDoi(m?.citation?.doi ?? "");
     setKeyFinding("");
-    setOutput(null);
     setLiveActivity(null);
+    const loaded = loadCopilotThread(threadDocKey);
+    threadRef.current = loaded;
+    setThread(loaded);
+    nearBottomRef.current = true;
     if (!studio.get().aiAnimatePrefill) {
       setPrompt("");
     }
-  }, [snap.doc.documentId]);
+  }, [threadDocKey, flushPendingPersist]);
 
   // Consume one-shot Animate prefill coming from MotionDock's "AI Animate…" CTA
   useEffect(() => {
@@ -166,7 +377,9 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const commitDurationDraft = (raw: string): number => {
     const parsed = Number(raw);
     const clamped =
-      Number.isFinite(parsed) && raw.trim() !== "" ? Math.round(Math.max(1, Math.min(120, parsed)) * 1000) / 1000 : animDurationS;
+      Number.isFinite(parsed) && raw.trim() !== ""
+        ? Math.round(Math.max(1, Math.min(120, parsed)) * 1000) / 1000
+        : animDurationS;
     setAnimDurationS(clamped);
     setAnimDurationDraft(String(clamped));
     return clamped;
@@ -196,59 +409,140 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     requestAnimationFrame(() => document.getElementById("personal-ai-trigger")?.focus());
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-    void (async () => {
-      const [rt, report] = await Promise.all([getDesktopRuntimeInfo(), detectCopilotProviders()]);
-      if (cancelled) return;
-      setRuntime(rt);
-      const verified = env.isTauri && rt !== null && Boolean(rt.mcpHttpUrl) && rt.port > 0 && report !== null;
-      setMcpConnected(verified);
-      if (report && report.providers.length > 0) {
-        setProviders(report.providers);
-        setPrefs((cur) => {
-          const curInfo = report.providers.find((p) => p.provider === cur.provider);
-          if (curInfo && curInfo.available && curInfo.allowedUnderPrivacy) return cur;
-          const firstAllowed =
-            report.providers.find((p) => p.available && p.allowedUnderPrivacy) ??
-            report.providers.find((p) => p.allowedUnderPrivacy) ??
-            report.providers[0];
-          if (!firstAllowed || firstAllowed.provider === cur.provider) return cur;
-          const next = { ...cur, provider: firstAllowed.provider };
-          saveCopilotPrefs(next);
-          return next;
-        });
-      } else {
-        setProviders(
-          DEFAULT_PROVIDERS.map((p) => ({
-            ...p,
-            allowedUnderPrivacy: privacyTier !== "airgapped_local_only" || p.localOnly,
-            blockedReason:
-              privacyTier === "airgapped_local_only" && !p.localOnly ? "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED" : null,
-          })),
-        );
+  const refreshProviders = useCallback(
+    async (autoPickPreferred = false) => {
+      const seq = ++refreshSeqRef.current;
+      setRefreshingProviders(true);
+      try {
+        const [rt, report] = await Promise.all([getDesktopRuntimeInfo(), detectCopilotProviders()]);
+        if (seq !== refreshSeqRef.current) return;
+        setRuntime(rt);
+        const verified = env.isTauri && rt !== null && Boolean(rt.mcpHttpUrl) && rt.port > 0 && report !== null;
+        setMcpConnected(verified);
+        if (report && report.providers.length > 0) {
+          setProviders(report.providers);
+          if (autoPickPreferred) {
+            setPrefs((cur) => {
+              const curInfo = report.providers.find((p) => p.provider === cur.provider);
+              const isSignedIn = (p: CopilotProviderInfo) =>
+                p.authStatus === "signed_in" || p.authStatus === "local_running";
+              if (curInfo && curInfo.available && curInfo.allowedUnderPrivacy && isSignedIn(curInfo)) {
+                return cur;
+              }
+              if (
+                curInfo &&
+                curInfo.available &&
+                curInfo.allowedUnderPrivacy &&
+                (!curInfo.authStatus || curInfo.authStatus === "unknown")
+              ) {
+                return cur;
+              }
+              const best =
+                report.providers.find((p) => p.allowedUnderPrivacy && isSignedIn(p)) ??
+                report.providers.find((p) => p.available && p.allowedUnderPrivacy) ??
+                report.providers.find((p) => p.allowedUnderPrivacy) ??
+                report.providers[0];
+              if (!best || best.provider === cur.provider) return cur;
+              const next = { ...cur, provider: best.provider };
+              saveCopilotPrefs(next);
+              return next;
+            });
+          }
+        } else {
+          setProviders(
+            DEFAULT_PROVIDERS.map((p) => ({
+              ...p,
+              allowedUnderPrivacy: privacyTier !== "airgapped_local_only" || p.localOnly,
+              blockedReason:
+                privacyTier === "airgapped_local_only" && !p.localOnly ? "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED" : null,
+            })),
+          );
+        }
+      } finally {
+        if (seq === refreshSeqRef.current) {
+          setRefreshingProviders(false);
+        }
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, privacyTier]);
+    },
+    [privacyTier],
+  );
 
   useEffect(() => {
-    if (!open || !env.isTauri) return;
+    if (!open) return;
+    void refreshProviders(true);
+  }, [open, privacyTier, refreshProviders]);
+
+  // Keep Tauri listeners alive while drawer is open OR an in-flight run / sign-in is active
+  const listenersActive = env.isTauri && (open || running || anySigningIn);
+
+  useEffect(() => {
+    if (!listenersActive) return;
     const stopMcp = listenTauriEvent<McpToolActivityEvent>("figsmith:mcp-tool-activity", (ev) => {
+      if (!activeRequestIdRef.current) return;
       setLiveActivity((cur) => ({
         count: (cur?.count ?? 0) + 1,
         lastTool: ev.tool,
         ok: ev.ok,
       }));
-      setStreamPhase(`Running ${ev.tool}…`);
+      setStreamPhase(ev.ok ? `Updated canvas via ${ev.tool}` : `Tool warning: ${ev.tool}`);
+      const turnId = activeAssistantTurnIdRef.current;
+      const originDoc = activeRunOriginDocRef.current;
+      if (turnId && originDoc) {
+        const now = Date.now();
+        updateDocThread(
+          originDoc,
+          (cur) => ({
+            ...cur,
+            turns: cur.turns.map((t) => {
+              if (t.id !== turnId) return t;
+              const tools = [...(t.tools ?? [])];
+              let idx = -1;
+              for (let i = tools.length - 1; i >= 0; i--) {
+                if (tools[i].tool === ev.tool && tools[i].status === "running") {
+                  idx = i;
+                  break;
+                }
+              }
+              if (idx >= 0) {
+                tools[idx] = {
+                  ...tools[idx],
+                  status: ev.ok ? "ok" : "error",
+                  origin: "stream",
+                  updatedAt: now,
+                };
+              } else {
+                tools.push({
+                  id: `${ev.tool}-${tools.length}-${now}`,
+                  tool: ev.tool,
+                  status: ev.ok ? "ok" : "error",
+                  origin: "mcp",
+                  updatedAt: now,
+                });
+              }
+              return { ...t, tools };
+            }),
+          }),
+          true,
+        );
+      }
     });
+
     const stopStream = listenTauriEvent<CopilotStreamEvent>("figsmith:copilot-stream", (ev) => {
       if (!activeRequestIdRef.current || ev.requestId !== activeRequestIdRef.current) return;
+      const turnId = activeAssistantTurnIdRef.current;
+      const originDoc = activeRunOriginDocRef.current;
       if (ev.kind === "status" && ev.phase) {
         setStreamPhase(ev.phase);
+      } else if (ev.kind === "thinking_delta" && ev.text) {
+        setStreamPhase("Reasoning…");
+        if (turnId && originDoc) {
+          updateDocThread(originDoc, (cur) => ({
+            ...cur,
+            turns: cur.turns.map((t) =>
+              t.id === turnId ? { ...t, thinking: (t.thinking ?? "") + ev.text } : t,
+            ),
+          }));
+        }
       } else if (ev.kind === "tool_start") {
         const label = ev.tool ? `Running ${ev.tool}…` : (ev.phase ?? "Running tool…");
         setStreamPhase(label);
@@ -258,17 +552,141 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
             lastTool: ev.tool!,
             ok: true,
           }));
+          if (turnId && originDoc) {
+            const now = Date.now();
+            updateDocThread(
+              originDoc,
+              (cur) => ({
+                ...cur,
+                turns: cur.turns.map((t) => {
+                  if (t.id !== turnId) return t;
+                  const tools = [...(t.tools ?? [])];
+                  // Reconcile ONLY an unmatched MCP-origin pill emitted slightly before CLI stdout
+                  // flushed `tool_start`, never suppressing genuine back-to-back calls to the same tool!
+                  const lastIdx = tools.length - 1;
+                  const last = lastIdx >= 0 ? tools[lastIdx] : null;
+                  if (
+                    last &&
+                    last.origin === "mcp" &&
+                    last.tool === ev.tool &&
+                    last.status !== "running" &&
+                    last.updatedAt !== undefined &&
+                    now - last.updatedAt < 2500
+                  ) {
+                    tools[lastIdx] = { ...last, origin: "stream" };
+                    return { ...t, tools };
+                  }
+                  tools.push({
+                    id: `${ev.tool}-${tools.length}-${now}`,
+                    tool: ev.tool!,
+                    status: "running",
+                    origin: "stream",
+                    updatedAt: now,
+                  });
+                  return { ...t, tools };
+                }),
+              }),
+              true,
+            );
+          }
+        }
+      } else if (ev.kind === "tool_done") {
+        const ok = ev.ok !== false;
+        if (turnId && originDoc) {
+          const now = Date.now();
+          updateDocThread(
+            originDoc,
+            (cur) => ({
+              ...cur,
+              turns: cur.turns.map((t) => {
+                if (t.id !== turnId || !t.tools || t.tools.length === 0) return t;
+                const tools = [...t.tools];
+                let idx = -1;
+                if (ev.tool) {
+                  for (let i = tools.length - 1; i >= 0; i--) {
+                    if (tools[i].tool === ev.tool && tools[i].status === "running") {
+                      idx = i;
+                      break;
+                    }
+                  }
+                } else {
+                  for (let i = tools.length - 1; i >= 0; i--) {
+                    if (tools[i].status === "running") {
+                      idx = i;
+                      break;
+                    }
+                  }
+                }
+                if (idx >= 0) {
+                  tools[idx] = {
+                    ...tools[idx],
+                    status: ok ? "ok" : "error",
+                    origin: "stream",
+                    updatedAt: now,
+                  };
+                }
+                return { ...t, tools };
+              }),
+            }),
+            true,
+          );
         }
       } else if (ev.kind === "delta" && ev.text) {
         setStreamPhase("Responding…");
-        setOutput((cur) => (cur ?? "") + ev.text);
+        if (turnId && originDoc) {
+          updateDocThread(originDoc, (cur) => ({
+            ...cur,
+            turns: cur.turns.map((t) => (t.id === turnId ? { ...t, text: t.text + ev.text } : t)),
+          }));
+        }
+      } else if (ev.kind === "cancelled") {
+        setStreamPhase("Stopped");
+      } else if (ev.kind === "error" && ev.text && turnId && originDoc) {
+        setStreamPhase("Error");
+        updateDocThread(
+          originDoc,
+          (cur) => ({
+            ...cur,
+            turns: cur.turns.map((t) =>
+              t.id === turnId ? { ...t, text: t.text || ev.text || "Error", status: "error" } : t,
+            ),
+          }),
+          true,
+        );
       }
     });
+
+    const stopAuth = listenTauriEvent<CopilotAuthEvent>("figsmith:copilot-auth", (ev) => {
+      const safeUrl = safeHttpsUrl(ev.authUrl);
+      if (ev.status === "starting" || ev.status === "browser_opened") {
+        setAuthBanners((cur) => ({
+          ...cur,
+          [ev.provider]: { message: ev.message, authUrl: safeUrl },
+        }));
+      } else if (ev.status === "signed_in") {
+        setAuthBanners((cur) => {
+          const next = { ...cur };
+          delete next[ev.provider];
+          return next;
+        });
+        setSigningInMap((cur) => ({ ...cur, [ev.provider]: false }));
+        toast(ev.message);
+        void refreshProviders(false);
+      } else if (ev.status === "cancelled" || ev.status === "failed") {
+        setAuthBanners((cur) => ({
+          ...cur,
+          [ev.provider]: { message: ev.message, authUrl: safeUrl },
+        }));
+        setSigningInMap((cur) => ({ ...cur, [ev.provider]: false }));
+      }
+    });
+
     return () => {
       stopMcp();
       stopStream();
+      stopAuth();
     };
-  }, [open]);
+  }, [listenersActive, updateDocThread, refreshProviders]);
 
   useEffect(() => {
     if (!running) {
@@ -276,6 +694,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       return;
     }
     const started = performance.now();
+    activeRunStartRef.current = started;
     setElapsedMs(0);
     const id = window.setInterval(() => {
       setElapsedMs(Math.max(0, performance.now() - started));
@@ -284,18 +703,19 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   }, [running]);
 
   useEffect(() => {
-    if (running && outputRef.current) {
-      outputRef.current.scrollTop = outputRef.current.scrollHeight;
+    const el = threadScrollRef.current;
+    if (el && nearBottomRef.current) {
+      el.scrollTop = el.scrollHeight;
     }
-  }, [output, running]);
+  }, [thread.turns, running]);
 
   const providerOptions = useMemo<PickerOption<CopilotProviderId>[]>(
     () =>
       providers.map((p) => ({
         value: p.provider,
         label: p.displayName,
-        badge: p.available ? "Installed" : !p.allowedUnderPrivacy ? "Blocked" : p.localOnly ? "Local" : undefined,
-        subtitle: !p.allowedUnderPrivacy ? "Blocked in Air-Gapped mode" : undefined,
+        badge: providerOptionBadge(p),
+        subtitle: providerOptionSubtitle(p),
       })),
     [providers],
   );
@@ -325,6 +745,20 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     ? (prefs.efforts[selectedProvider] ?? effortChoices[Math.min(2, effortChoices.length - 1)].id)
     : null;
 
+  const modelSummary = effectiveModel ?? "CLI default";
+  const contextUsage = useMemo(() => estimateThreadTokens(thread), [thread]);
+  const pendingModelHandoff = useMemo(
+    () => isModelTransition(thread, selectedProvider, modelSummary),
+    [thread, selectedProvider, modelSummary],
+  );
+
+  const latestAssistantTurnId = useMemo(() => {
+    for (let i = thread.turns.length - 1; i >= 0; i--) {
+      if (thread.turns[i].role === "assistant") return thread.turns[i].id;
+    }
+    return null;
+  }, [thread.turns]);
+
   if (!open) return null;
 
   const copySnippet = async (id: string, text: string, label: string) => {
@@ -341,15 +775,207 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const cloudBlockedByAirgap = privacyTier === "airgapped_local_only" && !activeProvider?.localOnly;
   const customMissing = selectedModelChoice === CUSTOM_MODEL && !customModelValue.trim();
 
-  const handleRunPrompt = async () => {
-    const text = prompt.trim();
-    if (!text) return;
-    if (customMissing) {
+  const buildSceneSummaryLine = () => {
+    const st = studio.get();
+    const d = docStore.doc;
+    const redactStrings = privacyTier !== "open_local_default";
+    if (!st.hasActiveDoc) return "No open figure (Home screen)";
+    return redactStrings
+      ? `Document ${d.documentId} (rev ${docStore.rev}) · ${d.journalPreset} · ${Object.keys(d.nodes).length} nodes`
+      : `Document "${d.title}" (${d.documentId}, rev ${docStore.rev}) · ${d.journalPreset} · ${Object.keys(d.nodes).length} nodes`;
+  };
+
+  const handleCompactThread = () => {
+    if (running || activeRequestIdRef.current) return;
+    const res = compactThreadDeterministic(threadRef.current, buildSceneSummaryLine(), privacyTier);
+    if (res.compactedCount === 0) {
+      toast("Nothing to compact yet.");
+      return;
+    }
+    threadRef.current = res.thread;
+    setThread(res.thread);
+    saveCopilotThread(res.thread);
+    toast(
+      res.savedTokens > 0
+        ? `Compacted ${res.compactedCount} messages (~${formatTokenCount(res.savedTokens)} tokens freed).`
+        : `Compacted ${res.compactedCount} messages into a handoff summary.`,
+    );
+  };
+
+  const handleClearThread = () => {
+    if (running || activeRequestIdRef.current) return;
+    const fresh = createEmptyThread(threadDocKey);
+    threadRef.current = fresh;
+    setThread(fresh);
+    saveCopilotThread(fresh);
+    setLiveActivity(null);
+    toast("Started a fresh Copilot thread.");
+  };
+
+  const handleStopRun = async () => {
+    const reqId = activeRequestIdRef.current;
+    if (!reqId) return;
+    setStreamPhase("Stopping…");
+    // Brief retry handles clicking Stop during the tiny window before Rust registers the run ID.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (activeRequestIdRef.current !== reqId) return;
+      const stopped = await cancelCopilotPrompt(reqId);
+      if (stopped) return;
+      await new Promise((r) => window.setTimeout(r, 120));
+    }
+  };
+
+  const handleSignIn = async (providerId: CopilotProviderId) => {
+    if (privacyTier === "airgapped_local_only" && providerId !== "ollama") {
+      toast("Blocked by airgapped_local_only (PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED).", "error");
+      return;
+    }
+    const targetInfo = providers.find((p) => p.provider === providerId);
+    setSigningInMap((cur) => ({ ...cur, [providerId]: true }));
+    setAuthBanners((cur) => ({
+      ...cur,
+      [providerId]: { message: `Starting ${targetInfo?.displayName ?? providerId} sign-in…` },
+    }));
+    try {
+      const res = await signInCopilotProvider(providerId);
+      if (!res) {
+        setAuthBanners((cur) => ({
+          ...cur,
+          [providerId]: { message: "In-app sign-in requires FigSmith Desktop." },
+        }));
+        return;
+      }
+      if (res.signedIn) {
+        setAuthBanners((cur) => {
+          const next = { ...cur };
+          delete next[providerId];
+          return next;
+        });
+        toast(res.message);
+        await refreshProviders(false);
+      } else {
+        setAuthBanners((cur) => ({
+          ...cur,
+          [providerId]: { message: res.message, authUrl: safeHttpsUrl(res.authUrl) },
+        }));
+      }
+    } catch (e) {
+      const msg = (e as Error).message;
+      setAuthBanners((cur) => ({ ...cur, [providerId]: { message: msg } }));
+      toast(msg, "error");
+    } finally {
+      setSigningInMap((cur) => ({ ...cur, [providerId]: false }));
+    }
+  };
+
+  const handleCancelSignIn = async (providerId: CopilotProviderId) => {
+    await cancelCopilotSignIn(providerId);
+    setSigningInMap((cur) => ({ ...cur, [providerId]: false }));
+    setAuthBanners((cur) => {
+      const next = { ...cur };
+      delete next[providerId];
+      return next;
+    });
+  };
+
+  const handleRunPrompt = async (overrideText?: string, overrideProvider?: CopilotProviderId) => {
+    if (running || activeRequestIdRef.current) return;
+    const rawText = (overrideText ?? prompt).trim();
+    if (!rawText) return;
+
+    // Intercept T3-Code-style slash commands (`/compact`, `/clear`, `/handoff <provider>`)
+    const slash = parseSlashCommand(rawText);
+    if (slash) {
+      if (slash.kind === "compact") {
+        setPrompt("");
+        handleCompactThread();
+        return;
+      }
+      if (slash.kind === "clear") {
+        setPrompt("");
+        handleClearThread();
+        return;
+      }
+      if (slash.kind === "handoff") {
+        if (slash.unknownTarget) {
+          toast(
+            `Unknown provider "${slash.unknownTarget}". Try: /handoff claude, codex, gemini, or ollama.`,
+            "warn",
+          );
+          return;
+        }
+        if (
+          slash.targetProvider &&
+          privacyTier === "airgapped_local_only" &&
+          slash.targetProvider !== "ollama"
+        ) {
+          toast("Blocked by airgapped_local_only (PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED).", "error");
+          return;
+        }
+        setPrompt("");
+        if (slash.targetProvider) {
+          updatePrefs((cur) => ({ ...cur, provider: slash.targetProvider! }));
+        }
+        if (estimateThreadTokens(threadRef.current).shouldSuggestCompact) {
+          handleCompactThread();
+        }
+        if (slash.remainder) {
+          void handleRunPrompt(slash.remainder, slash.targetProvider ?? selectedProvider);
+        } else {
+          toast(
+            slash.targetProvider
+              ? `Switched to ${slash.targetProvider} — your next message will carry full figure context.`
+              : "Switch provider or model above — your next message automatically hands off context.",
+          );
+        }
+        return;
+      }
+    }
+
+    const runProviderId = overrideProvider ?? selectedProvider;
+    const runProviderInfo = providers.find((p) => p.provider === runProviderId) ?? activeProvider;
+    const runModelChoice =
+      prefs.models[runProviderId] ??
+      buildModelOptions(runProviderId, runProviderInfo?.detectedModels)[0]?.value ??
+      DEFAULT_PREFS.models[runProviderId] ??
+      CLI_DEFAULT_MODEL;
+    const runCustomModel = prefs.customModels[runProviderId] ?? "";
+    const runEffectiveModel = resolveEffectiveModel(runModelChoice, runCustomModel);
+    const runModelSummary = runEffectiveModel ?? "CLI default";
+    const runEfforts = PROVIDER_EFFORTS[runProviderId] ?? null;
+    const runEffort: CopilotEffort | null = runEfforts
+      ? (prefs.efforts[runProviderId] ?? runEfforts[Math.min(2, runEfforts.length - 1)].id)
+      : null;
+
+    if (runModelChoice === CUSTOM_MODEL && !runCustomModel.trim()) {
       toast("Enter a custom model ID or choose a preset model.", "warn");
       return;
     }
-    if (cloudBlockedByAirgap) {
-      setOutput("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED: Switch provider to local Ollama or relax Privacy Shield in Desktop.");
+    const originDocKey = threadDocKeyRef.current;
+
+    if (privacyTier === "airgapped_local_only" && !runProviderInfo?.localOnly) {
+      const errText =
+        "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED: Switch provider to local Ollama or relax Privacy Shield in Desktop.";
+      updateDocThread(
+        originDocKey,
+        (cur) => ({
+          ...cur,
+          turns: [
+            ...cur.turns,
+            {
+              id: `asst-${Date.now().toString(36)}`,
+              role: "assistant",
+              text: errText,
+              provider: runProviderId,
+              modelLabel: runModelSummary,
+              status: "error",
+              privacyTier,
+              createdAt: Date.now(),
+            },
+          ],
+        }),
+        true,
+      );
       toast("Blocked by airgapped_local_only (PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED).", "error");
       return;
     }
@@ -362,7 +988,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       return;
     }
 
-    const hasImageAttachment = /data:image\//i.test(text);
+    const hasImageAttachment = /data:image\//i.test(rawText);
     const styleHint =
       st.renderStyle === "editorial"
         ? "Editorial Flat (prefer matte fs_ed_* Nature Reviews icons)"
@@ -387,24 +1013,81 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         }
       : null;
 
-    const enrichedPrompt = [contextHeader, text].join("\n");
+    const { enrichedPrompt, handedOff, fromLabel } = buildMultiTurnPrompt({
+      thread: threadRef.current,
+      contextHeader,
+      userText: rawText,
+      nextProvider: runProviderId,
+      nextModelLabel: runModelSummary,
+      privacyTier,
+    });
+
+    const now = Date.now();
+    const userTurn: CopilotChatTurn = {
+      id: `user-${now.toString(36)}`,
+      role: "user",
+      text: rawText,
+      privacyTier,
+      createdAt: now,
+    };
+    const handoffTurn: CopilotChatTurn | null = handedOff
+      ? {
+          id: `handoff-${now.toString(36)}`,
+          role: "handoff",
+          text: `Handed off context from ${fromLabel} → ${runProviderInfo?.displayName ?? runProviderId} (${runModelSummary})`,
+          fromModel: fromLabel ?? undefined,
+          toModel: `${runProviderInfo?.displayName ?? runProviderId} (${runModelSummary})`,
+          privacyTier,
+          createdAt: now,
+        }
+      : null;
 
     if (mcpConnected && runtime) {
-      const runKey = `copilot-${Date.now().toString(36)}`;
+      const runKey = `copilot-${now.toString(36)}`;
+      const assistantTurnId = `asst-${now.toString(36)}`;
+      const assistantTurn: CopilotChatTurn = {
+        id: assistantTurnId,
+        role: "assistant",
+        text: "",
+        thinking: "",
+        tools: [],
+        provider: runProviderId,
+        modelLabel: runModelSummary,
+        effort: runEffort,
+        status: "streaming",
+        privacyTier,
+        createdAt: now + 1,
+      };
       activeRequestIdRef.current = runKey;
+      activeRunOriginDocRef.current = originDocKey;
+      activeUserTurnIdRef.current = userTurn.id;
+      activeHandoffTurnIdRef.current = handoffTurn?.id ?? null;
+      activeAssistantTurnIdRef.current = assistantTurnId;
+      nearBottomRef.current = true;
+      setPrompt("");
       setRunning(true);
       setStreamPhase(isAnimateMode ? "Reading scene…" : "Thinking…");
       setLiveActivity({ count: 0, lastTool: isAnimateMode ? "reading scene…" : "connecting…", ok: true });
-      setOutput(null);
       setActiveCopilotRunKey(runKey);
+      updateDocThread(
+        originDocKey,
+        (cur) => ({
+          ...cur,
+          turns: [...cur.turns, ...(handoffTurn ? [handoffTurn] : []), userTurn, assistantTurn],
+          lastProvider: runProviderId,
+          lastModelLabel: runModelSummary,
+        }),
+        true,
+      );
+
       try {
         const activeDocJson = st.hasActiveDoc ? encodeCanonical(d) : null;
         const res = await runCopilotPrompt(
           {
-            provider: selectedProvider,
+            provider: runProviderId,
             prompt: enrichedPrompt,
-            model: effectiveModel,
-            effort: selectedEffort,
+            model: runEffectiveModel,
+            effort: runEffort,
             privacyTier,
             hasImageAttachment,
             activeDocJson,
@@ -418,7 +1101,81 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         for (const ev of modified) {
           applyMcpDocSync(ev, runKey);
         }
-        if (isAnimateMode) {
+
+        const finalElapsed = Math.max(0, Math.round(performance.now() - activeRunStartRef.current));
+        const finalText =
+          res.stdout.trim() ||
+          res.stderr.trim() ||
+          (res.cancelled
+            ? "Stopped by user."
+            : res.timedOut
+              ? "Copilot timed out. Try a faster model or lower effort."
+              : `Completed (exit ${res.exitCode ?? "unknown"}).`);
+        const finalStatus: CopilotChatTurn["status"] = res.cancelled
+          ? "cancelled"
+          : res.timedOut || (res.exitCode !== null && res.exitCode !== 0)
+            ? "error"
+            : "done";
+
+        const createdDoc = modified.find((ev) => ev.created)?.documentId ?? null;
+        const finalizeAssistant = (t: CopilotChatTurn): CopilotChatTurn => ({
+          ...t,
+          text: finalText,
+          thinking: res.thinking?.trim() ? res.thinking : t.thinking,
+          tools: (t.tools ?? []).map((tl) =>
+            tl.status === "running"
+              ? { ...tl, status: finalStatus === "done" ? "ok" : "error" }
+              : tl,
+          ),
+          status: finalStatus,
+          elapsedMs: finalElapsed,
+        });
+
+        if (createdDoc && createdDoc !== originDocKey) {
+          // Move ONLY this run's exchange cleanly onto the newly created document tab without
+          // copying Tab 1's unrelated history or leaving an orphaned streaming turn on Tab 1!
+          const originThread =
+            threadDocKeyRef.current === originDocKey
+              ? threadRef.current
+              : loadCopilotThread(originDocKey);
+          const streamedAssistant =
+            originThread.turns.find((t) => t.id === assistantTurnId) ?? assistantTurn;
+          const exchangeIds = new Set(
+            [userTurn.id, assistantTurnId, handoffTurn?.id].filter(Boolean) as string[],
+          );
+          updateDocThread(
+            originDocKey,
+            (cur) => ({
+              ...cur,
+              turns: cur.turns.filter((t) => !exchangeIds.has(t.id)),
+            }),
+            true,
+          );
+          const migratedAssistant = finalizeAssistant(streamedAssistant);
+          updateDocThread(
+            createdDoc,
+            (cur) => ({
+              ...cur,
+              turns: [...cur.turns, userTurn, migratedAssistant],
+              lastProvider: runProviderId,
+              lastModelLabel: runModelSummary,
+            }),
+            true,
+          );
+        } else {
+          updateDocThread(
+            originDocKey,
+            (cur) => ({
+              ...cur,
+              turns: cur.turns.map((t) => (t.id === assistantTurnId ? finalizeAssistant(t) : t)),
+            }),
+            true,
+          );
+        }
+
+        if (res.cancelled) {
+          toast("Copilot stopped.");
+        } else if (isAnimateMode) {
           if (res.exitCode === 0 && !res.timedOut && modified.length > 0) {
             studio.set({ motionDockOpen: true });
             playbackStore.seek(0);
@@ -434,43 +1191,96 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               : `Copilot updated “${docStore.doc.title}” (${Object.keys(docStore.doc.nodes).length} nodes).`,
           );
         }
-        setOutput(
-          res.stdout.trim() ||
-            res.stderr.trim() ||
-            (res.timedOut ? "Copilot timed out. Try a faster model or lower effort." : `Completed (exit ${res.exitCode ?? "unknown"}).`),
-        );
       } catch (e) {
         const msg = (e as Error).message;
-        setOutput(msg);
+        updateDocThread(
+          originDocKey,
+          (cur) => ({
+            ...cur,
+            turns: cur.turns.map((t) =>
+              t.id === assistantTurnId
+                ? {
+                    ...t,
+                    text: msg,
+                    status: "error",
+                    elapsedMs: Math.round(performance.now() - activeRunStartRef.current),
+                  }
+                : t,
+            ),
+          }),
+          true,
+        );
         toast(msg, "error");
       } finally {
-        activeRequestIdRef.current = null;
-        setActiveCopilotRunKey(null);
-        setRunning(false);
+        if (activeRequestIdRef.current === runKey) {
+          activeRequestIdRef.current = null;
+          activeRunOriginDocRef.current = null;
+          activeUserTurnIdRef.current = null;
+          activeHandoffTurnIdRef.current = null;
+          activeAssistantTurnIdRef.current = null;
+          setActiveCopilotRunKey(null);
+          setRunning(false);
+        }
       }
       return;
     }
+
+    const safeCompactedForBrief =
+      threadRef.current.compactedSummary &&
+      !shouldRedactHistoryForTier(
+        threadRef.current.compactedSummaryTier,
+        privacyTier,
+        runProviderId,
+      )
+        ? stripSensitiveHistoryPayloads(threadRef.current.compactedSummary)
+        : null;
 
     const brief = isAnimateMode
       ? [
           `# FigSmith Scientific Animation Brief (Motion MCP)`,
           `Document: ${d.documentId} | Preset: ${animPreset} (${MOTION_PRESETS[animPreset].widthPx}×${MOTION_PRESETS[animPreset].heightPx}) | Duration: ${clampedDur}s | Loop: ${animLoop ? "Yes" : "No"} | Backdrop: ${animBackdrop}`,
-          `Target: ${activeProvider?.displayName ?? selectedProvider} · model=${effectiveModel ?? "cli-default"}${selectedEffort ? ` · effort=${selectedEffort}` : ""} | Privacy: ${privacyTier}`,
+          `Target: ${runProviderInfo?.displayName ?? runProviderId} · model=${runModelSummary}${runEffort ? ` · effort=${runEffort}` : ""} | Privacy: ${privacyTier}`,
           ...(motionBrief?.paperTitle ? [`Paper Title: ${motionBrief.paperTitle}`] : []),
           ...(motionBrief?.doi ? [`DOI: ${motionBrief.doi}`] : []),
           ...(motionBrief?.keyFinding ? [`Key Finding: ${motionBrief.keyFinding}`] : []),
-          `Direction: ${text}`,
+          `Direction: ${rawText}`,
           `Instructions: Call get_scene_summary and list_motion_presets, then configure_motion, add_motion_beat, animate_nodes, and validate_motion without altering the base figure.`,
         ].join("\n")
       : [
           `# FigSmith Semantic Figure Brief (Vetted-Vector MCP)`,
           `Document: ${d.documentId} | Preset: ${d.journalPreset} (${d.artboard.widthMm}×${d.artboard.heightMm} mm) | Privacy: ${privacyTier}`,
-          `Target: ${activeProvider?.displayName ?? selectedProvider} · model=${effectiveModel ?? "cli-default"}${selectedEffort ? ` · effort=${selectedEffort}` : ""}`,
+          `Target: ${runProviderInfo?.displayName ?? runProviderId} · model=${runModelSummary}${runEffort ? ` · effort=${runEffort}` : ""}`,
           `Nodes currently on canvas: ${Object.keys(d.nodes).length}`,
-          `Request: ${text}`,
+          ...(safeCompactedForBrief ? [safeCompactedForBrief] : []),
+          `Request: ${rawText}`,
           `Instructions: Use FigSmith's 34 vetted-vector MCP tools and run_reviewer_audit before export.`,
         ].join("\n");
-    setOutput(brief);
+
+    setPrompt("");
+    updateDocThread(
+      originDocKey,
+      (cur) => ({
+        ...cur,
+        turns: [
+          ...cur.turns,
+          ...(handoffTurn ? [handoffTurn] : []),
+          userTurn,
+          {
+            id: `brief-${now.toString(36)}`,
+            role: "assistant",
+            text: brief,
+            provider: runProviderId,
+            modelLabel: runModelSummary,
+            status: "done",
+            privacyTier,
+            createdAt: now + 1,
+          },
+        ],
+        lastProvider: runProviderId,
+        lastModelLabel: runModelSummary,
+      }),
+      true,
+    );
     await copyText(brief);
     toast(
       isAnimateMode
@@ -513,7 +1323,12 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   ];
 
   const badgeLabel = !env.isTauri ? "Copy brief only" : mcpConnected ? "MCP connected" : "MCP disconnected";
-  const modelSummary = effectiveModel ?? "CLI default";
+  const authStatus = activeProvider?.authStatus ?? "unknown";
+  const isConnectedAuth = authStatus === "signed_in" || authStatus === "local_running";
+  const installHint = PROVIDER_INSTALL_HINTS[selectedProvider];
+  const isSigningInThis = Boolean(signingInMap[selectedProvider]);
+  const activeAuthBanner = authBanners[selectedProvider] ?? null;
+  const activeAuthSafeUrl = safeHttpsUrl(activeAuthBanner?.authUrl);
 
   return (
     <aside
@@ -588,6 +1403,93 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
             options={providerOptions}
             onChange={(nextProvider) => updatePrefs((cur) => ({ ...cur, provider: nextProvider }))}
           />
+
+          {env.isTauri && (
+            <div className="ai-auth-strip" data-testid="ai-auth-strip">
+              <div className="ai-auth-row">
+                <span
+                  className={`ai-auth-dot ${isConnectedAuth ? "connected" : authStatus === "signed_out" || authStatus === "local_stopped" ? "warn" : ""}`}
+                  aria-hidden="true"
+                />
+                <span className="ai-auth-label grow truncate">
+                  {isConnectedAuth
+                    ? `Connected · ${activeProvider?.authLabel ?? activeProvider?.displayName}`
+                    : authStatus === "signed_out"
+                      ? `Not signed in to ${activeProvider?.displayName}`
+                      : authStatus === "local_stopped"
+                        ? "Ollama installed · daemon stopped"
+                        : authStatus === "not_installed"
+                          ? `${activeProvider?.displayName} CLI not installed`
+                          : activeProvider?.available
+                            ? `${activeProvider.displayName} detected`
+                            : "Checking local CLIs…"}
+                </span>
+
+                {authStatus === "signed_out" && activeProvider?.canSignIn && !cloudBlockedByAirgap && (
+                  isSigningInThis ? (
+                    <button
+                      type="button"
+                      className="secondary xs"
+                      data-testid="ai-signin-cancel-btn"
+                      onClick={() => void handleCancelSignIn(selectedProvider)}
+                    >
+                      Cancel
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="primary xs"
+                      data-testid="ai-signin-btn"
+                      onClick={() => void handleSignIn(selectedProvider)}
+                    >
+                      <LogIn size={11} />
+                      {installHint.signInLabel}
+                    </button>
+                  )
+                )}
+
+                {authStatus === "not_installed" && (
+                  <button
+                    type="button"
+                    className="secondary xs"
+                    data-testid="ai-install-copy-btn"
+                    title={installHint.cmd}
+                    onClick={() => void copySnippet(`install-${selectedProvider}`, installHint.cmd, `${activeProvider?.displayName} install command`)}
+                  >
+                    {copiedId === `install-${selectedProvider}` ? <Check size={11} /> : <ClipboardCopy size={11} />}
+                    Install cmd
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="icon xs"
+                  aria-label="Refresh provider sign-in status"
+                  title="Refresh CLI & sign-in status"
+                  disabled={refreshingProviders}
+                  onClick={() => void refreshProviders(false)}
+                >
+                  <RefreshCw size={11} className={refreshingProviders ? "ai-spin" : undefined} />
+                </button>
+              </div>
+
+              {activeAuthBanner && (
+                <div className="ai-auth-banner" role="status">
+                  <span className="ai-auth-banner-msg grow">{activeAuthBanner.message}</span>
+                  {activeAuthSafeUrl && (
+                    <a
+                      href={activeAuthSafeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ai-auth-link"
+                    >
+                      Open link <ExternalLink size={10} />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           <h4 style={{ marginTop: 12, marginBottom: 6 }}>Model</h4>
           <Picker
@@ -835,7 +1737,147 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
             </div>
           )}
 
-          <label className="field-label" htmlFor="ai-prompt-textarea" style={{ display: "block", marginTop: 14, marginBottom: 6 }}>
+          {thread.turns.length > 0 && (
+            <div className="ai-thread-section" style={{ marginTop: 14 }}>
+              <div className="ai-context-bar" data-testid="ai-context-bar">
+                <span className="mono ai-ctx-pill" title={`Estimated ~${contextUsage.tokens} context tokens (${contextUsage.pct}% of soft handoff budget)`}>
+                  ~{formatTokenCount(contextUsage.tokens)} tok{thread.compactedTurnCount > 0 ? ` · ${thread.compactedTurnCount} compacted` : ""}
+                </span>
+                <div className="grow" />
+                <button
+                  type="button"
+                  className={`secondary xs${contextUsage.shouldSuggestCompact ? " ai-compact-suggest" : ""}`}
+                  data-testid="ai-compact-btn"
+                  disabled={running}
+                  title="Compact older turns into a dense handoff summary (/compact)"
+                  onClick={handleCompactThread}
+                >
+                  <Minimize2 size={11} />
+                  Compact
+                </button>
+                <button
+                  type="button"
+                  className="icon xs"
+                  data-testid="ai-clear-chat-btn"
+                  disabled={running}
+                  aria-label="Clear chat thread"
+                  title="Start fresh thread (/clear)"
+                  onClick={handleClearThread}
+                >
+                  <Trash2 size={11} />
+                </button>
+              </div>
+
+              <div
+                className="ai-chat-thread"
+                ref={threadScrollRef}
+                data-testid="ai-chat-thread"
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+                }}
+              >
+                {thread.turns.map((turn) => {
+                  if (turn.role === "compact") {
+                    return thread.compactedSummary ? (
+                      <details key={turn.id} className="ai-compact-details" data-testid="ai-compact-pill">
+                        <summary className="ai-divider-pill ai-divider-compact">
+                          <Minimize2 size={10} />
+                          <span>{turn.text}</span>
+                        </summary>
+                        <pre className="ai-thinking-body">{thread.compactedSummary}</pre>
+                      </details>
+                    ) : (
+                      <div key={turn.id} className="ai-divider-pill ai-divider-compact" data-testid="ai-compact-pill">
+                        <Minimize2 size={10} />
+                        <span>{turn.text}</span>
+                      </div>
+                    );
+                  }
+                  if (turn.role === "handoff") {
+                    return (
+                      <div key={turn.id} className="ai-divider-pill ai-divider-handoff" data-testid="ai-handoff-pill">
+                        <ArrowRightLeft size={10} />
+                        <span>{turn.text}</span>
+                      </div>
+                    );
+                  }
+                  if (turn.role === "user") {
+                    return (
+                      <div key={turn.id} className="ai-turn-user">
+                        <div className="ai-turn-user-bubble">{turn.text}</div>
+                      </div>
+                    );
+                  }
+                  const isTurnStreaming = turn.status === "streaming";
+                  const isLatest = turn.id === latestAssistantTurnId;
+                  const hasThinking = Boolean(turn.thinking && turn.thinking.trim().length > 0);
+                  const hasTools = Boolean(turn.tools && turn.tools.length > 0);
+                  return (
+                    <div key={turn.id} className={`ai-turn-assistant${isTurnStreaming ? " streaming" : ""}`}>
+                      <div className="ai-turn-meta">
+                        <span className="ai-turn-model mono truncate">
+                          {turn.provider ? `${turn.provider} · ` : ""}
+                          {turn.modelLabel ?? "Copilot"}
+                        </span>
+                        {turn.elapsedMs !== undefined && !isTurnStreaming && (
+                          <span className="mono muted">{(turn.elapsedMs / 1000).toFixed(1)}s</span>
+                        )}
+                        {turn.status === "cancelled" && <span className="tag">Stopped</span>}
+                        {turn.status === "error" && <span className="tag">Warning</span>}
+                      </div>
+
+                      {hasThinking && (
+                        <ThinkingDisclosure
+                          thinking={turn.thinking!}
+                          isStreaming={isTurnStreaming}
+                          hasAnswerText={Boolean(turn.text)}
+                        />
+                      )}
+
+                      {hasTools && (
+                        <div className="ai-tool-pills" data-testid="ai-tool-pills">
+                          {turn.tools!.map((tl) => (
+                            <span
+                              key={tl.id}
+                              className={`ai-tool-pill ${tl.status}`}
+                              title={`${tl.tool} (${tl.status})`}
+                            >
+                              <Wrench size={10} />
+                              <span className="mono">{tl.tool}</span>
+                              {tl.status === "ok" && <Check size={10} />}
+                              {tl.status === "running" && <span className="ai-tool-pulse" />}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {(turn.text || isTurnStreaming) && (
+                        <pre
+                          className={`ai-output${isTurnStreaming ? " ai-output-streaming" : ""}`}
+                          data-testid={isLatest ? "ai-copilot-output" : undefined}
+                        >
+                          {turn.text || (isTurnStreaming ? "" : "Done.")}
+                          {isTurnStreaming && <span className="ai-stream-cursor" aria-hidden="true" />}
+                        </pre>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {pendingModelHandoff && (
+            <div className="ai-handoff-preview" data-testid="ai-handoff-preview">
+              <ArrowRightLeft size={11} />
+              <span className="truncate">
+                Next send hands off context → <strong>{activeProvider?.displayName}</strong> ({modelSummary})
+              </span>
+            </div>
+          )}
+
+          <label className="field-label" htmlFor="ai-prompt-textarea" style={{ display: "block", marginTop: 12, marginBottom: 6 }}>
             {drawerMode === "animate" ? "Animation direction" : "Figure prompt"}
           </label>
           <textarea
@@ -847,7 +1889,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
             placeholder={
               drawerMode === "animate"
                 ? `Describe how to animate "${snap.doc.title}" (e.g. "Start with full overview, zoom into receptor binding, draw +P signaling arrows, finish with credits")…`
-                : `Describe an edit for ${snap.doc.journalPreset} (e.g. "Dock GPCR on curved bilayer, add +P signaling arrow, run Reviewer #2")…`
+                : `Ask ${activeProvider?.displayName ?? "Copilot"} to build or refine ${snap.doc.journalPreset}… (supports /compact, /handoff codex, /clear)`
             }
             rows={4}
             className="ai-textarea"
@@ -861,7 +1903,9 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               e.stopPropagation();
               if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
                 e.preventDefault();
-                void handleRunPrompt();
+                if (!running && !activeRequestIdRef.current) {
+                  void handleRunPrompt();
+                }
               }
             }}
           />
@@ -887,21 +1931,31 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
                 Auto
               </button>
             )}
-            <button
-              type="button"
-              className="primary sm"
-              disabled={running || !prompt.trim() || cloudBlockedByAirgap || customMissing}
-              onClick={() => void handleRunPrompt()}
-            >
-              <Send size={12} />
-              {running
-                ? "Running…"
-                : mcpConnected
+            {running ? (
+              <button
+                type="button"
+                className="secondary sm"
+                data-testid="ai-stop-btn"
+                onClick={() => void handleStopRun()}
+              >
+                <Square size={11} />
+                Stop
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="primary sm"
+                disabled={!prompt.trim() || cloudBlockedByAirgap || customMissing}
+                onClick={() => void handleRunPrompt()}
+              >
+                <Send size={12} />
+                {mcpConnected
                   ? drawerMode === "animate"
                     ? "Animate"
                     : "Run Copilot"
                   : "Copy Brief"}
-            </button>
+              </button>
+            )}
           </div>
           {running && (
             <div className="ai-thinking-bar" role="status" aria-live="polite" data-testid="ai-live-activity">
@@ -918,16 +1972,6 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               </span>
               <span className="ai-thinking-timer mono">{(elapsedMs / 1000).toFixed(1)}s</span>
             </div>
-          )}
-          {output && (
-            <pre
-              ref={outputRef}
-              className={`ai-output${running ? " ai-output-streaming" : ""}`}
-              data-testid="ai-copilot-output"
-            >
-              {output}
-              {running && <span className="ai-stream-cursor" aria-hidden="true" />}
-            </pre>
           )}
         </section>
 

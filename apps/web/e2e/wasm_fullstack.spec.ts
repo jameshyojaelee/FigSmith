@@ -170,7 +170,14 @@ test("Expanded 6-column LibraryDialog shares state, places once on click, and re
 
 test("Rust WASM exports real Type-42 PDF (%PDF-1.7), PLOS-PACE LZW TIFF, and .figsmithz ZIP round-trip", async ({ page }) => {
   await bootWithSaveStub(page, "/?template=mouse-biodistribution");
-  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
+  await page.waitForFunction(
+    () => {
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return st?.status === "ready" && st.loadedPacks >= 1;
+    },
+    null,
+    { timeout: 45_000 },
+  );
   await expect(page.getByTestId("ribbon-reviewer-pill")).toContainText("100", { timeout: 25_000 });
 
   await page.getByTestId("ribbon-export-btn").click();
@@ -233,7 +240,14 @@ test("Copilot drawer swaps into right track via >_ Copilot ⌘J with zero stage 
 
 test("Canvas tab Journal Preset Picker Reflow + 8-SVG PlateBuilderDialog score 100 in Rust WASM", async ({ page }) => {
   await bootWithSaveStub(page, "/?template=mouse-biodistribution", { chrome: "dark", w: 1440, h: 900 });
-  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
+  await page.waitForFunction(
+    () => {
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return st?.status === "ready" && st.loadedPacks >= 1;
+    },
+    null,
+    { timeout: 45_000 },
+  );
   await expect(page.getByTestId("ribbon-reviewer-pill")).toContainText("100", { timeout: 15_000 });
 
   await expect(page.getByTestId("inspector-tab-canvas")).toHaveAttribute("aria-selected", "true");
@@ -349,7 +363,14 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
 
   // 2) Dark Studio 1440×900 open on CAR-T Immune Synapse showcase
   await page.getByTestId("showcase-card-cart-synapse").click();
-  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
+  await page.waitForFunction(
+    () => {
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return st?.status === "ready" && st.loadedPacks >= 1;
+    },
+    null,
+    { timeout: 45_000 },
+  );
   await expect(page.getByTestId("ribbon-reviewer-pill")).not.toContainText("Checking", { timeout: 25_000 });
   await expect
     .poll(async () => {
@@ -382,7 +403,14 @@ test("capture all V2 1440×900 flagship screenshots (Home Dark, Studio Dark, Stu
 
   // 4) Warm editorial Light Print Studio 1440×900 open on 96-Well Assay & IC50 Dose-Response (100/100 Pass)
   await bootWithSaveStub(page, "/?template=assay-dose-response", { chrome: "light", w: 1440, h: 900 });
-  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
+  await page.waitForFunction(
+    () => {
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return st?.status === "ready" && st.loadedPacks >= 1;
+    },
+    null,
+    { timeout: 45_000 },
+  );
   await expect(page.getByTestId("ribbon-reviewer-pill")).toContainText("100", { timeout: 25_000 });
   await expect
     .poll(async () => {

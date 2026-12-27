@@ -78,12 +78,21 @@ test("Export SVG (physical mm + credits) and PNG (exact pixels + pHYs) via Ribbo
 
 test("Mixed library exports include one credit file named after the saved figure", async ({ page }) => {
   await boot(page);
-  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
+  await page.waitForFunction(
+    () => {
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return st?.status === "ready" && st.loadedPacks >= 1;
+    },
+    null,
+    { timeout: 45_000 },
+  );
   await page.getByTestId("header-new-tab-btn").click();
   const place = async (id: string) => {
     await page.getByLabel("Search icons").fill(id);
     const tile = page.locator(`[data-icon-id="${id}"]`);
-    await expect.poll(() => tile.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect
+      .poll(() => tile.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 15_000 })
+      .toBeGreaterThan(0);
     await tile.click();
   };
   const downloads: Download[] = [];

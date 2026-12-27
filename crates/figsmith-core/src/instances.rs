@@ -555,6 +555,7 @@ fn rename(node: &mut SceneNode, names: &Names) {
         }
         SceneNode::Dna(n) => fix(&mut n.id),
         SceneNode::ParametricProtein(n) => fix(&mut n.id),
+        SceneNode::DataPlot(n) => fix(&mut n.id),
         SceneNode::Microplate(n) => fix(&mut n.id),
         SceneNode::Labware(n) => fix(&mut n.id),
         SceneNode::Connector(n) => {

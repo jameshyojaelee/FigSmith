@@ -369,6 +369,7 @@ pub fn local_box(
         SceneNode::Membrane(n) => spine_box(&n.spine).map(|x| inflate(x, n.thickness_mm / 2.0)),
         SceneNode::Dna(n) => spine_box(&n.spine).map(|x| inflate(x, n.amplitude_mm)),
         SceneNode::ParametricProtein(n) => Some(b(n.width_mm, n.height_mm)),
+        SceneNode::DataPlot(n) => Some(b(n.width_mm, n.height_mm)),
         SceneNode::Microplate(n) => Some(b(n.width_mm, n.width_mm / PLATE_ASPECT)),
         SceneNode::Labware(n) => Some(b(n.width_mm, n.height_mm)),
         SceneNode::Text(n) => Some(metrics.text_box(n)),

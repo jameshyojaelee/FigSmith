@@ -371,9 +371,66 @@ export type ScaleBarNode = Base & {
   type: "scale_bar"; panelId: Id; lengthUm: number; unit: "nm" | "µm" | "mm";
   corner: "tl" | "tr" | "bl" | "br"; insetMm: Point; ink: Paint; strokePt: Pt; fontPt: Pt;
 };
+export type DataPlotKind =
+  | "scatter"
+  | "volcano"
+  | "dot_plot"
+  | "violin_box"
+  | "kaplan_meier"
+  | "dose_response"
+  | "bar_points";
+
+export type DataPlotShape = "circle" | "square" | "triangle" | "diamond";
+
+export interface DataPlotPoint {
+  x: number;
+  y: number;
+  size?: number;
+  label?: string;
+  highlight?: boolean;
+  yLow?: number;
+  yHigh?: number;
+}
+
+export interface DataPlotSeries {
+  id: string;
+  label: string;
+  color: Hex;
+  shape?: DataPlotShape;
+  points: DataPlotPoint[];
+}
+
+export interface DataPlotRefLine {
+  axis: "x" | "y";
+  value: number;
+  label?: string;
+  dashed?: boolean;
+  color?: Hex;
+}
+
+export interface DataBoundPlotNode extends BaseNode, Pose {
+  type: "data_plot";
+  widthMm: Mm;
+  heightMm: Mm;
+  plotKind: DataPlotKind;
+  title?: string;
+  xLabel?: string;
+  yLabel?: string;
+  showIndividuals?: boolean;
+  showLegend?: boolean;
+  showTrend?: boolean;
+  xRange?: [number, number];
+  yRange?: [number, number];
+  series: DataPlotSeries[];
+  referenceLines?: DataPlotRefLine[];
+  sourceFile?: string;
+  sourceSha256?: string;
+  fontSizePt?: number;
+}
+
 export type SceneNode =
   | IconNode | ParametricMembraneNode | ParametricDnaNode | ParametricProteinNode | MicroplateNode | LabwareNode
-  | ConnectorNode | TextNode | ShapeNode | VectorPathNode | LinkedPanelNode | GroupNode | ScaleBarNode;
+  | ConnectorNode | TextNode | ShapeNode | VectorPathNode | LinkedPanelNode | GroupNode | ScaleBarNode | DataBoundPlotNode;
 export type NodeType = SceneNode["type"];
 export type PosedNode = Exclude<SceneNode, ConnectorNode | ScaleBarNode>;
 

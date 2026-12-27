@@ -1,5 +1,5 @@
 // Six museum-grade, live-editable publication showcase figures (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §4)
-// + 92 curated starter `.figsmith` templates (including 40 V3 editorial figures & 4 Motion Studio abstracts)
+// + 95 curated starter `.figsmith` templates (including 40 V3 editorial figures, 4 Motion Studio abstracts & 3 V4 CNS fusion plates)
 // loaded from `public/templates/index.json`.
 // Every showcase uses ONLY verified shaded Servier Medical Art & NIH NIAID BioArt (`style: "original"`),
 // upgraded 3D parametric primitives, crisp vector data plots, explicit "Synthetic" tags, and 0 Reviewer #2 errors.
@@ -144,7 +144,7 @@ export function isCuratedTemplateEntry(value: unknown): value is CuratedTemplate
   return true;
 }
 
-/** Strictly parse and validate a `public/templates/index.json` payload (92 curated templates). */
+/** Strictly parse and validate a `public/templates/index.json` payload (95 curated templates). */
 export function parseCuratedTemplatesIndex(raw: unknown): CuratedTemplatesIndex {
   if (!raw || typeof raw !== "object") {
     throw new Error("Invalid curated templates index: expected JSON object");

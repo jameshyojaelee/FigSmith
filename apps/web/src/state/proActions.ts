@@ -346,6 +346,8 @@ function nodeFillCriterion(doc: FigSmithDocV1, n: SceneNode): Hex | null | undef
     case "icon":
       if (n.overrides.slot1) return n.overrides.slot1.toUpperCase();
       return n.style === "studio" ? doc.theme.slots[0].toUpperCase() : undefined;
+    case "data_plot":
+      return n.series.length > 0 ? normalizeHex(n.series[0].color) : undefined;
     default:
       return undefined;
   }
@@ -367,6 +369,10 @@ function nodeStrokeCriterion(doc: FigSmithDocV1, n: SceneNode): Hex | null | und
     case "icon":
       if (n.overrides.stroke) return n.overrides.stroke.toUpperCase();
       return n.style === "studio" ? doc.theme.stroke.toUpperCase() : undefined;
+    case "data_plot":
+      return n.referenceLines?.[0]?.color
+        ? normalizeHex(n.referenceLines[0].color)
+        : doc.theme.stroke.toUpperCase();
     default:
       return undefined;
   }
@@ -389,6 +395,8 @@ function nodeFontPtCriterion(n: SceneNode): number | undefined {
     case "text":
     case "scale_bar":
       return n.fontPt;
+    case "data_plot":
+      return n.fontSizePt ?? 7;
     default:
       return undefined;
   }
@@ -583,6 +591,14 @@ export function extractDocumentColors(doc: FigSmithDocV1, scopeNodeIds?: Id[]): 
         break;
       case "linked_panel":
         if (n.zoomSource?.stroke) recordPaint(n.zoomSource.stroke, id);
+        break;
+      case "data_plot":
+        for (const s of n.series) recordHex(normalizeHex(s.color), id);
+        if (n.referenceLines) {
+          for (const rl of n.referenceLines) {
+            if (rl.color) recordHex(normalizeHex(rl.color), id);
+          }
+        }
         break;
       case "parametric_protein":
       case "group":
@@ -838,6 +854,36 @@ function recolorSingleNode(theme: Theme, n: SceneNode, normMap: Map<Hex, Hex>): 
         if (s.changed) {
           return { ...n, zoomSource: { ...n.zoomSource, stroke: s.paint } };
         }
+      }
+      return null;
+    }
+
+    case "data_plot": {
+      let changed = false;
+      const series = n.series.map((s) => {
+        const r = remapHex(s.color);
+        if (r.changed) {
+          changed = true;
+          return { ...s, color: r.hex };
+        }
+        return s;
+      });
+      let referenceLines = n.referenceLines;
+      if (referenceLines) {
+        referenceLines = referenceLines.map((rl) => {
+          if (!rl.color) return rl;
+          const r = remapHex(rl.color);
+          if (r.changed) {
+            changed = true;
+            return { ...rl, color: r.hex };
+          }
+          return rl;
+        });
+      }
+      if (changed) {
+        const next = { ...n, series };
+        if (referenceLines) next.referenceLines = referenceLines;
+        return next;
       }
       return null;
     }

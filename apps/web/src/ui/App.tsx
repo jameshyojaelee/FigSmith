@@ -26,7 +26,11 @@ import {
   type UpdateProgressPayload,
 } from "../bridge/platform";
 import { playbackStore } from "../motion/playbackStore";
+import { upgradeDraftDocument, upgradeDraftSvgString, type DraftUpgradeOptions, type DraftUpgradeResult } from "../interop/draftUpgrader";
+import { OKABE_ITO_DATA_PALETTE, sha256HexString } from "../render/displayList";
 import { encodeCanonical, mm3 } from "../scene/canonical";
+import { insertEdits, uniqueId } from "../scene/factory";
+import type { DataBoundPlotNode, DataPlotKind } from "../scene/types";
 import * as A from "../state/actions";
 import {
   applyMcpDocSync,
@@ -47,6 +51,7 @@ import {
 import { BioSuiteSheet, CanvasRibbon, DocumentTabBar, Footer, Header } from "./Chrome";
 import { COMMANDS, matches } from "./commands";
 import { ExportHubDialog } from "./ExportHubDialog";
+import { proposalBranchStore } from "./GhostDiffOverlay";
 import { type GuideActionId } from "./guidebookContent";
 import { GuidebookModal, type GuidebookTab } from "./GuidebookModal";
 import { HomeNav, HomeView } from "./HomeView";
@@ -72,6 +77,233 @@ import { ReviewerSheet, useReportState } from "./ReviewerSheet";
 import { richTooltipCoordinator, RichTooltipProvider } from "./RichTooltip";
 import { isTyping, Stage } from "./Stage";
 import { UpdateDialog } from "./UpdateDialog";
+
+function formatUpgradeProposalLabel(res: DraftUpgradeResult): string {
+  const drift = res.lockReport.maxDriftMm.toFixed(2);
+  const lockStatus = res.lockReport.verifiedZeroDrift
+    ? `${drift} mm DataCoordinateLock`
+    : `${drift} mm drift warning`;
+  return `Upgrade My Draft · ${res.chartjunkRemovedCount} chartjunk stripped · ${res.colorsRemappedCount} Okabe-Ito recolors · ${lockStatus}`;
+}
+
+/**
+ * Run one-click "Upgrade My Draft" on the active Studio document and stage the result
+ * into the V4 Ghost Visual Diff overlay (`ProposalBranch`) so the scientist can review
+ * stripped chartjunk, Okabe-Ito recolors, and the 0.00 mm DataCoordinateLock badge before accepting.
+ */
+export function upgradeActiveDraft(opts?: DraftUpgradeOptions): DraftUpgradeResult | null {
+  try {
+    const doc = docStore.doc;
+    const res = upgradeDraftDocument(doc, {
+      preset: doc.journalPreset,
+      applyOkabeIto: true,
+      stripChartjunk: true,
+      ...opts,
+    });
+    const label = formatUpgradeProposalLabel(res);
+    studio.set({ view: "studio", hasActiveDoc: true });
+    proposalBranchStore.setBranch({ ...res.proposal, label }, docStore.rev);
+    toast(label);
+    return res;
+  } catch (err) {
+    toast(`Upgrade My Draft failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+    return null;
+  }
+}
+
+/**
+ * Parse a raw draft SVG string (ggplot2 / matplotlib / Prism / Illustrator), open the base
+ * draft in Studio, and immediately open the V4 Ghost Visual Diff overlay with DataCoordinateLock.
+ */
+export function upgradeDraftFromSvgString(
+  svgText: string,
+  filename?: string,
+  opts?: DraftUpgradeOptions,
+): DraftUpgradeResult | null {
+  try {
+    const res = upgradeDraftSvgString(svgText, filename, {
+      applyOkabeIto: true,
+      stripChartjunk: true,
+      ...opts,
+    });
+    const cleanFile = filename ? filename.replace(/\.svg$/i, ".figsmith") : "Upgraded Draft.figsmith";
+    openDocInNewTab(res.proposal.baseDoc, {
+      fileName: cleanFile,
+      saveState: "opened",
+      mode: "plate",
+      renderStyle: "editorial",
+    });
+    const label = formatUpgradeProposalLabel(res);
+    proposalBranchStore.setBranch({ ...res.proposal, label }, docStore.rev);
+    toast(label);
+    return res;
+  } catch (err) {
+    toast(`Draft SVG upgrade failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+    return null;
+  }
+}
+
+/**
+ * Insert a publication-grade Okabe-Ito empirical `DataBoundPlotNode` onto the active canvas
+ * and open the Data Plot Design Inspector.
+ */
+export function insertDataPlot(kind: DataPlotKind = "volcano"): DataBoundPlotNode {
+  const doc = docStore.doc;
+  const id = uniqueId(doc, "plot");
+  const widthMm = Math.min(78, Math.max(46, mm3(doc.artboard.widthMm * 0.44)));
+  const heightMm = Math.min(54, Math.max(36, mm3(doc.artboard.heightMm * 0.42)));
+  const originX = mm3(Math.max(8, (doc.artboard.widthMm - widthMm) * 0.5));
+  const originY = mm3(Math.max(8, (doc.artboard.heightMm - heightMm) * 0.5));
+
+  const isScatter = kind === "scatter";
+  const seedPayload = isScatter
+    ? "x,y,group,label\n0.8,1.3,Control,\n1.6,2.2,Control,\n2.5,3.1,Control,\n3.4,3.8,Control,\n1.1,2.4,Treated,\n2.0,3.8,Treated,\n2.9,5.0,Treated,\n3.9,6.2,Treated,High responder"
+    : "x,y,group,label\n-2.3,5.2,Downregulated,MYC\n-1.6,3.4,Downregulated,CCND1\n-0.4,0.8,Unchanged,\n0.2,0.5,Unchanged,\n0.5,1.1,Unchanged,\n1.8,4.1,Upregulated,CD274\n2.6,6.1,Upregulated,TP53";
+
+  const node: DataBoundPlotNode = isScatter
+    ? {
+        id,
+        name: "Empirical Scatter Plot",
+        visible: true,
+        locked: false,
+        opacity: 1,
+        creditIds: [],
+        originMm: [originX, originY],
+        rotationDeg: 0,
+        scale: 1,
+        type: "data_plot",
+        widthMm,
+        heightMm,
+        plotKind: "scatter",
+        title: "Response vs. Dose Biomarker",
+        xLabel: "Expression (log2 TPM)",
+        yLabel: "Cytotoxicity (%)",
+        showIndividuals: true,
+        showLegend: true,
+        showTrend: true,
+        series: [
+          {
+            id: "control",
+            label: "Control",
+            color: OKABE_ITO_DATA_PALETTE[0],
+            shape: "circle",
+            points: [
+              { x: 0.8, y: 1.3 },
+              { x: 1.6, y: 2.2 },
+              { x: 2.5, y: 3.1 },
+              { x: 3.4, y: 3.8 },
+            ],
+          },
+          {
+            id: "treated",
+            label: "Treated",
+            color: OKABE_ITO_DATA_PALETTE[1],
+            shape: "square",
+            points: [
+              { x: 1.1, y: 2.4 },
+              { x: 2.0, y: 3.8 },
+              { x: 2.9, y: 5.0 },
+              { x: 3.9, y: 6.2, label: "Responder", highlight: true },
+            ],
+          },
+        ],
+        sourceFile: "empirical-scatter.csv",
+        sourceSha256: sha256HexString(seedPayload),
+        fontSizePt: 7,
+      }
+    : {
+        id,
+        name: "Differential Expression Volcano",
+        visible: true,
+        locked: false,
+        opacity: 1,
+        creditIds: [],
+        originMm: [originX, originY],
+        rotationDeg: 0,
+        scale: 1,
+        type: "data_plot",
+        widthMm,
+        heightMm,
+        plotKind: kind,
+        title: "Differential Expression (Treated vs. Control)",
+        xLabel: "log2 Fold Change",
+        yLabel: "-log10(adj. P)",
+        showIndividuals: true,
+        showLegend: true,
+        showTrend: false,
+        series: [
+          {
+            id: "downregulated",
+            label: "Down",
+            color: OKABE_ITO_DATA_PALETTE[0],
+            shape: "circle",
+            points: [
+              { x: -2.3, y: 5.2, label: "MYC", highlight: true },
+              { x: -1.6, y: 3.4, label: "CCND1", highlight: true },
+              { x: -1.3, y: 2.2 },
+            ],
+          },
+          {
+            id: "unchanged",
+            label: "NS",
+            color: "#94A3B8",
+            shape: "circle",
+            points: [
+              { x: -0.6, y: 0.9 },
+              { x: -0.2, y: 0.5 },
+              { x: 0.3, y: 0.7 },
+              { x: 0.7, y: 1.0 },
+            ],
+          },
+          {
+            id: "upregulated",
+            label: "Up",
+            color: OKABE_ITO_DATA_PALETTE[1],
+            shape: "triangle",
+            points: [
+              { x: 1.4, y: 2.5 },
+              { x: 1.8, y: 4.1, label: "CD274", highlight: true },
+              { x: 2.6, y: 6.1, label: "TP53", highlight: true },
+            ],
+          },
+        ],
+        referenceLines: [
+          { axis: "y", value: 1.3, label: "FDR 0.05", dashed: true, color: "#64748B" },
+          { axis: "x", value: -1, dashed: true, color: "#94A3B8" },
+          { axis: "x", value: 1, dashed: true, color: "#94A3B8" },
+        ],
+        sourceFile: "differential-expression.csv",
+        sourceSha256: sha256HexString(seedPayload),
+        fontSizePt: 7,
+      };
+
+  docStore.commit(insertEdits(doc, node), "Insert Data Plot");
+  studio.set({ view: "studio", hasActiveDoc: true, selection: [node.id], inspectorTab: "design" });
+  return node;
+}
+
+if (!COMMANDS.some((c) => c.id === "upgrade-draft")) {
+  COMMANDS.push({
+    id: "upgrade-draft",
+    title: "Upgrade My Draft (Okabe-Ito + DataCoordinateLock)",
+    group: "AI",
+    disabled: () => (studio.get().hasActiveDoc ? null : "Open a figure first"),
+    run: () => {
+      upgradeActiveDraft();
+    },
+  });
+}
+if (!COMMANDS.some((c) => c.id === "insert-data-plot")) {
+  COMMANDS.push({
+    id: "insert-data-plot",
+    title: "Insert Data-Bound Plot (Okabe-Ito)",
+    group: "Insert",
+    disabled: () => (studio.get().hasActiveDoc ? null : "Open a figure first"),
+    run: () => {
+      insertDataPlot("volcano");
+    },
+  });
+}
 
 function useWindowSize() {
   const [s, set] = useState({ w: window.innerWidth, h: window.innerHeight });

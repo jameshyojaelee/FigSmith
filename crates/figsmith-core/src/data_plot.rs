@@ -1,0 +1,2413 @@
+//! Pure-Rust publication-grade scientific data-plot renderer for [`DataBoundPlotNode`].
+//!
+//! Produces deterministic, *Nature*/Tufte-styled vector geometry (white plot area, crisp left and
+//! bottom axis spines, outward ticks, optional dashed reference lines, and all 7 `DataPlotKind`
+//! variants) in local physical millimeters `[0, width_mm] × [0, height_mm]`.
+//!
+//! Shared by both the WASM display-list lowerer (`figsmith-wasm`) and the CLI SVG renderer
+//! (`figsmith-cli`), guaranteeing identical vector geometry across interactive canvas, SVG, PDF,
+//! and raster exports.
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+
+use crate::outline::{ellipse, line, num, polyline, rect, svg_d, Seg, P};
+use crate::schema::{
+    DataBoundPlotNode, DataPlotKind, DataPlotPoint, DataPlotSeries, DataPlotShape, PathLineCap,
+    PathLineJoin, TextAlign, MM_PER_PT,
+};
+
+const SPINE_COLOR: &str = "#1E293B";
+const TICK_TEXT_COLOR: &str = "#334155";
+const LABEL_TEXT_COLOR: &str = "#0F172A";
+const REF_LINE_DEFAULT_COLOR: &str = "#64748B";
+const REF_LABEL_COLOR: &str = "#475569";
+const LEADER_COLOR: &str = "#94A3B8";
+const FALLBACK_SERIES_COLOR: &str = "#0072B2";
+const FONT_STACK: &str = "Arimo, 'STIX Two Math'";
+
+/// One vector path primitive emitted by the pure-Rust plot engine (local mm coordinates).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlotPath {
+    pub segs: Vec<Seg>,
+    pub fill: Option<String>,
+    pub fill_opacity: f64,
+    pub stroke: Option<String>,
+    pub stroke_opacity: f64,
+    pub stroke_width_mm: f64,
+    pub dash: Option<Vec<f64>>,
+    pub line_cap: Option<PathLineCap>,
+    pub line_join: Option<PathLineJoin>,
+}
+
+impl PlotPath {
+    fn stroke_only(segs: Vec<Seg>, color: &str, width_mm: f64) -> Self {
+        Self {
+            segs,
+            fill: None,
+            fill_opacity: 1.0,
+            stroke: Some(color.to_owned()),
+            stroke_opacity: 1.0,
+            stroke_width_mm: width_mm,
+            dash: None,
+            line_cap: Some(PathLineCap::Round),
+            line_join: Some(PathLineJoin::Round),
+        }
+    }
+
+    fn fill_only(segs: Vec<Seg>, color: &str, opacity: f64) -> Self {
+        Self {
+            segs,
+            fill: Some(color.to_owned()),
+            fill_opacity: opacity,
+            stroke: None,
+            stroke_opacity: 1.0,
+            stroke_width_mm: 0.0,
+            dash: None,
+            line_cap: None,
+            line_join: None,
+        }
+    }
+
+    fn fill_stroke(
+        segs: Vec<Seg>,
+        fill: &str,
+        fill_opacity: f64,
+        stroke: &str,
+        stroke_opacity: f64,
+        stroke_width_mm: f64,
+    ) -> Self {
+        Self {
+            segs,
+            fill: Some(fill.to_owned()),
+            fill_opacity,
+            stroke: Some(stroke.to_owned()),
+            stroke_opacity,
+            stroke_width_mm,
+            dash: None,
+            line_cap: Some(PathLineCap::Round),
+            line_join: Some(PathLineJoin::Round),
+        }
+    }
+}
+
+/// One positioned text label emitted by the pure-Rust plot engine (local mm coordinates).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlotText {
+    pub text: String,
+    pub x_mm: f64,
+    pub y_mm: f64,
+    pub font_pt: f64,
+    pub bold: bool,
+    pub align: TextAlign,
+    pub fill: String,
+    pub rotate_deg: f64,
+}
+
+/// Complete vector scene for a [`DataBoundPlotNode`] in local mm coordinates.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlotScene {
+    pub paths: Vec<PlotPath>,
+    pub texts: Vec<PlotText>,
+    /// Inner data frame `[x, y, w, h]` in local mm.
+    pub plot_rect: [f64; 4],
+    pub x_domain: [f64; 2],
+    pub y_domain: [f64; 2],
+}
+
+/// XML-escape text and attribute values safely, stripping illegal XML 1.0 C0 controls.
+pub fn xml_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&apos;"),
+            c if (c as u32) < 0x20 && c != '\t' && c != '\n' && c != '\r' => {}
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+fn sanitize_hex(raw: &str, fallback: &str) -> String {
+    let b = raw.as_bytes();
+    if b.len() == 7 && b[0] == b'#' && b[1..].iter().all(|c| c.is_ascii_hexdigit()) {
+        raw.to_ascii_uppercase()
+    } else {
+        fallback.to_owned()
+    }
+}
+
+fn safe_f64(v: f64, fallback: f64) -> f64 {
+    if v.is_finite() {
+        v
+    } else {
+        fallback
+    }
+}
+
+/// Deterministic pseudo-random offset in `[-1.0, 1.0]` for jittering individual observations.
+fn deterministic_jitter(series_idx: usize, point_idx: usize) -> f64 {
+    let mut x = ((series_idx as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15))
+        ^ ((point_idx as u64).wrapping_add(1).wrapping_mul(0xBF58_476D_1CE4_E5B9));
+    x ^= x >> 30;
+    x = x.wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    x ^= x >> 27;
+    x = x.wrapping_mul(0x94D0_49BB_1331_11EB);
+    x ^= x >> 31;
+    let unit = (x >> 11) as f64 / ((1u64 << 53) as f64);
+    unit * 2.0 - 1.0
+}
+
+fn format_tick(v: f64) -> String {
+    if !v.is_finite() {
+        return "0".to_owned();
+    }
+    let v = if v.abs() < 1e-12 { 0.0 } else { v };
+    if v == 0.0 {
+        return "0".to_owned();
+    }
+    let abs = v.abs();
+    if !(1e-3..1e5).contains(&abs) {
+        let exp = abs.log10().floor() as i32;
+        let mant = v / 10f64.powi(exp);
+        let mut ms = format!("{mant:.2}");
+        if ms.contains('.') {
+            while ms.ends_with('0') {
+                ms.pop();
+            }
+            if ms.ends_with('.') {
+                ms.pop();
+            }
+        }
+        return format!("{ms}e{exp}");
+    }
+    if (v - v.round()).abs() < 1e-9 {
+        return format!("{:.0}", v.round());
+    }
+    let mut s = if abs >= 100.0 {
+        format!("{v:.1}")
+    } else if abs >= 1.0 {
+        format!("{v:.2}")
+    } else {
+        format!("{v:.3}")
+    };
+    if s.contains('.') {
+        while s.ends_with('0') {
+            s.pop();
+        }
+        if s.ends_with('.') {
+            s.pop();
+        }
+    }
+    if s == "-0" {
+        "0".to_owned()
+    } else {
+        s
+    }
+}
+
+/// Generate clean 1-2-5 Wilkinson-style ticks inside `[lo, hi]`.
+fn nice_ticks(lo: f64, hi: f64, target_count: usize) -> Vec<f64> {
+    if !lo.is_finite() || !hi.is_finite() || hi <= lo {
+        return vec![0.0];
+    }
+    let span = hi - lo;
+    let rough_step = span / (target_count.max(2) as f64);
+    if !rough_step.is_finite() || rough_step <= 0.0 {
+        return vec![lo, hi];
+    }
+    let mag = 10f64.powf(rough_step.log10().floor());
+    let norm = rough_step / mag;
+    let nice_norm = if norm <= 1.5 {
+        1.0
+    } else if norm <= 3.0 {
+        2.0
+    } else if norm <= 7.0 {
+        5.0
+    } else {
+        10.0
+    };
+    let step = nice_norm * mag;
+    if !step.is_finite() || step <= 0.0 {
+        return vec![lo, hi];
+    }
+    let start = (lo / step).ceil() * step;
+    let mut ticks = Vec::with_capacity(12);
+    let eps = step * 1e-6;
+    let mut i = 0usize;
+    while i < 24 {
+        let t = start + (i as f64) * step;
+        if t > hi + eps {
+            break;
+        }
+        if t >= lo - eps {
+            let clean = if t.abs() < eps { 0.0 } else { t };
+            ticks.push(clean);
+        }
+        i += 1;
+    }
+    if ticks.is_empty() {
+        ticks.push(lo);
+        ticks.push(hi);
+    }
+    ticks
+}
+
+fn marker_segs(shape: DataPlotShape, cx: f64, cy: f64, r: f64) -> Vec<Seg> {
+    let r = r.max(0.15);
+    match shape {
+        DataPlotShape::Circle => ellipse(cx, cy, r, r),
+        DataPlotShape::Square => {
+            let h = r * 0.88;
+            rect(cx - h, cy - h, h * 2.0, h * 2.0)
+        }
+        DataPlotShape::Triangle => polyline(
+            &[
+                [cx, cy - r * 1.15],
+                [cx + r * 1.0, cy + r * 0.82],
+                [cx - r * 1.0, cy + r * 0.82],
+            ],
+            true,
+        ),
+        DataPlotShape::Diamond => polyline(
+            &[
+                [cx, cy - r * 1.12],
+                [cx + r * 1.12, cy],
+                [cx, cy + r * 1.12],
+                [cx - r * 1.12, cy],
+            ],
+            true,
+        ),
+    }
+}
+
+struct Mapper {
+    px: f64,
+    py: f64,
+    pw: f64,
+    ph: f64,
+    x_min: f64,
+    x_max: f64,
+    y_min: f64,
+    y_max: f64,
+}
+
+impl Mapper {
+    fn map_x(&self, x: f64) -> f64 {
+        let span = (self.x_max - self.x_min).max(1e-12);
+        safe_f64(self.px + ((x - self.x_min) / span) * self.pw, self.px)
+    }
+
+    fn map_y(&self, y: f64) -> f64 {
+        let span = (self.y_max - self.y_min).max(1e-12);
+        safe_f64(
+            self.py + self.ph - ((y - self.y_min) / span) * self.ph,
+            self.py + self.ph,
+        )
+    }
+
+    fn in_plot(&self, x: f64, y: f64) -> bool {
+        x >= self.x_min - 1e-9
+            && x <= self.x_max + 1e-9
+            && y >= self.y_min - 1e-9
+            && y <= self.y_max + 1e-9
+    }
+}
+
+fn compute_domains(node: &DataBoundPlotNode) -> ([f64; 2], [f64; 2]) {
+    let mut x_lo = f64::INFINITY;
+    let mut x_hi = f64::NEG_INFINITY;
+    let mut y_lo = f64::INFINITY;
+    let mut y_hi = f64::NEG_INFINITY;
+
+    for s in &node.series {
+        for p in &s.points {
+            if !p.x.is_finite() || !p.y.is_finite() {
+                continue;
+            }
+            x_lo = x_lo.min(p.x);
+            x_hi = x_hi.max(p.x);
+            y_lo = y_lo.min(p.y);
+            y_hi = y_hi.max(p.y);
+            if let Some(yl) = p.y_low.filter(|v| v.is_finite()) {
+                y_lo = y_lo.min(yl);
+                y_hi = y_hi.max(yl);
+            }
+            if let Some(yh) = p.y_high.filter(|v| v.is_finite()) {
+                y_lo = y_lo.min(yh);
+                y_hi = y_hi.max(yh);
+            }
+        }
+    }
+
+    let has_data = x_lo.is_finite() && x_hi.is_finite() && y_lo.is_finite() && y_hi.is_finite();
+    if !has_data {
+        x_lo = 0.0;
+        x_hi = 1.0;
+        y_lo = 0.0;
+        y_hi = 1.0;
+    }
+
+    let x_domain = match node.x_range {
+        Some([a, b]) if a.is_finite() && b.is_finite() && a < b => [a, b],
+        _ => {
+            if (x_hi - x_lo).abs() < 1e-12 {
+                [x_lo - 1.0, x_hi + 1.0]
+            } else {
+                let pad_frac = match node.plot_kind {
+                    DataPlotKind::BarPoints | DataPlotKind::ViolinBox => 0.14,
+                    DataPlotKind::KaplanMeier => 0.03,
+                    _ => 0.06,
+                };
+                let pad = (x_hi - x_lo) * pad_frac;
+                let lo = if node.plot_kind == DataPlotKind::KaplanMeier && x_lo >= 0.0 {
+                    0.0
+                } else {
+                    x_lo - pad
+                };
+                [lo, x_hi + pad]
+            }
+        }
+    };
+
+    let y_domain = match node.y_range {
+        Some([a, b]) if a.is_finite() && b.is_finite() && a < b => [a, b],
+        _ => match node.plot_kind {
+            DataPlotKind::KaplanMeier => {
+                if y_hi <= 1.05 && y_lo >= -0.05 {
+                    [0.0, 1.02]
+                } else if y_hi <= 105.0 && y_lo >= -5.0 {
+                    [0.0, 102.0]
+                } else {
+                    let span = (y_hi - y_lo).max(1.0);
+                    [y_lo.min(0.0), y_hi + span * 0.06]
+                }
+            }
+            DataPlotKind::BarPoints => {
+                let lo = y_lo.min(0.0);
+                let hi = y_hi.max(0.0);
+                let span = (hi - lo).max(1.0);
+                let out_lo = if lo < 0.0 { lo - span * 0.08 } else { 0.0 };
+                let out_hi = if hi > 0.0 { hi + span * 0.12 } else { 0.0 };
+                if (out_hi - out_lo).abs() < 1e-12 {
+                    [0.0, 1.0]
+                } else {
+                    [out_lo, out_hi]
+                }
+            }
+            _ => {
+                if (y_hi - y_lo).abs() < 1e-12 {
+                    [y_lo - 1.0, y_hi + 1.0]
+                } else {
+                    let pad = (y_hi - y_lo) * 0.08;
+                    let lo = if node.plot_kind == DataPlotKind::Volcano && y_lo >= 0.0 {
+                        0.0
+                    } else {
+                        y_lo - pad
+                    };
+                    [lo, y_hi + pad]
+                }
+            }
+        },
+    };
+
+    (x_domain, y_domain)
+}
+
+/// Liang–Barsky clip of segment `a -> b` against `x_bounds × y_bounds`.
+fn clip_segment(
+    a: P,
+    b: P,
+    x_bounds: [f64; 2],
+    y_bounds: [f64; 2],
+) -> Option<(P, P)> {
+    let [x0, y0] = a;
+    let [x1, y1] = b;
+    let [xmin, xmax] = x_bounds;
+    let [ymin, ymax] = y_bounds;
+    let dx = x1 - x0;
+    let dy = y1 - y0;
+    let mut t0 = 0.0_f64;
+    let mut t1 = 1.0_f64;
+    let checks = [
+        (-dx, x0 - xmin),
+        (dx, xmax - x0),
+        (-dy, y0 - ymin),
+        (dy, ymax - y0),
+    ];
+    for (p, q) in checks {
+        if p.abs() < 1e-15 {
+            if q < 0.0 {
+                return None;
+            }
+        } else {
+            let r = q / p;
+            if p < 0.0 {
+                if r > t1 {
+                    return None;
+                }
+                if r > t0 {
+                    t0 = r;
+                }
+            } else {
+                if r < t0 {
+                    return None;
+                }
+                if r < t1 {
+                    t1 = r;
+                }
+            }
+        }
+    }
+    Some(([x0 + t0 * dx, y0 + t0 * dy], [x0 + t1 * dx, y0 + t1 * dy]))
+}
+
+/// Linear interpolation quantile on a sorted non-empty slice (`p` in `0..=1`).
+fn quantile_sorted(sorted: &[f64], p: f64) -> f64 {
+    if sorted.is_empty() {
+        return 0.0;
+    }
+    if sorted.len() == 1 {
+        return sorted[0];
+    }
+    let idx = p.clamp(0.0, 1.0) * ((sorted.len() - 1) as f64);
+    let lo = idx.floor() as usize;
+    let hi = idx.ceil() as usize;
+    let frac = idx - (lo as f64);
+    sorted[lo] * (1.0 - frac) + sorted[hi] * frac
+}
+
+/// Smooth monotone-clamped cubic Bézier spline through sorted points.
+fn smooth_curve_segs(pts: &[P]) -> Vec<Seg> {
+    if pts.is_empty() {
+        return Vec::new();
+    }
+    if pts.len() == 1 {
+        return vec![Seg::M(pts[0])];
+    }
+    if pts.len() == 2 {
+        return vec![Seg::M(pts[0]), Seg::L(pts[1])];
+    }
+    let n = pts.len();
+    let mut segs = Vec::with_capacity(n);
+    segs.push(Seg::M(pts[0]));
+    for i in 0..(n - 1) {
+        let p0 = if i == 0 { pts[0] } else { pts[i - 1] };
+        let p1 = pts[i];
+        let p2 = pts[i + 1];
+        let p3 = if i + 2 < n { pts[i + 2] } else { pts[n - 1] };
+        let c1x = p1[0] + (p2[0] - p0[0]) / 6.0;
+        let c1y = p1[1] + (p2[1] - p0[1]) / 6.0;
+        let c2x = p2[0] - (p3[0] - p1[0]) / 6.0;
+        let c2y = p2[1] - (p3[1] - p1[1]) / 6.0;
+        // Clamp x monotonically between p1[0] and p2[0] so curves never loop backwards.
+        let min_x = p1[0].min(p2[0]);
+        let max_x = p1[0].max(p2[0]);
+        let min_y = p1[1].min(p2[1]) - (p2[1] - p1[1]).abs() * 0.25;
+        let max_y = p1[1].max(p2[1]) + (p2[1] - p1[1]).abs() * 0.25;
+        segs.push(Seg::C(
+            [c1x.clamp(min_x, max_x), c1y.clamp(min_y, max_y)],
+            [c2x.clamp(min_x, max_x), c2y.clamp(min_y, max_y)],
+            p2,
+        ));
+    }
+    segs
+}
+
+type ColumnGroup<'a> = (usize, f64, Vec<(usize, &'a DataPlotPoint)>);
+type ColumnMap<'a> = BTreeMap<(i64, usize), (f64, Vec<(usize, &'a DataPlotPoint)>)>;
+
+/// Group points by `(series_idx, quantized_x)` for categorical distribution / bar plots.
+fn group_by_column<'a>(series: &'a [DataPlotSeries]) -> Vec<ColumnGroup<'a>> {
+    let mut map: ColumnMap<'a> = BTreeMap::new();
+    for (s_idx, s) in series.iter().enumerate() {
+        for (p_idx, p) in s.points.iter().enumerate() {
+            if !p.x.is_finite() || !p.y.is_finite() {
+                continue;
+            }
+            let bucket = (p.x * 1e4).round() as i64;
+            let entry = map
+                .entry((bucket, s_idx))
+                .or_insert_with(|| (p.x, Vec::new()));
+            entry.1.push((p_idx, p));
+        }
+    }
+    map.into_iter()
+        .map(|((_, s_idx), (x_val, pts))| (s_idx, x_val, pts))
+        .collect()
+}
+
+fn estimate_column_width_mm(groups: &[ColumnGroup<'_>], mapper: &Mapper) -> f64 {
+    let mut xs: Vec<f64> = groups.iter().map(|(_, x, _)| mapper.map_x(*x)).collect();
+    xs.sort_by(|a, b| a.total_cmp(b));
+    xs.dedup_by(|a, b| (*a - *b).abs() < 0.25);
+    let mut min_gap = f64::INFINITY;
+    for w in xs.windows(2) {
+        let g = (w[1] - w[0]).abs();
+        if g > 0.25 {
+            min_gap = min_gap.min(g);
+        }
+    }
+    let fallback = mapper.pw / ((groups.len().max(1) + 1) as f64);
+    let raw = if min_gap.is_finite() {
+        min_gap * 0.72
+    } else {
+        fallback * 0.65
+    };
+    raw.clamp(2.2, (mapper.pw * 0.28).clamp(2.2, 14.0))
+}
+
+struct PendingLabel {
+    text: String,
+    anchor_x: f64,
+    anchor_y: f64,
+    priority: u8,
+}
+
+fn place_point_labels(
+    pending: &mut [PendingLabel],
+    mapper: &Mapper,
+    annot_pt: f64,
+    paths: &mut Vec<PlotPath>,
+    texts: &mut Vec<PlotText>,
+) {
+    pending.sort_by(|a, b| {
+        b.priority
+            .cmp(&a.priority)
+            .then_with(|| a.anchor_y.total_cmp(&b.anchor_y))
+            .then_with(|| a.anchor_x.total_cmp(&b.anchor_x))
+    });
+    let font_mm = annot_pt * MM_PER_PT;
+    let mut occupied: Vec<[f64; 4]> = Vec::new();
+    let max_labels = 40usize;
+    let mut placed = 0usize;
+
+    for lbl in pending.iter() {
+        if placed >= max_labels {
+            break;
+        }
+        let w_est = (lbl.text.chars().count() as f64) * font_mm * 0.56 + 0.8;
+        let h_est = font_mm * 1.15;
+        let prefer_left = lbl.anchor_x + w_est + 1.5 > mapper.px + mapper.pw;
+        let base_dx = if prefer_left { -1.3 } else { 1.3 };
+        let align = if prefer_left {
+            TextAlign::Right
+        } else {
+            TextAlign::Left
+        };
+
+        let mut chosen: Option<(f64, f64)> = None;
+        for step in 0..7 {
+            let dy = match step {
+                0 => -1.1,
+                1 => 1.5,
+                2 => -2.6,
+                3 => 3.0,
+                4 => -4.2,
+                5 => 4.6,
+                _ => -5.8,
+            };
+            let tx = (lbl.anchor_x + base_dx).clamp(mapper.px + 0.5, mapper.px + mapper.pw - 0.5);
+            let ty = (lbl.anchor_y + dy).clamp(mapper.py + h_est, mapper.py + mapper.ph - 0.5);
+            let bx0 = if prefer_left { tx - w_est } else { tx };
+            let by0 = ty - h_est;
+            let bx1 = bx0 + w_est;
+            let by1 = ty + 0.2;
+            let collides = occupied
+                .iter()
+                .any(|b| bx0 < b[2] && b[0] < bx1 && by0 < b[3] && b[1] < by1);
+            if !collides {
+                occupied.push([bx0, by0, bx1, by1]);
+                chosen = Some((tx, ty));
+                break;
+            }
+        }
+
+        if let Some((tx, ty)) = chosen {
+            let dist = (tx - lbl.anchor_x).hypot(ty - lbl.anchor_y);
+            if dist > 2.2 {
+                let lx = if prefer_left { tx + 0.3 } else { tx - 0.3 };
+                let ly = ty - font_mm * 0.35;
+                paths.push(PlotPath::stroke_only(
+                    line([lbl.anchor_x, lbl.anchor_y], [lx, ly]),
+                    LEADER_COLOR,
+                    0.35 * MM_PER_PT,
+                ));
+            }
+            texts.push(PlotText {
+                text: lbl.text.clone(),
+                x_mm: tx,
+                y_mm: ty,
+                font_pt: annot_pt,
+                bold: lbl.priority > 0,
+                align,
+                fill: LABEL_TEXT_COLOR.to_owned(),
+                rotate_deg: 0.0,
+            });
+            placed += 1;
+        }
+    }
+}
+
+/// Build the complete deterministic vector scene for a [`DataBoundPlotNode`].
+pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
+    let w = safe_f64(node.width_mm, 80.0).max(4.0);
+    let h = safe_f64(node.height_mm, 60.0).max(4.0);
+
+    let font_pt = safe_f64(node.effective_font_size_pt(), 7.5).clamp(4.0, 24.0);
+    let font_mm = font_pt * MM_PER_PT;
+    let title_pt = (font_pt * 1.1).min(24.0);
+    let tick_pt = (font_pt * 0.88).max(font_pt.min(5.2));
+    let tick_mm = tick_pt * MM_PER_PT;
+    let annot_pt = (font_pt * 0.85).max(font_pt.min(5.2));
+    let legend_pt = (font_pt * 0.88).max(font_pt.min(5.2));
+    let legend_mm = legend_pt * MM_PER_PT;
+
+    let (x_domain, y_domain) = compute_domains(node);
+    let x_ticks = nice_ticks(x_domain[0], x_domain[1], if w >= 75.0 { 5 } else { 4 });
+    let y_ticks = nice_ticks(y_domain[0], y_domain[1], if h >= 55.0 { 5 } else { 4 });
+
+    let max_y_tick_chars = y_ticks
+        .iter()
+        .map(|v| format_tick(*v).chars().count())
+        .max()
+        .unwrap_or(2)
+        .min(10);
+
+    let show_legend = node.effective_show_legend() && !node.series.is_empty();
+    let has_title = node
+        .title
+        .as_deref()
+        .is_some_and(|s| !s.trim().is_empty());
+    let has_x_label = node
+        .x_label
+        .as_deref()
+        .is_some_and(|s| !s.trim().is_empty());
+    let has_y_label = node
+        .y_label
+        .as_deref()
+        .is_some_and(|s| !s.trim().is_empty());
+
+    let tick_len = 1.1_f64.min(w * 0.03).min(h * 0.03).max(0.5);
+
+    let raw_top = 2.0
+        + if has_title {
+            title_pt * MM_PER_PT * 1.55 + 1.0
+        } else {
+            0.0
+        }
+        + if show_legend {
+            legend_mm * 1.55 + 1.0
+        } else {
+            0.0
+        };
+    let raw_bottom = 1.6
+        + tick_len
+        + tick_mm * 1.45
+        + if has_x_label {
+            font_mm * 1.55 + 1.0
+        } else {
+            0.0
+        };
+    let raw_left = 1.6
+        + tick_len
+        + (max_y_tick_chars as f64) * tick_mm * 0.58
+        + 1.0
+        + if has_y_label {
+            font_mm * 1.55 + 1.2
+        } else {
+            0.0
+        };
+    let raw_right = 2.8_f64;
+
+    // Guarantee inner plot frame always occupies at least 25% of outer width/height.
+    let top = raw_top.min(h * 0.42);
+    let bottom = raw_bottom.min(h * 0.35);
+    let left = raw_left.min(w * 0.42);
+    let right = raw_right.min(w * 0.15);
+
+    let px = left;
+    let py = top;
+    let pw = (w - left - right).max(w * 0.25);
+    let ph = (h - top - bottom).max(h * 0.25);
+
+    let mapper = Mapper {
+        px,
+        py,
+        pw,
+        ph,
+        x_min: x_domain[0],
+        x_max: x_domain[1],
+        y_min: y_domain[0],
+        y_max: y_domain[1],
+    };
+
+    let mut paths: Vec<PlotPath> = Vec::new();
+    let mut texts: Vec<PlotText> = Vec::new();
+
+    // 1. Clean white plot area background (no heavy outer box).
+    paths.push(PlotPath::fill_only(rect(0.0, 0.0, w, h), "#FFFFFF", 1.0));
+
+    // 2. Reference lines (drawn behind data markers).
+    if let Some(ref_lines) = &node.reference_lines {
+        for rl in ref_lines {
+            if !rl.value.is_finite() {
+                continue;
+            }
+            let color = rl
+                .color
+                .as_deref()
+                .map(|c| sanitize_hex(c, REF_LINE_DEFAULT_COLOR))
+                .unwrap_or_else(|| REF_LINE_DEFAULT_COLOR.to_owned());
+            let dashed = rl.dashed.unwrap_or(true);
+            let dash = if dashed { Some(vec![1.3, 1.0]) } else { None };
+            match rl.axis.as_str() {
+                "x" if rl.value >= x_domain[0] && rl.value <= x_domain[1] => {
+                    let sx = mapper.map_x(rl.value);
+                    let mut p = PlotPath::stroke_only(
+                        line([sx, py], [sx, py + ph]),
+                        &color,
+                        0.45 * MM_PER_PT,
+                    );
+                    p.dash = dash;
+                    p.stroke_opacity = 0.85;
+                    paths.push(p);
+                    if let Some(lbl) = rl.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                        let align = if sx > px + pw * 0.75 {
+                            TextAlign::Right
+                        } else {
+                            TextAlign::Left
+                        };
+                        let lx = if align == TextAlign::Right {
+                            sx - 0.8
+                        } else {
+                            sx + 0.8
+                        };
+                        texts.push(PlotText {
+                            text: lbl.to_owned(),
+                            x_mm: lx,
+                            y_mm: py + annot_pt * MM_PER_PT * 1.15,
+                            font_pt: annot_pt,
+                            bold: false,
+                            align,
+                            fill: REF_LABEL_COLOR.to_owned(),
+                            rotate_deg: 0.0,
+                        });
+                    }
+                }
+                "y" if rl.value >= y_domain[0] && rl.value <= y_domain[1] => {
+                    let sy = mapper.map_y(rl.value);
+                    let mut p = PlotPath::stroke_only(
+                        line([px, sy], [px + pw, sy]),
+                        &color,
+                        0.45 * MM_PER_PT,
+                    );
+                    p.dash = dash;
+                    p.stroke_opacity = 0.85;
+                    paths.push(p);
+                    if let Some(lbl) = rl.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                        texts.push(PlotText {
+                            text: lbl.to_owned(),
+                            x_mm: px + pw - 0.6,
+                            y_mm: (sy - 0.8).max(py + annot_pt * MM_PER_PT),
+                            font_pt: annot_pt,
+                            bold: false,
+                            align: TextAlign::Right,
+                            fill: REF_LABEL_COLOR.to_owned(),
+                            rotate_deg: 0.0,
+                        });
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    // 3. Plot-kind-specific data rendering.
+    let mut pending_labels: Vec<PendingLabel> = Vec::new();
+    match node.plot_kind {
+        DataPlotKind::Scatter => {
+            render_scatter(node, &mapper, &mut paths, &mut pending_labels);
+        }
+        DataPlotKind::Volcano => {
+            render_volcano(node, &mapper, &mut paths, &mut pending_labels);
+        }
+        DataPlotKind::DotPlot => {
+            render_dot_plot(node, &mapper, &mut paths, &mut pending_labels);
+        }
+        DataPlotKind::ViolinBox => {
+            render_violin_box(node, &mapper, &mut paths, &mut pending_labels);
+        }
+        DataPlotKind::KaplanMeier => {
+            render_kaplan_meier(node, &mapper, &mut paths, &mut pending_labels);
+        }
+        DataPlotKind::DoseResponse => {
+            render_dose_response(node, &mapper, &mut paths, &mut pending_labels);
+        }
+        DataPlotKind::BarPoints => {
+            render_bar_points(node, &mapper, &mut paths, &mut pending_labels);
+        }
+    }
+
+    // 4. Direct point/gene annotations (above markers, collision-avoided).
+    place_point_labels(
+        &mut pending_labels,
+        &mapper,
+        annot_pt,
+        &mut paths,
+        &mut texts,
+    );
+
+    // 5. Crisp Nature/Tufte left + bottom axis spines (0.5 pt, #1E293B) and outward ticks.
+    let spine_w = 0.5 * MM_PER_PT;
+    let tick_w = 0.45 * MM_PER_PT;
+    let mut left_spine = PlotPath::stroke_only(line([px, py], [px, py + ph]), SPINE_COLOR, spine_w);
+    left_spine.line_cap = Some(PathLineCap::Square);
+    paths.push(left_spine);
+
+    let mut bottom_spine = PlotPath::stroke_only(
+        line([px, py + ph], [px + pw, py + ph]),
+        SPINE_COLOR,
+        spine_w,
+    );
+    bottom_spine.line_cap = Some(PathLineCap::Square);
+    paths.push(bottom_spine);
+
+    for &xv in &x_ticks {
+        let sx = mapper.map_x(xv);
+        let mut t = PlotPath::stroke_only(
+            line([sx, py + ph], [sx, py + ph + tick_len]),
+            SPINE_COLOR,
+            tick_w,
+        );
+        t.line_cap = Some(PathLineCap::Butt);
+        paths.push(t);
+        texts.push(PlotText {
+            text: format_tick(xv),
+            x_mm: sx,
+            y_mm: py + ph + tick_len + tick_mm * 1.05,
+            font_pt: tick_pt,
+            bold: false,
+            align: TextAlign::Center,
+            fill: TICK_TEXT_COLOR.to_owned(),
+            rotate_deg: 0.0,
+        });
+    }
+
+    for &yv in &y_ticks {
+        let sy = mapper.map_y(yv);
+        let mut t =
+            PlotPath::stroke_only(line([px - tick_len, sy], [px, sy]), SPINE_COLOR, tick_w);
+        t.line_cap = Some(PathLineCap::Butt);
+        paths.push(t);
+        texts.push(PlotText {
+            text: format_tick(yv),
+            x_mm: px - tick_len - 0.8,
+            y_mm: sy + tick_mm * 0.34,
+            font_pt: tick_pt,
+            bold: false,
+            align: TextAlign::Right,
+            fill: TICK_TEXT_COLOR.to_owned(),
+            rotate_deg: 0.0,
+        });
+    }
+
+    // 6. Axis labels & title.
+    if let Some(xl) = node.x_label.as_deref().filter(|s| !s.trim().is_empty()) {
+        texts.push(PlotText {
+            text: xl.to_owned(),
+            x_mm: px + pw / 2.0,
+            y_mm: (h - 1.2).min(py + ph + tick_len + tick_mm * 1.4 + font_mm * 1.15),
+            font_pt,
+            bold: false,
+            align: TextAlign::Center,
+            fill: LABEL_TEXT_COLOR.to_owned(),
+            rotate_deg: 0.0,
+        });
+    }
+    if let Some(yl) = node.y_label.as_deref().filter(|s| !s.trim().is_empty()) {
+        texts.push(PlotText {
+            text: yl.to_owned(),
+            x_mm: (font_mm * 1.05 + 0.8).min(px - tick_len - 2.0).max(1.2),
+            y_mm: py + ph / 2.0,
+            font_pt,
+            bold: false,
+            align: TextAlign::Center,
+            fill: LABEL_TEXT_COLOR.to_owned(),
+            rotate_deg: -90.0,
+        });
+    }
+    if let Some(title) = node.title.as_deref().filter(|s| !s.trim().is_empty()) {
+        texts.push(PlotText {
+            text: title.to_owned(),
+            x_mm: px,
+            y_mm: (title_pt * MM_PER_PT * 1.1 + 1.0).min(py - 0.8).max(1.8),
+            font_pt: title_pt,
+            bold: true,
+            align: TextAlign::Left,
+            fill: LABEL_TEXT_COLOR.to_owned(),
+            rotate_deg: 0.0,
+        });
+    }
+
+    // 7. Compact top-aligned legend strip (when show_legend is true).
+    if show_legend {
+        let ly = if has_title {
+            (title_pt * MM_PER_PT * 1.55 + legend_mm * 1.1 + 1.2).min(py - 1.0)
+        } else {
+            (legend_mm * 1.1 + 1.2).min(py - 1.0)
+        };
+        let mut cursor_x = px;
+        let max_x = px + pw;
+        let swatch_r = (legend_mm * 0.34).clamp(0.55, 1.05);
+        for s in &node.series {
+            let lbl = if s.label.trim().is_empty() {
+                s.id.as_str()
+            } else {
+                s.label.as_str()
+            };
+            let item_w = swatch_r * 2.4 + (lbl.chars().count() as f64) * legend_mm * 0.54 + 2.6;
+            if cursor_x + swatch_r * 2.0 > max_x {
+                break;
+            }
+            let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
+            let shape = s.shape.unwrap_or(DataPlotShape::Circle);
+            let scx = cursor_x + swatch_r;
+            let scy = ly - legend_mm * 0.32;
+            paths.push(PlotPath::fill_only(
+                marker_segs(shape, scx, scy, swatch_r),
+                &color,
+                0.92,
+            ));
+            texts.push(PlotText {
+                text: lbl.to_owned(),
+                x_mm: cursor_x + swatch_r * 2.4 + 0.5,
+                y_mm: ly,
+                font_pt: legend_pt,
+                bold: false,
+                align: TextAlign::Left,
+                fill: LABEL_TEXT_COLOR.to_owned(),
+                rotate_deg: 0.0,
+            });
+            cursor_x += item_w;
+        }
+    }
+
+    PlotScene {
+        paths,
+        texts,
+        plot_rect: [px, py, pw, ph],
+        x_domain,
+        y_domain,
+    }
+}
+
+fn render_scatter(
+    node: &DataBoundPlotNode,
+    mapper: &Mapper,
+    paths: &mut Vec<PlotPath>,
+    labels: &mut Vec<PendingLabel>,
+) {
+    let show_trend = node.effective_show_trend();
+    for s in &node.series {
+        let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
+        let shape = s.shape.unwrap_or(DataPlotShape::Circle);
+
+        if show_trend {
+            let finite: Vec<(f64, f64)> = s
+                .points
+                .iter()
+                .filter(|p| p.x.is_finite() && p.y.is_finite())
+                .map(|p| (p.x, p.y))
+                .collect();
+            if finite.len() >= 2 {
+                let n = finite.len() as f64;
+                let mx = finite.iter().map(|(x, _)| *x).sum::<f64>() / n;
+                let my = finite.iter().map(|(_, y)| *y).sum::<f64>() / n;
+                let mut sxx = 0.0;
+                let mut sxy = 0.0;
+                for (x, y) in &finite {
+                    let dx = *x - mx;
+                    sxx += dx * dx;
+                    sxy += dx * (*y - my);
+                }
+                if sxx > 1e-12 {
+                    let slope = sxy / sxx;
+                    let intercept = my - slope * mx;
+                    let x0 = mapper.x_min;
+                    let x1 = mapper.x_max;
+                    let y0 = slope * x0 + intercept;
+                    let y1 = slope * x1 + intercept;
+                    if let Some((a, b)) = clip_segment(
+                        [x0, y0],
+                        [x1, y1],
+                        [mapper.x_min, mapper.x_max],
+                        [mapper.y_min, mapper.y_max],
+                    ) {
+                        let mut tp = PlotPath::stroke_only(
+                            line(
+                                [mapper.map_x(a[0]), mapper.map_y(a[1])],
+                                [mapper.map_x(b[0]), mapper.map_y(b[1])],
+                            ),
+                            &color,
+                            0.85 * MM_PER_PT,
+                        );
+                        tp.stroke_opacity = 0.9;
+                        paths.push(tp);
+                    }
+                }
+            }
+        }
+
+        for p in &s.points {
+            if !p.x.is_finite() || !p.y.is_finite() || !mapper.in_plot(p.x, p.y) {
+                continue;
+            }
+            let cx = mapper.map_x(p.x);
+            let cy = mapper.map_y(p.y);
+            let hi = p.highlight.unwrap_or(false);
+            let r = if hi { 1.25 } else { 0.92 };
+            if hi {
+                paths.push(PlotPath::fill_stroke(
+                    marker_segs(shape, cx, cy, r),
+                    &color,
+                    0.96,
+                    "#FFFFFF",
+                    1.0,
+                    0.35 * MM_PER_PT,
+                ));
+            } else {
+                paths.push(PlotPath::fill_only(
+                    marker_segs(shape, cx, cy, r),
+                    &color,
+                    0.82,
+                ));
+            }
+            if let Some(lbl) = p.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                labels.push(PendingLabel {
+                    text: lbl.to_owned(),
+                    anchor_x: cx,
+                    anchor_y: cy,
+                    priority: if hi { 2 } else { 1 },
+                });
+            }
+        }
+    }
+}
+
+fn render_volcano(
+    node: &DataBoundPlotNode,
+    mapper: &Mapper,
+    paths: &mut Vec<PlotPath>,
+    labels: &mut Vec<PendingLabel>,
+) {
+    // Pass 1: non-highlighted background dots (muted).
+    for s in &node.series {
+        let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
+        let shape = s.shape.unwrap_or(DataPlotShape::Circle);
+        for p in &s.points {
+            if !p.x.is_finite()
+                || !p.y.is_finite()
+                || !mapper.in_plot(p.x, p.y)
+                || p.highlight.unwrap_or(false)
+            {
+                continue;
+            }
+            let cx = mapper.map_x(p.x);
+            let cy = mapper.map_y(p.y);
+            paths.push(PlotPath::fill_only(
+                marker_segs(shape, cx, cy, 0.72),
+                &color,
+                0.55,
+            ));
+            if let Some(lbl) = p.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                labels.push(PendingLabel {
+                    text: lbl.to_owned(),
+                    anchor_x: cx,
+                    anchor_y: cy,
+                    priority: 0,
+                });
+            }
+        }
+    }
+    // Pass 2: highlighted vivid up/down hits drawn on top with crisp white ring.
+    for s in &node.series {
+        let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
+        let shape = s.shape.unwrap_or(DataPlotShape::Circle);
+        for p in &s.points {
+            if !p.x.is_finite()
+                || !p.y.is_finite()
+                || !mapper.in_plot(p.x, p.y)
+                || !p.highlight.unwrap_or(false)
+            {
+                continue;
+            }
+            let cx = mapper.map_x(p.x);
+            let cy = mapper.map_y(p.y);
+            paths.push(PlotPath::fill_stroke(
+                marker_segs(shape, cx, cy, 1.05),
+                &color,
+                0.94,
+                "#FFFFFF",
+                0.95,
+                0.28 * MM_PER_PT,
+            ));
+            if let Some(lbl) = p.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                labels.push(PendingLabel {
+                    text: lbl.to_owned(),
+                    anchor_x: cx,
+                    anchor_y: cy,
+                    priority: 2,
+                });
+            }
+        }
+    }
+}
+
+fn render_dot_plot(
+    node: &DataBoundPlotNode,
+    mapper: &Mapper,
+    paths: &mut Vec<PlotPath>,
+    labels: &mut Vec<PendingLabel>,
+) {
+    let mut s_min = f64::INFINITY;
+    let mut s_max = f64::NEG_INFINITY;
+    for s in &node.series {
+        for p in &s.points {
+            if let Some(sz) = p.size.filter(|v| v.is_finite() && *v > 0.0) {
+                s_min = s_min.min(sz);
+                s_max = s_max.max(sz);
+            }
+        }
+    }
+    let r_min = 0.65_f64;
+    let r_max = (mapper.pw.min(mapper.ph) * 0.085).clamp(1.5, 2.8);
+    let r_default = (r_min + r_max) * 0.48;
+
+    for s in &node.series {
+        let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
+        for p in &s.points {
+            if !p.x.is_finite() || !p.y.is_finite() || !mapper.in_plot(p.x, p.y) {
+                continue;
+            }
+            let r = match p.size.filter(|v| v.is_finite() && *v > 0.0) {
+                Some(sz) if s_max > s_min + 1e-12 => {
+                    let frac = ((sz - s_min) / (s_max - s_min)).clamp(0.0, 1.0).sqrt();
+                    r_min + (r_max - r_min) * frac
+                }
+                _ => r_default,
+            };
+            let cx = mapper.map_x(p.x);
+            let cy = mapper.map_y(p.y);
+            let hi = p.highlight.unwrap_or(false);
+            paths.push(PlotPath::fill_stroke(
+                ellipse(cx, cy, r, r),
+                &color,
+                0.88,
+                if hi { LABEL_TEXT_COLOR } else { SPINE_COLOR },
+                if hi { 0.95 } else { 0.45 },
+                (if hi { 0.65 } else { 0.35 }) * MM_PER_PT,
+            ));
+            if let Some(lbl) = p.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                labels.push(PendingLabel {
+                    text: lbl.to_owned(),
+                    anchor_x: cx,
+                    anchor_y: cy,
+                    priority: if hi { 2 } else { 1 },
+                });
+            }
+        }
+    }
+}
+
+fn render_violin_box(
+    node: &DataBoundPlotNode,
+    mapper: &Mapper,
+    paths: &mut Vec<PlotPath>,
+    labels: &mut Vec<PendingLabel>,
+) {
+    let groups = group_by_column(&node.series);
+    let col_w = estimate_column_width_mm(&groups, mapper);
+    let show_individuals = node.effective_show_individuals();
+
+    for (s_idx, x_val, pts) in &groups {
+        let s = &node.series[*s_idx];
+        let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
+        let shape = s.shape.unwrap_or(DataPlotShape::Circle);
+        let cx = mapper.map_x(*x_val);
+
+        let mut ys: Vec<f64> = pts.iter().map(|(_, p)| p.y).collect();
+        ys.sort_by(|a, b| a.total_cmp(b));
+        if ys.is_empty() {
+            continue;
+        }
+
+        let n = ys.len();
+        let q1 = quantile_sorted(&ys, 0.25);
+        let med = quantile_sorted(&ys, 0.50);
+        let q3 = quantile_sorted(&ys, 0.75);
+        let iqr = (q3 - q1).max(0.0);
+        let low_fence = q1 - 1.5 * iqr;
+        let high_fence = q3 + 1.5 * iqr;
+        let whisker_lo = ys.iter().copied().find(|&v| v >= low_fence).unwrap_or(ys[0]);
+        let whisker_hi = ys
+            .iter()
+            .rev()
+            .copied()
+            .find(|&v| v <= high_fence)
+            .unwrap_or(ys[n - 1]);
+
+        // Subtle Gaussian KDE violin envelope when n >= 3.
+        if n >= 3 {
+            let y_min_g = ys[0];
+            let y_max_g = ys[n - 1];
+            let span = (y_max_g - y_min_g).max(1e-6);
+            let mean = ys.iter().sum::<f64>() / (n as f64);
+            let var = ys.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / ((n - 1) as f64);
+            let std = var.sqrt();
+            let bw = (1.06 * std * (n as f64).powf(-0.2))
+                .max(span * 0.12)
+                .max(1e-6);
+            let steps = 22usize;
+            let mut eval_y = Vec::with_capacity(steps + 1);
+            let mut dens = Vec::with_capacity(steps + 1);
+            let mut max_d = 0.0_f64;
+            for i in 0..=steps {
+                let yv = y_min_g + span * (i as f64 / steps as f64);
+                let mut acc = 0.0;
+                for &sample in &ys {
+                    let z = (yv - sample) / bw;
+                    acc += (-0.5 * z * z).exp();
+                }
+                max_d = max_d.max(acc);
+                eval_y.push(yv);
+                dens.push(acc);
+            }
+            if max_d > 1e-12 {
+                let half_v = col_w * 0.46;
+                let mut poly: Vec<P> = Vec::with_capacity((steps + 1) * 2);
+                for i in 0..=steps {
+                    let dx = (dens[i] / max_d) * half_v;
+                    poly.push([cx + dx, mapper.map_y(eval_y[i])]);
+                }
+                for i in (0..=steps).rev() {
+                    let dx = (dens[i] / max_d) * half_v;
+                    poly.push([cx - dx, mapper.map_y(eval_y[i])]);
+                }
+                paths.push(PlotPath::fill_stroke(
+                    polyline(&poly, true),
+                    &color,
+                    0.20,
+                    &color,
+                    0.55,
+                    0.4 * MM_PER_PT,
+                ));
+            }
+        }
+
+        // Whiskers + caps.
+        let sy_wlo = mapper.map_y(whisker_lo);
+        let sy_whi = mapper.map_y(whisker_hi);
+        let sy_q1 = mapper.map_y(q1);
+        let sy_q3 = mapper.map_y(q3);
+        let sy_med = mapper.map_y(med);
+        let box_half = col_w * 0.19;
+        let cap_half = col_w * 0.11;
+
+        paths.push(PlotPath::stroke_only(
+            line([cx, sy_wlo], [cx, sy_q1]),
+            SPINE_COLOR,
+            0.5 * MM_PER_PT,
+        ));
+        paths.push(PlotPath::stroke_only(
+            line([cx, sy_q3], [cx, sy_whi]),
+            SPINE_COLOR,
+            0.5 * MM_PER_PT,
+        ));
+        paths.push(PlotPath::stroke_only(
+            line([cx - cap_half, sy_wlo], [cx + cap_half, sy_wlo]),
+            SPINE_COLOR,
+            0.5 * MM_PER_PT,
+        ));
+        paths.push(PlotPath::stroke_only(
+            line([cx - cap_half, sy_whi], [cx + cap_half, sy_whi]),
+            SPINE_COLOR,
+            0.5 * MM_PER_PT,
+        ));
+
+        // IQR box.
+        let box_top = sy_q3.min(sy_q1);
+        let box_h = (sy_q1 - sy_q3).abs().max(0.4);
+        paths.push(PlotPath::fill_stroke(
+            rect(cx - box_half, box_top, box_half * 2.0, box_h),
+            &color,
+            0.42,
+            SPINE_COLOR,
+            0.9,
+            0.5 * MM_PER_PT,
+        ));
+
+        // Bold median bar.
+        paths.push(PlotPath::stroke_only(
+            line([cx - box_half, sy_med], [cx + box_half, sy_med]),
+            LABEL_TEXT_COLOR,
+            1.1 * MM_PER_PT,
+        ));
+
+        // Overlaid jittered individual points.
+        if show_individuals {
+            let jitter_half = col_w * 0.24;
+            for &(p_idx, p) in pts {
+                if !mapper.in_plot(p.x, p.y) {
+                    continue;
+                }
+                let jx = cx + deterministic_jitter(*s_idx, p_idx) * jitter_half;
+                let jy = mapper.map_y(p.y);
+                let hi = p.highlight.unwrap_or(false);
+                paths.push(PlotPath::fill_stroke(
+                    marker_segs(shape, jx, jy, if hi { 0.88 } else { 0.62 }),
+                    &color,
+                    0.88,
+                    "#FFFFFF",
+                    0.95,
+                    0.25 * MM_PER_PT,
+                ));
+                if let Some(lbl) = p.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                    labels.push(PendingLabel {
+                        text: lbl.to_owned(),
+                        anchor_x: jx,
+                        anchor_y: jy,
+                        priority: if hi { 2 } else { 1 },
+                    });
+                }
+            }
+        }
+    }
+}
+
+fn render_kaplan_meier(
+    node: &DataBoundPlotNode,
+    mapper: &Mapper,
+    paths: &mut Vec<PlotPath>,
+    labels: &mut Vec<PendingLabel>,
+) {
+    for s in &node.series {
+        let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
+        let mut pts: Vec<&DataPlotPoint> = s
+            .points
+            .iter()
+            .filter(|p| p.x.is_finite() && p.y.is_finite())
+            .collect();
+        pts.sort_by(|a, b| a.x.total_cmp(&b.x));
+        if pts.is_empty() {
+            continue;
+        }
+
+        // Shaded step CI band if points carry y_low / y_high.
+        let ci_pts: Vec<(&DataPlotPoint, f64, f64)> = pts
+            .iter()
+            .filter_map(|p| {
+                let lo = p.y_low.filter(|v| v.is_finite())?;
+                let hi = p.y_high.filter(|v| v.is_finite())?;
+                Some((*p, lo, hi))
+            })
+            .collect();
+        if ci_pts.len() >= 2 {
+            let mut poly: Vec<P> = Vec::with_capacity(ci_pts.len() * 4);
+            // Upper step edge forward.
+            for (i, (p, _, hi)) in ci_pts.iter().enumerate() {
+                let sx = mapper.map_x(p.x.clamp(mapper.x_min, mapper.x_max));
+                let sy = mapper.map_y(hi.clamp(mapper.y_min, mapper.y_max));
+                if i > 0 {
+                    let prev_y = mapper.map_y(ci_pts[i - 1].2.clamp(mapper.y_min, mapper.y_max));
+                    poly.push([sx, prev_y]);
+                }
+                poly.push([sx, sy]);
+            }
+            // Lower step edge backward.
+            for i in (0..ci_pts.len()).rev() {
+                let (p, lo, _) = ci_pts[i];
+                let sx = mapper.map_x(p.x.clamp(mapper.x_min, mapper.x_max));
+                let sy = mapper.map_y(lo.clamp(mapper.y_min, mapper.y_max));
+                poly.push([sx, sy]);
+                if i > 0 {
+                    let prev_x = mapper.map_x(ci_pts[i - 1].0.x.clamp(mapper.x_min, mapper.x_max));
+                    poly.push([prev_x, sy]);
+                }
+            }
+            paths.push(PlotPath::fill_only(polyline(&poly, true), &color, 0.16));
+        }
+
+        // Right-continuous step survival curve.
+        let mut step_pts: Vec<P> = Vec::with_capacity(pts.len() * 2);
+        for (i, p) in pts.iter().enumerate() {
+            let sx = mapper.map_x(p.x.clamp(mapper.x_min, mapper.x_max));
+            let sy = mapper.map_y(p.y.clamp(mapper.y_min, mapper.y_max));
+            if i > 0 {
+                let prev_sy = mapper.map_y(pts[i - 1].y.clamp(mapper.y_min, mapper.y_max));
+                step_pts.push([sx, prev_sy]);
+            }
+            step_pts.push([sx, sy]);
+        }
+        let mut curve = PlotPath::stroke_only(
+            polyline(&step_pts, false),
+            &color,
+            0.95 * MM_PER_PT,
+        );
+        curve.line_join = Some(PathLineJoin::Miter);
+        paths.push(curve);
+
+        // Censoring ticks on highlighted observations + direct annotations.
+        for p in &pts {
+            if !mapper.in_plot(p.x, p.y) {
+                continue;
+            }
+            let cx = mapper.map_x(p.x);
+            let cy = mapper.map_y(p.y);
+            if p.highlight.unwrap_or(false) {
+                paths.push(PlotPath::stroke_only(
+                    line([cx, cy - 0.85], [cx, cy + 0.85]),
+                    &color,
+                    0.55 * MM_PER_PT,
+                ));
+            }
+            if let Some(lbl) = p.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                labels.push(PendingLabel {
+                    text: lbl.to_owned(),
+                    anchor_x: cx,
+                    anchor_y: cy,
+                    priority: if p.highlight.unwrap_or(false) { 2 } else { 1 },
+                });
+            }
+        }
+    }
+}
+
+fn render_dose_response(
+    node: &DataBoundPlotNode,
+    mapper: &Mapper,
+    paths: &mut Vec<PlotPath>,
+    labels: &mut Vec<PendingLabel>,
+) {
+    for s in &node.series {
+        let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
+        let shape = s.shape.unwrap_or(DataPlotShape::Circle);
+        let mut pts: Vec<&DataPlotPoint> = s
+            .points
+            .iter()
+            .filter(|p| p.x.is_finite() && p.y.is_finite())
+            .collect();
+        pts.sort_by(|a, b| a.x.total_cmp(&b.x));
+        if pts.is_empty() {
+            continue;
+        }
+
+        // Smooth curve connecting sorted dose-response points.
+        let screen_pts: Vec<P> = pts
+            .iter()
+            .map(|p| [mapper.map_x(p.x), mapper.map_y(p.y)])
+            .collect();
+        if screen_pts.len() >= 2 {
+            paths.push(PlotPath::stroke_only(
+                smooth_curve_segs(&screen_pts),
+                &color,
+                0.9 * MM_PER_PT,
+            ));
+        }
+
+        // Error bars + individual markers.
+        for p in &pts {
+            if !mapper.in_plot(p.x, p.y) {
+                continue;
+            }
+            let cx = mapper.map_x(p.x);
+            let cy = mapper.map_y(p.y);
+            if p.y_low.is_some() || p.y_high.is_some() {
+                let lo = p.y_low.filter(|v| v.is_finite()).unwrap_or(p.y);
+                let hi = p.y_high.filter(|v| v.is_finite()).unwrap_or(p.y);
+                let sy_lo = mapper.map_y(lo.clamp(mapper.y_min, mapper.y_max));
+                let sy_hi = mapper.map_y(hi.clamp(mapper.y_min, mapper.y_max));
+                let cap = 0.85_f64;
+                paths.push(PlotPath::stroke_only(
+                    line([cx, sy_lo], [cx, sy_hi]),
+                    &color,
+                    0.5 * MM_PER_PT,
+                ));
+                paths.push(PlotPath::stroke_only(
+                    line([cx - cap, sy_lo], [cx + cap, sy_lo]),
+                    &color,
+                    0.5 * MM_PER_PT,
+                ));
+                paths.push(PlotPath::stroke_only(
+                    line([cx - cap, sy_hi], [cx + cap, sy_hi]),
+                    &color,
+                    0.5 * MM_PER_PT,
+                ));
+            }
+            let hi = p.highlight.unwrap_or(false);
+            paths.push(PlotPath::fill_stroke(
+                marker_segs(shape, cx, cy, if hi { 1.2 } else { 0.92 }),
+                &color,
+                0.95,
+                "#FFFFFF",
+                1.0,
+                0.32 * MM_PER_PT,
+            ));
+            if let Some(lbl) = p.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                labels.push(PendingLabel {
+                    text: lbl.to_owned(),
+                    anchor_x: cx,
+                    anchor_y: cy,
+                    priority: if hi { 2 } else { 1 },
+                });
+            }
+        }
+    }
+}
+
+fn render_bar_points(
+    node: &DataBoundPlotNode,
+    mapper: &Mapper,
+    paths: &mut Vec<PlotPath>,
+    labels: &mut Vec<PendingLabel>,
+) {
+    let groups = group_by_column(&node.series);
+    let col_w = estimate_column_width_mm(&groups, mapper);
+    let show_individuals = node.effective_show_individuals();
+    let baseline_y = 0.0_f64.clamp(mapper.y_min, mapper.y_max);
+    let sy_base = mapper.map_y(baseline_y);
+
+    for (s_idx, x_val, pts) in &groups {
+        let s = &node.series[*s_idx];
+        let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
+        let shape = s.shape.unwrap_or(DataPlotShape::Circle);
+        let cx = mapper.map_x(*x_val);
+        let n = pts.len();
+        if n == 0 {
+            continue;
+        }
+        let mean_y = pts.iter().map(|(_, p)| p.y).sum::<f64>() / (n as f64);
+        let sy_mean = mapper.map_y(mean_y.clamp(mapper.y_min, mapper.y_max));
+
+        let bar_w = col_w * 0.62;
+        let bar_top = sy_mean.min(sy_base);
+        let bar_h = (sy_base - sy_mean).abs().max(0.2);
+
+        // Subtle pale summary bar.
+        paths.push(PlotPath::fill_stroke(
+            rect(cx - bar_w / 2.0, bar_top, bar_w, bar_h),
+            &color,
+            0.28,
+            &color,
+            0.92,
+            0.55 * MM_PER_PT,
+        ));
+
+        // Error bar (mean ± SEM for n >= 2, or explicit y_low/y_high for n == 1).
+        let err_bounds = if n >= 2 {
+            let var = pts
+                .iter()
+                .map(|(_, p)| (p.y - mean_y).powi(2))
+                .sum::<f64>()
+                / ((n - 1) as f64);
+            let sem = (var / (n as f64)).sqrt();
+            (sem.is_finite() && sem > 1e-12).then_some((mean_y - sem, mean_y + sem))
+        } else {
+            let p = pts[0].1;
+            if p.y_low.is_some() || p.y_high.is_some() {
+                let lo = p.y_low.filter(|v| v.is_finite()).unwrap_or(p.y);
+                let hi = p.y_high.filter(|v| v.is_finite()).unwrap_or(p.y);
+                Some((lo, hi))
+            } else {
+                None
+            }
+        };
+
+        if let Some((elo, ehi)) = err_bounds {
+            let sy_lo = mapper.map_y(elo.clamp(mapper.y_min, mapper.y_max));
+            let sy_hi = mapper.map_y(ehi.clamp(mapper.y_min, mapper.y_max));
+            let cap = (bar_w * 0.24).clamp(0.6, 2.2);
+            paths.push(PlotPath::stroke_only(
+                line([cx, sy_lo], [cx, sy_hi]),
+                SPINE_COLOR,
+                0.55 * MM_PER_PT,
+            ));
+            paths.push(PlotPath::stroke_only(
+                line([cx - cap, sy_lo], [cx + cap, sy_lo]),
+                SPINE_COLOR,
+                0.55 * MM_PER_PT,
+            ));
+            paths.push(PlotPath::stroke_only(
+                line([cx - cap, sy_hi], [cx + cap, sy_hi]),
+                SPINE_COLOR,
+                0.55 * MM_PER_PT,
+            ));
+        }
+
+        // Overlaid jittered individual points.
+        if show_individuals {
+            let jitter_half = bar_w * 0.32;
+            for &(p_idx, p) in pts {
+                if !mapper.in_plot(p.x, p.y) {
+                    continue;
+                }
+                let jx = cx + deterministic_jitter(*s_idx, p_idx) * jitter_half;
+                let jy = mapper.map_y(p.y);
+                let hi = p.highlight.unwrap_or(false);
+                paths.push(PlotPath::fill_stroke(
+                    marker_segs(shape, jx, jy, if hi { 0.9 } else { 0.68 }),
+                    &color,
+                    0.92,
+                    "#FFFFFF",
+                    0.95,
+                    0.25 * MM_PER_PT,
+                ));
+                if let Some(lbl) = p.label.as_deref().filter(|s| !s.trim().is_empty()) {
+                    labels.push(PendingLabel {
+                        text: lbl.to_owned(),
+                        anchor_x: jx,
+                        anchor_y: jy,
+                        priority: if hi { 2 } else { 1 },
+                    });
+                }
+            }
+        }
+    }
+}
+
+/// Render a [`DataBoundPlotNode`] into an inner SVG fragment in local mm coordinates
+/// `[0, width_mm] × [0, height_mm]`. Every string is XML-escaped and every coordinate is finite.
+pub fn render_data_plot_svg(node: &DataBoundPlotNode) -> String {
+    let scene = build_plot_scene(node);
+    let mut out = String::with_capacity(scene.paths.len() * 96 + scene.texts.len() * 128 + 256);
+
+    for p in &scene.paths {
+        if p.segs.is_empty() {
+            continue;
+        }
+        let d = svg_d(&p.segs);
+        let _ = write!(out, "<path d=\"{d}\"");
+        match &p.fill {
+            Some(hex) => {
+                let _ = write!(out, " fill=\"{hex}\"");
+                if (p.fill_opacity - 1.0).abs() > 1e-3 {
+                    let _ = write!(out, " fill-opacity=\"{}\"", num(p.fill_opacity.clamp(0.0, 1.0)));
+                }
+            }
+            None => out.push_str(" fill=\"none\""),
+        }
+        match &p.stroke {
+            Some(hex) if p.stroke_width_mm > 0.0 => {
+                let _ = write!(
+                    out,
+                    " stroke=\"{hex}\" stroke-width=\"{}\"",
+                    num(p.stroke_width_mm)
+                );
+                if (p.stroke_opacity - 1.0).abs() > 1e-3 {
+                    let _ = write!(
+                        out,
+                        " stroke-opacity=\"{}\"",
+                        num(p.stroke_opacity.clamp(0.0, 1.0))
+                    );
+                }
+                if let Some(cap) = p.line_cap {
+                    let _ = write!(out, " stroke-linecap=\"{}\"", cap.as_str());
+                }
+                if let Some(join) = p.line_join {
+                    let _ = write!(out, " stroke-linejoin=\"{}\"", join.as_str());
+                }
+                if let Some(dash) = &p.dash {
+                    let ds: Vec<String> = dash.iter().map(|v| num(*v)).collect();
+                    let _ = write!(out, " stroke-dasharray=\"{}\"", ds.join(" "));
+                }
+            }
+            _ => out.push_str(" stroke=\"none\""),
+        }
+        out.push_str("/>");
+    }
+
+    for t in &scene.texts {
+        let anchor = match t.align {
+            TextAlign::Left => "start",
+            TextAlign::Center => "middle",
+            TextAlign::Right => "end",
+        };
+        let size_mm = t.font_pt * MM_PER_PT;
+        let _ = write!(
+            out,
+            "<text font-family=\"{}\" font-size=\"{}\" text-anchor=\"{anchor}\" fill=\"{}\"",
+            xml_escape(FONT_STACK),
+            num(size_mm),
+            t.fill
+        );
+        if t.bold {
+            out.push_str(" font-weight=\"bold\"");
+        }
+        if t.rotate_deg.abs() > 1e-6 {
+            let _ = write!(
+                out,
+                " transform=\"translate({} {}) rotate({})\" x=\"0\" y=\"0\"",
+                num(t.x_mm),
+                num(t.y_mm),
+                num(t.rotate_deg)
+            );
+        } else {
+            let _ = write!(out, " x=\"{}\" y=\"{}\"", num(t.x_mm), num(t.y_mm));
+        }
+        let _ = write!(out, ">{}</text>", xml_escape(&t.text));
+    }
+
+    out
+}
+
+/// Render a [`DataBoundPlotNode`] as a standalone physical-mm `<svg>` document.
+pub fn render_data_plot_standalone_svg(node: &DataBoundPlotNode) -> String {
+    let w = safe_f64(node.width_mm, 80.0).max(4.0);
+    let h = safe_f64(node.height_mm, 60.0).max(4.0);
+    let inner = render_data_plot_svg(node);
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" width=\"{w}mm\" height=\"{h}mm\" viewBox=\"0 0 {w} {h}\">{inner}</svg>",
+        w = num(w),
+        h = num(h),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::auditor::{apply_fixes, audit, AuditInputs, GateStatus, Rule, Target};
+    use crate::canon::{parse_strict, to_canonical_bytes};
+    use crate::commands::Session;
+    use crate::schema::{
+        id, validate, DataBoundPlotNode, DataPlotKind, DataPlotPoint, DataPlotRefLine,
+        DataPlotSeries, DataPlotShape, FigSmithDocV1, Preset, SceneNode, SceneTree,
+        MAX_DATA_PLOT_POINTS,
+    };
+    use crate::spatial::{node_ports, HeuristicTextMetrics, SceneGeometry};
+
+    fn pt(x: f64, y: f64) -> DataPlotPoint {
+        DataPlotPoint {
+            x,
+            y,
+            size: None,
+            label: None,
+            highlight: None,
+            y_low: None,
+            y_high: None,
+        }
+    }
+
+    fn base_plot(kind: DataPlotKind, series: Vec<DataPlotSeries>) -> DataBoundPlotNode {
+        DataBoundPlotNode {
+            id: id("plot_1"),
+            name: "Data Plot".to_owned(),
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: [8.0, 10.0],
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
+            width_mm: 72.0,
+            height_mm: 52.0,
+            plot_kind: kind,
+            title: Some("Sample Plot".to_owned()),
+            x_label: Some("X axis".to_owned()),
+            y_label: Some("Y axis".to_owned()),
+            show_individuals: None,
+            show_legend: None,
+            show_trend: None,
+            x_range: None,
+            y_range: None,
+            series,
+            reference_lines: None,
+            source_file: Some("results/summary.csv".to_owned()),
+            source_sha256: Some(
+                "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef".to_owned(),
+            ),
+            font_size_pt: Some(7.5),
+        }
+    }
+
+    fn doc_with_plot(plot: DataBoundPlotNode) -> FigSmithDocV1 {
+        let mut doc = FigSmithDocV1::new_empty(id("doc_plot"), "Plot Test", Preset::Nature1Col, 80.0);
+        let nid = plot.id.clone();
+        doc.layers[0].roots.push(nid.clone());
+        doc.nodes.insert(nid, SceneNode::DataPlot(plot));
+        doc
+    }
+
+    #[test]
+    fn renders_all_seven_plot_kinds_cleanly_without_nan_or_invalid_xml() {
+        let cases: Vec<DataBoundPlotNode> = vec![
+            // 1. Scatter with OLS trend line + highlighted annotation
+            {
+                let mut p = base_plot(
+                    DataPlotKind::Scatter,
+                    vec![
+                        DataPlotSeries {
+                            id: "ctrl".into(),
+                            label: "Control".into(),
+                            color: "#0072B2".into(),
+                            shape: Some(DataPlotShape::Circle),
+                            points: vec![
+                                pt(1.0, 2.1),
+                                pt(2.0, 3.9),
+                                DataPlotPoint {
+                                    x: 3.0,
+                                    y: 6.2,
+                                    label: Some("TP53".into()),
+                                    highlight: Some(true),
+                                    ..pt(3.0, 6.2)
+                                },
+                                pt(4.0, 8.0),
+                            ],
+                        },
+                        DataPlotSeries {
+                            id: "tx".into(),
+                            label: "Treated".into(),
+                            color: "#D55E00".into(),
+                            shape: Some(DataPlotShape::Diamond),
+                            points: vec![pt(1.0, 1.5), pt(2.0, 2.6), pt(3.0, 3.8), pt(4.0, 5.1)],
+                        },
+                    ],
+                );
+                p.show_trend = Some(true);
+                p
+            },
+            // 2. Volcano with threshold reference lines + up/down hits + gene labels
+            {
+                let mut p = base_plot(
+                    DataPlotKind::Volcano,
+                    vec![
+                        DataPlotSeries {
+                            id: "ns".into(),
+                            label: "NS".into(),
+                            color: "#9E9E9E".into(),
+                            shape: Some(DataPlotShape::Circle),
+                            points: vec![pt(-0.3, 0.4), pt(0.2, 0.8), pt(0.5, 1.0)],
+                        },
+                        DataPlotSeries {
+                            id: "up".into(),
+                            label: "Up".into(),
+                            color: "#D55E00".into(),
+                            shape: Some(DataPlotShape::Circle),
+                            points: vec![DataPlotPoint {
+                                x: 2.4,
+                                y: 5.8,
+                                label: Some("CXCL10".into()),
+                                highlight: Some(true),
+                                ..pt(2.4, 5.8)
+                            }],
+                        },
+                        DataPlotSeries {
+                            id: "down".into(),
+                            label: "Down".into(),
+                            color: "#0072B2".into(),
+                            shape: Some(DataPlotShape::Circle),
+                            points: vec![DataPlotPoint {
+                                x: -2.1,
+                                y: 4.5,
+                                label: Some("MYC".into()),
+                                highlight: Some(true),
+                                ..pt(-2.1, 4.5)
+                            }],
+                        },
+                    ],
+                );
+                p.reference_lines = Some(vec![
+                    DataPlotRefLine {
+                        axis: "y".into(),
+                        value: 1.301,
+                        label: Some("FDR = 0.05".into()),
+                        dashed: Some(true),
+                        color: Some("#64748B".into()),
+                    },
+                    DataPlotRefLine {
+                        axis: "x".into(),
+                        value: -1.0,
+                        label: None,
+                        dashed: Some(true),
+                        color: None,
+                    },
+                    DataPlotRefLine {
+                        axis: "x".into(),
+                        value: 1.0,
+                        label: Some("|log2FC| = 1".into()),
+                        dashed: Some(true),
+                        color: None,
+                    },
+                ]);
+                p
+            },
+            // 3. Dot plot with scaled point sizes
+            base_plot(
+                DataPlotKind::DotPlot,
+                vec![DataPlotSeries {
+                    id: "pathway".into(),
+                    label: "Enrichment".into(),
+                    color: "#0072B2".into(),
+                    shape: None,
+                    points: vec![
+                        DataPlotPoint {
+                            size: Some(12.0),
+                            label: Some("IFN-g".into()),
+                            ..pt(1.0, 2.5)
+                        },
+                        DataPlotPoint {
+                            size: Some(48.0),
+                            highlight: Some(true),
+                            ..pt(2.0, 4.1)
+                        },
+                        DataPlotPoint {
+                            size: Some(90.0),
+                            ..pt(3.0, 5.9)
+                        },
+                    ],
+                }],
+            ),
+            // 4. Violin + box plot with overlaid jittered individuals
+            base_plot(
+                DataPlotKind::ViolinBox,
+                vec![
+                    DataPlotSeries {
+                        id: "veh".into(),
+                        label: "Vehicle".into(),
+                        color: "#0072B2".into(),
+                        shape: Some(DataPlotShape::Circle),
+                        points: vec![
+                            pt(1.0, 10.2),
+                            pt(1.0, 11.4),
+                            pt(1.0, 12.0),
+                            pt(1.0, 12.8),
+                            pt(1.0, 14.1),
+                        ],
+                    },
+                    DataPlotSeries {
+                        id: "drug".into(),
+                        label: "Drug".into(),
+                        color: "#D55E00".into(),
+                        shape: Some(DataPlotShape::Square),
+                        points: vec![
+                            pt(2.0, 16.5),
+                            pt(2.0, 17.8),
+                            pt(2.0, 18.2),
+                            pt(2.0, 19.6),
+                            pt(2.0, 21.0),
+                        ],
+                    },
+                ],
+            ),
+            // 5. Kaplan-Meier step curves + shaded CI band + censoring tick
+            base_plot(
+                DataPlotKind::KaplanMeier,
+                vec![
+                    DataPlotSeries {
+                        id: "arm_a".into(),
+                        label: "Arm A".into(),
+                        color: "#0072B2".into(),
+                        shape: None,
+                        points: vec![
+                            DataPlotPoint {
+                                y_low: Some(1.0),
+                                y_high: Some(1.0),
+                                ..pt(0.0, 1.0)
+                            },
+                            DataPlotPoint {
+                                y_low: Some(0.75),
+                                y_high: Some(0.95),
+                                highlight: Some(true),
+                                ..pt(6.0, 0.86)
+                            },
+                            DataPlotPoint {
+                                y_low: Some(0.55),
+                                y_high: Some(0.84),
+                                ..pt(12.0, 0.72)
+                            },
+                        ],
+                    },
+                    DataPlotSeries {
+                        id: "arm_b".into(),
+                        label: "Arm B".into(),
+                        color: "#D55E00".into(),
+                        shape: None,
+                        points: vec![
+                            DataPlotPoint {
+                                y_low: Some(1.0),
+                                y_high: Some(1.0),
+                                ..pt(0.0, 1.0)
+                            },
+                            DataPlotPoint {
+                                y_low: Some(0.45),
+                                y_high: Some(0.76),
+                                ..pt(6.0, 0.61)
+                            },
+                            DataPlotPoint {
+                                y_low: Some(0.24),
+                                y_high: Some(0.56),
+                                ..pt(12.0, 0.40)
+                            },
+                        ],
+                    },
+                ],
+            ),
+            // 6. Dose-response smooth curve + error bars + triangle markers
+            base_plot(
+                DataPlotKind::DoseResponse,
+                vec![DataPlotSeries {
+                    id: "ic50".into(),
+                    label: "Compound X".into(),
+                    color: "#0072B2".into(),
+                    shape: Some(DataPlotShape::Triangle),
+                    points: vec![
+                        DataPlotPoint {
+                            y_low: Some(95.0),
+                            y_high: Some(103.0),
+                            ..pt(-9.0, 99.0)
+                        },
+                        DataPlotPoint {
+                            y_low: Some(82.0),
+                            y_high: Some(92.0),
+                            ..pt(-8.0, 87.0)
+                        },
+                        DataPlotPoint {
+                            y_low: Some(44.0),
+                            y_high: Some(56.0),
+                            label: Some("IC50".into()),
+                            highlight: Some(true),
+                            ..pt(-7.0, 50.0)
+                        },
+                        DataPlotPoint {
+                            y_low: Some(7.0),
+                            y_high: Some(15.0),
+                            ..pt(-6.0, 11.0)
+                        },
+                    ],
+                }],
+            ),
+            // 7. Bar + individual points
+            base_plot(
+                DataPlotKind::BarPoints,
+                vec![
+                    DataPlotSeries {
+                        id: "wt".into(),
+                        label: "WT".into(),
+                        color: "#0072B2".into(),
+                        shape: Some(DataPlotShape::Circle),
+                        points: vec![pt(1.0, 4.2), pt(1.0, 5.1), pt(1.0, 4.7), pt(1.0, 5.4)],
+                    },
+                    DataPlotSeries {
+                        id: "ko".into(),
+                        label: "KO".into(),
+                        color: "#D55E00".into(),
+                        shape: Some(DataPlotShape::Square),
+                        points: vec![pt(2.0, 9.1), pt(2.0, 10.4), pt(2.0, 9.8), pt(2.0, 11.0)],
+                    },
+                ],
+            ),
+        ];
+
+        for plot in cases {
+            let doc = doc_with_plot(plot.clone());
+            assert!(
+                validate(&doc).is_ok(),
+                "expected valid plot for {:?}",
+                plot.plot_kind
+            );
+
+            let svg = render_data_plot_standalone_svg(&plot);
+            assert!(svg.starts_with("<svg "));
+            assert!(svg.ends_with("</svg>"));
+            assert!(!svg.contains("NaN"), "NaN in SVG for {:?}", plot.plot_kind);
+            assert!(!svg.contains("inf"), "inf in SVG for {:?}", plot.plot_kind);
+            assert!(!svg.contains("Inf"), "Inf in SVG for {:?}", plot.plot_kind);
+
+            // Determinism check: rendering twice yields byte-for-byte identical SVG.
+            assert_eq!(svg, render_data_plot_standalone_svg(&plot));
+
+            // Must parse cleanly through the strict figsmith-svg firewall!
+            let checked = figsmith_svg::firewall::sanitize_and_validate(
+                &svg,
+                &figsmith_svg::firewall::FirewallConfig::default(),
+            );
+            assert!(
+                checked.is_ok(),
+                "SVG firewall rejected {:?}: {:?}",
+                plot.plot_kind,
+                checked.err()
+            );
+
+            // Kind-specific structural assertions:
+            match plot.plot_kind {
+                DataPlotKind::Volcano => {
+                    assert!(svg.contains("stroke-dasharray="));
+                    assert!(svg.contains("CXCL10"));
+                    assert!(svg.contains("MYC"));
+                }
+                DataPlotKind::DoseResponse => {
+                    assert!(svg.contains("C"), "expected cubic curve in dose_response");
+                    assert!(svg.contains("IC50"));
+                }
+                DataPlotKind::KaplanMeier => {
+                    assert!(svg.contains("fill-opacity=\"0.16\""), "expected CI band");
+                }
+                DataPlotKind::ViolinBox => {
+                    assert!(svg.contains("fill-opacity=\"0.2\""), "expected KDE violin");
+                    assert!(svg.contains("fill-opacity=\"0.42\""), "expected IQR box");
+                }
+                DataPlotKind::BarPoints => {
+                    assert!(svg.contains("fill-opacity=\"0.28\""), "expected pale bar");
+                }
+                _ => {}
+            }
+        }
+    }
+
+    #[test]
+    fn xml_escaping_neutralizes_special_characters_in_all_text_fields() {
+        let mut plot = base_plot(
+            DataPlotKind::Scatter,
+            vec![DataPlotSeries {
+                id: "s1".into(),
+                label: "A < B & \"C\"".into(),
+                color: "#0072B2".into(),
+                shape: Some(DataPlotShape::Circle),
+                points: vec![DataPlotPoint {
+                    label: Some("<script>alert('x')</script>".into()),
+                    highlight: Some(true),
+                    ..pt(1.0, 2.0)
+                }],
+            }],
+        );
+        plot.title = Some("IL-6 & TNF-a < 0.05 \"sig\"".into());
+        plot.x_label = Some("log2(A/B) > 1".into());
+        plot.y_label = Some("-log10(p) & 'FDR'".into());
+        plot.reference_lines = Some(vec![DataPlotRefLine {
+            axis: "y".into(),
+            value: 1.5,
+            label: Some("p < 0.05 & q < 0.1".into()),
+            dashed: Some(true),
+            color: Some("#64748B".into()),
+        }]);
+
+        let svg = render_data_plot_standalone_svg(&plot);
+        assert!(!svg.contains("<script>"));
+        assert!(svg.contains("&lt;script&gt;alert(&apos;x&apos;)&lt;/script&gt;"));
+        assert!(svg.contains("IL-6 &amp; TNF-a &lt; 0.05 &quot;sig&quot;"));
+        assert!(svg.contains("A &lt; B &amp; &quot;C&quot;"));
+        assert!(svg.contains("p &lt; 0.05 &amp; q &lt; 0.1"));
+        assert!(figsmith_svg::firewall::sanitize_and_validate(
+            &svg,
+            &figsmith_svg::firewall::FirewallConfig::default()
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn schema_validation_rejects_nan_invalid_bounds_bad_hex_and_oom_points() {
+        let valid_series = vec![DataPlotSeries {
+            id: "s1".into(),
+            label: "Series 1".into(),
+            color: "#0072B2".into(),
+            shape: None,
+            points: vec![pt(1.0, 2.0), pt(2.0, 3.0)],
+        }];
+        let base = base_plot(DataPlotKind::Scatter, valid_series);
+        assert!(validate(&doc_with_plot(base.clone())).is_ok());
+
+        // NaN x
+        let mut nan_x = base.clone();
+        nan_x.series[0].points[0].x = f64::NAN;
+        assert!(validate(&doc_with_plot(nan_x)).is_err());
+
+        // Inf yLow
+        let mut inf_ylow = base.clone();
+        inf_ylow.series[0].points[0].y_low = Some(f64::INFINITY);
+        assert!(validate(&doc_with_plot(inf_ylow)).is_err());
+
+        // Inverted yLow > yHigh
+        let mut inv_err = base.clone();
+        inv_err.series[0].points[0].y_low = Some(5.0);
+        inv_err.series[0].points[0].y_high = Some(2.0);
+        assert!(validate(&doc_with_plot(inv_err)).is_err());
+
+        // Non-positive dot size
+        let mut bad_size = base.clone();
+        bad_size.series[0].points[0].size = Some(0.0);
+        assert!(validate(&doc_with_plot(bad_size)).is_err());
+
+        // Non-positive plot width/height
+        let mut bad_w = base.clone();
+        bad_w.width_mm = 0.0;
+        assert!(validate(&doc_with_plot(bad_w)).is_err());
+
+        // Inverted xRange
+        let mut bad_xr = base.clone();
+        bad_xr.x_range = Some([10.0, 5.0]);
+        assert!(validate(&doc_with_plot(bad_xr)).is_err());
+
+        // Invalid hex color
+        let mut bad_hex = base.clone();
+        bad_hex.series[0].color = "not-a-color".into();
+        assert!(validate(&doc_with_plot(bad_hex)).is_err());
+
+        // Invalid reference line axis
+        let mut bad_axis = base.clone();
+        bad_axis.reference_lines = Some(vec![DataPlotRefLine {
+            axis: "z".into(),
+            value: 1.0,
+            label: None,
+            dashed: None,
+            color: None,
+        }]);
+        assert!(validate(&doc_with_plot(bad_axis)).is_err());
+
+        // OOM point cap: MAX_DATA_PLOT_POINTS + 1 must fail, exact cap must pass
+        let mut oom = base.clone();
+        oom.series[0].points = (0..=MAX_DATA_PLOT_POINTS)
+            .map(|i| pt(i as f64, (i % 10) as f64))
+            .collect();
+        assert!(validate(&doc_with_plot(oom)).is_err());
+
+        let mut at_cap = base.clone();
+        at_cap.series[0].points = (0..MAX_DATA_PLOT_POINTS)
+            .map(|i| pt(i as f64, (i % 10) as f64))
+            .collect();
+        assert!(validate(&doc_with_plot(at_cap)).is_ok());
+
+        // Renderer itself must never emit NaN/Inf even if called directly on unvalidated data
+        let mut unvalidated = base;
+        unvalidated.width_mm = f64::NAN;
+        unvalidated.series[0].points[0].x = f64::NAN;
+        unvalidated.series[0].points[0].y = f64::INFINITY;
+        let svg = render_data_plot_standalone_svg(&unvalidated);
+        assert!(!svg.contains("NaN"));
+        assert!(!svg.contains("Inf"));
+    }
+
+    #[test]
+    fn canonical_json_round_trip_and_spatial_bounds_match_contract() {
+        let plot = base_plot(
+            DataPlotKind::Scatter,
+            vec![DataPlotSeries {
+                id: "s1".into(),
+                label: "Group A".into(),
+                color: "#0072B2".into(),
+                shape: Some(DataPlotShape::Triangle),
+                points: vec![pt(0.0, 1.0), pt(1.0, 2.5)],
+            }],
+        );
+        let doc = doc_with_plot(plot);
+        let val = serde_json::to_value(&doc).unwrap();
+        let node_val = &val["nodes"]["plot_1"];
+        assert_eq!(node_val["type"], "data_plot");
+        assert_eq!(node_val["plotKind"], "scatter");
+        assert_eq!(node_val["fontSizePt"], 7.5);
+        assert!(node_val.get("showTrend").is_none());
+
+        let bytes1 = to_canonical_bytes(&val).unwrap();
+        let parsed_val = parse_strict(&bytes1).unwrap();
+        let doc2: FigSmithDocV1 = serde_json::from_value(parsed_val).unwrap();
+        assert_eq!(doc, doc2);
+        let bytes2 = to_canonical_bytes(&serde_json::to_value(&doc2).unwrap()).unwrap();
+        assert_eq!(bytes1, bytes2);
+
+        let tree = SceneTree::build(&doc2).unwrap();
+        let geom = SceneGeometry::build(&doc2, &tree, &HeuristicTextMetrics::default());
+        let b = geom.bounds[&id("plot_1")];
+        assert!((b.x - 8.0).abs() < 1e-6);
+        assert!((b.y - 10.0).abs() < 1e-6);
+        assert!((b.w - 72.0).abs() < 1e-6);
+        assert!((b.h - 52.0).abs() < 1e-6);
+        let ports = node_ports(&doc2, &geom, &id("plot_1"));
+        assert_eq!(ports.len(), 4);
+    }
+
+    #[test]
+    fn reviewer2_audits_data_plot_and_passes_100_of_100() {
+        let good_plot = base_plot(
+            DataPlotKind::Volcano,
+            vec![
+                DataPlotSeries {
+                    id: "ns".into(),
+                    label: "NS".into(),
+                    color: "#9E9E9E".into(),
+                    shape: Some(DataPlotShape::Circle),
+                    points: vec![pt(0.0, 0.5)],
+                },
+                DataPlotSeries {
+                    id: "up".into(),
+                    label: "Up".into(),
+                    color: "#D55E00".into(),
+                    shape: Some(DataPlotShape::Circle),
+                    points: vec![pt(2.5, 4.0)],
+                },
+                DataPlotSeries {
+                    id: "down".into(),
+                    label: "Down".into(),
+                    color: "#0072B2".into(),
+                    shape: Some(DataPlotShape::Circle),
+                    points: vec![pt(-2.5, 4.2)],
+                },
+            ],
+        );
+        let good_doc = doc_with_plot(good_plot.clone());
+        let report = audit(&good_doc, Target::svg(), &AuditInputs::default()).unwrap();
+        assert_eq!(report.status, GateStatus::Pass, "report: {report:?}");
+        assert_eq!(report.score, Some(100));
+        assert!(report.errors.is_empty());
+        assert!(report.warnings.is_empty());
+
+        // FIG-001: small fontSizePt (< 5 pt on Nature) fails and auto-fixes cleanly
+        let mut small_font = good_plot.clone();
+        small_font.font_size_pt = Some(3.5);
+        let small_doc = doc_with_plot(small_font);
+        let r_font = audit(&small_doc, Target::svg(), &AuditInputs::default()).unwrap();
+        assert!(r_font.codes(Rule::Fig001).contains(&"SMALL_TYPE"));
+        let fix_id = r_font
+            .errors
+            .iter()
+            .find(|f| f.rule == Rule::Fig001)
+            .and_then(|f| f.fix.as_ref())
+            .map(|fx| fx.id.clone())
+            .expect("FontFloor fix offered");
+        let mut sess = Session::open(small_doc).unwrap();
+        let (_, r_fixed) = apply_fixes(&mut sess, &r_font, &[fix_id], &AuditInputs::default()).unwrap();
+        assert_eq!(r_fixed.status, GateStatus::Pass);
+        assert_eq!(r_fixed.score, Some(100));
+
+        // FIG-004: Red + Green series fails CVD check
+        let mut rg_plot = good_plot.clone();
+        rg_plot.series[1].color = "#E01010".into();
+        rg_plot.series[2].color = "#10C010".into();
+        let r_rg = audit(&doc_with_plot(rg_plot), Target::svg(), &AuditInputs::default()).unwrap();
+        assert!(r_rg.codes(Rule::Fig004).contains(&"RED_GREEN"));
+
+        // FIG-004: Near-white series fails contrast check
+        let mut low_c = good_plot.clone();
+        low_c.series[1].color = "#FFFFF0".into();
+        let r_lc = audit(&doc_with_plot(low_c), Target::svg(), &AuditInputs::default()).unwrap();
+        assert!(r_lc.codes(Rule::Fig004).contains(&"LOW_CONTRAST"));
+
+        // FIG-005 & FIG-006: Overflowing artboard margins fails
+        let mut overflow = good_plot;
+        overflow.origin_mm = [30.0, 10.0]; // 30 + 72 = 102 > 89 mm Nature1Col width
+        let r_ov = audit(&doc_with_plot(overflow), Target::svg(), &AuditInputs::default()).unwrap();
+        assert!(r_ov.codes(Rule::Fig005).contains(&"CLIP"));
+        assert!(r_ov.codes(Rule::Fig006).contains(&"OUTSIDE"));
+    }
+}

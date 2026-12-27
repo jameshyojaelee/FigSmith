@@ -306,6 +306,19 @@ pub fn project_protein_json(spec_json: &str, w_mm: f64, h_mm: f64) -> Result<Str
     project_protein_json_inner(spec_json, w_mm, h_mm).map_err(|e| JsValue::from_str(&e))
 }
 
+/// Pure-Rust implementation of [`render_data_plot_svg_json`].
+pub fn render_data_plot_svg_json_inner(node_json: &str) -> Result<String, String> {
+    let node: figsmith_core::schema::DataBoundPlotNode = serde_json::from_str(node_json)
+        .map_err(|e| format!("invalid DataBoundPlotNode JSON: {e}"))?;
+    Ok(figsmith_core::data_plot::render_data_plot_standalone_svg(&node))
+}
+
+/// Render a `DataBoundPlotNode` JSON object directly to a standalone physical-mm SVG string.
+#[wasm_bindgen]
+pub fn render_data_plot_svg_json(node_json: &str) -> Result<String, JsValue> {
+    render_data_plot_svg_json_inner(node_json).map_err(|e| JsValue::from_str(&e))
+}
+
 #[derive(serde::Deserialize)]
 #[serde(untagged)]
 enum BooleanPathsInput {
@@ -501,6 +514,14 @@ pub fn spotlight_salience_json_inner(doc_json: &str) -> Result<String, String> {
             ),
             SceneNode::Icon(_) => (Some(doc.theme.slots[0].clone()), Some(doc.theme.stroke.clone()), 0.75),
             SceneNode::ParametricProtein(_) => (Some(doc.theme.slots[0].clone()), Some(doc.theme.stroke.clone()), 0.5),
+            SceneNode::DataPlot(dp) => {
+                let first_fill = dp
+                    .series
+                    .first()
+                    .and_then(|s| figsmith_core::schema::HexColor::new(s.color.to_ascii_uppercase()).ok())
+                    .unwrap_or_else(|| doc.theme.slots[0].clone());
+                (Some(first_fill), Some(doc.theme.stroke.clone()), 0.5)
+            }
             _ => continue,
         };
         let Some(fill) = fill_opt else {
@@ -3932,5 +3953,113 @@ mod tests {
         }
         assert_eq!(entry["id"].as_str(), Some(sample_id.as_str()));
         assert_eq!(entry["sha256Norm"].as_str(), Some(sample_norm.as_str()));
+    }
+
+    #[test]
+    fn wasm_lowers_and_exports_data_bound_plot_node_cleanly() {
+        use figsmith_core::figsmith_svg::firewall::{sanitize_and_validate, FirewallConfig};
+        use figsmith_core::schema::{
+            id, DataBoundPlotNode, DataPlotKind, DataPlotPoint, DataPlotRefLine, DataPlotSeries,
+            DataPlotShape, Preset,
+        };
+
+        let plot = DataBoundPlotNode {
+            id: id("dp_1"),
+            name: "Volcano Plot".to_owned(),
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: [8.0, 8.0],
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
+            width_mm: 70.0,
+            height_mm: 50.0,
+            plot_kind: DataPlotKind::Volcano,
+            title: Some("DEGs (Treatment vs Control)".to_owned()),
+            x_label: Some("log2 Fold Change".to_owned()),
+            y_label: Some("-log10(FDR)".to_owned()),
+            show_individuals: Some(true),
+            show_legend: Some(true),
+            show_trend: None,
+            x_range: None,
+            y_range: None,
+            series: vec![
+                DataPlotSeries {
+                    id: "ns".into(),
+                    label: "NS".into(),
+                    color: "#9E9E9E".into(),
+                    shape: Some(DataPlotShape::Circle),
+                    points: vec![DataPlotPoint {
+                        x: 0.1,
+                        y: 0.5,
+                        size: None,
+                        label: None,
+                        highlight: Some(false),
+                        y_low: None,
+                        y_high: None,
+                    }],
+                },
+                DataPlotSeries {
+                    id: "up".into(),
+                    label: "Up".into(),
+                    color: "#D55E00".into(),
+                    shape: Some(DataPlotShape::Circle),
+                    points: vec![DataPlotPoint {
+                        x: 2.3,
+                        y: 4.9,
+                        size: None,
+                        label: Some("STAT1".into()),
+                        highlight: Some(true),
+                        y_low: None,
+                        y_high: None,
+                    }],
+                },
+            ],
+            reference_lines: Some(vec![DataPlotRefLine {
+                axis: "y".into(),
+                value: 1.301,
+                label: Some("FDR=0.05".into()),
+                dashed: Some(true),
+                color: Some("#64748B".into()),
+            }]),
+            source_file: None,
+            source_sha256: None,
+            font_size_pt: Some(7.5),
+        };
+
+        // Direct JSON -> SVG WASM helper
+        let standalone =
+            render_data_plot_svg_json_inner(&serde_json::to_string(&plot).unwrap()).unwrap();
+        assert!(standalone.contains("STAT1"));
+        assert!(standalone.contains("FDR=0.05"));
+        assert!(!standalone.contains("NaN"));
+        assert!(render_data_plot_svg_json_inner("{invalid}").is_err());
+
+        // Full document lowering -> DisplayList -> SVG export
+        let mut doc = FigSmithDocV1::new_empty(id("doc_dp"), "DP", Preset::Nature1Col, 70.0);
+        doc.layers[0].roots.push(id("dp_1"));
+        doc.nodes.insert(id("dp_1"), SceneNode::DataPlot(plot));
+        let tree = SceneTree::build(&doc).unwrap();
+        let geom = SceneGeometry::build(&doc, &tree, &HeuristicTextMetrics::default());
+        let dl = lower::lower(&doc, &geom);
+        let sess = WasmSession::new();
+        let svg = to_svg(&dl, &sess.assets());
+        assert!(svg.contains("DEGs (Treatment vs Control)"));
+        assert!(svg.contains("STAT1"));
+        assert!(svg.contains("log2 Fold Change"));
+        assert!(svg.contains("-log10(FDR)"));
+        assert!(!svg.contains("NaN"));
+        assert!(sanitize_and_validate(&svg, &FirewallConfig::default()).is_ok());
     }
 }

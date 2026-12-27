@@ -379,7 +379,14 @@ export async function exportSvg(
     }
   }
   const credits = creditText(doc);
-  const meta = `<metadata><figsmith:document xmlns:figsmith="https://figsmith.org/ns/1" schema="figsmith-v1.0.0" preset="${esc(doc.journalPreset)}" title="${esc(doc.title)}"/>${credits ? `<figsmith:credits xmlns:figsmith="https://figsmith.org/ns/1">${esc(credits)}</figsmith:credits>` : ""}</metadata>`;
+  const dataPlotMeta = Object.values(doc.nodes)
+    .filter((node): node is Extract<typeof node, { type: "data_plot" }> => node.type === "data_plot")
+    .map(
+      (dp) =>
+        `<figsmith:dataPlot xmlns:figsmith="https://figsmith.org/ns/1" id="${esc(dp.id)}" kind="${esc(dp.plotKind)}"${dp.title ? ` title="${esc(dp.title)}"` : ""}${dp.sourceFile ? ` sourceFile="${esc(dp.sourceFile)}"` : ""}${dp.sourceSha256 ? ` sourceSha256="${esc(dp.sourceSha256)}"` : ""}/>`,
+    )
+    .join("");
+  const meta = `<metadata><figsmith:document xmlns:figsmith="https://figsmith.org/ns/1" schema="figsmith-v1.0.0" preset="${esc(doc.journalPreset)}" title="${esc(doc.title)}"/>${dataPlotMeta}${credits ? `<figsmith:credits xmlns:figsmith="https://figsmith.org/ns/1">${esc(credits)}</figsmith:credits>` : ""}</metadata>`;
   const style = opts.embedFonts ? `<style>${sanitizeStyleCss(opts.embedFonts)}</style>` : "";
   const background =
     opts.transparent || abBg === "transparent"

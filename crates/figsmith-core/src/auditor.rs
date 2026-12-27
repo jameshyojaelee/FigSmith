@@ -903,6 +903,16 @@ fn fig001(cx: &mut Ctx<'_>) {
                 let ps = cx.scale(&b.panel_id);
                 type_check(cx, Rule::Fig001, &nid, b.font_pt * ps, editable);
             }
+            SceneNode::DataPlot(dp) => {
+                any = true;
+                type_check(
+                    cx,
+                    Rule::Fig001,
+                    &nid,
+                    dp.effective_font_size_pt() * s,
+                    editable,
+                );
+            }
             _ => {}
         }
     }
@@ -1539,6 +1549,37 @@ fn fig004(cx: &mut Ctx<'_>) {
                     plate_rg_nodes.push(nid.clone());
                 }
             }
+            SceneNode::DataPlot(dp) => {
+                let plot_key = format!("data_plot:{nid}");
+                let white = HexColor::from_rgb8([255, 255, 255]);
+                for s in &dp.series {
+                    let Ok(h) = HexColor::new(s.color.to_ascii_uppercase()) else {
+                        continue;
+                    };
+                    any_colored = true;
+                    let cr = contrast_ratio(&h, &white);
+                    if lt(cr, 1.5) {
+                        cx.push(
+                            Rule::Fig004,
+                            sev,
+                            "LOW_CONTRAST",
+                            vec![nid.clone()],
+                            vec![metric(
+                                "contrast",
+                                cr,
+                                MetricUnit::Ratio,
+                                Relation::Lt,
+                                Some(1.5),
+                            )],
+                            None,
+                        );
+                    }
+                    if !is_neutral_gray(&h) {
+                        record(&plot_key, h.clone(), &nid);
+                        node_fills.push(h);
+                    }
+                }
+            }
             _ => {}
         }
 
@@ -1717,14 +1758,98 @@ fn fig005(cx: &mut Ctx<'_>) {
             Some((i, n.clone(), b, parts))
         })
         .collect();
+    let plots: Vec<(Id, BoxMm)> = order
+        .iter()
+        .filter(|n| matches!(cx.doc.nodes[*n], SceneNode::DataPlot(_)) && cx.visible(n))
+        .filter_map(|n| cx.painted_bounds(n).map(|b| (n.clone(), b)))
+        .collect();
     let overlap = |a: &[BoxMm], b: &[BoxMm]| -> f64 {
         a.iter()
             .map(|x| b.iter().map(|y| x.intersection_area(y)).sum::<f64>())
             .sum()
     };
     let area = |a: &[BoxMm]| a.iter().map(|x| x.area()).sum::<f64>();
-    if texts.is_empty() {
+    if texts.is_empty() && plots.is_empty() {
         return mark_applicable(cx, Rule::Fig005, false);
+    }
+    if !plots.is_empty() {
+        let a = &cx.doc.artboard;
+        let page = BoxMm {
+            x: -a.bleed_mm,
+            y: -a.bleed_mm,
+            w: a.width_mm + 2.0 * a.bleed_mm,
+            h: a.height_mm + 2.0 * a.bleed_mm,
+        };
+        for (nid, b) in &plots {
+            let page_over = (page.x - b.x)
+                .max(b.max_x() - page.max_x())
+                .max(page.y - b.y)
+                .max(b.max_y() - page.max_y());
+            if gt(page_over, 0.2) {
+                cx.push(
+                    Rule::Fig005,
+                    Severity::Error,
+                    "CLIP",
+                    vec![nid.clone()],
+                    vec![metric(
+                        "overflow",
+                        page_over,
+                        MetricUnit::Mm,
+                        Relation::Gt,
+                        Some(0.2),
+                    )],
+                    None,
+                );
+            }
+            if let Some((pid, frame)) = panel_frame_of(cx, nid) {
+                let over = (frame.x - b.x)
+                    .max(b.max_x() - frame.max_x())
+                    .max(frame.y - b.y)
+                    .max(b.max_y() - frame.max_y());
+                if gt(over, 0.2) {
+                    cx.push(
+                        Rule::Fig005,
+                        Severity::Error,
+                        "CLIP",
+                        vec![nid.clone(), pid],
+                        vec![metric(
+                            "overflow",
+                            over,
+                            MetricUnit::Mm,
+                            Relation::Gt,
+                            Some(0.2),
+                        )],
+                        None,
+                    );
+                }
+            }
+            if let SceneNode::DataPlot(dp) = &cx.doc.nodes[nid] {
+                let bad_x = dp
+                    .x_range
+                    .is_some_and(|[lo, hi]| !lo.is_finite() || !hi.is_finite() || lo >= hi);
+                let bad_y = dp
+                    .y_range
+                    .is_some_and(|[lo, hi]| !lo.is_finite() || !hi.is_finite() || lo >= hi);
+                let bad_pts = dp.series.iter().any(|s| {
+                    s.points
+                        .iter()
+                        .any(|p| !p.x.is_finite() || !p.y.is_finite())
+                });
+                if bad_x || bad_y || bad_pts {
+                    cx.push(
+                        Rule::Fig005,
+                        Severity::Error,
+                        "INVALID_BOUNDS",
+                        vec![nid.clone()],
+                        vec![],
+                        None,
+                    );
+                }
+            }
+        }
+    }
+    if texts.is_empty() {
+        return mark_applicable(cx, Rule::Fig005, true);
     }
     if !cx.shaped {
         cx.incomplete(Rule::Fig005, Reason::MissingEngine);
@@ -2136,6 +2261,7 @@ fn background_at(cx: &Ctx<'_>, upto: usize, at: [f64; 2]) -> Option<Vec<HexColor
                     return (f.opaque && cx.covers(nid)).then_some(f.colors);
                 }
             }
+            SceneNode::DataPlot(_) => return Some(vec![HexColor::from_rgb8([255, 255, 255])]),
             SceneNode::LinkedPanel(_)
             | SceneNode::Icon(_)
             | SceneNode::Microplate(_)
@@ -3204,6 +3330,12 @@ pub fn apply_fixes(
                                 return Err(Failure::invalid("/fixIds"));
                             };
                             b.font_pt = v;
+                        }
+                        SceneNode::DataPlot(dp) => {
+                            let Some(v) = safe_font_pt(scale(nid)) else {
+                                return Err(Failure::invalid("/fixIds"));
+                            };
+                            dp.font_size_pt = Some(v);
                         }
                         _ => {}
                     }

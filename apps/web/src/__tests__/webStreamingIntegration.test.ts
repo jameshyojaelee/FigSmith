@@ -165,8 +165,8 @@ afterEach(() => {
   setV4SearchIndex(null);
 });
 
-describe("Wave 2 Integration (INT-WEB-B) · 92-Template Gallery", () => {
-  it("validates all 92 entries in public/templates/index.json against CuratedTemplateEntry and verifies every file exists on disk", async () => {
+describe("Wave 2 Integration (INT-WEB-B) · 95-Template Gallery", () => {
+  it("validates all 95 entries in public/templates/index.json against CuratedTemplateEntry and verifies every file exists on disk", async () => {
     const { fs } = await loadNodeHelpers();
     const indexUrl = new URL("index.json", PUBLIC_TEMPLATES_BASE);
     expect(fs.existsSync(indexUrl)).toBe(true);
@@ -174,8 +174,8 @@ describe("Wave 2 Integration (INT-WEB-B) · 92-Template Gallery", () => {
     const raw = JSON.parse(fs.readFileSync(indexUrl, "utf-8")) as unknown;
     const parsed = parseCuratedTemplatesIndex(raw);
 
-    expect(parsed.totalTemplates).toBe(92);
-    expect(parsed.templates.length).toBe(92);
+    expect(parsed.totalTemplates).toBe(95);
+    expect(parsed.templates.length).toBe(95);
 
     for (const entry of parsed.templates) {
       expect(isCuratedTemplateEntry(entry), `schema mismatch for ${entry.documentId}`).toBe(true);
@@ -202,8 +202,12 @@ describe("Wave 2 Integration (INT-WEB-B) · 92-Template Gallery", () => {
     });
     expect(v3Motion.length).toBe(4);
 
-    // Every V3 Motion Studio abstract + sample V3 figures parse and pass strict scene validation
-    for (const entry of [...v3Motion, ...v3Figures.slice(0, 6)]) {
+    // All 3 V4 CNS fusion plates filter cleanly and pass strict scene validation
+    const v4Fusion = filterCuratedTemplates(parsed.templates, { category: "v4_fusion" });
+    expect(v4Fusion.length).toBe(3);
+
+    // Every V3 Motion Studio abstract + V4 fusion plates + sample V3 figures parse and pass strict scene validation
+    for (const entry of [...v3Motion, ...v4Fusion, ...v3Figures.slice(0, 6)]) {
       const content = fs.readFileSync(new URL(entry.file, PUBLIC_TEMPLATES_BASE), "utf-8");
       const doc = validateDoc(parseStrict(content));
       expect(doc.schemaVersion).toBe("figsmith-v1.0.0");

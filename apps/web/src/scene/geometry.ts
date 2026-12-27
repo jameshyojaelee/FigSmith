@@ -172,6 +172,8 @@ export function atLength(s: SpineSample, d: number): { p: Point; t: Point } {
 // ---- Bounds & Protein Projection Cache ----
 export const PLATE_ASPECT = 85.48 / 127.76;
 export const DEFAULT_PROTEIN_SIZE_MM = 48;
+export const DEFAULT_DATA_PLOT_WIDTH_MM = 76;
+export const DEFAULT_DATA_PLOT_HEIGHT_MM = 54;
 
 export type CachedProteinProjection = {
   paths: ProjectedProteinPath[];
@@ -1241,6 +1243,11 @@ export function localBox(doc: FigSmithDocV1, n: PosedNode): Box {
     case "parametric_protein": {
       const w = n.widthMm ?? DEFAULT_PROTEIN_SIZE_MM;
       const h = n.heightMm ?? w;
+      return { x: 0, y: 0, w, h };
+    }
+    case "data_plot": {
+      const w = n.widthMm ?? DEFAULT_DATA_PLOT_WIDTH_MM;
+      const h = n.heightMm ?? DEFAULT_DATA_PLOT_HEIGHT_MM;
       return { x: 0, y: 0, w, h };
     }
     case "group":

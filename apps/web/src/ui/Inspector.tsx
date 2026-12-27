@@ -18,6 +18,7 @@ import {
   ArrowUp,
   ArrowUpToLine,
   Atom,
+  BarChart3,
   Bold,
   Check,
   ChevronDown,
@@ -63,12 +64,15 @@ import { assets } from "../bridge/assets";
 import { iconById, iconSvgUrl } from "../catalog/catalog";
 import { hexToOklab, oklabToHex } from "../color/color";
 import { canEmbedSelection, describeBreakApart, isEmbeddedLinkedPanel } from "../scene/breakApart";
+import { OKABE_ITO_DATA_PALETTE, parseDataPlotCsvTsv } from "../render/displayList";
 import { mm3, roundAway } from "../scene/canonical";
 import { hasPose, localBox, minScale, parentMap, worldBounds, worldMatrix } from "../scene/geometry";
 import { JOURNAL_SPECS, PALETTE_LABEL, PALETTES, PRESET_LABEL } from "../scene/registry";
 import type {
   ConnectorKind,
   ConnectorNode,
+  DataBoundPlotNode,
+  DataPlotKind,
   Hex,
   IconNode,
   Id,
@@ -316,6 +320,7 @@ function DesignTab({ nodes }: { nodes: SceneNode[] }) {
         n.type === "parametric_dna" ||
         n.type === "microplate" ||
         n.type === "labware" ||
+        n.type === "data_plot" ||
         (n.type === "group" && n.panel === null) ||
         n.type === "linked_panel",
     );
@@ -548,7 +553,7 @@ function TransformSection({ nodes }: { nodes: SceneNode[] }) {
   const sameW = posed.every((n) => Math.abs(dimsOf(n)[0] - dimsOf(posed[0])[0]) < 1e-3) ? dimsOf(posed[0])[0] : "Mixed";
   const sameH = posed.every((n) => Math.abs(dimsOf(n)[1] - dimsOf(posed[0])[1]) < 1e-3) ? dimsOf(posed[0])[1] : "Mixed";
 
-  const canResize = single !== null && ["icon", "shape", "labware", "microplate", "linked_panel", "parametric_protein", "group"].includes(single.type) && !(single.type === "group" && !single.panel);
+  const canResize = single !== null && ["icon", "shape", "labware", "microplate", "linked_panel", "parametric_protein", "data_plot", "group"].includes(single.type) && !(single.type === "group" && !single.panel);
   const canFlip = posed.every((n) => n.type !== "text");
 
   const set = (label: string, f: (n: (typeof posed)[0], v: number) => SceneNode) => (v: number) =>
@@ -593,6 +598,12 @@ function TransformSection({ nodes }: { nodes: SceneNode[] }) {
         A.updateNode(
           { ...single, widthMm: mm3(Math.max(10, targetW)), heightMm: mm3(Math.max(10, targetH)) },
           "Resize protein",
+        );
+        return;
+      case "data_plot":
+        A.updateNode(
+          { ...single, widthMm: mm3(Math.max(15, targetW)), heightMm: mm3(Math.max(12, targetH)) },
+          "Resize data plot",
         );
         return;
       case "group":
@@ -793,6 +804,15 @@ const WELL_STATUS_OPTIONS: PickerOption<Well["status"]>[] = [
   { value: "overflow", label: "overflow" },
   { value: "undetermined", label: "undetermined" },
 ];
+const DATA_PLOT_KIND_OPTIONS: PickerOption<DataPlotKind>[] = [
+  { value: "scatter", label: "Scatter (+ OLS Trend)" },
+  { value: "volcano", label: "Volcano Plot" },
+  { value: "dot_plot", label: "Dot Plot (Bubble)" },
+  { value: "violin_box", label: "Violin + Box Plot" },
+  { value: "kaplan_meier", label: "Kaplan–Meier Survival" },
+  { value: "dose_response", label: "Dose–Response Curve" },
+  { value: "bar_points", label: "Bar + Individual Points" },
+];
 
 const SCIENTIFIC_SYMBOLS_ROW1 = ["α", "β", "γ", "δ", "Δ", "µ", "±", "≥", "≤"] as const;
 const SCIENTIFIC_SYMBOLS_ROW2 = ["→", "⇌", "⊣", "°C", "CO₂", "IC₅₀"] as const;
@@ -888,6 +908,8 @@ function ContextualDesign({ node }: { node: SceneNode }) {
       return <LabwareDesign node={node} />;
     case "linked_panel":
       return <LinkedPanelDesign node={node} />;
+    case "data_plot":
+      return <DataPlotDesign node={node} />;
     case "group":
       return <GroupDesign node={node} />;
     default:
@@ -1894,6 +1916,198 @@ function LinkedPanelDesign({ node }: { node: Extract<SceneNode, { type: "linked_
   );
 }
 
+function DataPlotDesign({ node }: { node: DataBoundPlotNode }) {
+  const [rawDelimited, setRawDelimited] = useState("");
+  const [parseFeedback, setParseFeedback] = useState<string | null>(null);
+  const put = (next: DataBoundPlotNode, label = "Edit data plot") => A.updateNode(next, label);
+  const totalPoints = node.series.reduce((acc, s) => acc + s.points.length, 0);
+
+  const applyOkabeIto = () => {
+    if (node.series.length === 0) return;
+    const series = node.series.map((s, idx) => ({
+      ...s,
+      color: OKABE_ITO_DATA_PALETTE[idx % OKABE_ITO_DATA_PALETTE.length],
+    }));
+    put({ ...node, series }, "Apply Okabe-Ito Palette");
+  };
+
+  const applyDelimitedData = () => {
+    const parsed = parseDataPlotCsvTsv(rawDelimited);
+    if (parsed.series.length === 0 || parsed.rowCount === 0) {
+      setParseFeedback("No valid numeric x,y rows found.");
+      return;
+    }
+    const next: DataBoundPlotNode = {
+      ...node,
+      series: parsed.series,
+      sourceFile: parsed.format === "tsv" ? "pasted-data.tsv" : "pasted-data.csv",
+      sourceSha256: parsed.sha256,
+    };
+    if (!next.xLabel && parsed.xLabel) next.xLabel = parsed.xLabel;
+    if (!next.yLabel && parsed.yLabel) next.yLabel = parsed.yLabel;
+    put(next, "Apply CSV / TSV Data");
+    setParseFeedback(`Loaded ${parsed.rowCount} rows across ${parsed.series.length} series (SHA-256 ${parsed.sha256.slice(0, 8)})`);
+  };
+
+  return (
+    <section className="insp-section" data-testid="design-data-plot">
+      <div className="row" style={{ marginBottom: 8 }}>
+        <h3>Data Plot</h3>
+        <span className="tag mono">
+          {node.series.length}s · {totalPoints} pts
+        </span>
+      </div>
+
+      <div className="stack" style={{ gap: 8 }}>
+        <Picker
+          ariaLabel="Plot type"
+          triggerTestId="data-plot-kind-picker"
+          value={node.plotKind}
+          options={DATA_PLOT_KIND_OPTIONS}
+          onChange={(plotKind) => put({ ...node, plotKind }, `Plot type: ${plotKind}`)}
+        />
+
+        <label className="field">
+          <span className="k">Title</span>
+          <input
+            value={node.title ?? ""}
+            placeholder="Plot title"
+            aria-label="Plot title"
+            data-testid="data-plot-title-input"
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val.length === 0) {
+                const { title: _t, ...rest } = node;
+                void _t;
+                put(rest, "Clear plot title");
+              } else {
+                put({ ...node, title: val.slice(0, 240) }, "Plot title");
+              }
+            }}
+          />
+        </label>
+
+        <div className="grid2">
+          <label className="field">
+            <span className="k">X</span>
+            <input
+              value={node.xLabel ?? ""}
+              placeholder="X axis label"
+              aria-label="X axis label"
+              data-testid="data-plot-xlabel-input"
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val.length === 0) {
+                  const { xLabel: _x, ...rest } = node;
+                  void _x;
+                  put(rest, "Clear X label");
+                } else {
+                  put({ ...node, xLabel: val.slice(0, 120) }, "X axis label");
+                }
+              }}
+            />
+          </label>
+          <label className="field">
+            <span className="k">Y</span>
+            <input
+              value={node.yLabel ?? ""}
+              placeholder="Y axis label"
+              aria-label="Y axis label"
+              data-testid="data-plot-ylabel-input"
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val.length === 0) {
+                  const { yLabel: _y, ...rest } = node;
+                  void _y;
+                  put(rest, "Clear Y label");
+                } else {
+                  put({ ...node, yLabel: val.slice(0, 120) }, "Y axis label");
+                }
+              }}
+            />
+          </label>
+        </div>
+
+        <ToggleSwitch
+          label="Show individual points"
+          checked={node.showIndividuals !== false}
+          testId="data-plot-individuals-toggle"
+          onChange={(showIndividuals) => put({ ...node, showIndividuals }, "Toggle individual points")}
+        />
+        <ToggleSwitch
+          label="Show trend line"
+          checked={Boolean(node.showTrend)}
+          testId="data-plot-trend-toggle"
+          onChange={(showTrend) => put({ ...node, showTrend }, "Toggle trend line")}
+        />
+        <ToggleSwitch
+          label="Show legend"
+          checked={node.showLegend !== false}
+          testId="data-plot-legend-toggle"
+          onChange={(showLegend) => put({ ...node, showLegend }, "Toggle legend")}
+        />
+
+        <button
+          type="button"
+          className="secondary sm"
+          data-testid="data-plot-okabe-ito-btn"
+          style={{ width: "100%" }}
+          onClick={applyOkabeIto}
+        >
+          Apply Okabe-Ito Palette
+        </button>
+
+        <div style={{ marginTop: 4 }}>
+          <h4 style={{ marginBottom: 4 }}>Paste CSV / TSV Data</h4>
+          <textarea
+            rows={4}
+            value={rawDelimited}
+            aria-label="Paste CSV or TSV data"
+            data-testid="data-plot-csv-input"
+            placeholder={"x,y,group,label\n1.4,4.2,Treated,TP53\n-1.8,3.9,Control,MYC"}
+            style={{
+              width: "100%",
+              resize: "vertical",
+              fontFamily: "var(--mono)",
+              fontSize: 11,
+              padding: "6px 8px",
+              borderRadius: 6,
+              border: "1px solid var(--line)",
+              background: "var(--lift)",
+              color: "var(--text)",
+              boxSizing: "border-box",
+            }}
+            onChange={(e) => setRawDelimited(e.target.value)}
+            onKeyDown={(e) => e.stopPropagation()}
+          />
+          <button
+            type="button"
+            className="primary sm"
+            data-testid="data-plot-csv-apply"
+            style={{ width: "100%", marginTop: 6 }}
+            disabled={rawDelimited.trim().length === 0}
+            onClick={applyDelimitedData}
+          >
+            Apply CSV / TSV Data
+          </button>
+          {parseFeedback && (
+            <small className="mono" style={{ marginTop: 4, display: "block" }}>
+              {parseFeedback}
+            </small>
+          )}
+        </div>
+
+        {(node.sourceFile || node.sourceSha256) && (
+          <small className="mono muted" data-testid="data-plot-provenance">
+            {node.sourceFile ? `${node.sourceFile}` : "data"}
+            {node.sourceSha256 ? ` · sha256:${node.sourceSha256.slice(0, 10)}` : ""}
+          </small>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function GroupDesign({ node }: { node: Extract<SceneNode, { type: "group" }> }) {
   const put = (next: Extract<SceneNode, { type: "group" }>, label = "Edit panel") => A.updateNode(next, label);
   if (!node.panel) {
@@ -2434,6 +2648,8 @@ function LayerThumb({ node }: { node: SceneNode }) {
       return <Atom size={13} className="muted" />;
     case "microplate":
       return <Grid3x3 size={13} className="muted" />;
+    case "data_plot":
+      return <BarChart3 size={13} className="muted" />;
     case "connector":
       return <MoveUpRight size={13} className="muted" />;
     case "text":

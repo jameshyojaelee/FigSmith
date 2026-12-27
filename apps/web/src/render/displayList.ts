@@ -26,6 +26,8 @@ import {
   anchorsToPathCmds,
   apply,
   connectorPath,
+  DEFAULT_DATA_PLOT_HEIGHT_MM,
+  DEFAULT_DATA_PLOT_WIDTH_MM,
   DEFAULT_PROTEIN_SIZE_MM,
   getProteinProjectionCache,
   hasPose,
@@ -71,11 +73,15 @@ import type {
   Box,
   Cmd,
   ConnectorNode,
+  DataBoundPlotNode,
+  DataPlotSeries,
+  DataPlotShape,
   ExtraStroke,
   FigSmithDocV1,
   FillGradient,
   FillPattern,
   FillRule,
+  Hash,
   Hex,
   Id,
   NormRect,
@@ -753,6 +759,1034 @@ export function buildProteinSchematicOps(n: ParametricProteinNode, theme: Theme)
     });
   }
 
+  return ops;
+}
+
+// ---- V4 DataBoundPlotNode (Tufte-grade empirical plotting + CSV/TSV parser) ----
+
+/** Colorblind-safe Okabe-Ito qualitative palette for empirical data series. */
+export const OKABE_ITO_DATA_PALETTE: readonly Hex[] = [
+  "#0072B2",
+  "#D55E00",
+  "#009E73",
+  "#CC79A7",
+  "#E69F00",
+  "#56B4E9",
+  "#000000",
+];
+
+const DATA_PLOT_SHAPES: readonly DataPlotShape[] = ["circle", "square", "triangle", "diamond"];
+
+const PLOT_SHA256_K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+/** Pure-TS synchronous SHA-256 returning lowercase 64-hex digest for data provenance. */
+export function sha256HexString(input: string): Hash {
+  const data = new TextEncoder().encode(input);
+  let h0 = 0x6a09e667;
+  let h1 = 0xbb67ae85;
+  let h2 = 0x3c6ef372;
+  let h3 = 0xa54ff53a;
+  let h4 = 0x510e527f;
+  let h5 = 0x9b05688c;
+  let h6 = 0x1f83d9ab;
+  let h7 = 0x5be0cd19;
+
+  const bitLen = data.length * 8;
+  const paddedLen = Math.ceil((data.length + 9) / 64) * 64;
+  const padded = new Uint8Array(paddedLen);
+  padded.set(data);
+  padded[data.length] = 0x80;
+  const dv = new DataView(padded.buffer);
+  dv.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+  const w = new Uint32Array(64);
+  for (let offset = 0; offset < paddedLen; offset += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(offset + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+      const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + PLOT_SHA256_K[i] + w[i]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map((v) => v.toString(16).padStart(8, "0")).join("");
+}
+
+function splitDelimitedLine(line: string, sep: string): string[] {
+  if (sep === "\t") return line.split("\t").map((c) => c.trim());
+  const cols: string[] = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === sep && !inQuotes) {
+      cols.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  cols.push(cur.trim());
+  return cols;
+}
+
+function sanitizeSeriesId(raw: string, index: number, used: Set<string>): string {
+  const cleaned = raw
+    .trim()
+    .replace(/[^A-Za-z0-9_.:-]+/g, "-")
+    .replace(/^[^A-Za-z0-9]+/, "")
+    .slice(0, 64);
+  let base = cleaned || `series-${index + 1}`;
+  if (!used.has(base)) {
+    used.add(base);
+    return base;
+  }
+  let suffix = 2;
+  while (used.has(`${base}-${suffix}`)) suffix++;
+  const unique = `${base}-${suffix}`;
+  used.add(unique);
+  return unique;
+}
+
+function cleanPlotNum(v: number): number {
+  return Object.is(v, -0) ? 0 : v;
+}
+
+export interface ParsedDataPlotCsvTsv {
+  series: DataPlotSeries[];
+  sha256: Hash;
+  rowCount: number;
+  format: "csv" | "tsv";
+  xLabel?: string;
+  yLabel?: string;
+}
+
+/**
+ * Parse pasted CSV or TSV tabular data (`x,y[,group[,label[,size[,yLow,yHigh]]]]`) into
+ * schema-valid Okabe-Ito `DataPlotSeries[]` with SHA-256 provenance digest.
+ */
+export function parseDataPlotCsvTsv(rawText: string): ParsedDataPlotCsvTsv {
+  const normalized = rawText.replace(/\r\n/g, "\n").trim();
+  const sha256 = sha256HexString(rawText);
+  if (!normalized) {
+    return { series: [], sha256, rowCount: 0, format: "csv" };
+  }
+  const lines = normalized.split("\n").map((l) => l.trim()).filter((l) => l.length > 0 && !l.startsWith("#"));
+  if (lines.length === 0) {
+    return { series: [], sha256, rowCount: 0, format: "csv" };
+  }
+  const sep = lines[0].includes("\t") ? "\t" : ",";
+  const format: "csv" | "tsv" = sep === "\t" ? "tsv" : "csv";
+  const firstCols = splitDelimitedLine(lines[0], sep);
+  const firstNumeric = firstCols.length >= 2 && Number.isFinite(Number(firstCols[0])) && Number.isFinite(Number(firstCols[1]));
+
+  let xIdx = 0;
+  let yIdx = 1;
+  let groupIdx = 2;
+  let labelIdx = 3;
+  let sizeIdx = -1;
+  let yLowIdx = -1;
+  let yHighIdx = -1;
+  let highlightIdx = -1;
+  let xLabel: string | undefined;
+  let yLabel: string | undefined;
+  let startRow = 0;
+
+  if (!firstNumeric) {
+    startRow = 1;
+    const lower = firstCols.map((h) => h.toLowerCase().replace(/[^a-z0-9_]/g, ""));
+    const findIdx = (names: string[]) => lower.findIndex((h) => names.includes(h));
+    const xi = findIdx(["x", "log2fc", "logfc", "dose", "time", "concentration", "conc"]);
+    const yi = findIdx(["y", "neglog10p", "log10p", "survival", "response", "value", "expression"]);
+    const gi = findIdx(["group", "series", "condition", "arm", "cohort", "cluster", "category"]);
+    const li = findIdx(["label", "gene", "name", "id", "feature"]);
+    const si = findIdx(["size", "pct", "fraction", "count", "radius"]);
+    const ylo = findIdx(["ylow", "ci_low", "cilow", "low", "lower", "ymin"]);
+    const yhi = findIdx(["yhigh", "ci_high", "cihigh", "high", "upper", "ymax"]);
+    const hi = findIdx(["highlight", "sig", "significant", "hit"]);
+    if (xi >= 0) xIdx = xi;
+    if (yi >= 0) yIdx = yi;
+    groupIdx = gi >= 0 ? gi : firstCols.length >= 3 && li !== 2 ? 2 : -1;
+    labelIdx = li >= 0 ? li : firstCols.length >= 4 ? 3 : -1;
+    sizeIdx = si;
+    yLowIdx = ylo;
+    yHighIdx = yhi;
+    highlightIdx = hi;
+    if (firstCols[xIdx]) xLabel = firstCols[xIdx].replace(/[\x00-\x1F\x7F-\x9F]/g, "").slice(0, 120);
+    if (firstCols[yIdx]) yLabel = firstCols[yIdx].replace(/[\x00-\x1F\x7F-\x9F]/g, "").slice(0, 120);
+  }
+
+  const groups = new Map<string, DataPlotSeries["points"]>();
+  let rowCount = 0;
+  for (let r = startRow; r < lines.length && rowCount < 20_000; r++) {
+    const cols = splitDelimitedLine(lines[r], sep);
+    if (cols.length < 2) continue;
+    const xRaw = Number(cols[xIdx]);
+    const yRaw = Number(cols[yIdx]);
+    if (!Number.isFinite(xRaw) || !Number.isFinite(yRaw)) continue;
+    const groupName =
+      groupIdx >= 0 && cols[groupIdx] && cols[groupIdx].length > 0
+        ? cols[groupIdx].replace(/[\x00-\x1F\x7F-\x9F]/g, "").slice(0, 120)
+        : "Series 1";
+    const pt: DataPlotSeries["points"][number] = {
+      x: cleanPlotNum(xRaw),
+      y: cleanPlotNum(yRaw),
+    };
+    if (labelIdx >= 0 && cols[labelIdx]) {
+      const lbl = cols[labelIdx].replace(/[\x00-\x1F\x7F-\x9F]/g, "").slice(0, 120);
+      if (lbl) pt.label = lbl;
+    }
+    if (sizeIdx >= 0 && cols[sizeIdx]) {
+      const sv = Number(cols[sizeIdx]);
+      if (Number.isFinite(sv) && sv > 0) pt.size = cleanPlotNum(Math.min(100, Math.max(0.001, sv)));
+    }
+    if (yLowIdx >= 0 && cols[yLowIdx]) {
+      const lv = Number(cols[yLowIdx]);
+      if (Number.isFinite(lv)) pt.yLow = cleanPlotNum(lv);
+    }
+    if (yHighIdx >= 0 && cols[yHighIdx]) {
+      const hv = Number(cols[yHighIdx]);
+      if (Number.isFinite(hv)) pt.yHigh = cleanPlotNum(hv);
+    }
+    if (pt.yLow !== undefined && pt.yHigh !== undefined && pt.yLow > pt.yHigh) {
+      const tmp = pt.yLow;
+      pt.yLow = pt.yHigh;
+      pt.yHigh = tmp;
+    }
+    if (highlightIdx >= 0 && cols[highlightIdx]) {
+      const hv = cols[highlightIdx].toLowerCase();
+      if (hv === "true" || hv === "1" || hv === "yes") pt.highlight = true;
+    }
+    let pts = groups.get(groupName);
+    if (!pts) {
+      pts = [];
+      groups.set(groupName, pts);
+    }
+    pts.push(pt);
+    rowCount++;
+  }
+
+  const usedIds = new Set<string>();
+  const series: DataPlotSeries[] = [];
+  let idx = 0;
+  for (const [label, points] of groups.entries()) {
+    if (idx >= 64) break;
+    series.push({
+      id: sanitizeSeriesId(label, idx, usedIds),
+      label,
+      color: OKABE_ITO_DATA_PALETTE[idx % OKABE_ITO_DATA_PALETTE.length],
+      shape: DATA_PLOT_SHAPES[idx % DATA_PLOT_SHAPES.length],
+      points,
+    });
+    idx++;
+  }
+  return { series, sha256, rowCount, format, xLabel, yLabel };
+}
+
+function nicePlotTicks(minVal: number, maxVal: number, targetCount = 4): number[] {
+  if (!Number.isFinite(minVal) || !Number.isFinite(maxVal)) return [0, 1];
+  if (Math.abs(maxVal - minVal) < 1e-12) return [minVal];
+  const span = maxVal - minVal;
+  const rawStep = span / Math.max(2, targetCount);
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const normStep = rawStep / mag;
+  const niceMult = normStep <= 1.5 ? 1 : normStep <= 3.5 ? 2 : normStep <= 7.5 ? 5 : 10;
+  const step = niceMult * mag;
+  const start = Math.ceil((minVal - step * 1e-6) / step) * step;
+  const ticks: number[] = [];
+  for (let v = start; v <= maxVal + step * 1e-6 && ticks.length < 12; v += step) {
+    const clean = Math.abs(v) < step * 1e-9 ? 0 : Number(v.toPrecision(10));
+    ticks.push(clean);
+  }
+  return ticks.length >= 2 ? ticks : [minVal, maxVal];
+}
+
+function formatTickValue(v: number): string {
+  if (Math.abs(v) < 1e-12) return "0";
+  const abs = Math.abs(v);
+  const sign = v < 0 ? "\u2212" : "";
+  if (abs >= 1e4 || abs < 1e-2) {
+    return `${sign}${abs.toExponential(1).replace(/\.0e/, "e")}`;
+  }
+  const rounded = Number(abs.toFixed(abs >= 10 ? 1 : 2));
+  return `${sign}${rounded}`;
+}
+
+function plotMarkerCmds(shape: DataPlotShape, cx: number, cy: number, r: number): Cmd[] {
+  switch (shape) {
+    case "square":
+      return rect(cx - r, cy - r, r * 2, r * 2);
+    case "triangle":
+      return polyline(
+        [
+          [cx, cy - r * 1.2],
+          [cx + r * 1.05, cy + r * 0.85],
+          [cx - r * 1.05, cy + r * 0.85],
+        ],
+        true,
+      );
+    case "diamond":
+      return polyline(
+        [
+          [cx, cy - r * 1.25],
+          [cx + r * 1.08, cy],
+          [cx, cy + r * 1.25],
+          [cx - r * 1.08, cy],
+        ],
+        true,
+      );
+    case "circle":
+    default:
+      return circle(cx, cy, r);
+  }
+}
+
+function deterministicJitter(seriesIdx: number, ptIdx: number): number {
+  let s = (Math.imul(seriesIdx + 1, 73856093) ^ Math.imul(ptIdx + 1, 19349663)) >>> 0;
+  s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+  return (s / 4294967296 - 0.5) * 2; // [-1, 1]
+}
+
+function quantileSorted(sorted: readonly number[], q: number): number {
+  if (sorted.length === 0) return 0;
+  if (sorted.length === 1) return sorted[0];
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  const frac = pos - lo;
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * frac;
+}
+
+interface DataPlotBuildBundle {
+  ops: LocalOp[];
+  yLabelOp?: { at: Point; text: string; fontPt: number; ink: Hex };
+}
+
+function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildBundle {
+  const w = n.widthMm ?? DEFAULT_DATA_PLOT_WIDTH_MM;
+  const h = n.heightMm ?? DEFAULT_DATA_PLOT_HEIGHT_MM;
+  const fontPt = Math.max(4.5, Math.min(18, n.fontSizePt ?? 7));
+  const em = fontPt * PT_TO_MM;
+  const ink: Hex = theme.stroke || "#1E293B";
+  const mutedInk: Hex = "#475569";
+  const gridInk: Hex = "#CBD5E1";
+
+  const showLegend = n.showLegend !== false && n.series.length > 0;
+  const padTop = (n.title ? em * 2.0 : em * 0.7) + 1.8;
+  const padBottom = (n.xLabel ? em * 2.9 : em * 1.75) + 1.6;
+  const padLeft = (n.yLabel ? em * 3.8 : em * 2.55) + 2.2;
+  const padRight = showLegend ? Math.min(w * 0.3, Math.max(15, em * 7.2)) : 2.8;
+  const plotX = Math.min(w - 8, padLeft);
+  const plotY = Math.min(h - 8, padTop);
+  const plotW = Math.max(8, w - plotX - padRight);
+  const plotH = Math.max(8, h - plotY - padBottom);
+
+  const ops: LocalOp[] = [];
+  const categoricalKind = n.plotKind === "violin_box" || n.plotKind === "bar_points";
+
+  // Gather finite data bounds
+  let rawXMin = Infinity;
+  let rawXMax = -Infinity;
+  let rawYMin = Infinity;
+  let rawYMax = -Infinity;
+
+  if (categoricalKind && n.series.length > 0) {
+    rawXMin = -0.6;
+    rawXMax = Math.max(0.6, n.series.length - 0.4);
+  }
+
+  for (const s of n.series) {
+    for (const pt of s.points) {
+      if (!categoricalKind) {
+        if (pt.x < rawXMin) rawXMin = pt.x;
+        if (pt.x > rawXMax) rawXMax = pt.x;
+      }
+      if (pt.y < rawYMin) rawYMin = pt.y;
+      if (pt.y > rawYMax) rawYMax = pt.y;
+      if (pt.yLow !== undefined && pt.yLow < rawYMin) rawYMin = pt.yLow;
+      if (pt.yHigh !== undefined && pt.yHigh > rawYMax) rawYMax = pt.yHigh;
+    }
+  }
+  if (n.referenceLines) {
+    for (const rl of n.referenceLines) {
+      if (rl.axis === "x" && !categoricalKind) {
+        if (rl.value < rawXMin) rawXMin = rl.value;
+        if (rl.value > rawXMax) rawXMax = rl.value;
+      } else if (rl.axis === "y") {
+        if (rl.value < rawYMin) rawYMin = rl.value;
+        if (rl.value > rawYMax) rawYMax = rl.value;
+      }
+    }
+  }
+  if (!Number.isFinite(rawXMin) || !Number.isFinite(rawXMax)) {
+    rawXMin = 0;
+    rawXMax = 1;
+  }
+  if (!Number.isFinite(rawYMin) || !Number.isFinite(rawYMax)) {
+    rawYMin = 0;
+    rawYMax = 1;
+  }
+  if (n.plotKind === "bar_points" && rawYMin > 0) rawYMin = 0;
+  if (n.plotKind === "kaplan_meier") {
+    rawYMin = Math.min(0, rawYMin);
+    rawYMax = Math.max(1, rawYMax);
+  }
+  if (Math.abs(rawXMax - rawXMin) < 1e-9) {
+    rawXMin -= 1;
+    rawXMax += 1;
+  }
+  if (Math.abs(rawYMax - rawYMin) < 1e-9) {
+    rawYMin -= 1;
+    rawYMax += 1;
+  }
+
+  const xPad = categoricalKind ? 0 : (rawXMax - rawXMin) * 0.06;
+  const yPad = (rawYMax - rawYMin) * 0.08;
+  const xMin = n.xRange ? n.xRange[0] : rawXMin - xPad;
+  const xMax = n.xRange ? n.xRange[1] : rawXMax + xPad;
+  const yMin = n.yRange ? n.yRange[0] : n.plotKind === "bar_points" && rawYMin === 0 ? 0 : rawYMin - yPad;
+  const yMax = n.yRange ? n.yRange[1] : rawYMax + yPad;
+  const xSpan = Math.max(1e-9, xMax - xMin);
+  const ySpan = Math.max(1e-9, yMax - yMin);
+
+  const sx = (x: number) => plotX + ((x - xMin) / xSpan) * plotW;
+  const sy = (y: number) => plotY + plotH - ((y - yMin) / ySpan) * plotH;
+
+  // 1. Tufte left & bottom axes + ticks (no top/right chartjunk box)
+  ops.push({
+    kind: "path",
+    path: {
+      path: polyline([[plotX, plotY + plotH], [plotX + plotW, plotY + plotH]]),
+      fill: null,
+      stroke: ink,
+      strokePt: 0.65,
+      strokeCap: "square",
+      role: "axis_x",
+    },
+  });
+  ops.push({
+    kind: "path",
+    path: {
+      path: polyline([[plotX, plotY], [plotX, plotY + plotH]]),
+      fill: null,
+      stroke: ink,
+      strokePt: 0.65,
+      strokeCap: "square",
+      role: "axis_y",
+    },
+  });
+
+  const tickLen = 1.05;
+  const tickFont = Math.max(4.5, fontPt * 0.86);
+  const yTicks = nicePlotTicks(yMin, yMax, 4);
+  for (const tv of yTicks) {
+    const py = sy(tv);
+    if (py < plotY - 0.2 || py > plotY + plotH + 0.2) continue;
+    ops.push({
+      kind: "path",
+      path: {
+        path: polyline([[plotX - tickLen, py], [plotX, py]]),
+        fill: null,
+        stroke: ink,
+        strokePt: 0.5,
+        role: "tick_y",
+      },
+    });
+    ops.push({
+      kind: "text",
+      text: {
+        at: [plotX - tickLen - 0.8, py + tickFont * PT_TO_MM * 0.34],
+        text: formatTickValue(tv),
+        fontPt: tickFont,
+        align: "right",
+        ink: mutedInk,
+      },
+    });
+  }
+
+  if (categoricalKind && n.series.length > 0) {
+    n.series.forEach((s, si) => {
+      const px = sx(si);
+      ops.push({
+        kind: "path",
+        path: {
+          path: polyline([[px, plotY + plotH], [px, plotY + plotH + tickLen]]),
+          fill: null,
+          stroke: ink,
+          strokePt: 0.5,
+          role: "tick_x",
+        },
+      });
+      ops.push({
+        kind: "text",
+        text: {
+          at: [px, plotY + plotH + tickLen + tickFont * PT_TO_MM * 1.1],
+          text: s.label.slice(0, 18),
+          fontPt: tickFont,
+          align: "center",
+          ink: mutedInk,
+        },
+      });
+    });
+  } else {
+    const xTicks = nicePlotTicks(xMin, xMax, 4);
+    for (const tv of xTicks) {
+      const px = sx(tv);
+      if (px < plotX - 0.2 || px > plotX + plotW + 0.2) continue;
+      ops.push({
+        kind: "path",
+        path: {
+          path: polyline([[px, plotY + plotH], [px, plotY + plotH + tickLen]]),
+          fill: null,
+          stroke: ink,
+          strokePt: 0.5,
+          role: "tick_x",
+        },
+      });
+      ops.push({
+        kind: "text",
+        text: {
+          at: [px, plotY + plotH + tickLen + tickFont * PT_TO_MM * 1.1],
+          text: formatTickValue(tv),
+          fontPt: tickFont,
+          align: "center",
+          ink: mutedInk,
+        },
+      });
+    }
+  }
+
+  // 2. Reference lines (clipped cleanly to plot region)
+  const plotClipCmds = rect(plotX - 0.2, plotY - 0.2, plotW + 0.4, plotH + 0.4);
+  const clippedPaths: LocalPath[] = [];
+
+  if (n.referenceLines) {
+    for (const rl of n.referenceLines) {
+      const rColor = (rl.color ?? "#64748B").toUpperCase();
+      const dash = rl.dashed !== false ? [2.2, 1.5] : undefined;
+      if (rl.axis === "x") {
+        const px = sx(rl.value);
+        if (px >= plotX && px <= plotX + plotW) {
+          clippedPaths.push({
+            path: polyline([[px, plotY], [px, plotY + plotH]]),
+            fill: null,
+            stroke: rColor,
+            strokePt: 0.55,
+            dash,
+            role: "ref_line",
+          });
+          if (rl.label) {
+            ops.push({
+              kind: "text",
+              text: {
+                at: [px + 0.8, plotY + tickFont * PT_TO_MM * 1.0],
+                text: rl.label,
+                fontPt: tickFont * 0.92,
+                align: "left",
+                ink: rColor,
+              },
+            });
+          }
+        }
+      } else {
+        const py = sy(rl.value);
+        if (py >= plotY && py <= plotY + plotH) {
+          clippedPaths.push({
+            path: polyline([[plotX, py], [plotX + plotW, py]]),
+            fill: null,
+            stroke: rColor,
+            strokePt: 0.55,
+            dash,
+            role: "ref_line",
+          });
+          if (rl.label) {
+            ops.push({
+              kind: "text",
+              text: {
+                at: [plotX + plotW - 0.6, py - 0.7],
+                text: rl.label,
+                fontPt: tickFont * 0.92,
+                align: "right",
+                ink: rColor,
+              },
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Plot-kind geometry
+  const directLabels: Array<{ x: number; y: number; text: string; color: Hex; bold: boolean }> = [];
+
+  if (n.plotKind === "dot_plot") {
+    const uniqueYs = Array.from(new Set(n.series.flatMap((s) => s.points.map((p) => p.y)))).sort((a, b) => a - b);
+    if (uniqueYs.length <= 12) {
+      for (const yv of uniqueYs) {
+        const py = sy(yv);
+        clippedPaths.push({
+          path: polyline([[plotX, py], [plotX + plotW, py]]),
+          fill: null,
+          stroke: gridInk,
+          strokePt: 0.3,
+          role: "dot_guide",
+        });
+      }
+    }
+  }
+
+  n.series.forEach((s, si) => {
+    const color = s.color.toUpperCase();
+    const shape: DataPlotShape = s.shape ?? DATA_PLOT_SHAPES[si % DATA_PLOT_SHAPES.length];
+    const pts = s.points;
+    if (pts.length === 0) return;
+
+    if (n.plotKind === "scatter" || n.plotKind === "volcano" || n.plotKind === "dot_plot") {
+      // Optional OLS trend line for scatter
+      if (n.plotKind === "scatter" && n.showTrend && pts.length >= 2) {
+        let sumX = 0, sumY = 0, sumXX = 0, sumXY = 0;
+        let minPx = Infinity, maxPx = -Infinity;
+        for (const pt of pts) {
+          sumX += pt.x;
+          sumY += pt.y;
+          sumXX += pt.x * pt.x;
+          sumXY += pt.x * pt.y;
+          if (pt.x < minPx) minPx = pt.x;
+          if (pt.x > maxPx) maxPx = pt.x;
+        }
+        const denom = pts.length * sumXX - sumX * sumX;
+        if (Math.abs(denom) > 1e-12 && maxPx > minPx) {
+          const slope = (pts.length * sumXY - sumX * sumY) / denom;
+          const intercept = (sumY - slope * sumX) / pts.length;
+          clippedPaths.push({
+            path: polyline([[sx(minPx), sy(intercept + slope * minPx)], [sx(maxPx), sy(intercept + slope * maxPx)]]),
+            fill: null,
+            stroke: color,
+            strokePt: 0.9,
+            dash: [2.6, 1.4],
+            role: "trend_line",
+          });
+        }
+      }
+
+      for (const pt of pts) {
+        const px = sx(pt.x);
+        const py = sy(pt.y);
+        const isVolcano = n.plotKind === "volcano";
+        const isDot = n.plotKind === "dot_plot";
+        const baseR = isDot
+          ? Math.max(0.65, Math.min(3.1, Math.sqrt(Math.max(0.15, pt.size ?? 1.0)) * 1.15))
+          : Math.max(0.55, Math.min(2.3, (pt.size ?? 1.0) * (pt.highlight ? 1.15 : isVolcano ? 0.78 : 0.95)));
+        const fillOpacity = isVolcano ? (pt.highlight ? 0.94 : 0.44) : isDot ? 0.88 : 0.85;
+        clippedPaths.push({
+          path: plotMarkerCmds(shape, px, py, baseR),
+          fill: color,
+          fillOpacity,
+          stroke: pt.highlight || isDot ? "#FFFFFF" : null,
+          strokePt: pt.highlight || isDot ? 0.3 : 0,
+          role: "data_point",
+        });
+        if (pt.label && (pt.highlight || !isVolcano || directLabels.length < 18)) {
+          directLabels.push({ x: px + baseR + 0.65, y: py - baseR * 0.4, text: pt.label, color: pt.highlight ? color : ink, bold: Boolean(pt.highlight) });
+        }
+      }
+    } else if (n.plotKind === "violin_box") {
+      const ys = pts.map((p) => p.y).sort((a, b) => a - b);
+      const cx = sx(si);
+      const slotW = Math.min(plotW / Math.max(1, n.series.length), 16);
+      const halfViolin = slotW * 0.34;
+      const q1 = quantileSorted(ys, 0.25);
+      const med = quantileSorted(ys, 0.5);
+      const q3 = quantileSorted(ys, 0.75);
+      const iqr = q3 - q1;
+      const wLow = Math.max(ys[0], q1 - 1.5 * iqr);
+      const wHigh = Math.min(ys[ys.length - 1], q3 + 1.5 * iqr);
+      const mean = ys.reduce((acc, v) => acc + v, 0) / ys.length;
+      const variance = ys.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / Math.max(1, ys.length - 1);
+      const sd = Math.sqrt(variance);
+      const bw = Math.max((yMax - yMin) * 0.05, 1.06 * sd * Math.pow(ys.length, -0.2));
+
+      // KDE silhouette polygon
+      const steps = 18;
+      const loV = Math.max(yMin, ys[0] - bw * 0.8);
+      const hiV = Math.min(yMax, ys[ys.length - 1] + bw * 0.8);
+      const densities: Array<{ yv: number; d: number }> = [];
+      let maxD = 1e-9;
+      for (let k = 0; k <= steps; k++) {
+        const yv = loV + ((hiV - loV) * k) / steps;
+        let d = 0;
+        for (const v of ys) {
+          const u = (yv - v) / bw;
+          d += Math.exp(-0.5 * u * u);
+        }
+        if (d > maxD) maxD = d;
+        densities.push({ yv, d });
+      }
+      const leftSide: Point[] = densities.map(({ yv, d }) => [cx - (d / maxD) * halfViolin, sy(yv)]);
+      const rightSide: Point[] = [...densities].reverse().map(({ yv, d }) => [cx + (d / maxD) * halfViolin, sy(yv)]);
+      clippedPaths.push({
+        path: polyline([...leftSide, ...rightSide], true),
+        fill: color,
+        fillOpacity: 0.24,
+        stroke: color,
+        strokePt: 0.55,
+        role: "violin_body",
+      });
+      // Whiskers
+      clippedPaths.push({
+        path: polyline([[cx, sy(wLow)], [cx, sy(wHigh)]]),
+        fill: null,
+        stroke: ink,
+        strokePt: 0.55,
+        role: "box_whisker",
+      });
+      // IQR Box
+      const boxHalf = Math.max(1.1, halfViolin * 0.34);
+      const boxTop = sy(q3);
+      const boxBot = sy(q1);
+      clippedPaths.push({
+        path: rect(cx - boxHalf, boxTop, boxHalf * 2, Math.max(0.4, boxBot - boxTop)),
+        fill: "#FFFFFF",
+        fillOpacity: 0.88,
+        stroke: ink,
+        strokePt: 0.6,
+        role: "iqr_box",
+      });
+      // Median line
+      clippedPaths.push({
+        path: polyline([[cx - boxHalf, sy(med)], [cx + boxHalf, sy(med)]]),
+        fill: null,
+        stroke: ink,
+        strokePt: 1.15,
+        role: "median_bar",
+      });
+      if (n.showIndividuals !== false) {
+        pts.forEach((pt, pi) => {
+          const jx = cx + deterministicJitter(si, pi) * boxHalf * 1.25;
+          const py = sy(pt.y);
+          clippedPaths.push({
+            path: plotMarkerCmds(shape, jx, py, 0.72),
+            fill: color,
+            fillOpacity: 0.85,
+            stroke: "#FFFFFF",
+            strokePt: 0.25,
+            role: "data_point",
+          });
+        });
+      }
+    } else if (n.plotKind === "kaplan_meier") {
+      const sorted = [...pts].sort((a, b) => a.x - b.x);
+      // Optional shaded step CI band
+      const hasCi = sorted.some((p) => p.yLow !== undefined && p.yHigh !== undefined);
+      if (hasCi && sorted.length >= 2) {
+        const upper: Point[] = [];
+        const lower: Point[] = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const cur = sorted[i];
+          const hi = cur.yHigh ?? cur.y;
+          const lo = cur.yLow ?? cur.y;
+          if (i > 0) {
+            const prev = sorted[i - 1];
+            upper.push([sx(cur.x), sy(prev.yHigh ?? prev.y)]);
+            lower.push([sx(cur.x), sy(prev.yLow ?? prev.y)]);
+          }
+          upper.push([sx(cur.x), sy(hi)]);
+          lower.push([sx(cur.x), sy(lo)]);
+        }
+        clippedPaths.push({
+          path: polyline([...upper, ...lower.reverse()], true),
+          fill: color,
+          fillOpacity: 0.16,
+          stroke: null,
+          strokePt: 0,
+          role: "km_ci_band",
+        });
+      }
+      // Step-post survival curve
+      const stepPts: Point[] = [];
+      for (let i = 0; i < sorted.length; i++) {
+        const cur = sorted[i];
+        if (i > 0) {
+          stepPts.push([sx(cur.x), sy(sorted[i - 1].y)]);
+        }
+        stepPts.push([sx(cur.x), sy(cur.y)]);
+      }
+      clippedPaths.push({
+        path: polyline(stepPts),
+        fill: null,
+        stroke: color,
+        strokePt: 1.2,
+        strokeCap: "round",
+        role: "km_curve",
+      });
+      // Censor ticks on highlighted points
+      for (const pt of sorted) {
+        if (pt.highlight || pt.label) {
+          const px = sx(pt.x);
+          const py = sy(pt.y);
+          clippedPaths.push({
+            path: polyline([[px, py - 1.1], [px, py + 1.1]]),
+            fill: null,
+            stroke: color,
+            strokePt: 0.65,
+            role: "km_censor",
+          });
+          if (pt.label) {
+            directLabels.push({ x: px + 0.8, y: py - 1.0, text: pt.label, color, bold: Boolean(pt.highlight) });
+          }
+        }
+      }
+    } else if (n.plotKind === "dose_response") {
+      const sorted = [...pts].sort((a, b) => a.x - b.x);
+      // Connecting smooth dose-response curve
+      if (sorted.length >= 2) {
+        clippedPaths.push({
+          path: polyline(sorted.map((p) => [sx(p.x), sy(p.y)] as Point)),
+          fill: null,
+          stroke: color,
+          strokePt: 1.15,
+          strokeCap: "round",
+          role: "dose_curve",
+        });
+      }
+      const capHalf = 0.75;
+      for (const pt of sorted) {
+        const px = sx(pt.x);
+        const py = sy(pt.y);
+        if (pt.yLow !== undefined && pt.yHigh !== undefined) {
+          const yLo = sy(pt.yLow);
+          const yHi = sy(pt.yHigh);
+          clippedPaths.push({
+            path: polyline([[px, yLo], [px, yHi]]),
+            fill: null,
+            stroke: color,
+            strokePt: 0.55,
+            role: "error_bar",
+          });
+          clippedPaths.push({
+            path: polyline([[px - capHalf, yLo], [px + capHalf, yLo]]),
+            fill: null,
+            stroke: color,
+            strokePt: 0.55,
+            role: "error_cap",
+          });
+          clippedPaths.push({
+            path: polyline([[px - capHalf, yHi], [px + capHalf, yHi]]),
+            fill: null,
+            stroke: color,
+            strokePt: 0.55,
+            role: "error_cap",
+          });
+        }
+        const r = Math.max(0.75, Math.min(2.0, (pt.size ?? 1.0) * 1.05));
+        clippedPaths.push({
+          path: plotMarkerCmds(shape, px, py, r),
+          fill: color,
+          stroke: "#FFFFFF",
+          strokePt: 0.35,
+          role: "data_point",
+        });
+        if (pt.label) {
+          directLabels.push({ x: px + r + 0.7, y: py - r * 0.4, text: pt.label, color: pt.highlight ? color : ink, bold: Boolean(pt.highlight) });
+        }
+      }
+    } else if (n.plotKind === "bar_points") {
+      const cx = sx(si);
+      const slotW = Math.min(plotW / Math.max(1, n.series.length), 16);
+      const barW = slotW * 0.56;
+      const ys = pts.map((p) => p.y);
+      const mean = ys.reduce((acc, v) => acc + v, 0) / ys.length;
+      const sd =
+        ys.length > 1
+          ? Math.sqrt(ys.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / (ys.length - 1))
+          : 0;
+      const errLow = pts.length === 1 && pts[0].yLow !== undefined ? pts[0].yLow : mean - sd;
+      const errHigh = pts.length === 1 && pts[0].yHigh !== undefined ? pts[0].yHigh : mean + sd;
+      const baseY = Math.max(yMin, Math.min(yMax, 0));
+      const yTop = Math.min(sy(mean), sy(baseY));
+      const yBot = Math.max(sy(mean), sy(baseY));
+      clippedPaths.push({
+        path: rect(cx - barW * 0.5, yTop, barW, Math.max(0.3, yBot - yTop)),
+        fill: color,
+        fillOpacity: 0.32,
+        stroke: color,
+        strokePt: 0.7,
+        role: "bar",
+      });
+      if (errHigh > errLow) {
+        const capHalf = Math.min(1.8, barW * 0.25);
+        const pyLo = sy(errLow);
+        const pyHi = sy(errHigh);
+        clippedPaths.push({
+          path: polyline([[cx, pyLo], [cx, pyHi]]),
+          fill: null,
+          stroke: ink,
+          strokePt: 0.6,
+          role: "error_bar",
+        });
+        clippedPaths.push({
+          path: polyline([[cx - capHalf, pyLo], [cx + capHalf, pyLo]]),
+          fill: null,
+          stroke: ink,
+          strokePt: 0.6,
+          role: "error_cap",
+        });
+        clippedPaths.push({
+          path: polyline([[cx - capHalf, pyHi], [cx + capHalf, pyHi]]),
+          fill: null,
+          stroke: ink,
+          strokePt: 0.6,
+          role: "error_cap",
+        });
+      }
+      if (n.showIndividuals !== false) {
+        pts.forEach((pt, pi) => {
+          const jx = cx + deterministicJitter(si, pi) * barW * 0.3;
+          const py = sy(pt.y);
+          clippedPaths.push({
+            path: plotMarkerCmds(shape, jx, py, 0.8),
+            fill: color,
+            stroke: "#FFFFFF",
+            strokePt: 0.3,
+            role: "data_point",
+          });
+        });
+      }
+    }
+  });
+
+  if (clippedPaths.length > 0) {
+    ops.push({ kind: "clip", clipCmds: plotClipCmds, paths: clippedPaths });
+  }
+
+  for (const dl of directLabels.slice(0, 24)) {
+    ops.push({
+      kind: "text",
+      text: {
+        at: [Math.min(plotX + plotW - 1, dl.x), Math.max(plotY + 1.5, Math.min(plotY + plotH - 0.5, dl.y))],
+        text: dl.text,
+        fontPt: Math.max(4.5, fontPt * 0.82),
+        bold: dl.bold,
+        align: "left",
+        ink: dl.color,
+      },
+    });
+  }
+
+  // 4. Title & Axis labels
+  if (n.title) {
+    ops.push({
+      kind: "text",
+      text: {
+        at: [plotX + plotW * 0.5, Math.max(em * 1.1, plotY - em * 0.85)],
+        text: n.title,
+        fontPt: fontPt * 1.08,
+        bold: true,
+        align: "center",
+        ink,
+      },
+    });
+  }
+  if (n.xLabel) {
+    ops.push({
+      kind: "text",
+      text: {
+        at: [plotX + plotW * 0.5, h - Math.max(0.8, em * 0.35)],
+        text: n.xLabel,
+        fontPt,
+        align: "center",
+        ink,
+      },
+    });
+  }
+  const yLabelOp = n.yLabel
+    ? {
+        at: [Math.max(em * 0.95, 2.0), plotY + plotH * 0.5] as Point,
+        text: n.yLabel,
+        fontPt,
+        ink,
+      }
+    : undefined;
+
+  // 5. Compact right-side legend
+  if (showLegend) {
+    const legX = plotX + plotW + 2.4;
+    const legFont = Math.max(4.5, fontPt * 0.84);
+    const rowH = Math.max(2.6, legFont * PT_TO_MM * 1.55);
+    n.series.slice(0, 10).forEach((s, si) => {
+      const ly = plotY + 1.5 + si * rowH;
+      if (ly > plotY + plotH) return;
+      const shape: DataPlotShape = s.shape ?? DATA_PLOT_SHAPES[si % DATA_PLOT_SHAPES.length];
+      ops.push({
+        kind: "path",
+        path: {
+          path: plotMarkerCmds(shape, legX + 1.0, ly, 0.85),
+          fill: s.color.toUpperCase(),
+          stroke: null,
+          strokePt: 0,
+          role: "legend_swatch",
+        },
+      });
+      ops.push({
+        kind: "text",
+        text: {
+          at: [legX + 2.6, ly + legFont * PT_TO_MM * 0.34],
+          text: s.label.slice(0, 22),
+          fontPt: legFont,
+          align: "left",
+          ink,
+        },
+      });
+    });
+  }
+
+  return { ops, yLabelOp };
+}
+
+/** Build deterministic pure-vector LocalOp[] for a `DataBoundPlotNode` (shared by displayList & breakApart). */
+export function buildDataPlotOps(n: DataBoundPlotNode, theme: Theme): LocalOp[] {
+  const { ops, yLabelOp } = buildDataPlotBundle(n, theme);
+  if (yLabelOp) {
+    ops.push({
+      kind: "text",
+      text: {
+        at: [yLabelOp.at[0], yLabelOp.at[1]],
+        text: yLabelOp.text,
+        fontPt: yLabelOp.fontPt,
+        align: "left",
+        ink: yLabelOp.ink,
+      },
+    });
+  }
   return ops;
 }
 
@@ -1499,6 +2533,26 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
           );
           emitOps(id, m, ops, s, nodeHasAffine);
         }
+        break;
+      }
+      case "data_plot": {
+        const bundle = buildDataPlotBundle(n, theme);
+        out.push({ op: "push", opacity: 1, clip: null, groupId: n.id, groupName: n.title || n.name });
+        emitOps(id, m, bundle.ops, s, nodeHasAffine);
+        if (bundle.yLabelOp) {
+          const yl = bundle.yLabelOp;
+          out.push({
+            op: "text",
+            id,
+            at: apply(m, yl.at),
+            rotationDeg: rotationOf(m) - 90,
+            scale: s,
+            fontPt: yl.fontPt,
+            align: "center",
+            lines: [[{ text: yl.text, bold: false, italic: false, baseline: "normal", ink: yl.ink, math: MATH_RE.test(yl.text) }]],
+          });
+        }
+        out.push({ op: "pop" });
         break;
       }
       case "microplate": {

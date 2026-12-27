@@ -1034,6 +1034,79 @@ impl Cx<'_> {
                 }
                 self.emit_shader_over(nid, m, node, lb, 1.5);
             }
+            SceneNode::DataPlot(plot) => {
+                let m = self.world_flipped(nid, node);
+                let lb = BoxMm {
+                    x: 0.0,
+                    y: 0.0,
+                    w: plot.width_mm,
+                    h: plot.height_mm,
+                };
+                self.emit_contact_shadow(nid, m, node, lb, 1.0);
+                let scene = figsmith_core::data_plot::build_plot_scene(plot);
+                for p in scene.paths {
+                    if p.segs.is_empty() {
+                        continue;
+                    }
+                    let fill = p.fill.map(|hex| Ink {
+                        hex,
+                        alpha: p.fill_opacity.clamp(0.0, 1.0),
+                    });
+                    let stroke = if p.stroke_width_mm > 0.0 {
+                        p.stroke.map(|hex| Ink {
+                            hex,
+                            alpha: p.stroke_opacity.clamp(0.0, 1.0),
+                        })
+                    } else {
+                        None
+                    };
+                    self.path(
+                        nid,
+                        m,
+                        PathPrim {
+                            segs: p.segs,
+                            fill,
+                            rich: None,
+                            stroke,
+                            width: p.stroke_width_mm,
+                            dash: p.dash,
+                            evenodd: false,
+                            round: false,
+                            line_cap: p.line_cap,
+                            line_join: p.line_join,
+                        },
+                    );
+                }
+                for t in scene.texts {
+                    let (tm, at) = if t.rotate_deg.abs() > 1e-6 {
+                        (
+                            m.then_local(&Affine::translate(t.x_mm, t.y_mm))
+                                .then_local(&Affine::rotate_deg(t.rotate_deg)),
+                            [0.0, 0.0],
+                        )
+                    } else {
+                        (m, [t.x_mm, t.y_mm])
+                    };
+                    self.items.push(Item::Text {
+                        id: nid.clone(),
+                        m: tm,
+                        t: TextPrim {
+                            lines: vec![vec![RunPrim {
+                                text: t.text,
+                                bold: t.bold,
+                                italic: false,
+                                baseline: Baseline::Normal,
+                                fill: t.fill,
+                            }]],
+                            size: t.font_pt * MM_PER_PT,
+                            align: t.align,
+                            at,
+                            style: TextStyle::default(),
+                        },
+                    });
+                }
+                self.emit_shader_over(nid, m, node, lb, 1.0);
+            }
             SceneNode::Microplate(n) => self.plate(nid, m, n),
             SceneNode::Labware(n) => {
                 let liquid = hex(doc, &n.liquid);

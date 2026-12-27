@@ -1630,6 +1630,25 @@ impl<'a> Emitter<'a> {
                 self.emit_shader_over(out, &node, local, 1.5);
                 out.push_str("</g>");
             }
+            SceneNode::DataPlot(plot) => {
+                let wf = self.world_flipped(nid, &node);
+                let _ = write!(
+                    out,
+                    "<g id=\"{}\" transform=\"{}\"{op} data-node-type=\"data_plot\">",
+                    esc(&eid),
+                    matrix(&wf)
+                );
+                let local = BoxMm {
+                    x: 0.0,
+                    y: 0.0,
+                    w: plot.width_mm,
+                    h: plot.height_mm,
+                };
+                self.emit_shader_under(out, &node, local, 1.0);
+                out.push_str(&figsmith_core::data_plot::render_data_plot_svg(plot));
+                self.emit_shader_over(out, &node, local, 1.0);
+                out.push_str("</g>");
+            }
             SceneNode::Microplate(p) => {
                 let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&world));
                 let w = p.width_mm;

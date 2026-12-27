@@ -16,6 +16,7 @@ pub mod biosuite;
 pub mod canon;
 pub mod color;
 pub mod commands;
+pub mod data_plot;
 pub mod diff;
 pub mod editorial_shaders;
 pub mod error;

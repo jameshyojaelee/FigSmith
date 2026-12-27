@@ -16,7 +16,7 @@ import {
 } from "../bio/primitives";
 import { recolorSpec, recolorSvg } from "../color/recolor";
 import { parseIllustratorSvgToNodes, type ImportedSceneNode } from "../interop/illustratorBridge";
-import { resolvePaint, tintSvg } from "../render/displayList";
+import { buildDataPlotOps, resolvePaint, tintSvg } from "../render/displayList";
 import { mm3, roundAway } from "./canonical";
 import { uniqueId } from "./factory";
 import {
@@ -697,6 +697,15 @@ function classifySingleNode(
         label: "Expand Biological Primitive into Editable Paths",
         shortLabel: "Expand Primitive",
         description: "Converts parametric biological geometry into individual movable, recolorable shapes and vector paths.",
+        reason: null,
+      };
+    case "data_plot":
+      return {
+        eligible: true,
+        kind: "primitive",
+        label: "Expand Data Plot into Editable Vectors",
+        shortLabel: "Expand Plot",
+        description: "Decomposes this empirical data plot into editable axes, series paths, markers, and labels.",
         reason: null,
       };
     case "vector_path": {
@@ -2312,7 +2321,8 @@ export async function breakApartSelection(
       case "parametric_membrane":
       case "parametric_dna":
       case "microplate":
-      case "labware": {
+      case "labware":
+      case "data_plot": {
         const credits = mergeCredits(work, node.creditIds);
         const lb = localBox(work, node);
         const flipM = localFlipMatrix(lb, node.flipX, node.flipY);
@@ -2362,6 +2372,20 @@ export async function breakApartSelection(
             credits,
             allocId,
             flatEditorial,
+          );
+        } else if (node.type === "data_plot") {
+          const plotOps = buildDataPlotOps(node, work.theme);
+          leafNodes = buildNodesFromLocalOps(
+            plotOps,
+            localToParent,
+            flatten ? node.opacity : 1,
+            credits,
+            allocId,
+            {
+              prefix: node.title || "Plot",
+              includeClipPaths: true,
+              nameForPath: (p, i) => (p.role ? `${p.role.replace(/_/g, " ")} ${i}` : `Plot Element ${i}`),
+            },
           );
         } else {
           leafNodes = expandLabwareToNodes(

@@ -1,0 +1,1777 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 122,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_apoptotic_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_apoptotic_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Apoptotic cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "f381b691e46d38f26201e598330f71e0e86c0fc892ad7402a9fe8a22ca095734",
+      "sha256_raw": "99b0711fe074f7d117c239905782c2181f3c76f4ab1c2ea8aca9ce2dc1171534",
+      "sha256_verbatim": "f381b691e46d38f26201e598330f71e0e86c0fc892ad7402a9fe8a22ca095734",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "apoptosis",
+        "blebs",
+        "caspase",
+        "death",
+        "fragmentation"
+      ],
+      "title": "Apoptotic cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_car_and_gate_dual_antigen": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_car_and_gate_dual_antigen",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Dual-Antigen AND-Gate Combinatorial CAR by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "bbb478f6de1db82f277cbdb8408d87b3aa124f713501a6ccbb06259806d62c2a",
+      "sha256_raw": "fc02bcafe986daf56ea2dcb95d2b6a116801d86c0f110799ca0e4828505c6680",
+      "sha256_verbatim": "bbb478f6de1db82f277cbdb8408d87b3aa124f713501a6ccbb06259806d62c2a",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0002418",
+        "NCIT:C137999",
+        "and",
+        "car",
+        "car-t",
+        "dual",
+        "gate",
+        "logic-gated-car",
+        "synthetic-immunology"
+      ],
+      "title": "Dual-Antigen AND-Gate Combinatorial CAR",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_car_not_gate_icar_pd1": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_car_not_gate_icar_pd1",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "NOT-Gate Inhibitory CAR (PD-1 ITIM) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "236dc8049289a9adf8ea576051d7f50e139cfb7241a055aa66344028e00dbaf5",
+      "sha256_raw": "fa1b3fe5c06304e083a7e7f3248b7703364346197474fa2b310641d87522ecf4",
+      "sha256_verbatim": "236dc8049289a9adf8ea576051d7f50e139cfb7241a055aa66344028e00dbaf5",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0002418",
+        "NCIT:C137999",
+        "car",
+        "car-t",
+        "gate",
+        "icar",
+        "logic-gated-car",
+        "not",
+        "synthetic-immunology"
+      ],
+      "title": "NOT-Gate Inhibitory CAR (PD-1 ITIM)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_430": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_430",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 236B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 51.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 51.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 44.5,
+          "y": 68.5
+        },
+        {
+          "name": "east",
+          "x": 61.5,
+          "y": 68.5
+        },
+        {
+          "name": "extracellular",
+          "x": 69.5,
+          "y": 21.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 51.5,
+          "y": 68.5
+        },
+        {
+          "name": "intracellular",
+          "x": 51.5,
+          "y": 115.5
+        }
+      ],
+      "sha256_norm": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "sha256_raw": "6bdef30934c13e0b753920284f32088d1a8e716696a7e1acd885fae376b71247",
+      "sha256_verbatim": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/430",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_510": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_510",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 144B metadata, canonicalized to 128x128 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "TCell Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 34.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 118.5
+        },
+        {
+          "name": "west",
+          "x": 43.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 85.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 35.5,
+          "y": 6.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 60.5,
+          "y": 121.5
+        }
+      ],
+      "sha256_norm": "e9ecf1be58dfdc173816e01e0f05f45fd4ef49834252a1025f64c1f7ff6fb7d9",
+      "sha256_raw": "58bf11f515d4b59e3f5534ecd21824e1fb147027f501ef7dd695472114faded6",
+      "sha256_verbatim": "e9ecf1be58dfdc173816e01e0f05f45fd4ef49834252a1025f64c1f7ff6fb7d9",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/510",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "B-DNA",
+        "CAR-T",
+        "CD4 T cell",
+        "CD8 CTL",
+        "CL:0000084",
+        "CL:0000815",
+        "CL:0000910",
+        "CL:0001063",
+        "CRISPR",
+        "Cas9",
+        "DNA",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D009369",
+        "MESH:D011956",
+        "MESH:D013601",
+        "PDX",
+        "SO:0000352",
+        "T cell",
+        "T lymphocyte",
+        "TIL"
+      ],
+      "title": "TCell Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_945": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_945",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Surface Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 26.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 38.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "sha256_raw": "b057589114d0af3510d2f64e9a4a06d1953236001bdf6c47eeaf0cf17d97cc00",
+      "sha256_verbatim": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/945",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "ATAC-seq",
+        "B-DNA",
+        "CRISPR",
+        "Cas9",
+        "ChIP-seq",
+        "DNA",
+        "GO:0003674",
+        "GO:0004888",
+        "GO:0005215",
+        "GO:0005694",
+        "GPCR",
+        "HDR",
+        "MESH:D004247",
+        "MESH:D011506",
+        "MESH:D011956",
+        "MHC-I",
+        "MHC-II",
+        "NHEJ",
+        "PD-1",
+        "PD-L1",
+        "RT-qPCR",
+        "RTK",
+        "SO:0000352",
+        "TCR"
+      ],
+      "title": "Surface Receptor",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c"
+  ],
+  "documentId": "v4_fusion_cart_survival_km",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "content",
+      "locked": false,
+      "name": "Nature 2-Col CAR-T Fusion Plate",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_and_gate": {
+      "creditIds": [
+        "fs_ed_imm2_car_and_gate_dual_antigen"
+      ],
+      "iconId": "fs_ed_imm2_car_and_gate_dual_antigen",
+      "id": "a_and_gate",
+      "locked": false,
+      "name": "Dual-antigen AND-gate CAR",
+      "opacity": 1,
+      "originMm": [
+        12,
+        16.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_and_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_and_t1",
+      "locked": false,
+      "name": "Label: AND-gate CAR",
+      "opacity": 1,
+      "originMm": [
+        19,
+        35.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0072B2",
+          "italic": false,
+          "text": "AND-gate CAR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_and_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_and_t2",
+      "locked": false,
+      "name": "Label: Ag A + Ag B",
+      "opacity": 1,
+      "originMm": [
+        19,
+        40.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Ag A + Ag B"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 45.2,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel background",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        4.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 174.2
+    },
+    "a_bilayer": {
+      "creditIds": [],
+      "docks": [
+        {
+          "gapMm": 7,
+          "iconId": "a_rec_and1",
+          "side": "left",
+          "t": 0.2
+        },
+        {
+          "gapMm": 7,
+          "iconId": "a_rec_and2",
+          "side": "left",
+          "t": 0.5
+        },
+        {
+          "gapMm": 7,
+          "iconId": "a_rec_not",
+          "side": "left",
+          "t": 0.8
+        }
+      ],
+      "head": "#0072B2",
+      "headRadiusMm": 0.5,
+      "id": "a_bilayer",
+      "locked": false,
+      "name": "CAR-T plasma membrane lipid bilayer",
+      "opacity": 1,
+      "originMm": [
+        45,
+        31
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "spacingMm": 1.35,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              25.74,
+              0
+            ],
+            "c2": [
+              52.26,
+              0
+            ],
+            "end": [
+              78,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "tail": "#56B4E9",
+      "thicknessMm": 3.4,
+      "type": "parametric_membrane",
+      "visible": true
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_and_gate",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#0072B2",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_rec_and1",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_rec_not",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#CC79A7",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_not_gate",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c3": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_not_gate",
+        "port": "east"
+      },
+      "id": "a_c3",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#009E73",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_lysis",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "a_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        4.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 173.8
+    },
+    "a_lys_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_lys_t1",
+      "locked": false,
+      "name": "Label: Tumor lysis",
+      "opacity": 1,
+      "originMm": [
+        166,
+        35.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#006B4E",
+          "italic": false,
+          "text": "Tumor lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lys_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_lys_t2",
+      "locked": false,
+      "name": "Label: Ag A+ B+ only",
+      "opacity": 1,
+      "originMm": [
+        166,
+        40.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Ag A+ B+ only"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_lysis": {
+      "creditIds": [
+        "fs_ed_apoptotic_cell"
+      ],
+      "iconId": "fs_ed_apoptotic_cell",
+      "id": "a_lysis",
+      "locked": false,
+      "name": "Selective tumor target lysis",
+      "opacity": 1,
+      "originMm": [
+        159,
+        16.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_mem_cap": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_mem_cap",
+      "locked": false,
+      "name": "Label: CAR-T lipid bilayer · IT",
+      "opacity": 1,
+      "originMm": [
+        84,
+        44.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "CAR-T lipid bilayer · ITAM activation vs PD-1 ITIM veto"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_not_gate": {
+      "creditIds": [
+        "fs_ed_imm2_car_not_gate_icar_pd1"
+      ],
+      "iconId": "fs_ed_imm2_car_not_gate_icar_pd1",
+      "id": "a_not_gate",
+      "locked": false,
+      "name": "NOT-gate inhibitory CAR",
+      "opacity": 1,
+      "originMm": [
+        132,
+        16.5
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "a_not_t1": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_not_t1",
+      "locked": false,
+      "name": "Label: NOT iCAR",
+      "opacity": 1,
+      "originMm": [
+        139,
+        35.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#8A2E66",
+          "italic": false,
+          "text": "NOT iCAR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_not_t2": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_not_t2",
+      "locked": false,
+      "name": "Label: Spares healthy",
+      "opacity": 1,
+      "originMm": [
+        139,
+        40.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "Spares healthy"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_r1_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_r1_lbl",
+      "locked": false,
+      "name": "Label: Ag A (AND)",
+      "opacity": 1,
+      "originMm": [
+        60.6,
+        21.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0072B2",
+          "italic": false,
+          "text": "Ag A (AND)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_r2_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_r2_lbl",
+      "locked": false,
+      "name": "Label: Ag B (CAR)",
+      "opacity": 1,
+      "originMm": [
+        84,
+        21.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#006B4E",
+          "italic": false,
+          "text": "Ag B (CAR)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_r3_lbl": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_r3_lbl",
+      "locked": false,
+      "name": "Label: Self (NOT)",
+      "opacity": 1,
+      "originMm": [
+        107.4,
+        21.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#8A2E66",
+          "italic": false,
+          "text": "Self (NOT)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_rec_and1": {
+      "creditIds": [
+        "niaid_510"
+      ],
+      "iconId": "niaid_510",
+      "id": "a_rec_and1",
+      "locked": false,
+      "name": "Priming Ag A receptor (AND input 1)",
+      "opacity": 1,
+      "originMm": [
+        56.6,
+        27
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 8
+    },
+    "a_rec_and2": {
+      "creditIds": [
+        "niaid_430"
+      ],
+      "iconId": "niaid_430",
+      "id": "a_rec_and2",
+      "locked": false,
+      "name": "Activating Ag B CAR (AND input 2)",
+      "opacity": 1,
+      "originMm": [
+        80,
+        27
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 8
+    },
+    "a_rec_not": {
+      "creditIds": [
+        "niaid_945"
+      ],
+      "iconId": "niaid_945",
+      "id": "a_rec_not",
+      "locked": false,
+      "name": "Inhibitory Self-Ag iCAR (NOT gate)",
+      "opacity": 1,
+      "originMm": [
+        103.4,
+        27
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 8
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8.5,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: Logic-gated AND/NOT CAR-",
+      "opacity": 1,
+      "originMm": [
+        12,
+        9.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Logic-gated AND/NOT CAR-T immune synapse mechanism"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 63.2,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel background",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        54.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.7
+    },
+    "b_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "b_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        54.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.3
+    },
+    "b_plot_km": {
+      "creditIds": [],
+      "fontSizePt": 7.5,
+      "heightMm": 51,
+      "id": "b_plot_km",
+      "locked": false,
+      "name": "Preclinical CAR-T Kaplan-Meier Survival Plot",
+      "opacity": 1,
+      "originMm": [
+        6.5,
+        64.5
+      ],
+      "plotKind": "kaplan_meier",
+      "referenceLines": [
+        {
+          "axis": "y",
+          "color": "#64748B",
+          "dashed": true,
+          "label": "Median survival (50%)",
+          "value": 50
+        }
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "series": [
+        {
+          "color": "#D55E00",
+          "id": "vehicle",
+          "label": "Vehicle (med. 24 d)",
+          "points": [
+            {
+              "x": 0,
+              "y": 100,
+              "yHigh": 100,
+              "yLow": 100
+            },
+            {
+              "x": 14,
+              "y": 91.667,
+              "yHigh": 100,
+              "yLow": 76.029
+            },
+            {
+              "x": 17,
+              "y": 83.333,
+              "yHigh": 100,
+              "yLow": 62.247
+            },
+            {
+              "x": 19,
+              "y": 75,
+              "yHigh": 99.5,
+              "yLow": 50.5
+            },
+            {
+              "x": 21,
+              "y": 66.667,
+              "yHigh": 93.339,
+              "yLow": 39.994
+            },
+            {
+              "x": 23,
+              "y": 58.333,
+              "yHigh": 86.228,
+              "yLow": 30.439
+            },
+            {
+              "x": 24,
+              "y": 50,
+              "yHigh": 78.29,
+              "yLow": 21.71
+            },
+            {
+              "x": 26,
+              "y": 41.667,
+              "yHigh": 69.561,
+              "yLow": 13.772
+            },
+            {
+              "x": 28,
+              "y": 33.333,
+              "yHigh": 60.006,
+              "yLow": 6.661
+            },
+            {
+              "x": 31,
+              "y": 25,
+              "yHigh": 49.5,
+              "yLow": 0.5
+            },
+            {
+              "x": 34,
+              "y": 16.667,
+              "yHigh": 37.753,
+              "yLow": 0
+            },
+            {
+              "x": 37,
+              "y": 8.333,
+              "yHigh": 23.971,
+              "yLow": 0
+            },
+            {
+              "x": 41,
+              "y": 0,
+              "yHigh": 0,
+              "yLow": 0
+            }
+          ],
+          "shape": "triangle"
+        },
+        {
+          "color": "#E69F00",
+          "id": "conv_cart",
+          "label": "Conv. CAR-T (med. 46 d)",
+          "points": [
+            {
+              "x": 0,
+              "y": 100,
+              "yHigh": 100,
+              "yLow": 100
+            },
+            {
+              "x": 28,
+              "y": 91.667,
+              "yHigh": 100,
+              "yLow": 76.029
+            },
+            {
+              "x": 33,
+              "y": 83.333,
+              "yHigh": 100,
+              "yLow": 62.247
+            },
+            {
+              "x": 38,
+              "y": 75,
+              "yHigh": 99.5,
+              "yLow": 50.5
+            },
+            {
+              "x": 41,
+              "y": 66.667,
+              "yHigh": 93.339,
+              "yLow": 39.994
+            },
+            {
+              "x": 44,
+              "y": 58.333,
+              "yHigh": 86.228,
+              "yLow": 30.439
+            },
+            {
+              "x": 46,
+              "y": 50,
+              "yHigh": 78.29,
+              "yLow": 21.71
+            },
+            {
+              "x": 52,
+              "y": 41.667,
+              "yHigh": 69.561,
+              "yLow": 13.772
+            },
+            {
+              "x": 58,
+              "y": 33.333,
+              "yHigh": 60.006,
+              "yLow": 6.661
+            },
+            {
+              "x": 66,
+              "y": 25,
+              "yHigh": 49.5,
+              "yLow": 0.5
+            },
+            {
+              "highlight": true,
+              "x": 74,
+              "y": 25,
+              "yHigh": 49.5,
+              "yLow": 0.5
+            },
+            {
+              "highlight": true,
+              "x": 82,
+              "y": 25,
+              "yHigh": 49.5,
+              "yLow": 0.5
+            },
+            {
+              "highlight": true,
+              "x": 90,
+              "y": 25,
+              "yHigh": 49.5,
+              "yLow": 0.5
+            }
+          ],
+          "shape": "square"
+        },
+        {
+          "color": "#0072B2",
+          "id": "logic_cart",
+          "label": "Logic CAR-T (med. NR)",
+          "points": [
+            {
+              "x": 0,
+              "y": 100,
+              "yHigh": 100,
+              "yLow": 100
+            },
+            {
+              "x": 48,
+              "y": 91.667,
+              "yHigh": 100,
+              "yLow": 76.029
+            },
+            {
+              "x": 64,
+              "y": 83.333,
+              "yHigh": 100,
+              "yLow": 62.247
+            },
+            {
+              "highlight": true,
+              "x": 78,
+              "y": 83.333,
+              "yHigh": 100,
+              "yLow": 62.247
+            },
+            {
+              "highlight": true,
+              "x": 84,
+              "y": 83.333,
+              "yHigh": 100,
+              "yLow": 62.247
+            },
+            {
+              "highlight": true,
+              "x": 90,
+              "y": 83.333,
+              "yHigh": 100,
+              "yLow": 62.247
+            }
+          ],
+          "shape": "circle"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "sourceFile": "cart_xenograft_survival_km.csv",
+      "sourceSha256": "f15402f94aaf4692b2d67556645b3f19cc5a2797ff99723ff91a5059f331cbee",
+      "title": "Xenograft Overall Survival (n = 12 / arm)",
+      "type": "data_plot",
+      "visible": true,
+      "widthMm": 80.5,
+      "xLabel": "Days Post CAR-T Infusion",
+      "xRange": [
+        0,
+        90
+      ],
+      "yLabel": "Survival Probability (%)",
+      "yRange": [
+        0,
+        105
+      ]
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Preclinical survival (Ka",
+      "opacity": 1,
+      "originMm": [
+        12,
+        59.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Preclinical survival (Kaplan-Meier)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 63.2,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel background",
+      "opacity": 1,
+      "originMm": [
+        93.9,
+        54.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.7
+    },
+    "c_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "c_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel header",
+      "opacity": 1,
+      "originMm": [
+        94.1,
+        54.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.3
+    },
+    "c_plot_dose_response": {
+      "creditIds": [],
+      "fontSizePt": 7.5,
+      "heightMm": 51,
+      "id": "c_plot_dose_response",
+      "locked": false,
+      "name": "Ex Vivo CAR-T Cytotoxicity Dose-Response Plot",
+      "opacity": 1,
+      "originMm": [
+        96,
+        64.5
+      ],
+      "plotKind": "dose_response",
+      "referenceLines": [
+        {
+          "axis": "y",
+          "color": "#64748B",
+          "dashed": true,
+          "label": "EC50 (50% lysis)",
+          "value": 50
+        }
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "logic_ab_pos",
+          "label": "Logic CAR-T (Ag A+B+)",
+          "points": [
+            {
+              "x": -1,
+              "y": 12.08,
+              "yHigh": 15.68,
+              "yLow": 8.48
+            },
+            {
+              "x": -0.602,
+              "y": 29.234,
+              "yHigh": 32.834,
+              "yLow": 25.634
+            },
+            {
+              "highlight": true,
+              "label": "EC50 = 0.48:1",
+              "size": 3.2,
+              "x": -0.301,
+              "y": 50.861,
+              "yHigh": 54.461,
+              "yLow": 47.261
+            },
+            {
+              "x": 0,
+              "y": 71.902,
+              "yHigh": 75.502,
+              "yLow": 68.302
+            },
+            {
+              "x": 0.301,
+              "y": 85.185,
+              "yHigh": 88.785,
+              "yLow": 81.585
+            },
+            {
+              "x": 0.699,
+              "y": 92.523,
+              "yHigh": 96.123,
+              "yLow": 88.923
+            },
+            {
+              "x": 1,
+              "y": 94.387,
+              "yHigh": 97.987,
+              "yLow": 90.787
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#009E73",
+          "id": "conv_ab_pos",
+          "label": "Conv. CAR-T (Ag A+B+)",
+          "points": [
+            {
+              "x": -1,
+              "y": 6,
+              "yHigh": 10.1,
+              "yLow": 1.9
+            },
+            {
+              "x": -0.602,
+              "y": 12.118,
+              "yHigh": 16.218,
+              "yLow": 8.018
+            },
+            {
+              "x": -0.301,
+              "y": 22.343,
+              "yHigh": 26.443,
+              "yLow": 18.243
+            },
+            {
+              "x": 0,
+              "y": 38.523,
+              "yHigh": 42.623,
+              "yLow": 34.423
+            },
+            {
+              "x": 0.301,
+              "y": 56.798,
+              "yHigh": 60.898,
+              "yLow": 52.698
+            },
+            {
+              "x": 0.699,
+              "y": 74.248,
+              "yHigh": 78.348,
+              "yLow": 70.148
+            },
+            {
+              "x": 1,
+              "y": 80.789,
+              "yHigh": 84.889,
+              "yLow": 76.689
+            }
+          ],
+          "shape": "square"
+        },
+        {
+          "color": "#CC79A7",
+          "id": "logic_self_pos",
+          "label": "Logic CAR-T (Self+ spared)",
+          "points": [
+            {
+              "x": -1,
+              "y": 2.283,
+              "yHigh": 4.083,
+              "yLow": 0.483
+            },
+            {
+              "x": -0.602,
+              "y": 2.621,
+              "yHigh": 4.421,
+              "yLow": 0.821
+            },
+            {
+              "x": -0.301,
+              "y": 3.094,
+              "yHigh": 4.894,
+              "yLow": 1.294
+            },
+            {
+              "x": 0,
+              "y": 3.847,
+              "yHigh": 5.647,
+              "yLow": 2.047
+            },
+            {
+              "x": 0.301,
+              "y": 4.927,
+              "yHigh": 6.727,
+              "yLow": 3.127
+            },
+            {
+              "x": 0.699,
+              "y": 6.713,
+              "yHigh": 8.513,
+              "yLow": 4.913
+            },
+            {
+              "x": 1,
+              "y": 8.051,
+              "yHigh": 9.851,
+              "yLow": 6.251
+            }
+          ],
+          "shape": "triangle"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": true,
+      "sourceFile": "cart_cytotoxicity_et_dose_response.csv",
+      "sourceSha256": "353cfb1edc8f8737619395156a37c674a99479de466d4d0e7ea7f8010b521cbe",
+      "title": "Specific Lysis vs E:T Ratio (n = 4 donors)",
+      "type": "data_plot",
+      "visible": true,
+      "widthMm": 80.5,
+      "xLabel": "log10(Effector : Target Ratio)",
+      "xRange": [
+        -1.2,
+        1.2
+      ],
+      "yLabel": "Specific Tumor Lysis (%)",
+      "yRange": [
+        0,
+        105
+      ]
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Ex vivo cytotoxicity (E:",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        59.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Ex vivo cytotoxicity (E:T dose-response)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_hdr",
+        "a_title",
+        "a_and_gate",
+        "a_and_t1",
+        "a_and_t2",
+        "a_bilayer",
+        "a_rec_and1",
+        "a_rec_and2",
+        "a_rec_not",
+        "a_r1_lbl",
+        "a_r2_lbl",
+        "a_r3_lbl",
+        "a_mem_cap",
+        "a_not_gate",
+        "a_not_t1",
+        "a_not_t2",
+        "a_lysis",
+        "a_lys_t1",
+        "a_lys_t2",
+        "a_c1",
+        "a_c2",
+        "a_c3"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: Logic-Gated CAR-T Immune Synapse",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 46,
+          "w": 175,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_hdr",
+        "b_title",
+        "b_plot_km"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Kaplan-Meier Survival",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85.5,
+          "x": 4,
+          "y": 54
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_hdr",
+        "c_title",
+        "c_plot_dose_response"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Ex Vivo Cytotoxicity",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 54
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Logic-gated AND/NOT CAR-T immune synapse, survival, and cytotoxicity"
+}

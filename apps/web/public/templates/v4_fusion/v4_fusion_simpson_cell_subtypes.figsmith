@@ -1,0 +1,1584 @@
+{
+  "artboard": {
+    "backgroundHex": "#FFFFFF",
+    "bleedMm": 0,
+    "heightMm": 118,
+    "unit": "mm",
+    "widthMm": 183
+  },
+  "attribution": {
+    "fs_ed_cd8_t_cell": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_cd8_t_cell",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "CD8 T cell by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "23be6e6745f614ff2cf1dc01891881918795da1586e67277ab48b39a9dea9fb7",
+      "sha256_raw": "eaa53b73c806c7c1dd6445735c6a760470c1a62ac79b217c28d04d8f094244f6",
+      "sha256_verbatim": "23be6e6745f614ff2cf1dc01891881918795da1586e67277ab48b39a9dea9fb7",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CD8",
+        "CTL",
+        "cytotoxic",
+        "granules",
+        "lymphocyte"
+      ],
+      "title": "CD8 T cell",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_tex_terminal_tox_pd1_tim3": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_tex_terminal_tox_pd1_tim3",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "TOX+ PD-1hi TIM-3+ Terminal Exhausted Tex by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "506eb9ff7142f2d79d06c4621fdc8f63ee867737e11a5edb1996db543b68594d",
+      "sha256_raw": "7431abb79db1dc418c9b0b1ee16a30670e958a350ddfd09ab012acf08331fec9",
+      "sha256_verbatim": "506eb9ff7142f2d79d06c4621fdc8f63ee867737e11a5edb1996db543b68594d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000625",
+        "GO:0030217",
+        "memory-t-cell",
+        "pd1",
+        "t-cell-exhaustion",
+        "terminal",
+        "tex",
+        "tox",
+        "tpex",
+        "trm"
+      ],
+      "title": "TOX+ PD-1hi TIM-3+ Terminal Exhausted Tex",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "fs_ed_imm2_tex_tscm_stem_cell_memory": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_tex_tscm_stem_cell_memory",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Stem-Cell Memory T Cell (Tscm: CD45RA+ CCR7+ CD95+) by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "612340078138928744fe420bb757cbe5f9bf410e12192070e23efb0df7f0bf6d",
+      "sha256_raw": "ffa99b8a11dbb3e8574c0133b9f6a67992f48a8cf8819ff4d445eadc2e28b1ba",
+      "sha256_verbatim": "612340078138928744fe420bb757cbe5f9bf410e12192070e23efb0df7f0bf6d",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "CL:0000625",
+        "GO:0030217",
+        "cell",
+        "memory-t-cell",
+        "stem",
+        "t-cell-exhaustion",
+        "tex",
+        "tpex",
+        "trm",
+        "tscm"
+      ],
+      "title": "Stem-Cell Memory T Cell (Tscm: CD45RA+ CCR7+ CD95+)",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    }
+  },
+  "captionPanelRefs": [
+    "a",
+    "b",
+    "c"
+  ],
+  "documentId": "v4_fusion_simpson_cell_subtypes",
+  "journalPreset": "nature-2col",
+  "layers": [
+    {
+      "id": "content",
+      "locked": false,
+      "name": "Nature 2-Col Data-Schematic Fusion",
+      "roots": [
+        "panel_a",
+        "panel_b",
+        "panel_c"
+      ],
+      "visible": true
+    }
+  ],
+  "nodes": {
+    "a_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 41.2,
+      "id": "a_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel background",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        4.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 174.2
+    },
+    "a_c1": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_card_eff",
+        "port": "east"
+      },
+      "id": "a_c1",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#111827",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_card_scm",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c2": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_card_scm",
+        "port": "east"
+      },
+      "id": "a_c2",
+      "kind": "activation",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "#111827",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_card_tex",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_card_eff": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 29,
+      "id": "a_card_eff",
+      "kind": "rect",
+      "locked": false,
+      "name": "Effector CD8+ card",
+      "opacity": 1,
+      "originMm": [
+        7.5,
+        14.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#009E73",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "a_card_scm": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 29,
+      "id": "a_card_scm",
+      "kind": "rect",
+      "locked": false,
+      "name": "Stem-like Memory card",
+      "opacity": 1,
+      "originMm": [
+        66.5,
+        14.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#0072B2",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "a_card_tex": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 29,
+      "id": "a_card_tex",
+      "kind": "rect",
+      "locked": false,
+      "name": "Exhausted Tex card",
+      "opacity": 1,
+      "originMm": [
+        125.5,
+        14.5
+      ],
+      "radiusMm": 1.8,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#D55E00",
+      "strokePt": 1,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 50
+    },
+    "a_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "a_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "a panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        4.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 173.8
+    },
+    "a_ic_eff": {
+      "creditIds": [
+        "fs_ed_cd8_t_cell"
+      ],
+      "iconId": "fs_ed_cd8_t_cell",
+      "id": "a_ic_eff",
+      "locked": false,
+      "name": "Effector CD8+ T cell",
+      "opacity": 1,
+      "originMm": [
+        10.5,
+        18
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_ic_scm": {
+      "creditIds": [
+        "fs_ed_imm2_tex_tscm_stem_cell_memory"
+      ],
+      "iconId": "fs_ed_imm2_tex_tscm_stem_cell_memory",
+      "id": "a_ic_scm",
+      "locked": false,
+      "name": "Stem-like Memory CD8+ T cell",
+      "opacity": 1,
+      "originMm": [
+        69.5,
+        18
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_ic_tex": {
+      "creditIds": [
+        "fs_ed_imm2_tex_terminal_tox_pd1_tim3"
+      ],
+      "iconId": "fs_ed_imm2_tex_terminal_tox_pd1_tim3",
+      "id": "a_ic_tex",
+      "locked": false,
+      "name": "Terminally Exhausted CD8+ T cell",
+      "opacity": 1,
+      "originMm": [
+        128.5,
+        18
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "original",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 13
+    },
+    "a_t_eff_1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_t_eff_1",
+      "locked": false,
+      "name": "Label: Effector (Teff)",
+      "opacity": 1,
+      "originMm": [
+        26,
+        21.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Effector (Teff)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_eff_2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_t_eff_2",
+      "locked": false,
+      "name": "Label: GZMB+ · PRF1+",
+      "opacity": 1,
+      "originMm": [
+        26,
+        26.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "GZMB+ · PRF1+"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_eff_3": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_t_eff_3",
+      "locked": false,
+      "name": "Label: High basal lysis",
+      "opacity": 1,
+      "originMm": [
+        26,
+        32
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "High basal lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_eff_4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_t_eff_4",
+      "locked": false,
+      "name": "Label: Within r = +0.78",
+      "opacity": 1,
+      "originMm": [
+        32.5,
+        40.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#006B4E",
+          "italic": false,
+          "text": "Within r = +0.78"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_scm_1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_t_scm_1",
+      "locked": false,
+      "name": "Label: Stem-like (Tscm)",
+      "opacity": 1,
+      "originMm": [
+        85,
+        21.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Stem-like (Tscm)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_scm_2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_t_scm_2",
+      "locked": false,
+      "name": "Label: TCF1+ · CCR7+",
+      "opacity": 1,
+      "originMm": [
+        85,
+        26.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "TCF1+ · CCR7+"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_scm_3": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_t_scm_3",
+      "locked": false,
+      "name": "Label: Mid basal lysis",
+      "opacity": 1,
+      "originMm": [
+        85,
+        32
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Mid basal lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_scm_4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_t_scm_4",
+      "locked": false,
+      "name": "Label: Within r = +0.81",
+      "opacity": 1,
+      "originMm": [
+        91.5,
+        40.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0072B2",
+          "italic": false,
+          "text": "Within r = +0.81"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_tex_1": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "a_t_tex_1",
+      "locked": false,
+      "name": "Label: Exhausted (Tex)",
+      "opacity": 1,
+      "originMm": [
+        144,
+        21.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Exhausted (Tex)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_tex_2": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_t_tex_2",
+      "locked": false,
+      "name": "Label: TOX+ · PD-1hi",
+      "opacity": 1,
+      "originMm": [
+        144,
+        26.8
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#334155",
+          "italic": false,
+          "text": "TOX+ · PD-1hi"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_tex_3": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_t_tex_3",
+      "locked": false,
+      "name": "Label: Low basal lysis",
+      "opacity": 1,
+      "originMm": [
+        144,
+        32
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Low basal lysis"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_t_tex_4": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "a_t_tex_4",
+      "locked": false,
+      "name": "Label: Within r = +0.74",
+      "opacity": 1,
+      "originMm": [
+        150.5,
+        40.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#A33E00",
+          "italic": false,
+          "text": "Within r = +0.74"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8.5,
+      "id": "a_title",
+      "locked": false,
+      "name": "Label: CD8+ T-cell functional s",
+      "opacity": 1,
+      "originMm": [
+        12,
+        9.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "CD8+ T-cell functional state stratification"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 63.2,
+      "id": "b_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel background",
+      "opacity": 1,
+      "originMm": [
+        4.4,
+        50.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.7
+    },
+    "b_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "b_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "b panel header",
+      "opacity": 1,
+      "originMm": [
+        4.6,
+        50.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.3
+    },
+    "b_plot_pooled": {
+      "creditIds": [],
+      "fontSizePt": 7.5,
+      "heightMm": 51,
+      "id": "b_plot_pooled",
+      "locked": false,
+      "name": "Pooled Simpson's Paradox Scatter Plot",
+      "opacity": 1,
+      "originMm": [
+        6.5,
+        60.5
+      ],
+      "plotKind": "scatter",
+      "referenceLines": [
+        {
+          "axis": "y",
+          "color": "#64748B",
+          "dashed": true,
+          "label": "Cohort median",
+          "value": 5
+        }
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "pooled_cd8",
+          "label": "Pooled CD8+ (r = −0.64)",
+          "points": [
+            {
+              "x": 3.49,
+              "y": 7.73
+            },
+            {
+              "x": 1.305,
+              "y": 5.471
+            },
+            {
+              "x": 2.409,
+              "y": 6.248
+            },
+            {
+              "x": 2.615,
+              "y": 6.869
+            },
+            {
+              "x": 2.713,
+              "y": 6.345
+            },
+            {
+              "x": 1.235,
+              "y": 5.582
+            },
+            {
+              "x": 1.944,
+              "y": 6.112
+            },
+            {
+              "x": 2.796,
+              "y": 7.665
+            },
+            {
+              "x": 1.492,
+              "y": 4.806
+            },
+            {
+              "x": 2.237,
+              "y": 7.638
+            },
+            {
+              "x": 1.548,
+              "y": 5.506
+            },
+            {
+              "x": 3.043,
+              "y": 6.805
+            },
+            {
+              "x": 3.011,
+              "y": 6.5
+            },
+            {
+              "x": 2.23,
+              "y": 6.141
+            },
+            {
+              "x": 2.178,
+              "y": 6.177
+            },
+            {
+              "x": 2.587,
+              "y": 7.14
+            },
+            {
+              "x": 2.66,
+              "y": 6.427
+            },
+            {
+              "x": 2.808,
+              "y": 6.551
+            },
+            {
+              "x": 5.02,
+              "y": 6.095
+            },
+            {
+              "x": 4.663,
+              "y": 5.052
+            },
+            {
+              "x": 4.82,
+              "y": 4.573
+            },
+            {
+              "x": 4.19,
+              "y": 5.364
+            },
+            {
+              "x": 4.351,
+              "y": 4.446
+            },
+            {
+              "x": 3.981,
+              "y": 4.247
+            },
+            {
+              "x": 4.981,
+              "y": 5.246
+            },
+            {
+              "x": 4.911,
+              "y": 5.456
+            },
+            {
+              "x": 4.485,
+              "y": 5.261
+            },
+            {
+              "x": 4.522,
+              "y": 4.964
+            },
+            {
+              "x": 5.677,
+              "y": 6.735
+            },
+            {
+              "x": 3.791,
+              "y": 4.269
+            },
+            {
+              "x": 4.284,
+              "y": 4.4
+            },
+            {
+              "x": 2.941,
+              "y": 3.966
+            },
+            {
+              "x": 5.566,
+              "y": 6.037
+            },
+            {
+              "x": 4.489,
+              "y": 5.255
+            },
+            {
+              "x": 4.108,
+              "y": 3.549
+            },
+            {
+              "x": 4.221,
+              "y": 5.084
+            },
+            {
+              "x": 6.57,
+              "y": 3.003
+            },
+            {
+              "x": 5.754,
+              "y": 2.754
+            },
+            {
+              "x": 6.246,
+              "y": 2.447
+            },
+            {
+              "x": 7.858,
+              "y": 4.647
+            },
+            {
+              "x": 6.251,
+              "y": 2.968
+            },
+            {
+              "x": 7.595,
+              "y": 4.431
+            },
+            {
+              "x": 6.918,
+              "y": 4.487
+            },
+            {
+              "x": 5.875,
+              "y": 2.742
+            },
+            {
+              "x": 6.295,
+              "y": 2.707
+            },
+            {
+              "x": 6.892,
+              "y": 3.238
+            },
+            {
+              "x": 6.639,
+              "y": 3.277
+            },
+            {
+              "x": 7.693,
+              "y": 4.96
+            },
+            {
+              "x": 6.557,
+              "y": 3.794
+            },
+            {
+              "x": 5.927,
+              "y": 4.259
+            },
+            {
+              "x": 5.864,
+              "y": 2.701
+            },
+            {
+              "x": 7.107,
+              "y": 3.731
+            },
+            {
+              "x": 6.644,
+              "y": 4.411
+            },
+            {
+              "x": 7.014,
+              "y": 3.729
+            }
+          ],
+          "shape": "circle"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": true,
+      "sourceFile": "simpson_cd8_subtypes_data.csv",
+      "sourceSha256": "075f80d80e63dca945bbca2dc90ef97765d55e95601f3e74e4613a1587793340",
+      "title": "Pooled CD8+ Cohort (n = 54, r = −0.64)",
+      "type": "data_plot",
+      "visible": true,
+      "widthMm": 80.5,
+      "xLabel": "Activation Stress Score (a.u.)",
+      "xRange": [
+        0,
+        9
+      ],
+      "yLabel": "Cytolytic Potency Index (a.u.)",
+      "yRange": [
+        0,
+        10
+      ]
+    },
+    "b_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "b_title",
+      "locked": false,
+      "name": "Label: Pooled association (r = ",
+      "opacity": 1,
+      "originMm": [
+        12,
+        55.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Pooled association (r = −0.64)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "c_bg": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 63.2,
+      "id": "c_bg",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel background",
+      "opacity": 1,
+      "originMm": [
+        93.9,
+        50.4
+      ],
+      "radiusMm": 2,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#CBD5E1",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.7
+    },
+    "c_hdr": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 8.5,
+      "id": "c_hdr",
+      "kind": "rect",
+      "locked": false,
+      "name": "c panel header",
+      "opacity": 1,
+      "originMm": [
+        94.1,
+        50.6
+      ],
+      "radiusMm": 1.6,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 84.3
+    },
+    "c_plot_stratified": {
+      "creditIds": [],
+      "fontSizePt": 7.5,
+      "heightMm": 51,
+      "id": "c_plot_stratified",
+      "locked": false,
+      "name": "Stratified CD8+ Subtypes Scatter Plot",
+      "opacity": 1,
+      "originMm": [
+        96,
+        60.5
+      ],
+      "plotKind": "scatter",
+      "referenceLines": [
+        {
+          "axis": "y",
+          "color": "#64748B",
+          "dashed": true,
+          "label": "Cohort median",
+          "value": 5
+        }
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "series": [
+        {
+          "color": "#009E73",
+          "id": "effector",
+          "label": "Effector (r = +0.78)",
+          "points": [
+            {
+              "x": 3.49,
+              "y": 7.73
+            },
+            {
+              "x": 1.305,
+              "y": 5.471
+            },
+            {
+              "x": 2.409,
+              "y": 6.248
+            },
+            {
+              "x": 2.615,
+              "y": 6.869
+            },
+            {
+              "x": 2.713,
+              "y": 6.345
+            },
+            {
+              "x": 1.235,
+              "y": 5.582
+            },
+            {
+              "x": 1.944,
+              "y": 6.112
+            },
+            {
+              "x": 2.796,
+              "y": 7.665
+            },
+            {
+              "x": 1.492,
+              "y": 4.806
+            },
+            {
+              "x": 2.237,
+              "y": 7.638
+            },
+            {
+              "x": 1.548,
+              "y": 5.506
+            },
+            {
+              "x": 3.043,
+              "y": 6.805
+            },
+            {
+              "x": 3.011,
+              "y": 6.5
+            },
+            {
+              "x": 2.23,
+              "y": 6.141
+            },
+            {
+              "x": 2.178,
+              "y": 6.177
+            },
+            {
+              "x": 2.587,
+              "y": 7.14
+            },
+            {
+              "x": 2.66,
+              "y": 6.427
+            },
+            {
+              "x": 2.808,
+              "y": 6.551
+            }
+          ],
+          "shape": "square"
+        },
+        {
+          "color": "#0072B2",
+          "id": "stem_memory",
+          "label": "Stem-like (r = +0.81)",
+          "points": [
+            {
+              "x": 5.02,
+              "y": 6.095
+            },
+            {
+              "x": 4.663,
+              "y": 5.052
+            },
+            {
+              "x": 4.82,
+              "y": 4.573
+            },
+            {
+              "x": 4.19,
+              "y": 5.364
+            },
+            {
+              "x": 4.351,
+              "y": 4.446
+            },
+            {
+              "x": 3.981,
+              "y": 4.247
+            },
+            {
+              "x": 4.981,
+              "y": 5.246
+            },
+            {
+              "x": 4.911,
+              "y": 5.456
+            },
+            {
+              "x": 4.485,
+              "y": 5.261
+            },
+            {
+              "x": 4.522,
+              "y": 4.964
+            },
+            {
+              "x": 5.677,
+              "y": 6.735
+            },
+            {
+              "x": 3.791,
+              "y": 4.269
+            },
+            {
+              "x": 4.284,
+              "y": 4.4
+            },
+            {
+              "x": 2.941,
+              "y": 3.966
+            },
+            {
+              "x": 5.566,
+              "y": 6.037
+            },
+            {
+              "x": 4.489,
+              "y": 5.255
+            },
+            {
+              "x": 4.108,
+              "y": 3.549
+            },
+            {
+              "x": 4.221,
+              "y": 5.084
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "exhausted",
+          "label": "Exhausted (r = +0.74)",
+          "points": [
+            {
+              "x": 6.57,
+              "y": 3.003
+            },
+            {
+              "x": 5.754,
+              "y": 2.754
+            },
+            {
+              "x": 6.246,
+              "y": 2.447
+            },
+            {
+              "x": 7.858,
+              "y": 4.647
+            },
+            {
+              "x": 6.251,
+              "y": 2.968
+            },
+            {
+              "x": 7.595,
+              "y": 4.431
+            },
+            {
+              "x": 6.918,
+              "y": 4.487
+            },
+            {
+              "x": 5.875,
+              "y": 2.742
+            },
+            {
+              "x": 6.295,
+              "y": 2.707
+            },
+            {
+              "x": 6.892,
+              "y": 3.238
+            },
+            {
+              "x": 6.639,
+              "y": 3.277
+            },
+            {
+              "x": 7.693,
+              "y": 4.96
+            },
+            {
+              "x": 6.557,
+              "y": 3.794
+            },
+            {
+              "x": 5.927,
+              "y": 4.259
+            },
+            {
+              "x": 5.864,
+              "y": 2.701
+            },
+            {
+              "x": 7.107,
+              "y": 3.731
+            },
+            {
+              "x": 6.644,
+              "y": 4.411
+            },
+            {
+              "x": 7.014,
+              "y": 3.729
+            }
+          ],
+          "shape": "triangle"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": true,
+      "sourceFile": "simpson_cd8_subtypes_data.csv",
+      "sourceSha256": "075f80d80e63dca945bbca2dc90ef97765d55e95601f3e74e4613a1587793340",
+      "title": "Subtype-Stratified CD8+ States (n = 18/state)",
+      "type": "data_plot",
+      "visible": true,
+      "widthMm": 80.5,
+      "xLabel": "Activation Stress Score (a.u.)",
+      "xRange": [
+        0,
+        9
+      ],
+      "yLabel": "Cytolytic Potency Index (a.u.)",
+      "yRange": [
+        0,
+        10
+      ]
+    },
+    "c_title": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8,
+      "id": "c_title",
+      "locked": false,
+      "name": "Label: Within-subtype stratific",
+      "opacity": 1,
+      "originMm": [
+        101.5,
+        55.78
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#0F172A",
+          "italic": false,
+          "text": "Within-subtype stratification (r > 0)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "panel_a": {
+      "children": [
+        "a_bg",
+        "a_hdr",
+        "a_title",
+        "a_card_eff",
+        "a_ic_eff",
+        "a_t_eff_1",
+        "a_t_eff_2",
+        "a_t_eff_3",
+        "a_t_eff_4",
+        "a_card_scm",
+        "a_ic_scm",
+        "a_t_scm_1",
+        "a_t_scm_2",
+        "a_t_scm_3",
+        "a_t_scm_4",
+        "a_card_tex",
+        "a_ic_tex",
+        "a_t_tex_1",
+        "a_t_tex_2",
+        "a_t_tex_3",
+        "a_t_tex_4",
+        "a_c1",
+        "a_c2"
+      ],
+      "creditIds": [],
+      "id": "panel_a",
+      "locked": false,
+      "name": "Panel a: CD8+ T-Cell Functional States",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 42,
+          "w": 175,
+          "x": 4,
+          "y": 4
+        },
+        "labelPt": 8,
+        "letter": "a",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_b": {
+      "children": [
+        "b_bg",
+        "b_hdr",
+        "b_title",
+        "b_plot_pooled"
+      ],
+      "creditIds": [],
+      "id": "panel_b",
+      "locked": false,
+      "name": "Panel b: Pooled Association",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85.5,
+          "x": 4,
+          "y": 50
+        },
+        "labelPt": 8,
+        "letter": "b",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    },
+    "panel_c": {
+      "children": [
+        "c_bg",
+        "c_hdr",
+        "c_title",
+        "c_plot_stratified"
+      ],
+      "creditIds": [],
+      "id": "panel_c",
+      "locked": false,
+      "name": "Panel c: Stratified Subtypes",
+      "opacity": 1,
+      "originMm": [
+        0,
+        0
+      ],
+      "panel": {
+        "frame": {
+          "h": 64,
+          "w": 85.5,
+          "x": 93.5,
+          "y": 50
+        },
+        "labelPt": 8,
+        "letter": "c",
+        "offsetMm": [
+          2.2,
+          5.78
+        ]
+      },
+      "rotationDeg": 0,
+      "scale": 1,
+      "type": "group",
+      "visible": true
+    }
+  },
+  "provenance": {},
+  "schemaVersion": "figsmith-v1.0.0",
+  "theme": {
+    "paletteId": "okabe-ito",
+    "slots": [
+      "#0072B2",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#56B4E9",
+      "#D55E00"
+    ],
+    "stroke": "#111827"
+  },
+  "title": "Simpson's paradox in CD8+ T-cell activation versus cytolytic potency"
+}

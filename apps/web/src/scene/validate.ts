@@ -28,6 +28,8 @@ const MAX_ABS = 100000;
 /** Maximum total expanded nodes across nested repeats and symbol references (matches Rust `instances::MAX_EXPANDED_NODES`). */
 export const MAX_EXPANDED_NODES = 20_000;
 export const MAX_EXPANDED_INSTANCES = MAX_EXPANDED_NODES;
+/** Maximum total points across all series in a single DataBoundPlotNode. */
+export const MAX_DATA_PLOT_POINTS = 20_000;
 
 function ownGet<T>(map: Record<string, T> | undefined, key: string): T | undefined {
   return map && Object.hasOwn(map, key) ? map[key] : undefined;
@@ -363,6 +365,50 @@ const repeatSpec: Spec = (v, p) => {
   else fail(`unknown repeat kind "${String(v.kind)}"`, `${p}/kind`);
 };
 
+const dataPlotKind = lit(
+  "scatter",
+  "volcano",
+  "dot_plot",
+  "violin_box",
+  "kaplan_meier",
+  "dose_response",
+  "bar_points",
+);
+const dataPlotShape = lit("circle", "square", "triangle", "diamond");
+const dataPlotRange = tuple(finiteF64(), finiteF64());
+const dataPlotPoint = obj(
+  {
+    x: finiteF64(),
+    y: finiteF64(),
+    size: finiteF64({ min: 0.001, max: 100 }),
+    label: cleanStr(120),
+    highlight: bool,
+    yLow: finiteF64(),
+    yHigh: finiteF64(),
+  },
+  ["size", "label", "highlight", "yLow", "yHigh"],
+);
+const dataPlotSeries = obj(
+  {
+    id,
+    label: cleanStr(120),
+    color: tintHex,
+    shape: dataPlotShape,
+    points: arr(dataPlotPoint, 0, MAX_DATA_PLOT_POINTS),
+  },
+  ["shape"],
+);
+const dataPlotRefLine = obj(
+  {
+    axis: lit("x", "y"),
+    value: finiteF64(),
+    label: cleanStr(120),
+    dashed: bool,
+    color: tintHex,
+  },
+  ["label", "dashed", "color"],
+);
+
 const NODE_SPECS: Record<SceneNode["type"], Spec> = {
   icon: obj(
     {
@@ -532,6 +578,46 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       corner: lit("tl", "tr", "bl", "br"), insetMm: point, ink: paint, strokePt: pt, fontPt: pt,
     },
     BASE_OPT,
+  ),
+  data_plot: obj(
+    {
+      ...base,
+      ...pose,
+      type: lit("data_plot"),
+      widthMm: mmPos,
+      heightMm: mmPos,
+      plotKind: dataPlotKind,
+      title: cleanStr(240),
+      xLabel: cleanStr(120),
+      yLabel: cleanStr(120),
+      showIndividuals: bool,
+      showLegend: bool,
+      showTrend: bool,
+      xRange: dataPlotRange,
+      yRange: dataPlotRange,
+      series: arr(dataPlotSeries, 0, 64),
+      referenceLines: arr(dataPlotRefLine, 0, 32),
+      sourceFile: cleanStr(260),
+      sourceSha256: hash,
+      fontSizePt: num({ min: 4, max: 36, places: 3 }),
+    },
+    [
+      ...POSE_OPT,
+      "widthMm",
+      "heightMm",
+      "title",
+      "xLabel",
+      "yLabel",
+      "showIndividuals",
+      "showLegend",
+      "showTrend",
+      "xRange",
+      "yRange",
+      "referenceLines",
+      "sourceFile",
+      "sourceSha256",
+      "fontSizePt",
+    ],
   ),
 };
 
@@ -830,6 +916,31 @@ function validateNodeSemantics(
           fail("text.pathId must reference a vector_path or shape", `${p}/pathId`);
         }
       }
+    }
+    if (n.type === "data_plot") {
+      if (n.xRange && !(n.xRange[0] < n.xRange[1])) {
+        fail("data_plot xRange[0] must be less than xRange[1]", `${p}/xRange`);
+      }
+      if (n.yRange && !(n.yRange[0] < n.yRange[1])) {
+        fail("data_plot yRange[0] must be less than yRange[1]", `${p}/yRange`);
+      }
+      const seenSeries = new Set<string>();
+      let totalPoints = 0;
+      n.series.forEach((s, si) => {
+        if (seenSeries.has(s.id)) {
+          fail(`duplicate data_plot series id "${s.id}"`, `${p}/series/${si}/id`);
+        }
+        seenSeries.add(s.id);
+        totalPoints += s.points.length;
+        if (totalPoints > MAX_DATA_PLOT_POINTS) {
+          fail(`data_plot total point count exceeds ${MAX_DATA_PLOT_POINTS}`, `${p}/series/${si}/points`);
+        }
+        s.points.forEach((ptVal, pi) => {
+          if (ptVal.yLow !== undefined && ptVal.yHigh !== undefined && ptVal.yLow > ptVal.yHigh) {
+            fail("data_plot point yLow must be <= yHigh", `${p}/series/${si}/points/${pi}`);
+          }
+        });
+      });
     }
   }
 }

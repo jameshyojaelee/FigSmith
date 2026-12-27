@@ -26,6 +26,10 @@ pub const MAX_INT: u64 = 2_147_483_647;
 pub const MM_PER_PT: f64 = 25.4 / 72.0;
 /// SBS plate aspect width/height (§3).
 pub const PLATE_ASPECT: f64 = 127.76 / 85.48;
+/// Maximum total data points across all series inside a single [`DataBoundPlotNode`] (OOM guard).
+pub const MAX_DATA_PLOT_POINTS: usize = 20_000;
+/// Default typography size in points for [`DataBoundPlotNode`].
+pub const DEFAULT_DATA_PLOT_FONT_PT: f64 = 7.5;
 
 /// Deserialize a required-but-nullable key: missing key is an error, `null` is `None`.
 pub fn nullable<'de, D, T>(d: D) -> Result<Option<T>, D::Error>
@@ -1796,6 +1800,135 @@ impl ParametricProteinNode {
         Ok(spec)
     }
 }
+
+literal_enum!(
+    /// Supported pure-Rust scientific plot types for [`DataBoundPlotNode`].
+    DataPlotKind {
+        Scatter = "scatter",
+        Volcano = "volcano",
+        DotPlot = "dot_plot",
+        ViolinBox = "violin_box",
+        KaplanMeier = "kaplan_meier",
+        DoseResponse = "dose_response",
+        BarPoints = "bar_points",
+    }
+);
+
+literal_enum!(
+    /// Marker geometry for [`DataPlotSeries`].
+    DataPlotShape {
+        Circle = "circle",
+        Square = "square",
+        Triangle = "triangle",
+        Diamond = "diamond",
+    }
+);
+
+/// Single observation inside a [`DataPlotSeries`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DataPlotPoint {
+    pub x: f64,
+    pub y: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub highlight: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub y_low: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub y_high: Option<f64>,
+}
+
+/// Named plotted data series inside a [`DataBoundPlotNode`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DataPlotSeries {
+    pub id: String,
+    pub label: String,
+    pub color: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<DataPlotShape>,
+    pub points: Vec<DataPlotPoint>,
+}
+
+/// Optional vertical (`"x"`) or horizontal (`"y"`) threshold / reference line on a plot.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DataPlotRefLine {
+    pub axis: String,
+    pub value: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dashed: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+}
+
+node_struct!(
+    /// Pure-Rust publication-grade live data-bound plot node (`type: "data_plot"`).
+    DataBoundPlotNode,
+    pose {
+        width_mm: f64,
+        height_mm: f64,
+        plot_kind: DataPlotKind,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        title: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        x_label: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        y_label: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        show_individuals: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        show_legend: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        show_trend: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        x_range: Option<[f64; 2]>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        y_range: Option<[f64; 2]>,
+        series: Vec<DataPlotSeries>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reference_lines: Option<Vec<DataPlotRefLine>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        source_file: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        source_sha256: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        font_size_pt: Option<f64>,
+    }
+);
+
+impl DataBoundPlotNode {
+    /// Effective typography size in points (defaults to `7.5 pt`).
+    pub fn effective_font_size_pt(&self) -> f64 {
+        self.font_size_pt.unwrap_or(DEFAULT_DATA_PLOT_FONT_PT)
+    }
+
+    /// Whether individual points are overlaid (defaults to `true`).
+    pub fn effective_show_individuals(&self) -> bool {
+        self.show_individuals.unwrap_or(true)
+    }
+
+    /// Whether the legend strip is rendered (defaults to `true`).
+    pub fn effective_show_legend(&self) -> bool {
+        self.show_legend.unwrap_or(true)
+    }
+
+    /// Whether an OLS linear trend line is overlaid (defaults to `false`).
+    pub fn effective_show_trend(&self) -> bool {
+        self.show_trend.unwrap_or(false)
+    }
+
+    /// Total number of points across all series in this plot node.
+    pub fn total_points(&self) -> usize {
+        self.series.iter().map(|s| s.points.len()).sum()
+    }
+}
 node_struct!(
     /// Calibrated scale bar attached to a linked panel (no pose).
     ScaleBarNode,
@@ -1823,6 +1956,8 @@ pub enum SceneNode {
     Dna(ParametricDnaNode),
     #[serde(rename = "parametric_protein")]
     ParametricProtein(ParametricProteinNode),
+    #[serde(rename = "data_plot")]
+    DataPlot(DataBoundPlotNode),
     #[serde(rename = "microplate")]
     Microplate(MicroplateNode),
     #[serde(rename = "labware")]
@@ -1850,6 +1985,7 @@ macro_rules! each_node {
             SceneNode::Membrane($n) => $e,
             SceneNode::Dna($n) => $e,
             SceneNode::ParametricProtein($n) => $e,
+            SceneNode::DataPlot($n) => $e,
             SceneNode::Microplate($n) => $e,
             SceneNode::Labware($n) => $e,
             SceneNode::Connector($n) => $e,
@@ -1870,6 +2006,7 @@ macro_rules! each_posed {
             SceneNode::Membrane($n) => $e,
             SceneNode::Dna($n) => $e,
             SceneNode::ParametricProtein($n) => $e,
+            SceneNode::DataPlot($n) => $e,
             SceneNode::Microplate($n) => $e,
             SceneNode::Labware($n) => $e,
             SceneNode::Text($n) => $e,
@@ -1976,6 +2113,7 @@ impl SceneNode {
             SceneNode::Membrane(_) => "parametric_membrane",
             SceneNode::Dna(_) => "parametric_dna",
             SceneNode::ParametricProtein(_) => "parametric_protein",
+            SceneNode::DataPlot(_) => "data_plot",
             SceneNode::Microplate(_) => "microplate",
             SceneNode::Labware(_) => "labware",
             SceneNode::Connector(_) => "connector",
@@ -2841,6 +2979,115 @@ impl<'a> V<'a> {
                 }
                 if x.to_protein_spec().is_err() {
                     return Err(fail(p));
+                }
+            }
+            SceneNode::DataPlot(x) => {
+                self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, true)?;
+                self.mm(&format!("{p}/heightMm"), x.height_mm, 0.0, MAX_ABS_MM, true)?;
+                if let Some(pt) = x.font_size_pt {
+                    self.pt(&format!("{p}/fontSizePt"), pt)?;
+                }
+                for (field, val) in [
+                    ("title", &x.title),
+                    ("xLabel", &x.x_label),
+                    ("yLabel", &x.y_label),
+                ] {
+                    if let Some(s) = val {
+                        if s.chars().count() > 256 || s.chars().any(|c| c.is_control()) {
+                            return Err(fail(format!("{p}/{field}")));
+                        }
+                    }
+                }
+                if let Some(sf) = &x.source_file {
+                    if sf.chars().count() > 1024 || sf.chars().any(|c| c.is_control()) {
+                        return Err(fail(format!("{p}/sourceFile")));
+                    }
+                }
+                if let Some(sha) = &x.source_sha256 {
+                    if sha.len() != 64 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+                        return Err(fail(format!("{p}/sourceSha256")));
+                    }
+                }
+                for (field, rng) in [("xRange", x.x_range), ("yRange", x.y_range)] {
+                    if let Some([lo, hi]) = rng {
+                        self.finite(&format!("{p}/{field}/0"), lo)?;
+                        self.finite(&format!("{p}/{field}/1"), hi)?;
+                        if lo >= hi {
+                            return Err(fail(format!("{p}/{field}")));
+                        }
+                    }
+                }
+                if x.series.len() > 64 {
+                    return Err(fail(format!("{p}/series")));
+                }
+                let mut total_points = 0usize;
+                for (si, s) in x.series.iter().enumerate() {
+                    let sp = format!("{p}/series/{si}");
+                    if s.id.trim().is_empty()
+                        || s.id.chars().count() > 128
+                        || s.id.chars().any(|c| c.is_control())
+                    {
+                        return Err(fail(format!("{sp}/id")));
+                    }
+                    if s.label.chars().count() > 256 || s.label.chars().any(|c| c.is_control()) {
+                        return Err(fail(format!("{sp}/label")));
+                    }
+                    if !is_valid_tint_hex(&s.color) {
+                        return Err(fail(format!("{sp}/color")));
+                    }
+                    total_points = total_points.saturating_add(s.points.len());
+                    if total_points > MAX_DATA_PLOT_POINTS {
+                        return Err(fail(format!("{p}/series")));
+                    }
+                    for (pi, pt) in s.points.iter().enumerate() {
+                        let pp = format!("{sp}/points/{pi}");
+                        self.finite(&format!("{pp}/x"), pt.x)?;
+                        self.finite(&format!("{pp}/y"), pt.y)?;
+                        if let Some(sz) = pt.size {
+                            self.finite(&format!("{pp}/size"), sz)?;
+                            if sz <= 0.0 {
+                                return Err(fail(format!("{pp}/size")));
+                            }
+                        }
+                        if let Some(yl) = pt.y_low {
+                            self.finite(&format!("{pp}/yLow"), yl)?;
+                        }
+                        if let Some(yh) = pt.y_high {
+                            self.finite(&format!("{pp}/yHigh"), yh)?;
+                        }
+                        if let (Some(yl), Some(yh)) = (pt.y_low, pt.y_high) {
+                            if yl > yh {
+                                return Err(fail(format!("{pp}/yHigh")));
+                            }
+                        }
+                        if let Some(lbl) = &pt.label {
+                            if lbl.chars().count() > 256 || lbl.chars().any(|c| c.is_control()) {
+                                return Err(fail(format!("{pp}/label")));
+                            }
+                        }
+                    }
+                }
+                if let Some(ref_lines) = &x.reference_lines {
+                    if ref_lines.len() > 64 {
+                        return Err(fail(format!("{p}/referenceLines")));
+                    }
+                    for (ri, rl) in ref_lines.iter().enumerate() {
+                        let rp = format!("{p}/referenceLines/{ri}");
+                        if rl.axis != "x" && rl.axis != "y" {
+                            return Err(fail(format!("{rp}/axis")));
+                        }
+                        self.finite(&format!("{rp}/value"), rl.value)?;
+                        if let Some(lbl) = &rl.label {
+                            if lbl.chars().count() > 256 || lbl.chars().any(|c| c.is_control()) {
+                                return Err(fail(format!("{rp}/label")));
+                            }
+                        }
+                        if let Some(c) = &rl.color {
+                            if !is_valid_tint_hex(c) {
+                                return Err(fail(format!("{rp}/color")));
+                            }
+                        }
+                    }
                 }
             }
             SceneNode::Microplate(x) => {

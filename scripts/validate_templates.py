@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Strict validator for all 92 starter, Nature/Cell/Science Studio, Editorial Flat V2, & V3 Figures `.figsmith` templates in `corpus/templates/`
-against `docs/SCENE_SCHEMA_V1.md` §§1-4, V2 optional node extensions, and `corpus/packs/pack-core-hero.fspack`.
+"""Strict validator for all 95 starter, Nature/Cell/Science Studio, Editorial Flat V2, V3 Figures, & V4 Fusion `.figsmith` templates in `corpus/templates/`
+against `docs/SCENE_SCHEMA_V1.md` §§1-4, V2/V4 optional node extensions, and `corpus/packs/pack-core-hero.fspack`.
 """
 from __future__ import annotations
 
 import hashlib
 import io
 import json
+import math
 import re
 import subprocess
 import sys
@@ -44,6 +45,7 @@ NODE_SCHEMAS: Dict[str, Set[str]] = {
     "icon": set(BASE_KEYS | POSE_KEYS | {"type", "iconId", "widthMm", "style", "overrides"}),
     "parametric_membrane": set(BASE_KEYS | POSE_KEYS | {"type", "spine", "thicknessMm", "headRadiusMm", "spacingMm", "head", "tail", "docks"}),
     "parametric_dna": set(BASE_KEYS | POSE_KEYS | {"type", "spine", "pitchMm", "amplitudeMm", "phaseDeg", "bpPerTurn", "rungs", "strands"}),
+    "data_plot": set(BASE_KEYS | POSE_KEYS | {"type", "widthMm", "heightMm", "plotKind", "series"}),
     "microplate": set(BASE_KEYS | POSE_KEYS | {"type", "format", "widthMm", "wells", "sourceId"}),
     "labware": set(BASE_KEYS | POSE_KEYS | {"type", "kind", "widthMm", "heightMm", "fraction", "liquid"}),
     "connector": set(BASE_KEYS | {"type", "from", "to", "kind", "route", "stroke", "strokePt"}),
@@ -58,6 +60,10 @@ OPTIONAL_NODE_KEYS: Dict[str, Set[str]] = {
     "icon": set(POSE_OPT_KEYS | {"tintHex", "tintAmount"}),
     "parametric_membrane": set(POSE_OPT_KEYS),
     "parametric_dna": set(POSE_OPT_KEYS),
+    "data_plot": set(POSE_OPT_KEYS | {
+        "title", "xLabel", "yLabel", "showIndividuals", "showLegend", "showTrend",
+        "xRange", "yRange", "referenceLines", "sourceFile", "sourceSha256", "fontSizePt",
+    }),
     "microplate": set(POSE_OPT_KEYS | {"colorEncoding", "colorRamp", "showColorbar", "units"}),
     "labware": set(POSE_OPT_KEYS),
     "connector": {"bendMm", "badge"},
@@ -111,7 +117,7 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
     doc = parse_no_duplicate_keys(text)
 
     is_showcase_v2 = idx_meta["file"].startswith("showcase_v2/")
-    # Exact canonical byte-for-byte check (§1) on V1 canonical starters, Editorial V2, & V3 Figures; SHA-256 integrity on all 92
+    # Exact canonical byte-for-byte check (§1) on V1 canonical starters, Editorial V2, V3 Figures, & V4 Fusion; SHA-256 integrity on all 95
     if not is_showcase_v2:
         re_encoded = to_canonical_bytes(doc)
         assert raw_bytes == re_encoded, f"{path.name}: not canonical sorted-key UTF-8 JSON"
@@ -270,6 +276,104 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
             assert n["phaseDeg"] == 130 and n["bpPerTurn"] == 10.5
             assert 1 <= n["pitchMm"] <= 40 and 0.1 <= n["amplitudeMm"] <= 10
             assert len(n["strands"]) == 2 and all(PAINT_RE.match(s) for s in n["strands"])
+        elif t == "data_plot":
+            assert n["plotKind"] in (
+                "scatter", "volcano", "dot_plot", "violin_box",
+                "kaplan_meier", "dose_response", "bar_points",
+            ), f"{path.name}: invalid plotKind {n['plotKind']!r} on {nid}"
+            w_mm, h_mm = n["widthMm"], n["heightMm"]
+            assert isinstance(w_mm, (int, float)) and math.isfinite(w_mm) and 0 < w_mm <= 100_000.0, (
+                f"{path.name}: invalid widthMm on {nid}"
+            )
+            assert isinstance(h_mm, (int, float)) and math.isfinite(h_mm) and 0 < h_mm <= 100_000.0, (
+                f"{path.name}: invalid heightMm on {nid}"
+            )
+            font_pt = n.get("fontSizePt", 7.5)
+            assert isinstance(font_pt, (int, float)) and math.isfinite(font_pt) and 0 < font_pt <= 10_000.0, (
+                f"{path.name}: invalid fontSizePt on {nid}"
+            )
+            assert font_pt >= spec["minFontPt"], (
+                f"{path.name}: {nid} fontSizePt {font_pt} < {spec['minFontPt']}"
+            )
+            for str_field in ("title", "xLabel", "yLabel"):
+                if str_field in n and n[str_field] is not None:
+                    sv = n[str_field]
+                    assert isinstance(sv, str) and len(sv) <= 256 and not any(ord(c) < 32 or ord(c) == 127 for c in sv), (
+                        f"{path.name}: invalid {str_field} on {nid}"
+                    )
+            for bool_field in ("showIndividuals", "showLegend", "showTrend"):
+                if bool_field in n and n[bool_field] is not None:
+                    assert isinstance(n[bool_field], bool), f"{path.name}: {nid}.{bool_field} must be bool"
+            if "sourceFile" in n and n["sourceFile"] is not None:
+                sf = n["sourceFile"]
+                assert isinstance(sf, str) and len(sf) <= 1024 and not any(ord(c) < 32 or ord(c) == 127 for c in sf), (
+                    f"{path.name}: invalid sourceFile on {nid}"
+                )
+            if "sourceSha256" in n and n["sourceSha256"] is not None:
+                sha = n["sourceSha256"]
+                assert isinstance(sha, str) and len(sha) == 64 and all(c in "0123456789abcdefABCDEF" for c in sha), (
+                    f"{path.name}: invalid sourceSha256 on {nid}"
+                )
+            for rng_field in ("xRange", "yRange"):
+                if rng_field in n and n[rng_field] is not None:
+                    rng = n[rng_field]
+                    assert isinstance(rng, list) and len(rng) == 2, f"{path.name}: invalid {rng_field} on {nid}"
+                    lo, hi = rng[0], rng[1]
+                    assert isinstance(lo, (int, float)) and math.isfinite(lo), f"{path.name}: non-finite {rng_field}[0] on {nid}"
+                    assert isinstance(hi, (int, float)) and math.isfinite(hi), f"{path.name}: non-finite {rng_field}[1] on {nid}"
+                    assert lo < hi, f"{path.name}: {rng_field} lo >= hi on {nid}"
+            series = n["series"]
+            assert isinstance(series, list) and len(series) <= 64, f"{path.name}: invalid series count on {nid}"
+            total_pts = 0
+            for si, s in enumerate(series):
+                assert isinstance(s, dict)
+                s_req = {"id", "label", "color", "points"}
+                s_allow = s_req | {"shape"}
+                assert s_req <= set(s.keys()) <= s_allow, f"{path.name}: {nid}.series[{si}] keys mismatch"
+                assert isinstance(s["id"], str) and s["id"].strip() and len(s["id"]) <= 128 and not any(ord(c) < 32 or ord(c) == 127 for c in s["id"])
+                assert isinstance(s["label"], str) and len(s["label"]) <= 256 and not any(ord(c) < 32 or ord(c) == 127 for c in s["label"])
+                assert isinstance(s["color"], str) and TINT_HEX_RE.match(s["color"]), f"{path.name}: invalid color on {nid}.series[{si}]"
+                if "shape" in s and s["shape"] is not None:
+                    assert s["shape"] in ("circle", "square", "triangle", "diamond"), f"{path.name}: invalid shape on {nid}.series[{si}]"
+                pts = s["points"]
+                assert isinstance(pts, list)
+                total_pts += len(pts)
+                assert total_pts <= 20_000, f"{path.name}: {nid} exceeds MAX_DATA_PLOT_POINTS (20000)"
+                for pi, pt in enumerate(pts):
+                    assert isinstance(pt, dict)
+                    pt_req = {"x", "y"}
+                    pt_allow = pt_req | {"size", "label", "highlight", "yLow", "yHigh"}
+                    assert pt_req <= set(pt.keys()) <= pt_allow, f"{path.name}: {nid}.series[{si}].points[{pi}] keys mismatch"
+                    assert isinstance(pt["x"], (int, float)) and math.isfinite(pt["x"])
+                    assert isinstance(pt["y"], (int, float)) and math.isfinite(pt["y"])
+                    if "size" in pt and pt["size"] is not None:
+                        assert isinstance(pt["size"], (int, float)) and math.isfinite(pt["size"]) and pt["size"] > 0
+                    if "highlight" in pt and pt["highlight"] is not None:
+                        assert isinstance(pt["highlight"], bool)
+                    if "yLow" in pt and pt["yLow"] is not None:
+                        assert isinstance(pt["yLow"], (int, float)) and math.isfinite(pt["yLow"])
+                    if "yHigh" in pt and pt["yHigh"] is not None:
+                        assert isinstance(pt["yHigh"], (int, float)) and math.isfinite(pt["yHigh"])
+                    if pt.get("yLow") is not None and pt.get("yHigh") is not None:
+                        assert pt["yLow"] <= pt["yHigh"]
+                    if "label" in pt and pt["label"] is not None:
+                        assert isinstance(pt["label"], str) and len(pt["label"]) <= 256 and not any(ord(c) < 32 or ord(c) == 127 for c in pt["label"])
+            if "referenceLines" in n and n["referenceLines"] is not None:
+                ref_lines = n["referenceLines"]
+                assert isinstance(ref_lines, list) and len(ref_lines) <= 64, f"{path.name}: invalid referenceLines on {nid}"
+                for ri, rl in enumerate(ref_lines):
+                    assert isinstance(rl, dict)
+                    rl_req = {"axis", "value"}
+                    rl_allow = rl_req | {"label", "dashed", "color"}
+                    assert rl_req <= set(rl.keys()) <= rl_allow, f"{path.name}: {nid}.referenceLines[{ri}] keys mismatch"
+                    assert rl["axis"] in ("x", "y")
+                    assert isinstance(rl["value"], (int, float)) and math.isfinite(rl["value"])
+                    if "label" in rl and rl["label"] is not None:
+                        assert isinstance(rl["label"], str) and len(rl["label"]) <= 256 and not any(ord(c) < 32 or ord(c) == 127 for c in rl["label"])
+                    if "dashed" in rl and rl["dashed"] is not None:
+                        assert isinstance(rl["dashed"], bool)
+                    if "color" in rl and rl["color"] is not None:
+                        assert isinstance(rl["color"], str) and TINT_HEX_RE.match(rl["color"])
         elif t == "microplate":
             fmt = n["format"]
             assert fmt in (6, 12, 24, 48, 96, 384)
@@ -412,7 +516,7 @@ def main() -> int:
     hero_catalog = load_hero_manifest()
     index_path = TEMPLATES_DIR / "index.json"
     idx = parse_no_duplicate_keys(index_path.read_text(encoding="utf-8"))
-    expected_total = 92
+    expected_total = 95
     assert idx["totalTemplates"] == expected_total, f"Expected {expected_total} templates, got {idx['totalTemplates']}"
     assert len(idx["templates"]) == expected_total, f"Expected {expected_total} template entries, got {len(idx['templates'])}"
 

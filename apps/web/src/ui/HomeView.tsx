@@ -4,9 +4,11 @@
 // drop .figsmith/.svg support, and 3x2 Showcase gallery rendered through the real studio SVG renderer.
 import {
   ArrowRight,
+  BarChart3,
   BookOpen,
   Clock3,
   Cpu,
+  ExternalLink,
   FilePlus2,
   FileText,
   FolderOpen,
@@ -15,6 +17,7 @@ import {
   Play,
   Plug,
   Settings2,
+  Sparkles,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -43,6 +46,7 @@ import {
   useStudio,
 } from "../state/studio";
 import { SHOWCASE_STARTERS, type ShowcaseStarter, type StudioMode } from "../templates/templates";
+import { insertDataPlot, upgradeDraftFromSvgString, upgradeActiveDraft } from "./App";
 import { type GuideActionId } from "./guidebookContent";
 import { markOnboardingDone, OnboardingChecklist } from "./OnboardingChecklist";
 
@@ -757,9 +761,19 @@ export function HomeView() {
           <>
             <div className="home-heading workspace-title">
               <h1>Workspace</h1>
-              <span className="mono muted">
-                Vector mm · Arimo &amp; STIX · Rust WASM · Local-first
-              </span>
+              <div className="row" style={{ gap: 12 }}>
+                <a
+                  href="./showcase/"
+                  className="secondary sm"
+                  data-testid="home-showcase-link"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 5, textDecoration: "none" }}
+                >
+                  Showcase <ExternalLink size={12} />
+                </a>
+                <span className="mono muted">
+                  Vector mm · Arimo &amp; STIX · Rust WASM · Local-first
+                </span>
+              </div>
             </div>
 
             <section
@@ -810,6 +824,44 @@ export function HomeView() {
                   >
                     <FolderOpen size={15} />
                     Import SVG / Data / File <kbd>⌘O</kbd>
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    data-testid="home-upgrade-draft"
+                    onClick={() => {
+                      const input = document.createElement("input");
+                      input.type = "file";
+                      input.accept = ".svg,.figsmith";
+                      input.onchange = async () => {
+                        const file = input.files?.[0];
+                        if (!file) return;
+                        const text = await file.text();
+                        if (file.name.toLowerCase().endsWith(".svg")) {
+                          upgradeDraftFromSvgString(text, file.name);
+                        } else {
+                          await A.openFilePayload(file);
+                          upgradeActiveDraft();
+                        }
+                      };
+                      input.click();
+                    }}
+                  >
+                    <Sparkles size={15} />
+                    Upgrade My Draft
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    data-testid="home-new-data-plot"
+                    onClick={() => {
+                      markOnboardingDone("start-plate");
+                      newBlankDocument("plate");
+                      insertDataPlot("volcano");
+                    }}
+                  >
+                    <BarChart3 size={15} />
+                    New Data Plot
                   </button>
                   <button
                     type="button"

@@ -1,0 +1,44 @@
+[workspace]
+name = "figsmith-manuscript-workspace"
+version = "0.3.2"
+description = "Reproducible scientific manuscript workspace combining FigSmith Figures-as-Code, Quarto, Typst, and Python bioinformatics tooling."
+channels = ["conda-forge", "bioconda"]
+platforms = ["osx-arm64", "osx-64", "linux-64", "linux-aarch64"]
+
+[dependencies]
+# Core Figures-as-Code & manuscript typesetting stack
+# NOTE: Until the `packaging/conda-forge/meta.yaml` feedstock is published on conda-forge,
+# install `figsmith` locally (`cargo install --locked --path crates/figsmith-cli`) or point
+# `channels` at a local conda build channel before uncommenting the `figsmith` conda dependency:
+# figsmith = ">=0.3.2"
+quarto = ">=1.4.0"
+typst = ">=0.12.0"
+pandoc = ">=3.1"
+
+# Reproducible computational biology & data-panel generation stack
+python = ">=3.11,<3.13"
+numpy = ">=1.26"
+pandas = ">=2.2"
+scipy = ">=1.13"
+matplotlib = ">=3.8"
+anndata = ">=0.10"
+scanpy = ">=1.10"
+
+[tasks]
+# Compile all `.figsmith` schematics into deterministic vector PDF + SVG with strict Reviewer #2 gating
+render-figures = { cmd = "figsmith render --format pdf,svg --strict-audit --depfile build/figures.d --out-dir build/figures figures/" }
+
+# Incremental watch mode for live figure editing
+watch-figures = { cmd = "figsmith render --format pdf,svg --strict-audit --watch --poll-ms 500 --out-dir build/figures figures/" }
+
+# Cross-check manuscript prose citations `(Fig. 1a-d)` against actual `.figsmith` panel badges (FIG-015)
+check-prose = { cmd = "figsmith render --format svg --strict-audit --prose manuscript.qmd --out-dir build/figures figures/" }
+
+# Print FigSmith environment, bundled fonts, and verified icon pack diagnostics
+doctor = { cmd = "figsmith doctor --json" }
+
+# End-to-end Quarto manuscript build (figures first, then Quarto render)
+build-quarto = { cmd = "quarto render manuscript.qmd", depends-on = ["render-figures"] }
+
+# End-to-end Typst manuscript build (SVG sidecars first, then Typst compile)
+build-typst = { cmd = "typst compile manuscript.typ build/manuscript.pdf", depends-on = ["render-figures"] }

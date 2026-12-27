@@ -6,7 +6,6 @@ import {
   arrowHead,
   barHead,
   circle,
-  DEFAULT_DROP_SHADOW,
   diamondHead,
   dnaRenderOps,
   labwarePaths,
@@ -24,8 +23,11 @@ import {
 import { hexToOklab, oklabToHex } from "../color/color";
 import type { EvaluatedFrame, NodeMotionState } from "../motion/types";
 import {
+  anchorsToPathCmds,
   apply,
-  connectorEnds,
+  connectorPath,
+  DEFAULT_PROTEIN_SIZE_MM,
+  getProteinProjectionCache,
   hasPose,
   IDENTITY,
   intersects,
@@ -36,6 +38,8 @@ import {
   mul,
   parentMap,
   poseMatrix,
+  routeConnectorAuto,
+  routeConnectorBetween,
   sampleAtDistance,
   sampleCmdsArcLength,
   shapeOrPathLocalCmds,
@@ -49,10 +53,21 @@ import {
   type Mat,
   type ParentMap,
 } from "../scene/geometry";
+import {
+  booleanPathsMulti,
+  buildCalloutPath,
+  buildEllipsePath,
+  buildPolygonPath,
+  buildRectPath,
+  buildRoundedRectPath,
+  buildStarPath,
+} from "../scene/vectorMath";
+export { connectorPath, routeConnectorAuto };
 import { PT_TO_MM } from "../scene/registry";
 import { MAX_EXPANDED_NODES } from "../scene/validate";
 import type {
   BlendMode,
+  BooleanOp,
   Box,
   Cmd,
   ConnectorNode,
@@ -65,6 +80,7 @@ import type {
   Id,
   NormRect,
   Paint,
+  ParametricProteinNode,
   PatternKind,
   Point,
   PosedNode,
@@ -75,6 +91,7 @@ import type {
   Theme,
   VectorPathNode,
   Well,
+  WidthStop,
 } from "../scene/types";
 
 export type { ShadowSpec } from "../bio/primitives";
@@ -115,6 +132,7 @@ export type PathDraw = {
   dashOffset?: number;
   shadow?: ShadowSpec | null;
   blendMode?: BlendMode;
+  dataShader?: string;
   ui?: boolean;
 };
 
@@ -167,6 +185,7 @@ export type PushDraw = {
   groupId?: string;
   groupName?: string;
   isLayer?: boolean;
+  booleanOp?: BooleanOp;
 };
 export type PopDraw = { op: "pop" };
 export type LocalDraw = PathDraw | SpriteDraw | TextDraw | PushDraw | PopDraw;
@@ -182,6 +201,560 @@ export function resolvePaint(theme: Theme, p: Paint): Hex {
 }
 
 const MATH_RE = /[Ͱ-Ͽ←-⇿∀-⋿±×÷∞≤≥µ]/;
+
+// ---- V4 Pure-Vector Editorial Shaders (zero <filter> / <feGaussianBlur>) ----
+
+export const WARM_SLATE_SHADOW_HEX: Hex = "#2E3540";
+export const AMBIENT_CONTACT_TIERS: readonly { tier: 0 | 1 | 2; expandFactor: number; dropFactor: number; opacity: number }[] = [
+  { tier: 2, expandFactor: 0.85, dropFactor: 0.8, opacity: 0.035 },
+  { tier: 1, expandFactor: 0.45, dropFactor: 0.5, opacity: 0.07 },
+  { tier: 0, expandFactor: 0.15, dropFactor: 0.25, opacity: 0.12 },
+];
+
+/**
+ * Pure-vector 3-step concentric AmbientContact shadow rings (outermost to innermost),
+ * matching `crates/figsmith-core/src/editorial_shaders.rs` with zero SVG filters.
+ */
+export function buildAmbientContactShadowPaths(
+  bounds: Box,
+  radiusMm = 0,
+  elevationMm = 1.0,
+): Array<{ tier: 0 | 1 | 2; cmds: Cmd[]; fill: Hex; fillOpacity: number }> {
+  const elev = Number.isFinite(elevationMm) && elevationMm > 0 ? elevationMm : 0.5;
+  const baseR = Number.isFinite(radiusMm) ? Math.max(0, radiusMm) : 0;
+  return AMBIENT_CONTACT_TIERS.map(({ tier, expandFactor, dropFactor, opacity }) => {
+    const expand = expandFactor * elev;
+    const dy = dropFactor * elev;
+    const w = Math.max(0, bounds.w + 2 * expand);
+    const h = Math.max(0, bounds.h + 2 * expand);
+    const r = Math.max(0, Math.min(baseR > 0 ? baseR + expand : expand * 0.6, w / 2, h / 2));
+    return {
+      tier,
+      cmds: rect(bounds.x - expand, bounds.y - expand + dy, w, h, r),
+      fill: WARM_SLATE_SHADOW_HEX,
+      fillOpacity: opacity,
+    };
+  });
+}
+
+function buildRimBevelPaths(
+  bounds: Box,
+  radiusMm = 0,
+  lightAngleDeg = 135,
+): { clipCmds: Cmd[]; highlightCmds: Cmd[]; shadowCmds: Cmd[] } {
+  const r = Math.max(0, Math.min(radiusMm, bounds.w / 2, bounds.h / 2));
+  const rad = (lightAngleDeg * Math.PI) / 180;
+  const ux = Math.cos(rad);
+  const uy = Math.sin(rad);
+  const minSide = Math.max(0, Math.min(bounds.w, bounds.h));
+  const hiOff = Math.min(minSide * 0.25, Math.max(0.18, Math.min(0.55, minSide * 0.045)));
+  const shOff = Math.min(minSide * 0.3, Math.max(0.28, Math.min(0.85, minSide * 0.065)));
+  const clipCmds = rect(bounds.x, bounds.y, bounds.w, bounds.h, r);
+  const highlightCmds = [...clipCmds, ...rect(bounds.x + ux * hiOff, bounds.y + uy * hiOff, bounds.w, bounds.h, r)];
+  const shadowCmds = [...clipCmds, ...rect(bounds.x - ux * shOff, bounds.y - uy * shOff, bounds.w, bounds.h, r)];
+  return { clipCmds, highlightCmds, shadowCmds };
+}
+
+function buildStipplePathCmds(bounds: Box, seed = 1337): Cmd[] {
+  if (bounds.w <= 0 || bounds.h <= 0) return [];
+  const step = Math.max(1.2, Math.min(3.5, Math.min(bounds.w, bounds.h) * 0.14));
+  const dotR = Math.max(0.12, Math.min(0.28, step * 0.16));
+  const cmds: Cmd[] = [];
+  let state = (seed >>> 0) || 1;
+  const nextRand = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  let count = 0;
+  for (let y = bounds.y + step * 0.5; y < bounds.y + bounds.h && count < 400; y += step) {
+    for (let x = bounds.x + step * 0.5; x < bounds.x + bounds.w && count < 400; x += step) {
+      const jx = x + (nextRand() - 0.5) * step * 0.65;
+      const jy = y + (nextRand() - 0.5) * step * 0.65;
+      if (jx - dotR >= bounds.x && jx + dotR <= bounds.x + bounds.w && jy - dotR >= bounds.y && jy + dotR <= bounds.y + bounds.h) {
+        cmds.push(...circle(jx, jy, dotR));
+        count++;
+      }
+    }
+  }
+  return cmds;
+}
+
+// ---- V4 Variable-Width Stroke Expansion (`VectorPathNode.widthProfile`) ----
+
+function evalWidthProfile(stops: readonly WidthStop[], t: number): { leftMm: number; rightMm: number } {
+  if (stops.length === 0) return { leftMm: 0.25, rightMm: 0.25 };
+  if (stops.length === 1 || t <= stops[0].t) return { leftMm: stops[0].leftMm, rightMm: stops[0].rightMm };
+  const last = stops[stops.length - 1];
+  if (t >= last.t) return { leftMm: last.leftMm, rightMm: last.rightMm };
+  for (let i = 1; i < stops.length; i++) {
+    if (t <= stops[i].t) {
+      const a = stops[i - 1];
+      const b = stops[i];
+      const span = b.t - a.t;
+      const u = span > 1e-9 ? (t - a.t) / span : 0;
+      // Smooth Hermite interpolation for graceful botanical/anatomical taper
+      const s = u * u * (3 - 2 * u);
+      return {
+        leftMm: a.leftMm + (b.leftMm - a.leftMm) * s,
+        rightMm: a.rightMm + (b.rightMm - a.rightMm) * s,
+      };
+    }
+  }
+  return { leftMm: last.leftMm, rightMm: last.rightMm };
+}
+
+/** Expand a sampled vector path using its `widthProfile` and optional calligraphic `nibAngleDeg`. */
+export function expandVariableWidthPath(
+  cmds: readonly Cmd[],
+  widthProfile: readonly WidthStop[],
+  nibAngleDeg?: number,
+): Cmd[] {
+  const sample = sampleCmdsArcLength(cmds, 20);
+  if (sample.pts.length < 2 || sample.length <= 1e-6) return [];
+  const steps = Math.max(16, Math.min(96, Math.ceil(sample.length * 2.5)));
+  const leftPts: Point[] = [];
+  const rightPts: Point[] = [];
+  const nibRad = nibAngleDeg !== undefined ? (nibAngleDeg * Math.PI) / 180 : null;
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const { point, tangent } = sampleAtDistance(sample, t * sample.length);
+    const nx = -tangent[1];
+    const ny = tangent[0];
+    let { leftMm, rightMm } = evalWidthProfile(widthProfile, t);
+    if (nibRad !== null) {
+      const tangAngle = Math.atan2(tangent[1], tangent[0]);
+      const callig = 0.25 + 0.75 * Math.abs(Math.sin(tangAngle - nibRad));
+      leftMm *= callig;
+      rightMm *= callig;
+    }
+    leftPts.push([point[0] + nx * leftMm, point[1] + ny * leftMm]);
+    rightPts.push([point[0] - nx * rightMm, point[1] - ny * rightMm]);
+  }
+  const outline: Point[] = [...leftPts, ...rightPts.reverse()];
+  return polyline(outline, true);
+}
+
+// ---- V4 SVG `d` Parser & Parametric Protein Schematic Projector ----
+
+/** Parse an SVG path `d` string (M/L/H/V/C/Q/Z, absolute & relative) into FigSmith `Cmd[]`. */
+export function parseSvgPathD(d: string): Cmd[] {
+  const tokens = d.match(/[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g);
+  if (!tokens) return [];
+  const cmds: Cmd[] = [];
+  let i = 0;
+  let cmd = "";
+  let cx = 0;
+  let cy = 0;
+  let sx = 0;
+  let sy = 0;
+  const nextNum = () => Number(tokens[i++]);
+  const isCmd = (tok: string | undefined) => tok !== undefined && /^[A-Za-z]$/.test(tok);
+
+  while (i < tokens.length) {
+    if (isCmd(tokens[i])) {
+      cmd = tokens[i++];
+      if (cmd === "Z" || cmd === "z") {
+        cmds.push(["Z"]);
+        cx = sx;
+        cy = sy;
+        continue;
+      }
+    }
+    if (!cmd) break;
+    const rel = cmd === cmd.toLowerCase();
+    const u = cmd.toUpperCase();
+    if (u === "M") {
+      const x = nextNum() + (rel ? cx : 0);
+      const y = nextNum() + (rel ? cy : 0);
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        cmds.push(["M", x, y]);
+        cx = sx = x;
+        cy = sy = y;
+      }
+      cmd = rel ? "l" : "L";
+    } else if (u === "L") {
+      const x = nextNum() + (rel ? cx : 0);
+      const y = nextNum() + (rel ? cy : 0);
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        cmds.push(["L", x, y]);
+        cx = x;
+        cy = y;
+      }
+    } else if (u === "H") {
+      const x = nextNum() + (rel ? cx : 0);
+      if (Number.isFinite(x)) {
+        cmds.push(["L", x, cy]);
+        cx = x;
+      }
+    } else if (u === "V") {
+      const y = nextNum() + (rel ? cy : 0);
+      if (Number.isFinite(y)) {
+        cmds.push(["L", cx, y]);
+        cy = y;
+      }
+    } else if (u === "C") {
+      const x1 = nextNum() + (rel ? cx : 0);
+      const y1 = nextNum() + (rel ? cy : 0);
+      const x2 = nextNum() + (rel ? cx : 0);
+      const y2 = nextNum() + (rel ? cy : 0);
+      const x = nextNum() + (rel ? cx : 0);
+      const y = nextNum() + (rel ? cy : 0);
+      if ([x1, y1, x2, y2, x, y].every(Number.isFinite)) {
+        cmds.push(["C", x1, y1, x2, y2, x, y]);
+        cx = x;
+        cy = y;
+      }
+    } else if (u === "Q") {
+      const qx = nextNum() + (rel ? cx : 0);
+      const qy = nextNum() + (rel ? cy : 0);
+      const x = nextNum() + (rel ? cx : 0);
+      const y = nextNum() + (rel ? cy : 0);
+      if ([qx, qy, x, y].every(Number.isFinite)) {
+        cmds.push(["C", cx + (2 / 3) * (qx - cx), cy + (2 / 3) * (qy - cy), x + (2 / 3) * (qx - x), y + (2 / 3) * (qy - y), x, y]);
+        cx = x;
+        cy = y;
+      }
+    } else if (u === "A") {
+      // Advance past rx, ry, rot, large, sweep and approximate endpoint line
+      i += 5;
+      const x = nextNum() + (rel ? cx : 0);
+      const y = nextNum() + (rel ? cy : 0);
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        cmds.push(["L", x, y]);
+        cx = x;
+        cy = y;
+      }
+    } else {
+      break;
+    }
+  }
+  return cmds;
+}
+
+type SchematicResidue = {
+  x: number;
+  y: number;
+  z: number;
+  chain: string;
+  resName: string;
+  seq: number;
+  bfactor: number;
+  ss: "helix" | "strand" | "coil";
+};
+
+const CHAIN_PALETTE: Hex[] = ["#0072B2", "#C9265E", "#009E73", "#D55E00", "#E69F00", "#56B4E9", "#CC79A7"];
+const KYTE_DOOLITTLE: Record<string, number> = {
+  ILE: 4.5, VAL: 4.2, LEU: 3.8, PHE: 2.8, CYS: 2.5, MET: 1.9, ALA: 1.8, GLY: -0.4,
+  THR: -0.7, SER: -0.8, TRP: -0.9, TYR: -1.3, PRO: -1.6, HIS: -3.2, GLU: -3.5,
+  GLN: -3.5, ASP: -3.5, ASN: -3.5, LYS: -3.9, ARG: -4.5,
+};
+
+function parseSchematicCaAtoms(pdbOrCif: string): SchematicResidue[] {
+  const atoms: SchematicResidue[] = [];
+  const lines = pdbOrCif.split(/\r?\n/);
+  const helixRanges: Array<{ chain: string; start: number; end: number }> = [];
+  const sheetRanges: Array<{ chain: string; start: number; end: number }> = [];
+
+  for (const line of lines) {
+    if (line.startsWith("HELIX ") && line.length >= 38) {
+      const chain = line.slice(19, 20).trim() || "A";
+      const start = parseInt(line.slice(21, 25).trim(), 10);
+      const end = parseInt(line.slice(33, 37).trim(), 10);
+      if (Number.isFinite(start) && Number.isFinite(end)) helixRanges.push({ chain, start, end });
+    } else if (line.startsWith("SHEET ") && line.length >= 38) {
+      const chain = line.slice(21, 22).trim() || "A";
+      const start = parseInt(line.slice(22, 26).trim(), 10);
+      const end = parseInt(line.slice(33, 37).trim(), 10);
+      if (Number.isFinite(start) && Number.isFinite(end)) sheetRanges.push({ chain, start, end });
+    } else if (line.startsWith("ATOM  ") && line.length >= 54) {
+      const atomName = line.slice(12, 16).trim();
+      if (atomName !== "CA") continue;
+      const resName = line.slice(17, 20).trim() || "ALA";
+      const chain = line.slice(21, 22).trim() || "A";
+      const seq = parseInt(line.slice(22, 26).trim(), 10) || atoms.length + 1;
+      const x = parseFloat(line.slice(30, 38));
+      const y = parseFloat(line.slice(38, 46));
+      const z = parseFloat(line.slice(46, 54));
+      const bf = line.length >= 66 ? parseFloat(line.slice(60, 66)) : 85;
+      if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+        atoms.push({ x, y, z, chain, resName, seq, bfactor: Number.isFinite(bf) ? bf : 85, ss: "coil" });
+      }
+      if (atoms.length >= 600) break;
+    } else if (line.startsWith("ATOM ") && line.includes(" CA ")) {
+      // Lightweight mmCIF _atom_site fallback
+      const cols = line.trim().split(/\s+/);
+      const caIdx = cols.indexOf("CA");
+      if (caIdx >= 0 && cols.length >= 15) {
+        const resName = cols[5] ?? "ALA";
+        const chain = cols[6] ?? "A";
+        const seq = parseInt(cols[8] ?? "", 10) || atoms.length + 1;
+        const x = parseFloat(cols[10]);
+        const y = parseFloat(cols[11]);
+        const z = parseFloat(cols[12]);
+        const bf = parseFloat(cols[14]);
+        if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+          atoms.push({ x, y, z, chain, resName, seq, bfactor: Number.isFinite(bf) ? bf : 85, ss: "coil" });
+        }
+        if (atoms.length >= 600) break;
+      }
+    }
+  }
+
+  if (atoms.length < 3) {
+    // Canonical 28-residue 3D helix-turn-strand-coil fold fallback
+    const synth: SchematicResidue[] = [];
+    for (let i = 0; i < 28; i++) {
+      const ss: "helix" | "strand" | "coil" = i < 11 ? "helix" : i >= 15 && i <= 23 ? "strand" : "coil";
+      const t = i / 27;
+      let x: number, y: number, z: number;
+      if (ss === "helix") {
+        const a = i * 1.75;
+        x = -12 + i * 1.35;
+        y = -5 + Math.cos(a) * 2.4;
+        z = Math.sin(a) * 2.4;
+      } else if (ss === "strand") {
+        const u = i - 15;
+        x = 6 - u * 1.9;
+        y = 5.5 + (u % 2 === 0 ? 0.65 : -0.65);
+        z = -1.5 + u * 0.25;
+      } else {
+        x = Math.cos(t * Math.PI * 2) * 9;
+        y = Math.sin(t * Math.PI * 2) * 5;
+        z = Math.sin(t * Math.PI) * 3;
+      }
+      synth.push({
+        x,
+        y,
+        z,
+        chain: "A",
+        resName: ss === "helix" ? "ALA" : ss === "strand" ? "VAL" : "GLY",
+        seq: i + 1,
+        bfactor: ss === "helix" ? 94 : ss === "strand" ? 82 : 62,
+        ss,
+      });
+    }
+    return synth;
+  }
+
+  for (let i = 0; i < atoms.length; i++) {
+    const a = atoms[i];
+    if (helixRanges.some((r) => r.chain === a.chain && a.seq >= r.start && a.seq <= r.end)) {
+      a.ss = "helix";
+    } else if (sheetRanges.some((r) => r.chain === a.chain && a.seq >= r.start && a.seq <= r.end)) {
+      a.ss = "strand";
+    } else if (helixRanges.length === 0 && sheetRanges.length === 0 && i >= 2 && i < atoms.length - 2) {
+      // Fast local Cα(i-2..i+2) span heuristic when header SS records are absent (e.g. AlphaFold)
+      const p0 = atoms[i - 2];
+      const p1 = atoms[i + 2];
+      const d = Math.hypot(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z);
+      if (d < 7.2) a.ss = "helix";
+      else if (d > 10.6) a.ss = "strand";
+    }
+  }
+  return atoms;
+}
+
+function rotatePointQuat(p: [number, number, number], q: [number, number, number, number]): [number, number, number] {
+  const len = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+  const w = q[0] / len, x = q[1] / len, y = q[2] / len, z = q[3] / len;
+  const tx = 2 * (y * p[2] - z * p[1]);
+  const ty = 2 * (z * p[0] - x * p[2]);
+  const tz = 2 * (x * p[1] - y * p[0]);
+  return [
+    p[0] + w * tx + (y * tz - z * ty),
+    p[1] + w * ty + (z * tx - x * tz),
+    p[2] + w * tz + (x * ty - y * tx),
+  ];
+}
+
+function residueColorHex(
+  r: SchematicResidue,
+  colorMode: NonNullable<ParametricProteinNode["colorMode"]>,
+  chainIndex: number,
+): Hex {
+  switch (colorMode) {
+    case "alphafold_plddt":
+      if (r.bfactor >= 90) return "#0053D6";
+      if (r.bfactor >= 70) return "#65CBF3";
+      if (r.bfactor >= 50) return "#FFDB13";
+      return "#FF7D45";
+    case "chain":
+      return CHAIN_PALETTE[chainIndex % CHAIN_PALETTE.length];
+    case "hydrophobicity": {
+      const kd = KYTE_DOOLITTLE[r.resName.toUpperCase()] ?? 0;
+      const u = Math.max(0, Math.min(1, (kd + 4.5) / 9.0));
+      return u > 0.65 ? "#D55E00" : u > 0.45 ? "#E69F00" : u > 0.25 ? "#56B4E9" : "#0072B2";
+    }
+    case "monochrome":
+      return "#475569";
+    case "secondary_structure":
+    default:
+      if (r.ss === "helix") return "#C9265E";
+      if (r.ss === "strand") return "#0072B2";
+      return "#64748B";
+  }
+}
+
+/** Build deterministic pure-vector schematic ops for a `ParametricProteinNode` when WASM projection is not cached. */
+export function buildProteinSchematicOps(n: ParametricProteinNode, theme: Theme): LocalOp[] {
+  const w = n.widthMm ?? DEFAULT_PROTEIN_SIZE_MM;
+  const h = n.heightMm ?? w;
+  const quat: [number, number, number, number] = n.cameraQuat ?? [1, 0, 0, 0];
+  const zoom = n.zoom ?? 1.0;
+  const style = n.renderStyle ?? "cartoon_ribbon";
+  const colorMode = n.colorMode ?? "secondary_structure";
+  const atoms = parseSchematicCaAtoms(n.pdbOrCif);
+
+  let cx = 0, cy = 0, cz = 0;
+  for (const a of atoms) {
+    cx += a.x;
+    cy += a.y;
+    cz += a.z;
+  }
+  cx /= atoms.length;
+  cy /= atoms.length;
+  cz /= atoms.length;
+
+  let maxRad = 1e-4;
+  const rotated = atoms.map((a) => {
+    const r = rotatePointQuat([a.x - cx, a.y - cy, a.z - cz], quat);
+    const d = Math.hypot(r[0], r[1]);
+    if (d > maxRad) maxRad = d;
+    return { atom: a, rx: r[0], ry: r[1], rz: r[2] };
+  });
+
+  const margin = Math.min(w, h) * 0.1;
+  const scale = ((Math.min(w, h) - 2 * margin) * 0.5 * zoom) / maxRad;
+  const chainOrder = Array.from(new Set(atoms.map((a) => a.chain)));
+  const proj = rotated.map((item) => ({
+    ...item,
+    px: w * 0.5 + item.rx * scale,
+    py: h * 0.5 - item.ry * scale,
+    color: residueColorHex(item.atom, colorMode, Math.max(0, chainOrder.indexOf(item.atom.chain))),
+  }));
+
+  const ops: LocalOp[] = [];
+  const zMin = Math.min(...proj.map((p) => p.rz));
+  const zMax = Math.max(...proj.map((p) => p.rz));
+  const zSpan = Math.max(1e-4, zMax - zMin);
+
+  if (style === "goodsell_silhouette") {
+    const ordered = [...proj].sort((a, b) => a.rz - b.rz);
+    const rad = Math.max(1.0, Math.min(w, h) * 0.068 * Math.min(1.5, zoom));
+    for (const p of ordered) {
+      const depth = (p.rz - zMin) / zSpan;
+      const [L, a, b] = hexToOklab(p.color);
+      const fog = (1 - depth) * 0.22;
+      const fill = oklabToHex([Math.min(0.95, L + fog * 0.18), a * (1 - fog), b * (1 - fog)]);
+      ops.push({
+        kind: "path",
+        path: {
+          path: circle(p.px, p.py, rad),
+          fill,
+          stroke: "#1E293B",
+          strokePt: 0.75,
+        },
+      });
+    }
+  } else if (style === "surface_dots") {
+    const ordered = [...proj].sort((a, b) => a.rz - b.rz);
+    const dotR = Math.max(0.28, Math.min(w, h) * 0.011);
+    const shellR = Math.max(1.2, Math.min(w, h) * 0.055);
+    for (const p of ordered) {
+      const cmds: Cmd[] = [];
+      for (let k = 0; k < 5; k++) {
+        const ang = (k / 5) * Math.PI * 2 + (p.atom.seq % 7) * 0.4;
+        cmds.push(...circle(p.px + Math.cos(ang) * shellR, p.py + Math.sin(ang) * shellR, dotR));
+      }
+      ops.push({
+        kind: "path",
+        path: { path: cmds, fill: p.color, fillOpacity: 0.85, stroke: null, strokePt: 0 },
+      });
+    }
+  } else if (style === "backbone_tube") {
+    const segs: Array<{ z: number; a: (typeof proj)[0]; b: (typeof proj)[0] }> = [];
+    for (let i = 0; i < proj.length - 1; i++) {
+      if (proj[i].atom.chain !== proj[i + 1].atom.chain) continue;
+      segs.push({ z: (proj[i].rz + proj[i + 1].rz) * 0.5, a: proj[i], b: proj[i + 1] });
+    }
+    segs.sort((x, y) => x.z - y.z);
+    const strokePt = Math.max(1.6, Math.min(4.2, Math.min(w, h) * 0.055));
+    for (const seg of segs) {
+      ops.push({
+        kind: "path",
+        path: {
+          path: polyline([[seg.a.px, seg.a.py], [seg.b.px, seg.b.py]]),
+          fill: null,
+          stroke: seg.a.color,
+          strokePt,
+          strokeCap: "round",
+        },
+      });
+    }
+  } else {
+    // Cartoon ribbon: depth-sorted ribbon quads (wider for helix/strand, sleek tube for coil)
+    const segs: Array<{ z: number; a: (typeof proj)[0]; b: (typeof proj)[0] }> = [];
+    for (let i = 0; i < proj.length - 1; i++) {
+      if (proj[i].atom.chain !== proj[i + 1].atom.chain) continue;
+      segs.push({ z: (proj[i].rz + proj[i + 1].rz) * 0.5, a: proj[i], b: proj[i + 1] });
+    }
+    segs.sort((x, y) => x.z - y.z);
+    for (const seg of segs) {
+      const dx = seg.b.px - seg.a.px;
+      const dy = seg.b.py - seg.a.py;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const halfW =
+        seg.a.atom.ss === "helix"
+          ? Math.max(0.85, Math.min(w, h) * 0.042)
+          : seg.a.atom.ss === "strand"
+            ? Math.max(0.75, Math.min(w, h) * 0.036)
+            : Math.max(0.35, Math.min(w, h) * 0.016);
+      const quad = polyline(
+        [
+          [seg.a.px + nx * halfW, seg.a.py + ny * halfW],
+          [seg.b.px + nx * halfW, seg.b.py + ny * halfW],
+          [seg.b.px - nx * halfW, seg.b.py - ny * halfW],
+          [seg.a.px - nx * halfW, seg.a.py - ny * halfW],
+        ],
+        true,
+      );
+      ops.push({
+        kind: "path",
+        path: {
+          path: quad,
+          fill: seg.a.color,
+          stroke: theme.stroke,
+          strokePt: 0.45,
+        },
+      });
+    }
+  }
+
+  // Subtle pinned residue anchor rings when residue callout ports are configured
+  if (n.pinnedResidues && n.pinnedResidues.length > 0) {
+    const cxMm = w * 0.5;
+    const cyMm = h * 0.5;
+    const rx = w * 0.34;
+    const ry = h * 0.34;
+    n.pinnedResidues.forEach((_, idx) => {
+      const ang = (idx / Math.max(1, n.pinnedResidues!.length)) * Math.PI * 2 - Math.PI / 4;
+      ops.push({
+        kind: "path",
+        path: {
+          path: circle(cxMm + Math.cos(ang) * rx, cyMm + Math.sin(ang) * ry, 0.9),
+          fill: "#FFFFFF",
+          stroke: "#C9265E",
+          strokePt: 0.75,
+        },
+      });
+    });
+  }
+
+  return ops;
+}
 
 /**
  * Optional 0–25% chroma-only Oklab tint for original shaded artwork (§3).
@@ -596,18 +1169,40 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
       const pList = c?.ports?.length
         ? c.ports
         : [
-            { name: "N", x: vb[0] / 2, y: 0 },
-            { name: "E", x: vb[0], y: vb[1] / 2 },
-            { name: "S", x: vb[0] / 2, y: vb[1] },
-            { name: "W", x: 0, y: vb[1] / 2 },
+            { name: "north", x: vb[0] / 2, y: 0 },
+            { name: "east", x: vb[0], y: vb[1] / 2 },
+            { name: "south", x: vb[0] / 2, y: vb[1] },
+            { name: "west", x: 0, y: vb[1] / 2 },
           ];
       ports = pList.map((p) => ({ name: p.name, point: apply(m, [p.x * k, p.y * k]) }));
+    } else if (n.type === "parametric_protein") {
+      ports = [
+        { name: "north", point: apply(m, [b.x + b.w / 2, b.y]) },
+        { name: "east", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
+        { name: "south", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
+        { name: "west", point: apply(m, [b.x, b.y + b.h / 2]) },
+      ];
+      const cachedPorts = getProteinProjectionCache(n)?.ports;
+      if (cachedPorts && cachedPorts.length > 0) {
+        for (const pp of cachedPorts) {
+          ports.push({ name: pp.id, point: apply(m, [pp.xMm, pp.yMm]) });
+        }
+      } else if (n.pinnedResidues && n.pinnedResidues.length > 0) {
+        const cx = b.x + b.w * 0.5;
+        const cy = b.y + b.h * 0.5;
+        const rx = b.w * 0.34;
+        const ry = b.h * 0.34;
+        n.pinnedResidues.forEach((resId, idx) => {
+          const ang = (idx / Math.max(1, n.pinnedResidues!.length)) * Math.PI * 2 - Math.PI / 4;
+          ports.push({ name: resId, point: apply(m, [cx + Math.cos(ang) * rx, cy + Math.sin(ang) * ry]) });
+        });
+      }
     } else {
       ports = [
-        { name: "N", point: apply(m, [b.x + b.w / 2, b.y]) },
-        { name: "E", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
-        { name: "S", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
-        { name: "W", point: apply(m, [b.x, b.y + b.h / 2]) },
+        { name: "north", point: apply(m, [b.x + b.w / 2, b.y]) },
+        { name: "east", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
+        { name: "south", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
+        { name: "west", point: apply(m, [b.x, b.y + b.h / 2]) },
       ];
     }
     const exact = ports.find((p) => p.name === port);
@@ -740,13 +1335,16 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
     const flipM = hasPose(n) && lb && (n.flipX || n.flipY) ? localFlipMatrix(lb, n.flipX, n.flipY) : IDENTITY;
     const m = hasPose(n) && n.type !== "icon" && n.type !== "text" && n.type !== "group" ? mul(poseM, flipM) : poseM;
     const s = strokeScaleOf(poseM);
-    const nodeShadow = hasPose(n) && n.shadow ? DEFAULT_DROP_SHADOW : null;
+    // Pure-vector 3-step AmbientContact shadow replaces SVG <filter> drop shadows cleanly.
+    const useAmbientContactShadow =
+      hasPose(n) && Boolean(lb && lb.w > 0 && lb.h > 0) && (n.shadow === true || n.editorialShader === "ambient_contact");
+    const nodeShadow = null;
     const nodeBlend = n.blendMode && n.blendMode !== "normal" ? n.blendMode : undefined;
     const effOpacity = n.opacity * (nm ? nm.opacity : 1);
     const hasClipBox = Boolean(hasPose(n) && lb && (lb.w > 0 || lb.h > 0));
     const activeClipRect = nm?.clipRect && nm.clipRect.progress < 0.999 && hasClipBox ? nm.clipRect : null;
     const needsRevealClip = !activeClipRect && Boolean(nm && nm.revealProgress < 0.999 && hasPose(n) && lb && lb.w > 0 && lb.h > 0);
-    const needsPush = effOpacity < 1 || Boolean(nodeBlend) || (nodeShadow !== null && n.type !== "icon" && n.type !== "shape");
+    const needsPush = effOpacity < 1 || Boolean(nodeBlend);
     const nodeFlatEditorial = nm?.styleOverride ? nm.styleOverride === "editorial" : flatEditorial;
 
     if (needsPush) {
@@ -754,9 +1352,34 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         op: "push",
         opacity: effOpacity,
         clip: null,
-        shadow: n.type !== "icon" && n.type !== "shape" ? nodeShadow : null,
+        shadow: null,
         blendMode: nodeBlend,
       });
+    }
+    if (useAmbientContactShadow && lb) {
+      const shRadius =
+        n.type === "shape"
+          ? n.kind === "ellipse"
+            ? Math.min(n.widthMm, n.heightMm) / 2
+            : (n.cornerRadiusMm ?? n.radiusMm)
+          : n.type === "linked_panel"
+            ? n.clipShape === "circle"
+              ? Math.min(n.widthMm, n.heightMm) / 2
+              : (n.clipRadiusMm ?? 0)
+            : 0;
+      const rings = buildAmbientContactShadowPaths(lb, shRadius, 1.0);
+      for (const ring of rings) {
+        out.push({
+          op: "path",
+          id,
+          path: txPath(m, ring.cmds),
+          fill: ring.fill,
+          fillOpacity: ring.fillOpacity,
+          stroke: null,
+          strokePt: 0,
+          dataShader: "ambient-contact-shadow",
+        });
+      }
     }
     if (activeClipRect && lb) {
       const wb = transformBox(poseM, lb);
@@ -851,6 +1474,33 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         emitOps(id, m, emitted, s, nodeHasAffine);
         break;
       }
+      case "parametric_protein": {
+        const cachedPaths = getProteinProjectionCache(n)?.paths;
+        if (cachedPaths && cachedPaths.length > 0) {
+          for (const pp of cachedPaths) {
+            const parsed = parseSvgPathD(pp.d);
+            if (parsed.length === 0) continue;
+            out.push({
+              op: "path",
+              id,
+              path: txPath(m, parsed),
+              fill: pp.fill ?? null,
+              fillOpacity: pp.fillOpacity,
+              stroke: pp.stroke ?? null,
+              strokePt: pp.stroke && pp.strokeWidthMm ? (pp.strokeWidthMm / PT_TO_MM) * s : 0,
+            });
+          }
+        } else {
+          const qKey = n.cameraQuat ? n.cameraQuat.map((v) => v.toFixed(4)).join(",") : "1,0,0,0";
+          const ops = getCachedProceduralOps(
+            n,
+            `protein:${n.renderStyle ?? "cartoon_ribbon"}:${n.colorMode ?? "secondary_structure"}:${qKey}:${n.zoom ?? 1}:${n.widthMm ?? DEFAULT_PROTEIN_SIZE_MM}:${n.heightMm ?? n.widthMm ?? DEFAULT_PROTEIN_SIZE_MM}:${themeSig}`,
+            () => buildProteinSchematicOps(n, theme),
+          );
+          emitOps(id, m, ops, s, nodeHasAffine);
+        }
+        break;
+      }
       case "microplate": {
         const fill = (w: Well) => (w.fill ? paint(w.fill) : theme.slots[0]);
         const ops = getCachedProceduralOps(
@@ -915,6 +1565,7 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         const resolvedFill = lowerRichFill(n.fill, n.fillGradient, n.fillPattern, lb ?? { x: 0, y: 0, w: 1, h: 1 }, m, s, paint, nodeHasAffine);
         const cap = n.lineCap ?? "round";
         const join = n.lineJoin ?? "round";
+        const hasVariableWidth = Boolean(n.widthProfile && n.widthProfile.length > 0 && strokeHex);
         emitExtraStrokes(id, worldCmds, n.extraStrokes, true, s, cap, join);
         const pathDraw: PathDraw = {
           op: "path",
@@ -922,15 +1573,30 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
           path: worldCmds,
           fill: resolvedFill.fill,
           fillPaint: resolvedFill.fillPaint,
-          stroke: strokeHex,
-          strokePt: effStrokePt,
+          stroke: hasVariableWidth ? null : strokeHex,
+          strokePt: hasVariableWidth ? 0 : effStrokePt,
           strokeCap: cap,
           strokeJoin: join,
-          dash: n.dash && n.dash.length > 0 ? n.dash.map((v) => v * s) : undefined,
+          dash: !hasVariableWidth && n.dash && n.dash.length > 0 ? n.dash.map((v) => v * s) : undefined,
           shadow: nodeShadow,
         };
         if (n.fillRule) pathDraw.fillRule = n.fillRule;
-        out.push(pathDraw);
+        if (pathDraw.fill || pathDraw.fillPaint || (pathDraw.stroke && pathDraw.strokePt > 0)) {
+          out.push(pathDraw);
+        }
+        if (hasVariableWidth && n.widthProfile && strokeHex) {
+          const expandedLocal = expandVariableWidthPath(localCmds, n.widthProfile, n.nibAngleDeg);
+          if (expandedLocal.length > 0) {
+            out.push({
+              op: "path",
+              id,
+              path: txPath(m, expandedLocal),
+              fill: strokeHex,
+              stroke: null,
+              strokePt: 0,
+            });
+          }
+        }
         emitExtraStrokes(id, worldCmds, n.extraStrokes, false, s, cap, join);
         if (!n.closed && strokeHex && n.anchors.length >= 2) {
           const markerScale = Math.max(1.2, effStrokePt * PT_TO_MM * 3.2);
@@ -1146,9 +1812,104 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
               drawNode(rid, instGm, visible, symScope, nextStack, nodeHasAffine);
             }
           }
-          // 2. Group children (with optional Illustrator-style clipping mask)
+          // 2. Group children (with optional Illustrator-style clipping mask or live V4 booleanOp)
           const clipNode = n.clipChildId ? ownGet(nodeMap, n.clipChildId) : undefined;
-          if (n.clipChildId && clipNode && (clipNode.type === "shape" || clipNode.type === "vector_path")) {
+          const isClosedBoolShape = (cn: SceneNode | undefined): cn is ShapeNode | VectorPathNode => {
+            if (!cn || !cn.visible) return false;
+            if (cn.type === "shape") return cn.kind !== "line" && cn.kind !== "bracket";
+            if (cn.type === "vector_path") return cn.closed && cn.anchors.length >= 2;
+            return false;
+          };
+          const boolPathChildren = n.booleanOp
+            ? n.children.map((cid) => ownGet(nodeMap, cid)).filter(isClosedBoolShape)
+            : [];
+          if (n.booleanOp && boolPathChildren.length >= 2) {
+            const toWorldAnchors = (cn: ShapeNode | VectorPathNode) => {
+              const clb = localBoxInScope(doc, cn, nodeMap);
+              const cm = mul(instGm, mul(poseMatrix(cn), localFlipMatrix(clb, cn.flipX, cn.flipY)));
+              let localAnchors: import("../scene/types").PathAnchor[];
+              if (cn.type === "vector_path") {
+                localAnchors = cn.anchors;
+              } else {
+                const w = cn.widthMm;
+                const h = cn.heightMm;
+                const r = cn.cornerRadiusMm ?? cn.radiusMm;
+                switch (cn.kind) {
+                  case "rect":
+                    localAnchors = r > 0 ? buildRoundedRectPath(w, h, r) : buildRectPath(w, h);
+                    break;
+                  case "ellipse":
+                    localAnchors = buildEllipsePath(w, h);
+                    break;
+                  case "polygon":
+                    localAnchors = buildPolygonPath(cn.sides ?? 6, w, h);
+                    break;
+                  case "star":
+                    localAnchors = buildStarPath(cn.sides ?? 5, cn.innerRadiusRatio ?? 0.45, w, h);
+                    break;
+                  case "callout":
+                    localAnchors = buildCalloutPath(w, h, r > 0 ? r : 2.5);
+                    break;
+                  default:
+                    localAnchors = buildRectPath(w, h);
+                    break;
+                }
+              }
+              return localAnchors.map((a) => {
+                const [x, y] = apply(cm, [a.x, a.y]);
+                const outA: import("../scene/types").PathAnchor = { x, y };
+                if (a.inX !== undefined && a.inY !== undefined) {
+                  const [ix, iy] = apply(cm, [a.inX, a.inY]);
+                  outA.inX = ix;
+                  outA.inY = iy;
+                }
+                if (a.outX !== undefined && a.outY !== undefined) {
+                  const [ox, oy] = apply(cm, [a.outX, a.outY]);
+                  outA.outX = ox;
+                  outA.outY = oy;
+                }
+                if (a.smooth !== undefined) outA.smooth = a.smooth;
+                return outA;
+              });
+            };
+            const primaryNode = boolPathChildren[0];
+            const primaryScale = strokeScaleOf(mul(instGm, poseMatrix(primaryNode)));
+            let contours: import("../scene/types").PathAnchor[][] = [toWorldAnchors(primaryNode)];
+            for (let bi = 1; bi < boolPathChildren.length; bi++) {
+              const rhs = toWorldAnchors(boolPathChildren[bi]);
+              const nextContours: import("../scene/types").PathAnchor[][] = [];
+              if (contours.length === 0) {
+                if (n.booleanOp === "unite" || n.booleanOp === "exclude") nextContours.push(rhs);
+              } else {
+                for (const lhs of contours) {
+                  const res = booleanPathsMulti(lhs, rhs, n.booleanOp);
+                  nextContours.push(...res);
+                }
+              }
+              contours = nextContours;
+            }
+            const combinedCmds: Cmd[] = contours.flatMap((ring) => anchorsToPathCmds(ring, true));
+            if (combinedCmds.length > 0) {
+              const pFill = primaryNode.fill ? paint(primaryNode.fill) : null;
+              const pStroke = primaryNode.stroke && primaryNode.strokePt > 0 ? paint(primaryNode.stroke) : null;
+              out.push({
+                op: "path",
+                id,
+                path: combinedCmds,
+                fill: pFill,
+                fillRule: n.booleanOp === "exclude" || contours.length > 1 ? "evenodd" : "nonzero",
+                stroke: pStroke,
+                strokePt: pStroke ? primaryNode.strokePt * primaryScale : 0,
+              });
+            }
+            // Render any non-path children (e.g. text labels, icons, connectors, nested groups) without dropping them
+            const boolIdSet = new Set(boolPathChildren.map((cn) => cn.id));
+            for (const cid of n.children) {
+              if (!boolIdSet.has(cid)) {
+                drawNode(cid, instGm, visible, childScope, symbolStack, nodeHasAffine);
+              }
+            }
+          } else if (n.clipChildId && clipNode && (clipNode.type === "shape" || clipNode.type === "vector_path")) {
             const clb = localBoxInScope(doc, clipNode, nodeMap);
             const cm = mul(instGm, mul(poseMatrix(clipNode), localFlipMatrix(clb, clipNode.flipX, clipNode.flipY)));
             const clipCmds = txPath(cm, shapeOrPathLocalCmds(clipNode));
@@ -1246,7 +2007,7 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
           if (labelDim < 0.999) out.push({ op: "pop" });
           out.push({ op: "pop" });
         } else {
-          out.push({ op: "push", opacity: 1, clip: null, groupId: n.id, groupName: n.name });
+          out.push({ op: "push", opacity: 1, clip: null, groupId: n.id, groupName: n.name, booleanOp: n.booleanOp });
           emitWithRepeat(gm);
           out.push({ op: "pop" });
         }
@@ -1258,10 +2019,10 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         if (pa && pb) {
           const fromNode = resolveNodeWorldMatrix(n.from.nodeId, scope)?.node;
           const toNode = resolveNodeWorldMatrix(n.to.nodeId, scope)?.node;
-          const raw = route(doc, n, pa, pb);
+          const raw = routeConnectorBetween(doc, n, pa, pb, pm);
           const a = fromNode?.type === "text" ? toward(raw.a, raw.tangentFrom, TEXT_STANDOFF_MM) : raw.a;
           const b = toNode?.type === "text" ? toward(raw.b, raw.tangentTo, TEXT_STANDOFF_MM) : raw.b;
-          const geo = a === raw.a && b === raw.b ? raw : route(doc, n, a, b);
+          const geo = a === raw.a && b === raw.b ? raw : routeConnectorBetween(doc, n, a, b, pm);
           drawConnectorWithGeo(doc, n, geo, pm, paint, out, motion, nm);
         }
         break;
@@ -1284,6 +2045,31 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         break;
       }
     }
+    if (hasPose(n) && lb && lb.w > 0 && lb.h > 0 && n.editorialShader === "rim_bevel") {
+      const shR =
+        n.type === "shape"
+          ? n.kind === "ellipse"
+            ? Math.min(n.widthMm, n.heightMm) / 2
+            : (n.cornerRadiusMm ?? n.radiusMm)
+          : n.type === "linked_panel"
+            ? n.clipShape === "circle"
+              ? Math.min(n.widthMm, n.heightMm) / 2
+              : (n.clipRadiusMm ?? 0)
+            : 0;
+      const bevel = buildRimBevelPaths(lb, shR, 135);
+      out.push({ op: "push", opacity: 1, clip: null, clipCmds: txPath(m, bevel.clipCmds) });
+      out.push({ op: "path", id, path: txPath(m, bevel.highlightCmds), fill: "#FFFFFF", fillOpacity: 0.38, fillRule: "evenodd", stroke: null, strokePt: 0, dataShader: "directional-rim-bevel" });
+      out.push({ op: "path", id, path: txPath(m, bevel.shadowCmds), fill: "#1E293B", fillOpacity: 0.16, fillRule: "evenodd", stroke: null, strokePt: 0, dataShader: "directional-rim-bevel" });
+      out.push({ op: "pop" });
+    } else if (hasPose(n) && lb && lb.w > 0 && lb.h > 0 && n.editorialShader === "stipple") {
+      const shR = n.type === "shape" ? (n.cornerRadiusMm ?? n.radiusMm) : 0;
+      const stippleCmds = buildStipplePathCmds(lb, id.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7));
+      if (stippleCmds.length > 0) {
+        out.push({ op: "push", opacity: 1, clip: null, clipCmds: txPath(m, rect(lb.x, lb.y, lb.w, lb.h, shR)) });
+        out.push({ op: "path", id, path: txPath(m, stippleCmds), fill: theme.stroke, fillOpacity: 0.28, stroke: null, strokePt: 0, dataShader: "blue-noise-stipple" });
+        out.push({ op: "pop" });
+      }
+    }
     if (activeClipRect || needsRevealClip) out.push({ op: "pop" });
     if (needsPush) out.push({ op: "pop" });
   };
@@ -1301,13 +2087,6 @@ export function formatLength(lengthUm: number, unit: "nm" | "µm" | "mm"): strin
   const v = unit === "nm" ? lengthUm * 1000 : unit === "mm" ? lengthUm / 1000 : lengthUm;
   return `${Number(v.toFixed(3))} ${unit}`;
 }
-
-const OUTWARD: Record<string, Point> = {
-  N: [0, -1], north: [0, -1],
-  S: [0, 1], south: [0, 1],
-  E: [1, 0], east: [1, 0],
-  W: [-1, 0], west: [-1, 0],
-};
 
 const TEXT_STANDOFF_MM = 0.8;
 
@@ -1571,91 +2350,6 @@ function trimPathEnds(cmds: Cmd[], trimStartMm: number, trimEndMm: number): Cmd[
     if (len > trimStartMm + 0.15) out[0] = toward(a, b, trimStartMm);
   }
   return polyline(out);
-}
-
-/**
- * Compute quadratic-to-cubic signaling curve:
- *   Q = (A+B)/2 + 2·bendMm·unitNormal  →  C1 = A + 2/3(Q-A), C2 = B + 2/3(Q-B)
- * Auto (`bendMm === undefined` on `"curve"`): graceful 12% chord arc toward free space,
- * or port-tangent cubic when endpoints have orthogonal docked ports.
- */
-function route(
-  doc: FigSmithDocV1,
-  c: ConnectorNode,
-  a: Point,
-  b: Point,
-): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } {
-  const dx = b[0] - a[0], dy = b[1] - a[1];
-  const chord = Math.hypot(dx, dy) || 1;
-  const unitNormal: Point = [-dy / chord, dx / chord];
-
-  const quadToCubic = (bendMm: number) => {
-    const qx = (a[0] + b[0]) * 0.5 + 2 * bendMm * unitNormal[0];
-    const qy = (a[1] + b[1]) * 0.5 + 2 * bendMm * unitNormal[1];
-    const c1: Point = [a[0] + (2 / 3) * (qx - a[0]), a[1] + (2 / 3) * (qy - a[1])];
-    const c2: Point = [b[0] + (2 / 3) * (qx - b[0]), b[1] + (2 / 3) * (qy - b[1])];
-    return {
-      a,
-      b,
-      path: [["M", a[0], a[1]], ["C", c1[0], c1[1], c2[0], c2[1], b[0], b[1]]] as Cmd[],
-      tangentFrom: c1,
-      tangentTo: c2,
-    };
-  };
-
-  if (c.route === "straight") {
-    if (c.bendMm && Math.abs(c.bendMm) > 1e-4) return quadToCubic(c.bendMm);
-    return { a, b, path: polyline([a, b]), tangentFrom: b, tangentTo: a };
-  }
-  if (c.route === "orthogonal") {
-    // Axis-aligned endpoints (vertical or horizontal) collapse to a direct segment so zero-length
-    // corners never rotate arrowheads 90° or break shaft trimming.
-    if (Math.abs(a[0] - b[0]) < 1e-4 || Math.abs(a[1] - b[1]) < 1e-4) {
-      return { a, b, path: polyline([a, b]), tangentFrom: b, tangentTo: a };
-    }
-    const mx = (a[0] + b[0]) / 2;
-    return { a, b, path: polyline([a, [mx, a[1]], [mx, b[1]], b]), tangentFrom: [mx, a[1]], tangentTo: [mx, b[1]] };
-  }
-
-  // Curve route with explicit signed bendMm
-  if (c.bendMm !== undefined) {
-    if (Math.abs(c.bendMm) <= 1e-4) return { a, b, path: polyline([a, b]), tangentFrom: b, tangentTo: a };
-    return quadToCubic(c.bendMm);
-  }
-
-  // Auto curve: preserve port tangents when docked orthogonal ports differ in axis (e.g. S -> W)
-  const dirA = ownGet(OUTWARD, c.from.port);
-  const dirB = ownGet(OUTWARD, c.to.port);
-  if (dirA && dirB && Math.abs(dirA[0] * dirB[0] + dirA[1] * dirB[1]) < 0.25) {
-    const d = chord / 3;
-    const c1: Point = [a[0] + dirA[0] * d, a[1] + dirA[1] * d];
-    const c2: Point = [b[0] + dirB[0] * d, b[1] + dirB[1] * d];
-    return { a, b, path: [["M", a[0], a[1]], ["C", c1[0], c1[1], c2[0], c2[1], b[0], b[1]]], tangentFrom: c1, tangentTo: c2 };
-  }
-
-  // Auto default: graceful 12% chord bend toward free space (away from artboard center)
-  const midX = (a[0] + b[0]) * 0.5;
-  const midY = (a[1] + b[1]) * 0.5;
-  const cx = doc.artboard.widthMm * 0.5;
-  const cy = doc.artboard.heightMm * 0.5;
-  const awayDot = (midX - cx) * unitNormal[0] + (midY - cy) * unitNormal[1];
-  const sign = awayDot >= 0 ? 1 : -1;
-  const autoBend = sign * Math.min(chord * 0.12, 10);
-  return quadToCubic(autoBend);
-}
-
-export function connectorPath(
-  doc: FigSmithDocV1,
-  c: ConnectorNode,
-  pm: ParentMap = parentMap(doc),
-): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } | null {
-  const ends = connectorEnds(doc, c, pm);
-  if (!ends) return null;
-  const raw = route(doc, c, ends[0], ends[1]);
-  // 0.8 mm label stand-off so arrowheads and inhibition bars never collide with glyphs
-  const a = ownGet(doc.nodes, c.from.nodeId)?.type === "text" ? toward(raw.a, raw.tangentFrom, TEXT_STANDOFF_MM) : raw.a;
-  const b = ownGet(doc.nodes, c.to.nodeId)?.type === "text" ? toward(raw.b, raw.tangentTo, TEXT_STANDOFF_MM) : raw.b;
-  return a === raw.a && b === raw.b ? raw : route(doc, c, a, b);
 }
 
 function drawConnectorWithGeo(

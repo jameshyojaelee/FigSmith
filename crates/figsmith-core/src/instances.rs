@@ -534,6 +534,9 @@ fn blank_group(like: &GroupNode) -> GroupNode {
         clip_child_id: None,
         symbol_ref: None,
         repeat: None,
+        boolean_op: None,
+        visual_role: None,
+        editorial_shader: None,
     }
 }
 
@@ -551,6 +554,7 @@ fn rename(node: &mut SceneNode, names: &Names) {
             n.docks.iter_mut().for_each(|d| fix(&mut d.icon_id));
         }
         SceneNode::Dna(n) => fix(&mut n.id),
+        SceneNode::ParametricProtein(n) => fix(&mut n.id),
         SceneNode::Microplate(n) => fix(&mut n.id),
         SceneNode::Labware(n) => fix(&mut n.id),
         SceneNode::Connector(n) => {

@@ -6,14 +6,18 @@
 //! Pure Rust, no C FFI; builds for native targets and `wasm32-unknown-unknown`.
 
 pub use figsmith_bio;
+pub use figsmith_geom;
 pub use figsmith_svg;
 
 pub mod appearance;
 pub mod auditor;
+pub mod bio_typeset;
 pub mod biosuite;
 pub mod canon;
 pub mod color;
 pub mod commands;
+pub mod diff;
+pub mod editorial_shaders;
 pub mod error;
 pub mod instances;
 pub mod io;
@@ -21,6 +25,7 @@ pub mod motion;
 pub mod outline;
 pub mod pack;
 pub mod preflight;
+pub mod salience;
 pub mod schema;
 pub mod spatial;
 pub mod svg_inspect;
@@ -38,6 +43,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 pub use error::{CoreError, Failure, FailureCode};
+pub use salience::VisualRole;
 pub use schema::FigSmithDocV1;
 pub use spatial::SpatialBounds;
 

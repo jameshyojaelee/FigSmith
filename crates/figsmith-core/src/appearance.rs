@@ -343,3 +343,92 @@ pub fn zoom_marks(
         border: crate::outline::map(&panel_outline(inset), m),
     }
 }
+
+/// Convert a `kurbo::BezPath` into FigSmith's absolute cubic `Seg` list (promoting quadratics
+/// to exact cubics without polygonization).
+pub fn bezpath_to_segs(path: &kurbo::BezPath) -> Vec<Seg> {
+    let mut out = Vec::new();
+    let mut cur = [0.0, 0.0];
+    let mut start = [0.0, 0.0];
+    for el in path.elements() {
+        match *el {
+            kurbo::PathEl::MoveTo(p) => {
+                cur = [p.x, p.y];
+                start = cur;
+                out.push(Seg::M(cur));
+            }
+            kurbo::PathEl::LineTo(p) => {
+                cur = [p.x, p.y];
+                out.push(Seg::L(cur));
+            }
+            kurbo::PathEl::QuadTo(q, p) => {
+                let c1 = [
+                    cur[0] + (2.0 / 3.0) * (q.x - cur[0]),
+                    cur[1] + (2.0 / 3.0) * (q.y - cur[1]),
+                ];
+                let c2 = [
+                    p.x + (2.0 / 3.0) * (q.x - p.x),
+                    p.y + (2.0 / 3.0) * (q.y - p.y),
+                ];
+                cur = [p.x, p.y];
+                out.push(Seg::C(c1, c2, cur));
+            }
+            kurbo::PathEl::CurveTo(p1, p2, p3) => {
+                cur = [p3.x, p3.y];
+                out.push(Seg::C([p1.x, p1.y], [p2.x, p2.y], cur));
+            }
+            kurbo::PathEl::ClosePath => {
+                cur = start;
+                out.push(Seg::Z);
+            }
+        }
+    }
+    out
+}
+
+/// Convert FigSmith's `Seg` list into a `kurbo::BezPath`.
+pub fn segs_to_bezpath(segs: &[Seg]) -> kurbo::BezPath {
+    let mut bp = kurbo::BezPath::new();
+    for s in segs {
+        match *s {
+            Seg::M([x, y]) => bp.move_to((x, y)),
+            Seg::L([x, y]) => bp.line_to((x, y)),
+            Seg::C([x1, y1], [x2, y2], [x3, y3]) => bp.curve_to((x1, y1), (x2, y2), (x3, y3)),
+            Seg::Z => bp.close_path(),
+        }
+    }
+    bp
+}
+
+/// Emit pure-vector, filter-free V4 editorial shaders for a node (`(under_svg, over_svg)`).
+///
+/// Never emits `<filter>`, `<feGaussianBlur>`, or `<feDropShadow>`.
+pub fn editorial_shader_svg(
+    shader: Option<&str>,
+    shadow: bool,
+    bounds: BoxMm,
+    radius_mm: f64,
+    clip_id: &str,
+) -> (Option<String>, Option<String>) {
+    let under = if shadow || shader == Some("ambient_contact") {
+        let elev = (bounds.w.min(bounds.h) * 0.06).clamp(0.45, 1.8);
+        Some(crate::editorial_shaders::ambient_contact_shadow(bounds, radius_mm, elev).to_svg())
+    } else {
+        None
+    };
+    let over = match shader {
+        Some("rim_bevel") => Some(
+            crate::editorial_shaders::directional_rim_bevel(bounds, radius_mm, 135.0)
+                .to_svg(clip_id),
+        ),
+        Some("stipple") => {
+            let min_dist = (bounds.w.min(bounds.h) * 0.08).clamp(0.45, 2.0);
+            let mut field =
+                crate::editorial_shaders::bridson_blue_noise_stipple(bounds, min_dist, 0x05EE_D571);
+            field.modulate_by_light(135.0, 0.08, 0.28);
+            Some(field.to_svg("#2E3540", 0.22))
+        }
+        _ => None,
+    };
+    (under, over)
+}

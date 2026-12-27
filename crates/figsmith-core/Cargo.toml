@@ -10,6 +10,8 @@ description = "Canonical FigSmithDocV1 AST (.figsmith/.figsmithz), rstar spatial
 [dependencies]
 figsmith-svg.workspace = true
 figsmith-bio.workspace = true
+figsmith-geom.workspace = true
+kurbo.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

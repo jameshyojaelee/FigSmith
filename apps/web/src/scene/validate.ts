@@ -129,12 +129,47 @@ const point = tuple(mm, mm);
 const box = obj({ x: mm, y: mm, w: mmNonNeg, h: mmNonNeg });
 const size = tuple(int(1), int(1));
 const blendMode = lit("normal", "multiply", "screen", "overlay", "darken", "lighten");
+const visualRole = lit("context", "support", "focal", "control");
+const editorialShader = lit("ambient_contact", "rim_bevel", "stipple");
+const booleanOp = lit("unite", "subtract", "intersect", "exclude");
+const VALID_SPECIES_MODES = new Set([
+  "auto",
+  "human",
+  "human_hgnc",
+  "hgnc",
+  "mouse",
+  "mouse_mgi",
+  "mgi",
+  "bacterial",
+  "prokaryotic",
+]);
+const VALID_PROTEIN_FORMATS = new Set(["pdb", "mmcif", "cif"]);
+const STUDIO_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const MOTION_TOKEN_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+
+const speciesMode: Spec = (v, p) => {
+  if (typeof v !== "string" || !VALID_SPECIES_MODES.has(v.toLowerCase())) fail("invalid speciesMode", p);
+};
+const proteinFormat: Spec = (v, p) => {
+  if (typeof v !== "string" || !VALID_PROTEIN_FORMATS.has(v.toLowerCase())) fail("invalid protein format", p);
+};
+const studioSlugSpec: Spec = (v, p) => {
+  if (typeof v !== "string" || !STUDIO_SLUG_RE.test(v)) fail("invalid studio slug", p);
+};
+const motionTokenSpec: Spec = (v, p) => {
+  if (typeof v !== "string" || !MOTION_TOKEN_RE.test(v)) fail("invalid motion hook token", p);
+};
+const backgroundHexSpec = lit("#FFFFFF", "#0F172A", "#0D1017", "transparent");
+const proteinRenderStyle = lit("cartoon_ribbon", "goodsell_silhouette", "backbone_tube", "surface_dots");
+const proteinColorMode = lit("secondary_structure", "alphafold_plddt", "chain", "hydrophobicity", "monochrome");
 const base = {
   id, name: str, visible: bool, locked: bool, opacity: unit,
   creditIds: (v: unknown, p: string) => { arr(id)(v, p); uniqueSorted(v, p); },
   blendMode,
+  visualRole,
+  editorialShader,
 };
-const BASE_OPT = ["blendMode"];
+const BASE_OPT = ["blendMode", "visualRole", "editorialShader"];
 const pose = {
   originMm: point,
   rotationDeg: deg,
@@ -251,6 +286,39 @@ const zoomSource = obj(
   ["showCalloutLines", "stroke", "strokePt"],
 );
 const subPath = obj({ anchors: arr(pathAnchor, 2, 4096), closed: bool });
+const widthStop = obj({ t: unit, leftMm: mmNonNeg, rightMm: mmNonNeg });
+const widthProfile: Spec = (v, p) => {
+  arr(widthStop, 2, 128)(v, p);
+  const stops = v as { t: number }[];
+  for (let i = 1; i < stops.length; i++) {
+    if (stops[i].t < stops[i - 1].t) fail("widthProfile stop t must be monotonic non-decreasing", `${p}/${i}/t`);
+  }
+};
+const nibAngleDeg = num({ min: -180, max: 180, places: 6 });
+const PDB_CTRL_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F]/;
+const pdbOrCifSpec: Spec = (v, p) => {
+  if (typeof v !== "string") fail("expected string", p);
+  const s = v as string;
+  if (s.trim().length === 0) fail("pdbOrCif must be non-empty", p);
+  if (s.length > 16_000_000 || PDB_CTRL_RE.test(s)) fail("invalid pdbOrCif payload", p);
+};
+const finiteF64 = (opts: { min?: number; max?: number } = {}): Spec => (v, p) => {
+  if (typeof v !== "number" || !Number.isFinite(v)) return fail("expected finite number", p);
+  if (Object.is(v, -0)) fail("negative zero", p);
+  if (opts.min !== undefined && v < opts.min) fail(`below minimum ${opts.min}`, p);
+  if (opts.max !== undefined && v > opts.max) fail(`above maximum ${opts.max}`, p);
+};
+const cameraQuatSpec: Spec = (v, p) => {
+  tuple(finiteF64(), finiteF64(), finiteF64(), finiteF64())(v, p);
+  const q = v as [number, number, number, number];
+  const norm2 = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
+  if (!Number.isFinite(norm2) || norm2 <= 1e-12) fail("cameraQuat must have non-zero finite norm", p);
+};
+const proteinZoomSpec = finiteF64({ min: 0.05, max: 20 });
+const nonEmptyCleanStr = (maxChars: number): Spec => (v, p) => {
+  cleanStr(maxChars)(v, p);
+  if ((v as string).trim().length === 0) fail("expected non-empty string", p);
+};
 const fontFamilySpec: Spec = (v, p) => {
   if (typeof v !== "string" || !FONT_FAMILY_RE.test(v) || v.trim().length === 0) {
     fail("invalid fontFamily", p);
@@ -319,6 +387,35 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
     },
     POSE_OPT,
   ),
+  parametric_protein: obj(
+    {
+      ...base,
+      ...pose,
+      type: lit("parametric_protein"),
+      pdbOrCif: pdbOrCifSpec,
+      xMm: mm,
+      yMm: mm,
+      widthMm: mmPos,
+      heightMm: mmPos,
+      format: proteinFormat,
+      renderStyle: proteinRenderStyle,
+      colorMode: proteinColorMode,
+      cameraQuat: cameraQuatSpec,
+      zoom: proteinZoomSpec,
+      pinnedResidues: arr(nonEmptyCleanStr(64), 0, 256),
+    },
+    [
+      ...POSE_OPT,
+      "xMm",
+      "yMm",
+      "format",
+      "renderStyle",
+      "colorMode",
+      "cameraQuat",
+      "zoom",
+      "pinnedResidues",
+    ],
+  ),
   microplate: obj(
     {
       ...base,
@@ -343,7 +440,7 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
     {
       ...base, type: lit("connector"), from: endpoint, to: endpoint,
       kind: lit("activation", "inhibition", "catalysis", "transport", "binding", "bidirectional", "stimulation", "modulation", "necessary_stimulation"),
-      route: lit("straight", "orthogonal", "curve"), stroke: paint, strokePt: pt,
+      route: lit("straight", "orthogonal", "curve", "auto_orthogonal", "auto_organic"), stroke: paint, strokePt: pt,
       bendMm: num({ min: -120, max: 120, places: 6 }),
       badge: cleanStr(24),
     },
@@ -361,8 +458,10 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       haloHex: hex,
       haloPt: pt,
       outlined: bool,
+      bioTypeset: bool,
+      speciesMode,
     },
-    [...POSE_OPT, "fontFamily", "boxWidthMm", "lineHeight", "letterSpacingEm", "pathId", "pathOffset", "haloHex", "haloPt", "outlined"],
+    [...POSE_OPT, "fontFamily", "boxWidthMm", "lineHeight", "letterSpacingEm", "pathId", "pathOffset", "haloHex", "haloPt", "outlined", "bioTypeset", "speciesMode"],
   ),
   shape: obj(
     {
@@ -401,8 +500,10 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       markerEnd: strokeMarker,
       subpaths: arr(subPath, 0, 64),
       fillRule: lit("nonzero", "evenodd"),
+      widthProfile,
+      nibAngleDeg,
     },
-    [...POSE_OPT, "fillGradient", "fillPattern", "extraStrokes", "dash", "lineCap", "lineJoin", "markerStart", "markerEnd", "subpaths", "fillRule"],
+    [...POSE_OPT, "fillGradient", "fillPattern", "extraStrokes", "dash", "lineCap", "lineJoin", "markerStart", "markerEnd", "subpaths", "fillRule", "widthProfile", "nibAngleDeg"],
   ),
   linked_panel: obj(
     {
@@ -421,8 +522,9 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       clipChildId: id,
       symbolRef: id,
       repeat: repeatSpec,
+      booleanOp,
     },
-    [...POSE_OPT, "clipChildId", "symbolRef", "repeat"],
+    [...POSE_OPT, "clipChildId", "symbolRef", "repeat", "booleanOp"],
   ),
   scale_bar: obj(
     {
@@ -449,7 +551,10 @@ const credit = obj({
   tags: arr(str), viewBox: tuple(num({ min: 0, minExclusive: true }), num({ min: 0, minExclusive: true })),
   ports: arr(obj({ name: id, x: num(), y: num() })), notice: str,
 });
-const selector = obj({ app: lit("pstash", "flowcyto", "sigcurve", "pixelogy", "local"), file: str, kind: lit("map", "gate", "plot", "plate", "panel", "image"), key: id });
+const selector = obj(
+  { app: studioSlugSpec, file: str, kind: lit("map", "gate", "plot", "plate", "panel", "image"), key: id, artifactId: id },
+  ["artifactId"],
+);
 const presetSpec = lit(...Object.keys(JOURNAL_SPECS));
 const media = obj({ mime: lit("image/svg+xml", "image/png", "application/json"), sha256: hash, bytes: int(), nativePx: nullable(size), umPerPx: nullable(num({ min: 0, minExclusive: true })), embeddedBarVerified: bool });
 const evidence = obj({
@@ -566,7 +671,7 @@ const artboardSpec = obj(
     widthMm: mmPos,
     heightMm: mmPos,
     bleedMm: mmNonNeg,
-    backgroundHex: lit("#FFFFFF", "#0F172A"),
+    backgroundHex: backgroundHexSpec,
     guides: arr(artboardGuide, 0, 256),
   },
   ["guides"],
@@ -579,12 +684,20 @@ const symbolDef = obj({
   nodes: record(node),
   rootIds: arr(id),
 });
+const motionHookSpec = obj(
+  {
+    key: motionTokenSpec,
+    role: motionTokenSpec,
+    originMm: point,
+  },
+  ["originMm"],
+);
 
 const docShape = obj(
   {
     schemaVersion: lit("figsmith-v1.0.0"), documentId: id, title: str, journalPreset: presetSpec,
     artboard: obj(
-      { unit: lit("mm"), widthMm: mmPos, heightMm: mmPos, bleedMm: mmNonNeg, backgroundHex: lit("#FFFFFF", "#0F172A"), guides: arr(artboardGuide, 0, 256) },
+      { unit: lit("mm"), widthMm: mmPos, heightMm: mmPos, bleedMm: mmNonNeg, backgroundHex: backgroundHexSpec, guides: arr(artboardGuide, 0, 256) },
       ["guides"],
     ),
     theme: obj({ paletteId: lit(...Object.keys(PALETTES)), slots: tuple(hex, hex, hex, hex, hex, hex), stroke: hex }),
@@ -594,8 +707,9 @@ const docShape = obj(
     motion: motionSpec,
     artboards: arr(artboardSpec, 0, 64),
     symbols: record(symbolDef),
+    motionHooks: record(motionHookSpec),
   },
-  ["motion", "artboards", "symbols"],
+  ["motion", "artboards", "symbols", "motionHooks"],
 );
 
 /** Validate shape + semantic constraints. Throws ValidationError with a JSON pointer. */
@@ -870,6 +984,15 @@ export function checkSemantics(doc: FigSmithDocV1): void {
         });
       }
     });
+  }
+  if (doc.motionHooks) {
+    const seenHookKeys = new Set<string>();
+    for (const [nid, hook] of Object.entries(doc.motionHooks)) {
+      const hp = `/motionHooks/${escapePointer(nid)}`;
+      if (!Object.hasOwn(doc.nodes, nid)) fail(`motionHook references unknown node "${nid}"`, hp);
+      if (seenHookKeys.has(hook.key)) fail(`duplicate motionHook key "${hook.key}"`, `${hp}/key`);
+      seenHookKeys.add(hook.key);
+    }
   }
   if (doc.motion) {
     const m = doc.motion;

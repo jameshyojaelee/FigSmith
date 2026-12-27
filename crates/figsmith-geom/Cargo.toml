@@ -1,0 +1,14 @@
+[package]
+name = "figsmith-geom"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure-Rust curve-preserving 2D booleans, variable-width/calligraphic stroke expansion, and rstar obstacle-avoiding connector routing for FigSmith."
+
+[dependencies]
+kurbo.workspace = true
+rstar.workspace = true
+serde.workspace = true
+thiserror.workspace = true

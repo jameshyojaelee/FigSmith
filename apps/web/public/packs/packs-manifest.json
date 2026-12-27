@@ -1,0 +1,87 @@
+{
+  "schema_version": "figsmith.web_packs_manifest.v1",
+  "version": 4,
+  "total_packs": 2,
+  "total_icons": 77020,
+  "totalIcons": 77020,
+  "search_index": "packs/v4-search-index.json",
+  "packs": [
+    {
+      "id": "pack-core-hero",
+      "pack_id": "pack-core-hero",
+      "file": "pack-core-hero.fspack",
+      "filename": "pack-core-hero.fspack",
+      "url": "packs/pack-core-hero.fspack",
+      "title": "FigSmith Core Medical Art Pack (Studio Shaded + Editorial Flat-Scientific Library)",
+      "iconCount": 57020,
+      "icon_count": 57020,
+      "bytes": 44567331,
+      "compressed_bytes": 44567331,
+      "compressed_mb": 42.503,
+      "uncompressed_tar_bytes": 399588864,
+      "sha256": "56555b392a7404905dd2e678c6198ff9b3bf829f7e70196990f6c4eebad76388",
+      "priority": "eager",
+      "zeroAttributionOnly": false,
+      "zero_attribution_only": false,
+      "zero_attribution_count": 55902,
+      "cc_by_3_count": 1114,
+      "license_counts": {
+        "CC-BY-3.0": 1114,
+        "CC-BY-4.0": 4,
+        "CC0-1.0": 55320,
+        "US-Gov-PD": 582
+      },
+      "category_counts": {
+        "animals-anatomy": 2245,
+        "cells-immune": 1921,
+        "clinical-medical": 5771,
+        "dna-rna-crispr": 4034,
+        "labware-assays": 6328,
+        "organelles": 591,
+        "proteins-molecules": 30240,
+        "receptors-membranes": 3348,
+        "signaling-arrows": 1718,
+        "viruses-microbes": 824
+      },
+      "ruzstd_verified": true,
+      "lazy": false
+    },
+    {
+      "id": "pack-editorial-v3",
+      "pack_id": "pack-editorial-v3",
+      "file": "pack-editorial-v3.fspack",
+      "filename": "pack-editorial-v3.fspack",
+      "url": "packs/pack-editorial-v3.fspack",
+      "title": "FigSmith Editorial Scientific V3 Expansion Pack (CC0-1.0)",
+      "iconCount": 20000,
+      "icon_count": 20000,
+      "bytes": 10084218,
+      "compressed_bytes": 10084218,
+      "compressed_mb": 9.617,
+      "uncompressed_tar_bytes": 120351232,
+      "sha256": "8214ae58e96bea1de0071e33e2a4d67e9bb3303728be46c1806135f67e54311c",
+      "priority": "lazy",
+      "zeroAttributionOnly": true,
+      "zero_attribution_only": true,
+      "zero_attribution_count": 20000,
+      "cc_by_3_count": 0,
+      "license_counts": {
+        "CC0-1.0": 20000
+      },
+      "category_counts": {
+        "animals-anatomy": 1416,
+        "cells-immune": 1283,
+        "clinical-medical": 2225,
+        "dna-rna-crispr": 2992,
+        "labware-assays": 3399,
+        "organelles": 1034,
+        "proteins-molecules": 2226,
+        "receptors-membranes": 1501,
+        "signaling-arrows": 3241,
+        "viruses-microbes": 683
+      },
+      "ruzstd_verified": true,
+      "lazy": true
+    }
+  ]
+}

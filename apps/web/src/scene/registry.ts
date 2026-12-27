@@ -28,6 +28,8 @@ export const JOURNAL_SPECS: Record<Preset, JournalSpec> = {
   "nih-r01": row({ id: "nih-r01", widthMm: 190.5, maxHeightMm: 254, safeHeightMm: 254, minFontPt: 6, bodyPt: 9, labelPt: 10, labelCase: "upper", targetDpi: 300 }),
   biorxiv: row({ id: "biorxiv", widthMm: 180, maxHeightMm: 230, safeHeightMm: 230, minFontPt: 6, bodyPt: 7, labelPt: 9, labelCase: "lower" }),
   "poster-48x36": row({ id: "poster-48x36", widthMm: 1219.2, maxHeightMm: 914.4, safeHeightMm: 914.4, minFontPt: 18, bodyPt: 30, labelPt: 36, labelCase: "upper", minDpi: 150, targetDpi: 300, maxDpi: 300 }),
+  "card-16x10": row({ id: "card-16x10", widthMm: 180, maxHeightMm: 112.5, safeHeightMm: 112.5, minFontPt: 8, bodyPt: 12, labelPt: 18, labelCase: "upper", minDpi: 150, targetDpi: 254 }),
+  "card-4x5": row({ id: "card-4x5", widthMm: 120, maxHeightMm: 150, safeHeightMm: 150, minFontPt: 8, bodyPt: 12, labelPt: 18, labelCase: "upper", minDpi: 150, targetDpi: 254 }),
 };
 
 /** Byte-order list of preset IDs (list_journal_presets). */
@@ -50,6 +52,8 @@ export const PRESET_LABEL: Record<Preset, string> = {
   "nih-r01": "NIH R01 · full width (190.5 mm)",
   biorxiv: "bioRxiv · 2 column (180 mm)",
   "poster-48x36": "Poster · 48×36 in",
+  "card-16x10": "Card · 16:10 (180×112.5 mm)",
+  "card-4x5": "Card · 4:5 (120×150 mm)",
 };
 
 /** Presets exposed in the Plate mode millimeter grid picker (task: Nature/Science/Cell/PNAS/eLife/PLOS/NIH/bioRxiv). */
@@ -85,7 +89,7 @@ export function themeFor(id: Palette): Theme {
 
 export function artboardFor(preset: Preset, heightMm?: number, background: Artboard["backgroundHex"] = "#FFFFFF"): Artboard {
   const spec = JOURNAL_SPECS[preset];
-  const fixed = spec.targetPx !== null || preset === "poster-48x36";
+  const fixed = spec.targetPx !== null || preset === "poster-48x36" || preset === "card-16x10" || preset === "card-4x5";
   const h = fixed ? spec.maxHeightMm : Math.min(heightMm ?? Math.round(spec.widthMm * 0.74), spec.maxHeightMm);
   return { unit: "mm", widthMm: spec.widthMm, heightMm: h, bleedMm: 0, backgroundHex: background };
 }

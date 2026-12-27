@@ -20,6 +20,7 @@ pub mod connectors;
 pub mod membrane;
 pub mod microplate;
 pub mod nucleic;
+pub mod protein;
 pub mod spine;
 pub mod svg_emit;
 

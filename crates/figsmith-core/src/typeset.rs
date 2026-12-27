@@ -57,7 +57,7 @@ impl TextNode {
 /// Lines split only at explicit LF characters; empty fragments are dropped.
 pub fn explicit_lines(node: &TextNode) -> Vec<Vec<LineRun>> {
     let mut lines = vec![Vec::new()];
-    for r in &node.runs {
+    for r in node.effective_runs() {
         for (i, part) in r.text.split('\n').enumerate() {
             if i > 0 {
                 lines.push(Vec::new());

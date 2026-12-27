@@ -16,6 +16,7 @@ figsmith-core.workspace = true
 figsmith-export.workspace = true
 figsmith-pdf.workspace = true
 figsmith-bio.workspace = true
+figsmith-geom.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

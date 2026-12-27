@@ -8,9 +8,28 @@ import { ensureIconSvg, hydrateWebCatalog, inlineIconSvg } from "../catalog/cata
 import { recolorSvg } from "../color/recolor";
 import { JOURNAL_SPECS, PT_TO_MM } from "../scene/registry";
 import type { ArtboardSpec, Cmd, FigSmithDocV1, Hex, Id } from "../scene/types";
-import { tintSvg, type LocalDraw, type RichPaint, type ShadowSpec, type TextDraw } from "./displayList";
+import {
+  buildAmbientContactShadowPaths,
+  tintSvg,
+  type LocalDraw,
+  type RichPaint,
+  type TextDraw,
+} from "./displayList";
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const esc = (s: string) =>
+  s
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+const sanitizeStyleCss = (css: string) =>
+  css
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 const n = (v: number) => Number(v.toFixed(4)).toString();
 const safeSvgId = (raw: string) => raw.replace(/[^A-Za-z0-9_.-]+/g, "_").replace(/^([^A-Za-z_])/, "_$1");
 
@@ -83,7 +102,7 @@ function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string): str
     const tpId = nextTextPathId();
     defs.push(`<path id="${tpId}" d="${pathD(d.textPath.cmds)}" fill="none"/>`);
     const haloAttrPath = d.haloHex
-      ? ` stroke="${d.haloHex}" stroke-width="${n((d.haloPt ?? 1.5) * PT_TO_MM * d.scale)}" stroke-linejoin="round" paint-order="stroke fill"`
+      ? ` stroke="${esc(d.haloHex)}" stroke-width="${n((d.haloPt ?? 1.5) * PT_TO_MM * d.scale)}" stroke-linejoin="round" paint-order="stroke fill"`
       : "";
     let cur = 0;
     const spans = flattenLinesWithSpace(d.lines)
@@ -93,7 +112,7 @@ function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string): str
         const dy = shift - cur;
         cur = shift;
         const lsSpan = lsEm ? ` letter-spacing="${n(lsEm * size)}"` : "";
-        return `<tspan font-size="${n(size)}"${lsSpan}${r.bold ? ' font-weight="700"' : ""}${r.italic ? ' font-style="italic"' : ""} fill="${r.ink}"${dy ? ` dy="${n(dy)}"` : ""}>${esc(r.text)}</tspan>`;
+        return `<tspan font-size="${n(size)}"${lsSpan}${r.bold ? ' font-weight="700"' : ""}${r.italic ? ' font-style="italic"' : ""} fill="${esc(r.ink)}"${dy ? ` dy="${n(dy)}"` : ""}>${esc(r.text)}</tspan>`;
       })
       .join("");
     const startOffset = d.textPath.offset > 0 ? ` startOffset="${n(d.textPath.offset * 100)}%"` : "";
@@ -101,7 +120,7 @@ function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string): str
   }
 
   const haloAttr = d.haloHex
-    ? ` stroke="${d.haloHex}" stroke-width="${n((d.haloPt ?? 1.5) * PT_TO_MM)}" stroke-linejoin="round" paint-order="stroke fill"`
+    ? ` stroke="${esc(d.haloHex)}" stroke-width="${n((d.haloPt ?? 1.5) * PT_TO_MM)}" stroke-linejoin="round" paint-order="stroke fill"`
     : "";
   const tf = d.matrix
     ? `matrix(${d.matrix.map(n).join(" ")})`
@@ -116,7 +135,7 @@ function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string): str
           const dy = shift - cur;
           cur = shift;
           const lsSpan = lsEm ? ` letter-spacing="${n(lsEm * size)}"` : "";
-          return `<tspan font-size="${n(size)}"${lsSpan}${r.bold ? ' font-weight="700"' : ""}${r.italic ? ' font-style="italic"' : ""} fill="${r.ink}"${dy ? ` dy="${n(dy)}"` : ""}>${esc(r.text)}</tspan>`;
+          return `<tspan font-size="${n(size)}"${lsSpan}${r.bold ? ' font-weight="700"' : ""}${r.italic ? ' font-style="italic"' : ""} fill="${esc(r.ink)}"${dy ? ` dy="${n(dy)}"` : ""}>${esc(r.text)}</tspan>`;
         })
         .join("");
       return `<tspan x="0" y="${n(li * em * lh)}">${spans}</tspan>`;
@@ -144,10 +163,9 @@ export async function exportSvg(
   const abBg = extraAb ? extraAb.backgroundHex : doc.artboard.backgroundHex;
   const defs: string[] = [];
   const body: string[] = [];
-  const shadowIds = new Map<string, string>();
   const patIds = new Map<string, string>();
   const usedIds = new Set<string>();
-  let clipN = 0, iconN = 0, gradN = 0, patN = 0, shN = 0, tpN = 0;
+  let clipN = 0, iconN = 0, gradN = 0, patN = 0, tpN = 0;
 
   const allocGroupId = (raw: string): string => {
     let base = safeSvgId(raw);
@@ -163,31 +181,40 @@ export async function exportSvg(
     return unique;
   };
 
-  const ensureShadow = (sh: ShadowSpec): string => {
-    const key = `${n(sh.dxMm)}|${n(sh.dyMm)}|${n(sh.blurMm)}|${sh.color}|${n(sh.opacity)}`;
-    let id = shadowIds.get(key);
-    if (!id) {
-      id = `fs_sh${++shN}`;
-      shadowIds.set(key, id);
-      const sd = Math.max(0.05, sh.blurMm * 0.5);
-      defs.push(
-        `<filter id="${id}" x="-25%" y="-25%" width="150%" height="150%">` +
-          `<feGaussianBlur in="SourceAlpha" stdDeviation="${n(sd)}" result="b"/>` +
-          `<feOffset in="b" dx="${n(sh.dxMm)}" dy="${n(sh.dyMm)}" result="o"/>` +
-          `<feFlood flood-color="${sh.color}" flood-opacity="${n(sh.opacity)}" result="c"/>` +
-          `<feComposite in="c" in2="o" operator="in" result="s"/>` +
-          `<feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>` +
-          `</filter>`,
+  /** Emit pure-vector 3-step AmbientContact shadow paths (ZERO <filter> / <feGaussianBlur>). */
+  const emitPureVectorShadowForBox = (box: { x: number; y: number; w: number; h: number }) => {
+    if (box.w <= 0 || box.h <= 0) return;
+    for (const ring of buildAmbientContactShadowPaths(box, 0, 1.0)) {
+      body.push(
+        `<path d="${pathD(ring.cmds)}" fill="${esc(ring.fill)}" fill-opacity="${n(ring.fillOpacity)}" data-shader="ambient-contact-shadow"/>`,
       );
     }
-    return `url(#${id})`;
+  };
+
+  const boundsOfCmds = (cmds: Cmd[]): { x: number; y: number; w: number; h: number } => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const add = (x: number, y: number) => {
+      if (x < x0) x0 = x;
+      if (y < y0) y0 = y;
+      if (x > x1) x1 = x;
+      if (y > y1) y1 = y;
+    };
+    for (const c of cmds) {
+      if (c[0] === "M" || c[0] === "L") add(c[1], c[2]);
+      else if (c[0] === "C") {
+        add(c[1], c[2]);
+        add(c[3], c[4]);
+        add(c[5], c[6]);
+      }
+    }
+    return Number.isFinite(x0) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: 0, y: 0, w: 0, h: 0 };
   };
 
   const emitPaintDef = (p: RichPaint): string => {
     if (p.kind === "linear") {
       const id = `fs_lg${++gradN}`;
       const stops = p.stops
-        .map((s) => `<stop offset="${n(s.offset * 100)}%" stop-color="${s.color}"${s.opacity !== undefined && s.opacity < 1 ? ` stop-opacity="${n(s.opacity)}"` : ""}/>`)
+        .map((s) => `<stop offset="${n(s.offset * 100)}%" stop-color="${esc(s.color)}"${s.opacity !== undefined && s.opacity < 1 ? ` stop-opacity="${n(s.opacity)}"` : ""}/>`)
         .join("");
       const gtAttr = p.gradientTransform ? ` gradientTransform="matrix(${p.gradientTransform.map(n).join(" ")})"` : "";
       defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(p.x1)}" y1="${n(p.y1)}" x2="${n(p.x2)}" y2="${n(p.y2)}"${gtAttr}>${stops}</linearGradient>`);
@@ -197,7 +224,7 @@ export async function exportSvg(
       const id = `fs_rg${++gradN}`;
       const fx = p.fx ?? p.cx, fy = p.fy ?? p.cy;
       const stops = p.stops
-        .map((s) => `<stop offset="${n(s.offset * 100)}%" stop-color="${s.color}"${s.opacity !== undefined && s.opacity < 1 ? ` stop-opacity="${n(s.opacity)}"` : ""}/>`)
+        .map((s) => `<stop offset="${n(s.offset * 100)}%" stop-color="${esc(s.color)}"${s.opacity !== undefined && s.opacity < 1 ? ` stop-opacity="${n(s.opacity)}"` : ""}/>`)
         .join("");
       const gtAttr = p.gradientTransform ? ` gradientTransform="matrix(${p.gradientTransform.map(n).join(" ")})"` : "";
       defs.push(
@@ -213,25 +240,26 @@ export async function exportSvg(
         patIds.set(key, id);
         const s = Math.max(0.25, p.spacingMm);
         const sw = p.strokePt * PT_TO_MM;
-        const bg = p.background ? `<rect width="${n(s)}" height="${n(s)}" fill="${p.background}"/>` : "";
+        const bg = p.background ? `<rect width="${n(s)}" height="${n(s)}" fill="${esc(p.background)}"/>` : "";
         const sop = p.opacity !== undefined && p.opacity < 1 ? ` stroke-opacity="${n(p.opacity)}"` : "";
         const fop = p.opacity !== undefined && p.opacity < 1 ? ` fill-opacity="${n(p.opacity)}"` : "";
+        const colEsc = esc(p.color);
         let inner = "";
         if (p.patternKind === "hatch45" || p.patternKind === "crosshatch") {
-          inner += `<path d="M0 ${n(s)} L${n(s)} 0 M${n(-s * 0.25)} ${n(s * 0.25)} L${n(s * 0.25)} ${n(-s * 0.25)} M${n(s * 0.75)} ${n(s * 1.25)} L${n(s * 1.25)} ${n(s * 0.75)}" stroke="${p.color}" stroke-width="${n(sw)}"${sop}/>`;
+          inner += `<path d="M0 ${n(s)} L${n(s)} 0 M${n(-s * 0.25)} ${n(s * 0.25)} L${n(s * 0.25)} ${n(-s * 0.25)} M${n(s * 0.75)} ${n(s * 1.25)} L${n(s * 1.25)} ${n(s * 0.75)}" stroke="${colEsc}" stroke-width="${n(sw)}"${sop}/>`;
         }
         if (p.patternKind === "hatch135" || p.patternKind === "crosshatch") {
-          inner += `<path d="M0 0 L${n(s)} ${n(s)} M${n(s * 0.75)} ${n(-s * 0.25)} L${n(s * 1.25)} ${n(s * 0.25)} M${n(-s * 0.25)} ${n(s * 0.75)} L${n(s * 0.25)} ${n(s * 1.25)}" stroke="${p.color}" stroke-width="${n(sw)}"${sop}/>`;
+          inner += `<path d="M0 0 L${n(s)} ${n(s)} M${n(s * 0.75)} ${n(-s * 0.25)} L${n(s * 1.25)} ${n(s * 0.25)} M${n(-s * 0.25)} ${n(s * 0.75)} L${n(s * 0.25)} ${n(s * 1.25)}" stroke="${colEsc}" stroke-width="${n(sw)}"${sop}/>`;
         }
         if (p.patternKind === "horizontal") {
-          inner += `<line x1="0" y1="${n(s * 0.5)}" x2="${n(s)}" y2="${n(s * 0.5)}" stroke="${p.color}" stroke-width="${n(sw)}"${sop}/>`;
+          inner += `<line x1="0" y1="${n(s * 0.5)}" x2="${n(s)}" y2="${n(s * 0.5)}" stroke="${colEsc}" stroke-width="${n(sw)}"${sop}/>`;
         }
         if (p.patternKind === "vertical") {
-          inner += `<line x1="${n(s * 0.5)}" y1="0" x2="${n(s * 0.5)}" y2="${n(s)}" stroke="${p.color}" stroke-width="${n(sw)}"${sop}/>`;
+          inner += `<line x1="${n(s * 0.5)}" y1="0" x2="${n(s * 0.5)}" y2="${n(s)}" stroke="${colEsc}" stroke-width="${n(sw)}"${sop}/>`;
         }
         if (p.patternKind === "dots") {
           const r = Math.max(sw * 0.75, s * 0.14);
-          inner += `<circle cx="${n(s * 0.5)}" cy="${n(s * 0.5)}" r="${n(r)}" fill="${p.color}"${fop}/>`;
+          inner += `<circle cx="${n(s * 0.5)}" cy="${n(s * 0.5)}" r="${n(r)}" fill="${colEsc}"${fop}/>`;
         }
         defs.push(`<pattern id="${id}" width="${n(s)}" height="${n(s)}" patternUnits="userSpaceOnUse">${bg}${inner}</pattern>`);
       }
@@ -245,12 +273,13 @@ export async function exportSvg(
       patIds.set(key, id);
       const s = Math.max(0.25, p.spacingMm);
       const sw = p.strokePt * PT_TO_MM;
-      const bg = p.background ? `<rect width="${n(s)}" height="${n(s)}" fill="${p.background}"/>` : "";
+      const bg = p.background ? `<rect width="${n(s)}" height="${n(s)}" fill="${esc(p.background)}"/>` : "";
       const op = p.opacity !== undefined && p.opacity < 1 ? ` stroke-opacity="${n(p.opacity)}"` : "";
-      const diag1 = `<path d="M0 ${n(s)} L${n(s)} 0 M${n(-s * 0.25)} ${n(s * 0.25)} L${n(s * 0.25)} ${n(-s * 0.25)} M${n(s * 0.75)} ${n(s * 1.25)} L${n(s * 1.25)} ${n(s * 0.75)}" stroke="${p.stroke}" stroke-width="${n(sw)}"${op}/>`;
+      const strokeEsc = esc(p.stroke);
+      const diag1 = `<path d="M0 ${n(s)} L${n(s)} 0 M${n(-s * 0.25)} ${n(s * 0.25)} L${n(s * 0.25)} ${n(-s * 0.25)} M${n(s * 0.75)} ${n(s * 1.25)} L${n(s * 1.25)} ${n(s * 0.75)}" stroke="${strokeEsc}" stroke-width="${n(sw)}"${op}/>`;
       const diag2 =
         p.style === "crosshatch"
-          ? `<path d="M0 0 L${n(s)} ${n(s)} M${n(s * 0.75)} ${n(-s * 0.25)} L${n(s * 1.25)} ${n(s * 0.25)} M${n(-s * 0.25)} ${n(s * 0.75)} L${n(s * 0.25)} ${n(s * 1.25)}" stroke="${p.stroke}" stroke-width="${n(sw)}"${op}/>`
+          ? `<path d="M0 0 L${n(s)} ${n(s)} M${n(s * 0.75)} ${n(-s * 0.25)} L${n(s * 1.25)} ${n(s * 0.25)} M${n(-s * 0.25)} ${n(s * 0.75)} L${n(s * 0.25)} ${n(s * 1.25)}" stroke="${strokeEsc}" stroke-width="${n(sw)}"${op}/>`
           : "";
       defs.push(`<pattern id="${id}" width="${n(s)}" height="${n(s)}" patternUnits="userSpaceOnUse">${bg}${diag1}${diag2}</pattern>`);
     }
@@ -269,7 +298,7 @@ export async function exportSvg(
         }
         if (d.opacity < 1) attrs += ` opacity="${n(d.opacity)}"`;
         if (d.blendMode && d.blendMode !== "normal") attrs += ` style="mix-blend-mode:${d.blendMode};isolation:isolate"`;
-        if (d.shadow) attrs += ` filter="${ensureShadow(d.shadow)}"`;
+        if (d.booleanOp) attrs += ` data-boolean-op="${esc(d.booleanOp)}"`;
         if (d.clipCmds && d.clipCmds.length) {
           const id = `fs_clip${++clipN}`;
           const crAttr = d.clipRule === "evenodd" ? ' clip-rule="evenodd"' : "";
@@ -288,22 +317,24 @@ export async function exportSvg(
         break;
       case "path": {
         if (d.ui) break; // overlay-only placeholders never export
-        const fillVal = d.fillPaint ? emitPaintDef(d.fillPaint) : d.fill ?? "none";
+        const fillVal = d.fillPaint ? emitPaintDef(d.fillPaint) : d.fill ? esc(d.fill) : "none";
         const fOp = d.fillOpacity !== undefined && d.fillOpacity < 1 ? ` fill-opacity="${n(d.fillOpacity)}"` : "";
         const fillRuleAttr = d.fillRule === "evenodd" ? ' fill-rule="evenodd"' : "";
         const hasStroke = Boolean(d.stroke && d.strokePt > 0);
-        const cap = d.strokeCap ?? "round";
-        const join = d.strokeJoin ?? "round";
+        const cap = esc(d.strokeCap ?? "round");
+        const join = esc(d.strokeJoin ?? "round");
         const strokeAttrs = hasStroke
-          ? ` stroke="${d.stroke}" stroke-width="${n(d.strokePt * PT_TO_MM)}" stroke-linejoin="${join}" stroke-linecap="${cap}"${d.strokeOpacity !== undefined && d.strokeOpacity < 1 ? ` stroke-opacity="${n(d.strokeOpacity)}"` : ""}`
+          ? ` stroke="${esc(d.stroke!)}" stroke-width="${n(d.strokePt * PT_TO_MM)}" stroke-linejoin="${join}" stroke-linecap="${cap}"${d.strokeOpacity !== undefined && d.strokeOpacity < 1 ? ` stroke-opacity="${n(d.strokeOpacity)}"` : ""}`
           : "";
         const dashAttr = hasStroke && d.dash ? ` stroke-dasharray="${d.dash.map((x) => n(x * PT_TO_MM)).join(" ")}"` : "";
-        const filterAttr = d.shadow ? ` filter="${ensureShadow(d.shadow)}"` : "";
-        const blendAttr = d.blendMode && d.blendMode !== "normal" ? ` style="mix-blend-mode:${d.blendMode}"` : "";
-        body.push(`<path d="${pathD(d.path)}" fill="${fillVal}"${fillRuleAttr}${fOp}${strokeAttrs}${dashAttr}${filterAttr}${blendAttr}/>`);
+        const shaderAttr = d.dataShader ? ` data-shader="${esc(d.dataShader)}"` : "";
+        const blendAttr = d.blendMode && d.blendMode !== "normal" ? ` style="mix-blend-mode:${esc(d.blendMode)}"` : "";
+        if (d.shadow) emitPureVectorShadowForBox(boundsOfCmds(d.path));
+        body.push(`<path d="${pathD(d.path)}" fill="${fillVal}"${fillRuleAttr}${fOp}${strokeAttrs}${dashAttr}${shaderAttr}${blendAttr}/>`);
         break;
       }
       case "sprite": {
+        if (d.shadow) emitPureVectorShadowForBox(d.box);
         let tfAttr: string;
         if (d.matrix) {
           tfAttr = `matrix(${d.matrix.map(n).join(" ")})`;
@@ -316,12 +347,11 @@ export async function exportSvg(
           }
           tfAttr = tfParts.join(" ");
         }
-        const filterAttr = d.shadow ? ` filter="${ensureShadow(d.shadow)}"` : "";
-        const wrapOpen = `<g transform="${tfAttr}"${filterAttr}>`;
+        const wrapOpen = `<g transform="${tfAttr}">`;
         if (d.media) {
           const blob = assets.get(d.media);
           if (blob) {
-            const href = await blobToDataUrl(blob);
+            const href = esc(await blobToDataUrl(blob));
             if (d.cropRect) {
               const cr = d.cropRect;
               const cid = `fs_clip${++clipN}`;
@@ -339,7 +369,7 @@ export async function exportSvg(
         }
         const icon = await inlineIcon(d.iconId, d.recolor, d.tintHex, d.tintAmount, `i${++iconN}_`);
         if (icon) {
-          body.push(`${wrapOpen}<svg x="0" y="0" width="${n(d.box.w)}" height="${n(d.box.h)}" viewBox="${icon.viewBox}" preserveAspectRatio="none" overflow="visible">${icon.body}</svg></g>`);
+          body.push(`${wrapOpen}<svg x="0" y="0" width="${n(d.box.w)}" height="${n(d.box.h)}" viewBox="${esc(icon.viewBox)}" preserveAspectRatio="none" overflow="visible">${icon.body}</svg></g>`);
         }
         break;
       }
@@ -349,9 +379,12 @@ export async function exportSvg(
     }
   }
   const credits = creditText(doc);
-  const meta = `<metadata><figsmith:document xmlns:figsmith="https://figsmith.org/ns/1" schema="figsmith-v1.0.0" preset="${doc.journalPreset}" title="${esc(doc.title)}"/>${credits ? `<figsmith:credits xmlns:figsmith="https://figsmith.org/ns/1">${esc(credits)}</figsmith:credits>` : ""}</metadata>`;
-  const style = opts.embedFonts ? `<style>${opts.embedFonts}</style>` : "";
-  const background = opts.transparent ? "" : `<rect x="${n(abOriginX)}" y="${n(abOriginY)}" width="${n(abW)}" height="${n(abH)}" fill="${abBg}"/>`;
+  const meta = `<metadata><figsmith:document xmlns:figsmith="https://figsmith.org/ns/1" schema="figsmith-v1.0.0" preset="${esc(doc.journalPreset)}" title="${esc(doc.title)}"/>${credits ? `<figsmith:credits xmlns:figsmith="https://figsmith.org/ns/1">${esc(credits)}</figsmith:credits>` : ""}</metadata>`;
+  const style = opts.embedFonts ? `<style>${sanitizeStyleCss(opts.embedFonts)}</style>` : "";
+  const background =
+    opts.transparent || abBg === "transparent"
+      ? ""
+      : `<rect x="${n(abOriginX)}" y="${n(abOriginY)}" width="${n(abW)}" height="${n(abH)}" fill="${esc(abBg)}"/>`;
   return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${n(abW)}mm" height="${n(abH)}mm" viewBox="${n(abOriginX)} ${n(abOriginY)} ${n(abW)} ${n(abH)}"><title>${esc(doc.title)}</title>${meta}<defs>${style}${defs.join("")}</defs>${background}${body.join("")}</svg>\n`;
 }
 
@@ -408,7 +441,7 @@ export async function exportPng(doc: FigSmithDocV1, list: LocalDraw[], dpi: numb
     c.width = w;
     c.height = h;
     const ctx = c.getContext("2d")!;
-    if (!transparent) {
+    if (!transparent && doc.artboard.backgroundHex !== "transparent") {
       ctx.fillStyle = doc.artboard.backgroundHex;
       ctx.fillRect(0, 0, w, h);
     }

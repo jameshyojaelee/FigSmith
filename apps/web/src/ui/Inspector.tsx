@@ -17,6 +17,7 @@ import {
   ArrowDownToLine,
   ArrowUp,
   ArrowUpToLine,
+  Atom,
   Bold,
   Check,
   ChevronDown,
@@ -547,7 +548,7 @@ function TransformSection({ nodes }: { nodes: SceneNode[] }) {
   const sameW = posed.every((n) => Math.abs(dimsOf(n)[0] - dimsOf(posed[0])[0]) < 1e-3) ? dimsOf(posed[0])[0] : "Mixed";
   const sameH = posed.every((n) => Math.abs(dimsOf(n)[1] - dimsOf(posed[0])[1]) < 1e-3) ? dimsOf(posed[0])[1] : "Mixed";
 
-  const canResize = single !== null && ["icon", "shape", "labware", "microplate", "linked_panel", "group"].includes(single.type) && !(single.type === "group" && !single.panel);
+  const canResize = single !== null && ["icon", "shape", "labware", "microplate", "linked_panel", "parametric_protein", "group"].includes(single.type) && !(single.type === "group" && !single.panel);
   const canFlip = posed.every((n) => n.type !== "text");
 
   const set = (label: string, f: (n: (typeof posed)[0], v: number) => SceneNode) => (v: number) =>
@@ -587,6 +588,12 @@ function TransformSection({ nodes }: { nodes: SceneNode[] }) {
         return;
       case "linked_panel":
         A.updateNode({ ...single, widthMm: mm3(Math.max(1, targetW)), heightMm: mm3(Math.max(1, targetH)) }, "Resize panel");
+        return;
+      case "parametric_protein":
+        A.updateNode(
+          { ...single, widthMm: mm3(Math.max(10, targetW)), heightMm: mm3(Math.max(10, targetH)) },
+          "Resize protein",
+        );
         return;
       case "group":
         if (single.panel) {
@@ -2423,6 +2430,8 @@ function LayerThumb({ node }: { node: SceneNode }) {
       return <Waves size={13} className="muted" />;
     case "parametric_dna":
       return <Dna size={13} className="muted" />;
+    case "parametric_protein":
+      return <Atom size={13} className="muted" />;
     case "microplate":
       return <Grid3x3 size={13} className="muted" />;
     case "connector":

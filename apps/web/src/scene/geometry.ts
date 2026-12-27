@@ -1,5 +1,26 @@
 // World transforms, bounds and ports (§3). Coordinates in mm, y down, clockwise degrees.
-import type { Box, Cmd, ConnectorNode, Credit, FigSmithDocV1, GroupNode, Id, PathAnchor, Point, PosedNode, SceneNode, ShapeNode, Spine, TextNode, VectorPathNode } from "./types";
+import type {
+  Box,
+  Cmd,
+  ConnectorNode,
+  Credit,
+  FigSmithDocV1,
+  GroupNode,
+  Id,
+  ParametricProteinNode,
+  PathAnchor,
+  Point,
+  PosedNode,
+  ProjectedProteinPath,
+  ProjectedResiduePort,
+  Run,
+  SceneNode,
+  ShapeNode,
+  SpeciesMode,
+  Spine,
+  TextNode,
+  VectorPathNode,
+} from "./types";
 import { buildBracketPath, buildCalloutPath, buildPolygonPath, buildStarPath, pathBoundsMm } from "./vectorMath";
 
 function ownGet<T>(map: Record<string, T> | undefined, key: string): T | undefined {
@@ -148,8 +169,73 @@ export function atLength(s: SpineSample, d: number): { p: Point; t: Point } {
   return { p: [a[0] + dx * f, a[1] + dy * f], t: [dx / len, dy / len] };
 }
 
-// ---- Bounds ----
+// ---- Bounds & Protein Projection Cache ----
 export const PLATE_ASPECT = 85.48 / 127.76;
+export const DEFAULT_PROTEIN_SIZE_MM = 48;
+
+export type CachedProteinProjection = {
+  paths: ProjectedProteinPath[];
+  ports: ProjectedResiduePort[];
+};
+
+const MAX_PROTEIN_CACHE_ENTRIES = 64;
+const proteinProjectionCache = new Map<string, CachedProteinProjection>();
+
+function hashPdbPayload(s: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b);
+  }
+  return `${s.length.toString(16)}_${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
+}
+
+/** Deterministic LRU cache key for transient WASM protein projection output. */
+export function proteinProjectionCacheKey(n: ParametricProteinNode): string {
+  const q = n.cameraQuat ?? [1, 0, 0, 0];
+  const quatKey = q.map((v) => (Number.isFinite(v) ? v.toPrecision(12) : "0")).join(",");
+  const zoom = n.zoom ?? 1;
+  const style = n.renderStyle ?? "cartoon_ribbon";
+  const color = n.colorMode ?? "secondary_structure";
+  const w = n.widthMm ?? DEFAULT_PROTEIN_SIZE_MM;
+  const h = n.heightMm ?? w;
+  const pinned = n.pinnedResidues && n.pinnedResidues.length > 0 ? n.pinnedResidues.join("|") : "";
+  return `${n.id}|${hashPdbPayload(n.pdbOrCif)}|${quatKey}|${zoom.toPrecision(10)}|${style}|${color}|${w}|${h}|${pinned}`;
+}
+
+export function getProteinProjectionCache(n: ParametricProteinNode): CachedProteinProjection | undefined {
+  const key = proteinProjectionCacheKey(n);
+  const entry = proteinProjectionCache.get(key);
+  if (!entry) return undefined;
+  // Refresh LRU recency
+  proteinProjectionCache.delete(key);
+  proteinProjectionCache.set(key, entry);
+  return entry;
+}
+
+export function setProteinProjectionCache(n: ParametricProteinNode, entry: CachedProteinProjection): void {
+  const key = proteinProjectionCacheKey(n);
+  if (proteinProjectionCache.has(key)) proteinProjectionCache.delete(key);
+  proteinProjectionCache.set(key, entry);
+  while (proteinProjectionCache.size > MAX_PROTEIN_CACHE_ENTRIES) {
+    const oldest = proteinProjectionCache.keys().next().value;
+    if (oldest === undefined) break;
+    proteinProjectionCache.delete(oldest);
+  }
+}
+
+export function clearProteinProjectionCache(nodeId?: Id): void {
+  if (!nodeId) {
+    proteinProjectionCache.clear();
+    return;
+  }
+  const prefix = `${nodeId}|`;
+  for (const key of [...proteinProjectionCache.keys()]) {
+    if (key.startsWith(prefix)) proteinProjectionCache.delete(key);
+  }
+}
 
 export function iconHeight(widthMm: number, credit: Pick<Credit, "viewBox"> | undefined): number {
   const vb = credit?.viewBox ?? [128, 128];
@@ -169,9 +255,576 @@ export function measureText(text: string, fontPt: number, bold: boolean, italic:
 /** Lines of a text node (explicit LF breaks), each a list of runs. */
 export type TextLineRun = { text: string; bold: boolean; italic: boolean; baseline: "normal" | "sub" | "super"; ink: string };
 
+// ---- Lightweight Deterministic Scientific Nomenclature Lexer (mirrors Rust `BioTypesetLexer`) ----
+const BIO_UNICODE_MINUS = "\u2212";
+const BIO_UNICODE_TIMES = "\u00D7";
+const BIO_UNICODE_THIN_SPACE = "\u2009";
+const BIO_UNICODE_MICRO = "\u00B5";
+
+const BIO_LATIN_PHRASES: readonly string[][] = [
+  "Escherichia coli",
+  "Homo sapiens",
+  "Mus musculus",
+  "Saccharomyces cerevisiae",
+  "Drosophila melanogaster",
+  "Caenorhabditis elegans",
+  "Arabidopsis thaliana",
+  "Danio rerio",
+  "Staphylococcus aureus",
+  "Pseudomonas aeruginosa",
+  "Bacillus subtilis",
+  "E. coli",
+  "S. cerevisiae",
+  "D. melanogaster",
+  "C. elegans",
+  "A. thaliana",
+  "in vitro",
+  "in vivo",
+  "ex vivo",
+  "in situ",
+  "in silico",
+  "de novo",
+  "et al.",
+  "ad libitum",
+  "per se",
+  "sensu stricto",
+  "sensu lato",
+]
+  .map((p) => p.split(" "))
+  .sort((a, b) => b.length - a.length);
+
+const BIO_SI_UNITS = new Set([
+  "m", "mm", "cm", "nm", "pm", "km", "um", "µm", "\u03BCm",
+  "M", "mM", "uM", "µM", "\u03BCM", "nM", "pM", "fM",
+  "L", "mL", "ml", "uL", "ul", "µL", "µl", "\u03BCL", "nL", "pL",
+  "g", "mg", "ug", "µg", "\u03BCg", "ng", "pg", "fg", "kg",
+  "s", "ms", "us", "µs", "\u03BCs", "ns", "ps", "min", "h", "hr", "d",
+  "Hz", "kHz", "MHz", "GHz", "Pa", "kPa", "MPa", "bar", "mbar",
+  "V", "mV", "uV", "µV", "A", "mA", "uA", "µA", "W", "mW", "uW", "µW",
+  "J", "kJ", "kcal", "cal", "mol", "mmol", "umol", "µmol", "nmol", "pmol",
+  "Da", "kDa", "MDa", "bp", "kb", "Mb", "Gb", "nt", "aa", "°C", "K", "rpm",
+]);
+
+const BIO_CHEMICALS: Record<string, Array<[string, "normal" | "sub" | "super"]>> = {
+  "Ca2+": [["Ca", "normal"], ["2+", "super"]], "Ca^2+": [["Ca", "normal"], ["2+", "super"]],
+  "Mg2+": [["Mg", "normal"], ["2+", "super"]], "Mg^2+": [["Mg", "normal"], ["2+", "super"]],
+  "Fe2+": [["Fe", "normal"], ["2+", "super"]], "Fe^2+": [["Fe", "normal"], ["2+", "super"]],
+  "Fe3+": [["Fe", "normal"], ["3+", "super"]], "Fe^3+": [["Fe", "normal"], ["3+", "super"]],
+  "Zn2+": [["Zn", "normal"], ["2+", "super"]], "Zn^2+": [["Zn", "normal"], ["2+", "super"]],
+  "Cu2+": [["Cu", "normal"], ["2+", "super"]], "Cu^2+": [["Cu", "normal"], ["2+", "super"]],
+  "Mn2+": [["Mn", "normal"], ["2+", "super"]], "Mn^2+": [["Mn", "normal"], ["2+", "super"]],
+  "H+": [["H", "normal"], ["+", "super"]], "H^+": [["H", "normal"], ["+", "super"]],
+  "Na+": [["Na", "normal"], ["+", "super"]], "Na^+": [["Na", "normal"], ["+", "super"]],
+  "K+": [["K", "normal"], ["+", "super"]], "K^+": [["K", "normal"], ["+", "super"]],
+  "Li+": [["Li", "normal"], ["+", "super"]], "Li^+": [["Li", "normal"], ["+", "super"]],
+  "Cl-": [["Cl", "normal"], [BIO_UNICODE_MINUS, "super"]], "Cl^-": [["Cl", "normal"], [BIO_UNICODE_MINUS, "super"]],
+  "OH-": [["OH", "normal"], [BIO_UNICODE_MINUS, "super"]], "OH^-": [["OH", "normal"], [BIO_UNICODE_MINUS, "super"]],
+  CO2: [["CO", "normal"], ["2", "sub"]],
+  O2: [["O", "normal"], ["2", "sub"]],
+  N2: [["N", "normal"], ["2", "sub"]],
+  H2: [["H", "normal"], ["2", "sub"]],
+  H2O: [["H", "normal"], ["2", "sub"], ["O", "normal"]],
+  H2O2: [["H", "normal"], ["2", "sub"], ["O", "normal"], ["2", "sub"]],
+  NH3: [["NH", "normal"], ["3", "sub"]],
+  "NH4+": [["NH", "normal"], ["4", "sub"], ["+", "super"]],
+  "NH4^+": [["NH", "normal"], ["4", "sub"], ["+", "super"]],
+  CH4: [["CH", "normal"], ["4", "sub"]],
+  NO2: [["NO", "normal"], ["2", "sub"]],
+  "NO3-": [["NO", "normal"], ["3", "sub"], [BIO_UNICODE_MINUS, "super"]],
+  "NO3^-": [["NO", "normal"], ["3", "sub"], [BIO_UNICODE_MINUS, "super"]],
+  SO2: [["SO", "normal"], ["2", "sub"]],
+  "SO4^2-": [["SO", "normal"], ["4", "sub"], [`2${BIO_UNICODE_MINUS}`, "super"]],
+  "SO42-": [["SO", "normal"], ["4", "sub"], [`2${BIO_UNICODE_MINUS}`, "super"]],
+  "PO4^3-": [["PO", "normal"], ["4", "sub"], [`3${BIO_UNICODE_MINUS}`, "super"]],
+  "PO43-": [["PO", "normal"], ["4", "sub"], [`3${BIO_UNICODE_MINUS}`, "super"]],
+  "HPO4^2-": [["HPO", "normal"], ["4", "sub"], [`2${BIO_UNICODE_MINUS}`, "super"]],
+  "HPO42-": [["HPO", "normal"], ["4", "sub"], [`2${BIO_UNICODE_MINUS}`, "super"]],
+  "H2PO4-": [["H", "normal"], ["2", "sub"], ["PO", "normal"], ["4", "sub"], [BIO_UNICODE_MINUS, "super"]],
+  "H2PO4^-": [["H", "normal"], ["2", "sub"], ["PO", "normal"], ["4", "sub"], [BIO_UNICODE_MINUS, "super"]],
+  "HCO3-": [["HCO", "normal"], ["3", "sub"], [BIO_UNICODE_MINUS, "super"]],
+  "HCO3^-": [["HCO", "normal"], ["3", "sub"], [BIO_UNICODE_MINUS, "super"]],
+  "CO3^2-": [["CO", "normal"], ["3", "sub"], [`2${BIO_UNICODE_MINUS}`, "super"]],
+  "CO32-": [["CO", "normal"], ["3", "sub"], [`2${BIO_UNICODE_MINUS}`, "super"]],
+};
+
+const BIO_RESTRICTION_ENZYMES: Record<string, [string, string]> = {
+  EcoRI: ["Eco", "RI"], EcoRV: ["Eco", "RV"], BamHI: ["Bam", "HI"], HindIII: ["Hind", "III"],
+  XhoI: ["Xho", "I"], NotI: ["Not", "I"], SalI: ["Sal", "I"], PstI: ["Pst", "I"],
+  KpnI: ["Kpn", "I"], SmaI: ["Sma", "I"], BglII: ["Bgl", "II"], NdeI: ["Nde", "I"],
+  NcoI: ["Nco", "I"], SacI: ["Sac", "I"], SpeI: ["Spe", "I"], XbaI: ["Xba", "I"],
+};
+
+const BIO_GENE_CUES = new Set([
+  "gene", "genes", "mrna", "transcript", "transcripts", "expression", "allele", "alleles",
+  "locus", "loci", "knockout", "ko", "knockdown", "kd", "mutation", "mutations", "mutant",
+  "deletion", "amplification", "promoter", "enhancer", "exon", "intron", "sirna", "shrna",
+  "sgrna", "crispr", "genotype", "cdna", "rna", "rna-seq", "qpcr", "rt-qpcr",
+]);
+
+const BIO_PROTEIN_CUES = new Set([
+  "protein", "proteins", "peptide", "peptides", "antibody", "antibodies", "western", "blot",
+  "immunoblot", "kinase", "phosphatase", "enzyme", "receptor", "ligand", "complex", "dimer",
+  "phosphorylation", "phosphorylated", "phospho", "ubiquitination", "acetylation", "cleavage",
+  "domain", "residue", "binding", "inhibitor", "agonist", "antagonist", "immunostaining",
+]);
+
+const BIO_KNOWN_HUMAN_GENES = new Set([
+  "TP53", "BRCA1", "BRCA2", "KRAS", "NRAS", "HRAS", "BRAF", "EGFR", "ERBB2", "PIK3CA",
+  "PTEN", "AKT1", "MYC", "RB1", "APC", "SMAD4", "CDKN2A", "CDK4", "CDK6", "MDM2", "ATM",
+  "ATR", "CHEK2", "PALB2", "VHL", "IDH1", "IDH2", "TERT", "ALK", "ROS1", "MET", "RET",
+  "FGFR1", "FGFR2", "FGFR3", "JAK2", "STAT3", "NOTCH1", "CTNNB1", "ARID1A", "NF1", "NF2",
+  "CD274", "PDCD1", "CTLA4", "GAPDH", "ACTB", "VEGFA", "HIF1A", "MTOR", "ESR1", "AR",
+]);
+
+const BIO_KNOWN_MOUSE_GENES = new Set([
+  "Trp53", "Brca1", "Brca2", "Kras", "Nras", "Hras", "Braf", "Egfr", "Erbb2", "Pik3ca",
+  "Pten", "Akt1", "Myc", "Rb1", "Apc", "Smad4", "Cdkn2a", "Mdm2", "Atm", "Vhl", "Idh1",
+  "Rosa26", "Lgr5", "Sox2", "Oct4", "Pou5f1", "Nanog", "Pax6", "Foxp3", "Cd274", "Pdcd1",
+  "Gapdh", "Actb", "Vegfa", "Hif1a", "Mtor",
+]);
+
+const BIO_UPRIGHT_PROTEINS = new Set([
+  "p53", "p21", "p16", "p27", "p38", "p65", "IL-2", "IL-6", "IL-10", "IL-12", "TNF",
+  "IFN", "IgG", "IgM", "IgA", "ATP", "ADP", "AMP", "GTP", "GDP", "NAD", "NADH", "DNA", "RNA", "PBS", "DMSO",
+]);
+
+const BIO_COMPARATORS = new Set(["=", "<", ">", "<=", ">=", "≤", "≥", "≈", "~", "≠"]);
+
+function bioIsSiUnit(u: string): boolean {
+  if (BIO_SI_UNITS.has(u)) return true;
+  const slash = u.indexOf("/");
+  if (slash > 0 && slash < u.length - 1) {
+    const num = u.slice(0, slash);
+    const den = u.slice(slash + 1);
+    return (BIO_SI_UNITS.has(num) || ["cells", "U", "IU", "copies", "reads"].includes(num)) && BIO_SI_UNITS.has(den);
+  }
+  return false;
+}
+
+function bioNormalizeMicro(u: string): string {
+  const slash = u.indexOf("/");
+  if (slash > 0 && slash < u.length - 1) {
+    return `${bioNormalizeMicro(u.slice(0, slash))}/${bioNormalizeMicro(u.slice(slash + 1))}`;
+  }
+  if (u.startsWith("\u03BC")) return BIO_UNICODE_MICRO + u.slice(1);
+  if (/^u(?:m|M|L|l|g|s|A|V|W|N|J|mol|Mol)$/.test(u)) return BIO_UNICODE_MICRO + u.slice(1);
+  return u;
+}
+
+function bioLooksLikeNumber(s: string): boolean {
+  return /^[+\-\u2212±]?(?:\d+(?:\.\d+)?)(?:[eE][+\-\u2212]?\d+)?$/.test(s);
+}
+
+function bioPeelPunct(tok: string): [string, string, string] {
+  let start = 0;
+  while (start < tok.length && "([{\"'“‘".includes(tok[start])) start++;
+  let end = tok.length;
+  while (end > start) {
+    const ch = tok[end - 1];
+    if (")]}\",;:!?'”’".includes(ch)) {
+      end--;
+    } else if (ch === ".") {
+      const prefix = tok.slice(start, end - 1);
+      if (prefix.length === 1 && /^[A-Z]$/.test(prefix)) break;
+      end--;
+    } else {
+      break;
+    }
+  }
+  return [tok.slice(0, start), tok.slice(start, end), tok.slice(end)];
+}
+
+function bioFormatAlleleSup(s: string): string {
+  return s.replace(/-/g, BIO_UNICODE_MINUS);
+}
+
+function normalizeSpeciesMode(mode?: SpeciesMode | string): "auto" | "human_hgnc" | "mouse_mgi" | "bacterial" {
+  const m = (mode ?? "auto").toLowerCase();
+  if (m === "human" || m === "human_hgnc" || m === "hgnc") return "human_hgnc";
+  if (m === "mouse" || m === "mouse_mgi" || m === "mgi") return "mouse_mgi";
+  if (m === "bacterial" || m === "prokaryotic") return "bacterial";
+  return "auto";
+}
+
+function bioTypesetLineText(
+  lineText: string,
+  speciesMode: "auto" | "human_hgnc" | "mouse_mgi" | "bacterial",
+  bold: boolean,
+  ink: string,
+): TextLineRun[] {
+  if (!lineText) return [];
+  const rawTokens = lineText.match(/\s+|\S+/g) ?? [];
+  const wordIndices: number[] = [];
+  rawTokens.forEach((t, idx) => {
+    if (!/^\s+$/.test(t)) wordIndices.push(idx);
+  });
+
+  const out: TextLineRun[] = [];
+  const push = (text: string, italic: boolean, baseline: "normal" | "sub" | "super") => {
+    if (!text) return;
+    const prev = out[out.length - 1];
+    if (prev && prev.bold === bold && prev.italic === italic && prev.baseline === baseline && prev.ink === ink) {
+      prev.text += text;
+    } else {
+      out.push({ text, bold, italic, baseline, ink });
+    }
+  };
+
+  const inferLocalCtx = (tokIdx: number): "auto" | "gene" | "protein" => {
+    const pos = wordIndices.indexOf(tokIdx);
+    if (pos < 0) return "auto";
+    for (let dist = 1; dist <= 3; dist++) {
+      let geneHit = false;
+      let protHit = false;
+      if (pos + dist < wordIndices.length) {
+        const c = bioPeelPunct(rawTokens[wordIndices[pos + dist]])[1].toLowerCase();
+        if (BIO_GENE_CUES.has(c)) geneHit = true;
+        if (BIO_PROTEIN_CUES.has(c)) protHit = true;
+      }
+      if (pos - dist >= 0) {
+        const c = bioPeelPunct(rawTokens[wordIndices[pos - dist]])[1].toLowerCase();
+        if (BIO_GENE_CUES.has(c)) geneHit = true;
+        if (BIO_PROTEIN_CUES.has(c)) protHit = true;
+      }
+      if (protHit && !geneHit) return "protein";
+      if (geneHit && !protHit) return "gene";
+    }
+    return "auto";
+  };
+
+  const prevCore = (idx: number): string | null => {
+    for (let j = idx - 1; j >= 0; j--) if (!/^\s+$/.test(rawTokens[j])) return bioPeelPunct(rawTokens[j])[1];
+    return null;
+  };
+  const nextCore = (idx: number): string | null => {
+    for (let j = idx + 1; j < rawTokens.length; j++) if (!/^\s+$/.test(rawTokens[j])) return bioPeelPunct(rawTokens[j])[1];
+    return null;
+  };
+
+  let ti = 0;
+  while (ti < rawTokens.length) {
+    const tok = rawTokens[ti];
+    if (/^\s+$/.test(tok)) {
+      if (tok === " " && ti > 0 && ti + 1 < rawTokens.length) {
+        const [, pc, pt] = bioPeelPunct(rawTokens[ti - 1]);
+        const [nl, nc] = bioPeelPunct(rawTokens[ti + 1]);
+        if (!pt && !nl && bioLooksLikeNumber(pc) && bioIsSiUnit(nc)) {
+          push(BIO_UNICODE_THIN_SPACE, false, "normal");
+          ti++;
+          continue;
+        }
+      }
+      push(tok, false, "normal");
+      ti++;
+      continue;
+    }
+
+    // 1. Multi-word Latin phrases
+    let matchedLatin = false;
+    for (const phrase of BIO_LATIN_PHRASES) {
+      const endIdx = ti + (phrase.length - 1) * 2;
+      if (endIdx >= rawTokens.length) continue;
+      let ok = true;
+      let lead = "";
+      let trail = "";
+      const words: string[] = [];
+      for (let w = 0; w < phrase.length; w++) {
+        const idx = ti + w * 2;
+        if (w > 0 && rawTokens[idx - 1] !== " ") {
+          ok = false;
+          break;
+        }
+        const rawW = rawTokens[idx];
+        let l = "";
+        let c = rawW;
+        let tr = "";
+        if (w === 0) {
+          const m = /^([([{"'“‘]*)(.*)$/.exec(rawW);
+          if (m) {
+            l = m[1];
+            c = m[2];
+          }
+          lead = l;
+        }
+        if (w === phrase.length - 1) {
+          let e = c.length;
+          while (e > 0) {
+            const ch = c[e - 1];
+            if (")]}\",;:!?'”’".includes(ch)) e--;
+            else if (ch === "." && c.slice(0, e).toLowerCase() !== "al.") e--;
+            else break;
+          }
+          tr = c.slice(e);
+          c = c.slice(0, e);
+          trail = tr;
+        }
+        if (c.toLowerCase() !== phrase[w].toLowerCase()) {
+          ok = false;
+          break;
+        }
+        words.push(c);
+      }
+      if (ok) {
+        if (lead) push(lead, false, "normal");
+        push(words.join(" "), true, "normal");
+        if (trail) push(trail, false, "normal");
+        ti = endIdx + 1;
+        matchedLatin = true;
+        break;
+      }
+    }
+    if (matchedLatin) continue;
+
+    // 2. Single token
+    const [lead, core, trail] = bioPeelPunct(tok);
+    if (lead) push(lead, false, "normal");
+
+    if (core) {
+      const pWord = prevCore(ti);
+      const nWord = nextCore(ti);
+      const ctx = inferLocalCtx(ti);
+      let handled = false;
+
+      if (BIO_UPRIGHT_PROTEINS.has(core)) {
+        push(core, false, "normal");
+        handled = true;
+      }
+      // Standalone SI unit after number
+      if (!handled && pWord && bioLooksLikeNumber(pWord) && bioIsSiUnit(core)) {
+        push(bioNormalizeMicro(core), false, "normal");
+        handled = true;
+      }
+      // Attached number + SI unit (e.g. 50um, 10mM, -5°C)
+      if (!handled) {
+        const mNumUnit = /^([+\-\u2212]?\d+(?:\.\d+)?)([A-Za-zµ\u03BC°/]+)$/.exec(core);
+        if (mNumUnit && bioIsSiUnit(mNumUnit[2])) {
+          const numStr = mNumUnit[1].startsWith("-") ? BIO_UNICODE_MINUS + mNumUnit[1].slice(1) : mNumUnit[1];
+          push(`${numStr}${BIO_UNICODE_THIN_SPACE}${bioNormalizeMicro(mNumUnit[2])}`, false, "normal");
+          handled = true;
+        }
+      }
+      // Scientific notation (e.g. 1.8e-9, -3.2e-5)
+      if (!handled) {
+        const mSci = /^([+\-\u2212]?)(\d+(?:\.\d+)?)[eE]([+\-\u2212]?)(\d+)$/.exec(core);
+        if (mSci) {
+          const sign = mSci[1] === "-" || mSci[1] === BIO_UNICODE_MINUS ? BIO_UNICODE_MINUS : mSci[1];
+          const expSign = mSci[3] === "-" || mSci[3] === BIO_UNICODE_MINUS ? BIO_UNICODE_MINUS : "";
+          push(`${sign}${mSci[2]}${BIO_UNICODE_THIN_SPACE}${BIO_UNICODE_TIMES}${BIO_UNICODE_THIN_SPACE}10`, false, "normal");
+          push(`${expSign}${mSci[4]}`, false, "super");
+          handled = true;
+        }
+      }
+      // Negative number -> Unicode minus
+      if (!handled && core.startsWith("-") && bioLooksLikeNumber(core.slice(1)) && !core.startsWith("--") && !core.startsWith("-+")) {
+        push(BIO_UNICODE_MINUS + core.slice(1), false, "normal");
+        handled = true;
+      }
+      // cis- / trans- prefix
+      if (!handled) {
+        const mLat = /^(cis|trans)(-.*)$/i.exec(core);
+        if (mLat) {
+          push(mLat[1], true, "normal");
+          push(mLat[2], false, "normal");
+          handled = true;
+        }
+      }
+      // Biophysical & statistical symbols
+      if (!handled) {
+        const mIc = /^(IC|EC|LD|ED|GI|CC|LC|TCID)(\d+)$/.exec(core);
+        if (mIc) {
+          push(mIc[1], false, "normal");
+          push(mIc[2], false, "sub");
+          handled = true;
+        } else if (core === "Kd" || core === "KD") {
+          push("K", true, "normal");
+          push(core === "KD" ? "D" : "d", false, "sub");
+          handled = true;
+        } else if (core === "Ki" || core === "KI") {
+          push("K", true, "normal");
+          push(core === "KI" ? "I" : "i", false, "sub");
+          handled = true;
+        } else if (core === "Km" || core === "KM") {
+          push("K", true, "normal");
+          push(core === "KM" ? "M" : "m", false, "sub");
+          handled = true;
+        } else if (core === "kcat" || core === "Kcat") {
+          push("k", true, "normal");
+          push("cat", false, "sub");
+          handled = true;
+        } else if (core === "kon" || core === "koff") {
+          push("k", true, "normal");
+          push(core.slice(1), false, "sub");
+          handled = true;
+        } else if (core === "Vmax") {
+          push("V", true, "normal");
+          push("max", false, "sub");
+          handled = true;
+        } else if (core === "pKa") {
+          push("p", false, "normal");
+          push("K", true, "normal");
+          push("a", false, "sub");
+          handled = true;
+        } else if (core === "t1/2") {
+          push("t", true, "normal");
+          push("1/2", false, "sub");
+          handled = true;
+        } else if (core === "R^2" || core === "r^2") {
+          push(core[0], true, "normal");
+          push("2", false, "super");
+          handled = true;
+        } else if (core === "p-value" || core === "P-value") {
+          push("P", true, "normal");
+          push("-value", false, "normal");
+          handled = true;
+        } else if (nWord && BIO_COMPARATORS.has(nWord)) {
+          if (core === "p" || core === "P") {
+            push("P", true, "normal");
+            handled = true;
+          } else if (["n", "N", "r", "t", "F", "z", "Z"].includes(core)) {
+            push(core, true, "normal");
+            handled = true;
+          } else if (core === "R2") {
+            push("R", true, "normal");
+            push("2", false, "super");
+            handled = true;
+          }
+        }
+        if (!handled) {
+          const mCmp = /^(p|P|n|N|r|t|F|R\^2|R2)(<=|>=|≤|≥|<|>|=)(.+)$/.exec(core);
+          if (mCmp) {
+            const [, lhs, cmp, rhs] = mCmp;
+            if (lhs === "p" || lhs === "P") push("P", true, "normal");
+            else if (lhs === "R^2" || lhs === "R2") {
+              push("R", true, "normal");
+              push("2", false, "super");
+            } else push(lhs, true, "normal");
+            push(cmp, false, "normal");
+            const mRhsSci = /^([+\-\u2212]?)(\d+(?:\.\d+)?)[eE]([+\-\u2212]?)(\d+)$/.exec(rhs);
+            if (mRhsSci) {
+              const s = mRhsSci[1] === "-" || mRhsSci[1] === BIO_UNICODE_MINUS ? BIO_UNICODE_MINUS : mRhsSci[1];
+              const es = mRhsSci[3] === "-" || mRhsSci[3] === BIO_UNICODE_MINUS ? BIO_UNICODE_MINUS : "";
+              push(`${s}${mRhsSci[2]}${BIO_UNICODE_THIN_SPACE}${BIO_UNICODE_TIMES}${BIO_UNICODE_THIN_SPACE}10`, false, "normal");
+              push(`${es}${mRhsSci[4]}`, false, "super");
+            } else if (rhs.startsWith("-") && bioLooksLikeNumber(rhs.slice(1))) {
+              push(BIO_UNICODE_MINUS + rhs.slice(1), false, "normal");
+            } else {
+              push(rhs, false, "normal");
+            }
+            handled = true;
+          }
+        }
+      }
+      // Chemicals
+      if (!handled && Object.hasOwn(BIO_CHEMICALS, core)) {
+        for (const [txt, bl] of BIO_CHEMICALS[core]) push(txt, false, bl);
+        handled = true;
+      }
+      // Restriction enzymes
+      if (!handled && Object.hasOwn(BIO_RESTRICTION_ENZYMES, core)) {
+        const [gen, tail] = BIO_RESTRICTION_ENZYMES[core];
+        push(gen, true, "normal");
+        push(tail, false, "normal");
+        handled = true;
+      }
+      // Alleles
+      if (!handled) {
+        if (core === "CreERT2" || core === "CreER" || core === "Cre-ERT2") {
+          push(core, true, "normal");
+          handled = true;
+        } else if (core.includes("^")) {
+          const idx = core.indexOf("^");
+          const stem = core.slice(0, idx);
+          const allele = core.slice(idx + 1);
+          if (stem && allele && /^[A-Za-z][A-Za-z0-9-]{1,15}$/.test(stem)) {
+            push(stem, true, "normal");
+            push(bioFormatAlleleSup(allele), false, "super");
+            handled = true;
+          }
+        } else {
+          for (const stem of BIO_KNOWN_MOUSE_GENES) {
+            if (core.startsWith(stem) && core.length > stem.length) {
+              const rest = core.slice(stem.length);
+              if (/^(?:fl\/fl|flox\/flox|fl\/\+|LSL-[A-Z0-9]+\/\+|[A-Z]\d+[A-Z]\/\+|Min\/\+|-\/-|\+\/-|\+\/\+)$/.test(rest)) {
+                push(stem, true, "normal");
+                push(bioFormatAlleleSup(rest), false, "super");
+                handled = true;
+                break;
+              }
+            }
+          }
+          if (!handled) {
+            for (const stem of BIO_KNOWN_HUMAN_GENES) {
+              if (core.startsWith(stem) && core.length > stem.length) {
+                const rest = core.slice(stem.length);
+                if (/^(?:-\/-|\+\/-|\+\/\+)$/.test(rest)) {
+                  push(stem, true, "normal");
+                  push(bioFormatAlleleSup(rest), false, "super");
+                  handled = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+      // Bacterial gene locus (recA, lacZ+, gyrA)
+      if (!handled && (speciesMode === "bacterial" || speciesMode === "auto") && ctx !== "protein") {
+        const mBac = /^([a-z]{3}[A-Z])([+-])?$/.exec(core);
+        if (mBac) {
+          push(mBac[1], true, "normal");
+          if (mBac[2]) push(mBac[2] === "-" ? BIO_UNICODE_MINUS : "+", false, "super");
+          handled = true;
+        }
+      }
+      // Species-aware gene vs protein italicization
+      if (!handled && ctx !== "protein" && !core.startsWith("p-") && !lead.endsWith("p-")) {
+        const isGenericHgnc = /^[A-Z][A-Z0-9]{2,9}$/.test(core) && /\d/.test(core);
+        const isGenericMgi = /^[A-Z][a-z]{2,8}\d+[a-z0-9]*$/.test(core);
+        const italicize =
+          ctx === "gene" &&
+          (speciesMode === "human_hgnc"
+            ? BIO_KNOWN_HUMAN_GENES.has(core) || isGenericHgnc
+            : speciesMode === "mouse_mgi"
+              ? BIO_KNOWN_MOUSE_GENES.has(core) || isGenericMgi
+              : speciesMode === "bacterial"
+                ? /^[a-z]{3}[A-Z]?$/.test(core)
+                : BIO_KNOWN_HUMAN_GENES.has(core) || BIO_KNOWN_MOUSE_GENES.has(core) || isGenericHgnc);
+        if (italicize) {
+          push(core, true, "normal");
+          handled = true;
+        }
+      }
+      if (!handled) push(core, false, "normal");
+    }
+
+    if (trail) push(trail, false, "normal");
+    ti++;
+  }
+  return out;
+}
+
+/** Apply deterministic scientific nomenclature typesetting to `TextNode.runs` (matches Rust `BioTypesetLexer`). */
+export function bioTypesetRuns(runs: readonly Run[], speciesMode?: SpeciesMode | string): TextLineRun[] {
+  const sp = normalizeSpeciesMode(speciesMode);
+  const out: TextLineRun[] = [];
+  for (const r of runs) {
+    if (r.italic || r.baseline !== "normal") {
+      out.push({ ...r });
+      continue;
+    }
+    const parts = r.text.split("\n");
+    parts.forEach((part, idx) => {
+      if (idx > 0) out.push({ text: "\n", bold: r.bold, italic: false, baseline: "normal", ink: r.ink });
+      if (part) out.push(...bioTypesetLineText(part, sp, r.bold, r.ink));
+    });
+  }
+  return out;
+}
+
 export function textLines(n: TextNode): TextLineRun[][] {
+  const effectiveRuns: readonly TextLineRun[] = n.bioTypeset ? bioTypesetRuns(n.runs, n.speciesMode) : n.runs;
   const lines: TextLineRun[][] = [[]];
-  for (const r of n.runs) {
+  for (const r of effectiveRuns) {
     const parts = r.text.split("\n");
     parts.forEach((part, i) => {
       if (i > 0) lines.push([]);
@@ -585,6 +1238,11 @@ export function localBox(doc: FigSmithDocV1, n: PosedNode): Box {
       const b = boundsOf(s.pts);
       return { x: b.x - pad, y: b.y - pad, w: b.w + 2 * pad, h: b.h + 2 * pad };
     }
+    case "parametric_protein": {
+      const w = n.widthMm ?? DEFAULT_PROTEIN_SIZE_MM;
+      const h = n.heightMm ?? w;
+      return { x: 0, y: 0, w, h };
+    }
     case "group":
       return groupBaseLocalBox(doc, n);
   }
@@ -637,7 +1295,7 @@ export function localFlipMatrix(b: Box, flipX?: boolean, flipY?: boolean): Mat {
   return [sx, 0, 0, sy, tx, ty];
 }
 
-/** Standard + manifest ports of a node in world mm. */
+/** Standard + manifest ports of a node in world mm (canonical `north`/`east`/`south`/`west`). */
 export function nodePorts(doc: FigSmithDocV1, id: Id, pm?: ParentMap): { name: Id; point: Point }[] {
   const n = ownGet(doc.nodes, id);
   if (!n || !hasPose(n)) return [];
@@ -648,16 +1306,43 @@ export function nodePorts(doc: FigSmithDocV1, id: Id, pm?: ParentMap): { name: I
     const vb = c?.viewBox ?? [128, 128];
     const k = n.widthMm / vb[0];
     const ports = c?.ports?.length ? c.ports : [
-      { name: "N", x: vb[0] / 2, y: 0 }, { name: "E", x: vb[0], y: vb[1] / 2 },
-      { name: "S", x: vb[0] / 2, y: vb[1] }, { name: "W", x: 0, y: vb[1] / 2 },
+      { name: "north", x: vb[0] / 2, y: 0 }, { name: "east", x: vb[0], y: vb[1] / 2 },
+      { name: "south", x: vb[0] / 2, y: vb[1] }, { name: "west", x: 0, y: vb[1] / 2 },
     ];
     return ports.map((p) => ({ name: p.name, point: apply(m, [p.x * k, p.y * k]) }));
   }
+  if (n.type === "parametric_protein") {
+    const standard: { name: Id; point: Point }[] = [
+      { name: "north", point: apply(m, [b.x + b.w / 2, b.y]) },
+      { name: "east", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
+      { name: "south", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
+      { name: "west", point: apply(m, [b.x, b.y + b.h / 2]) },
+    ];
+    const cachedPorts = getProteinProjectionCache(n)?.ports;
+    if (cachedPorts && cachedPorts.length > 0) {
+      for (const p of cachedPorts) {
+        standard.push({ name: p.id, point: apply(m, [p.xMm, p.yMm]) });
+      }
+    } else if (n.pinnedResidues && n.pinnedResidues.length > 0) {
+      const cx = b.x + b.w * 0.5;
+      const cy = b.y + b.h * 0.5;
+      const rx = b.w * 0.34;
+      const ry = b.h * 0.34;
+      n.pinnedResidues.forEach((resId, i) => {
+        const angle = (i / Math.max(1, n.pinnedResidues!.length)) * Math.PI * 2 - Math.PI / 4;
+        standard.push({
+          name: resId,
+          point: apply(m, [cx + Math.cos(angle) * rx, cy + Math.sin(angle) * ry]),
+        });
+      });
+    }
+    return standard;
+  }
   return [
-    { name: "N", point: apply(m, [b.x + b.w / 2, b.y]) },
-    { name: "E", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
-    { name: "S", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
-    { name: "W", point: apply(m, [b.x, b.y + b.h / 2]) },
+    { name: "north", point: apply(m, [b.x + b.w / 2, b.y]) },
+    { name: "east", point: apply(m, [b.x + b.w, b.y + b.h / 2]) },
+    { name: "south", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
+    { name: "west", point: apply(m, [b.x, b.y + b.h / 2]) },
   ];
 }
 export function portPoint(doc: FigSmithDocV1, id: Id, port: Id, pm?: ParentMap): Point | null {
@@ -674,11 +1359,292 @@ export function connectorEnds(doc: FigSmithDocV1, c: ConnectorNode, pm?: ParentM
   return a && b ? [a, b] : null;
 }
 
+// ---- Obstacle-Aware & Curved Connector Routing (shared by worldBounds, hitTest & displayList) ----
+
+const CONN_OUTWARD: Record<string, Point> = {
+  N: [0, -1], north: [0, -1],
+  S: [0, 1], south: [0, 1],
+  E: [1, 0], east: [1, 0],
+  W: [-1, 0], west: [-1, 0],
+};
+
+const CONN_TEXT_STANDOFF_MM = 0.8;
+
+function connPolyline(pts: readonly Point[]): Cmd[] {
+  return pts.map((p, i) => [i ? "L" : "M", p[0], p[1]] as Cmd);
+}
+
+function connToward(p: Point, q: Point, d: number): Point {
+  const dx = q[0] - p[0];
+  const dy = q[1] - p[1];
+  const len = Math.hypot(dx, dy) || 1;
+  return [p[0] + (dx / len) * d, p[1] + (dy / len) * d];
+}
+
+function segmentHitsBox(p0: Point, p1: Point, b: Box): boolean {
+  const minX = Math.min(p0[0], p1[0]);
+  const maxX = Math.max(p0[0], p1[0]);
+  const minY = Math.min(p0[1], p1[1]);
+  const maxY = Math.max(p0[1], p1[1]);
+  if (maxX < b.x || minX > b.x + b.w || maxY < b.y || minY > b.y + b.h) return false;
+  const dx = p1[0] - p0[0];
+  const dy = p1[1] - p0[1];
+  let t0 = 0;
+  let t1 = 1;
+  const clip = (p: number, q: number): boolean => {
+    if (Math.abs(p) <= 1e-9) return q >= 0;
+    const r = q / p;
+    if (p < 0) {
+      if (r > t1) return false;
+      if (r > t0) t0 = r;
+    } else {
+      if (r < t0) return false;
+      if (r < t1) t1 = r;
+    }
+    return true;
+  };
+  return (
+    clip(-dx, p0[0] - b.x) &&
+    clip(dx, b.x + b.w - p0[0]) &&
+    clip(-dy, p0[1] - b.y) &&
+    clip(dy, b.y + b.h - p0[1]) &&
+    t0 <= t1
+  );
+}
+
+function simplifyOrthoPolyline(pts: Point[]): Point[] {
+  const dedup: Point[] = [];
+  for (const p of pts) {
+    const prev = dedup[dedup.length - 1];
+    if (!prev || Math.hypot(p[0] - prev[0], p[1] - prev[1]) > 1e-4) {
+      dedup.push(p);
+    }
+  }
+  if (dedup.length <= 2) return dedup;
+  const out: Point[] = [dedup[0]];
+  for (let i = 1; i < dedup.length - 1; i++) {
+    const a = out[out.length - 1];
+    const b = dedup[i];
+    const c = dedup[i + 1];
+    const collinearX = Math.abs(a[0] - b[0]) < 1e-4 && Math.abs(b[0] - c[0]) < 1e-4;
+    const collinearY = Math.abs(a[1] - b[1]) < 1e-4 && Math.abs(b[1] - c[1]) < 1e-4;
+    if (!collinearX && !collinearY) out.push(b);
+  }
+  out.push(dedup[dedup.length - 1]);
+  return out;
+}
+
+/**
+ * Obstacle-aware AutoOrthogonal / AutoOrganic connector router matching Rust `figsmith-geom`.
+ */
+export function routeConnectorAuto(
+  doc: FigSmithDocV1,
+  c: ConnectorNode,
+  a: Point,
+  b: Point,
+  pm: ParentMap = parentMap(doc),
+): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } {
+  const pad = 2.5;
+  const excluded = new Set<Id>([c.from.nodeId, c.to.nodeId]);
+  for (const startId of [c.from.nodeId, c.to.nodeId]) {
+    let cur = pm.get(startId)?.parent ?? null;
+    while (cur) {
+      excluded.add(cur);
+      cur = pm.get(cur)?.parent ?? null;
+    }
+  }
+  const obstacles: Box[] = [];
+  for (const n of Object.values(doc.nodes)) {
+    if (!n.visible || !hasPose(n) || excluded.has(n.id)) continue;
+    if (n.type === "group" && n.panel) continue;
+    const wb = worldBounds(doc, n.id, pm);
+    if (!wb || wb.w <= 0 || wb.h <= 0) continue;
+    obstacles.push({ x: wb.x - pad, y: wb.y - pad, w: wb.w + 2 * pad, h: wb.h + 2 * pad });
+  }
+
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const chord = Math.hypot(dx, dy) || 1;
+  const stub = Math.min(6, Math.max(2.5, chord * 0.14));
+  const dirA = ownGet(CONN_OUTWARD, c.from.port);
+  const dirB = ownGet(CONN_OUTWARD, c.to.port);
+  const sA: Point = dirA ? [a[0] + dirA[0] * stub, a[1] + dirA[1] * stub] : a;
+  const sB: Point = dirB ? [b[0] + dirB[0] * stub, b[1] + dirB[1] * stub] : b;
+
+  const mx = (sA[0] + sB[0]) * 0.5;
+  const my = (sA[1] + sB[1]) * 0.5;
+
+  const candidates: Point[][] = [
+    simplifyOrthoPolyline([a, sA, [mx, sA[1]], [mx, sB[1]], sB, b]),
+    simplifyOrthoPolyline([a, sA, [sA[0], my], [sB[0], my], sB, b]),
+    simplifyOrthoPolyline([a, [b[0], a[1]], b]),
+    simplifyOrthoPolyline([a, [a[0], b[1]], b]),
+  ];
+
+  const corrX0 = Math.min(a[0], b[0]) - pad * 2;
+  const corrX1 = Math.max(a[0], b[0]) + pad * 2;
+  const corrY0 = Math.min(a[1], b[1]) - pad * 2;
+  const corrY1 = Math.max(a[1], b[1]) + pad * 2;
+  for (const obs of obstacles) {
+    if (obs.x + obs.w < corrX0 || obs.x > corrX1 || obs.y + obs.h < corrY0 || obs.y > corrY1) continue;
+    const topY = obs.y - 1.0;
+    const botY = obs.y + obs.h + 1.0;
+    const leftX = obs.x - 1.0;
+    const rightX = obs.x + obs.w + 1.0;
+    candidates.push(
+      simplifyOrthoPolyline([a, sA, [sA[0], topY], [sB[0], topY], sB, b]),
+      simplifyOrthoPolyline([a, sA, [sA[0], botY], [sB[0], botY], sB, b]),
+      simplifyOrthoPolyline([a, sA, [leftX, sA[1]], [leftX, sB[1]], sB, b]),
+      simplifyOrthoPolyline([a, sA, [rightX, sA[1]], [rightX, sB[1]], sB, b]),
+    );
+  }
+
+  const scorePoly = (pts: Point[]): number => {
+    let collisions = 0;
+    let totalLen = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      totalLen += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      for (const obs of obstacles) {
+        if (segmentHitsBox(pts[i], pts[i + 1], obs)) collisions++;
+      }
+    }
+    const turns = Math.max(0, pts.length - 2);
+    return collisions * 10000 + turns * 6 + totalLen;
+  };
+
+  let bestPts = candidates[0];
+  let bestScore = scorePoly(bestPts);
+  for (let i = 1; i < candidates.length; i++) {
+    const sc = scorePoly(candidates[i]);
+    if (sc < bestScore) {
+      bestScore = sc;
+      bestPts = candidates[i];
+    }
+  }
+
+  if (c.route === "auto_orthogonal") {
+    const p0 = bestPts[1] ?? b;
+    const pN = bestPts[bestPts.length - 2] ?? a;
+    return { a, b, path: connPolyline(bestPts), tangentFrom: p0, tangentTo: pN };
+  }
+
+  const directClear = !obstacles.some((obs) => segmentHitsBox(a, b, obs));
+  if (directClear) {
+    const d = chord / 3;
+    const c1: Point = dirA ? [a[0] + dirA[0] * d, a[1] + dirA[1] * d] : [a[0] + dx * 0.33, a[1] + dy * 0.33];
+    const c2: Point = dirB ? [b[0] + dirB[0] * d, b[1] + dirB[1] * d] : [b[0] - dx * 0.33, b[1] - dy * 0.33];
+    return {
+      a,
+      b,
+      path: [["M", a[0], a[1]], ["C", c1[0], c1[1], c2[0], c2[1], b[0], b[1]]],
+      tangentFrom: c1,
+      tangentTo: c2,
+    };
+  }
+
+  const cmds: Cmd[] = [["M", bestPts[0][0], bestPts[0][1]]];
+  let firstCtrl: Point = bestPts[1] ?? b;
+  let lastCtrl: Point = bestPts[bestPts.length - 2] ?? a;
+  for (let i = 0; i < bestPts.length - 1; i++) {
+    const p0 = bestPts[Math.max(0, i - 1)];
+    const p1 = bestPts[i];
+    const p2 = bestPts[i + 1];
+    const p3 = bestPts[Math.min(bestPts.length - 1, i + 2)];
+    const c1: Point = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Point = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    if (i === 0) firstCtrl = c1;
+    if (i === bestPts.length - 2) lastCtrl = c2;
+    cmds.push(["C", c1[0], c1[1], c2[0], c2[1], p2[0], p2[1]]);
+  }
+  return { a, b, path: cmds, tangentFrom: firstCtrl, tangentTo: lastCtrl };
+}
+
+export function routeConnectorBetween(
+  doc: FigSmithDocV1,
+  c: ConnectorNode,
+  a: Point,
+  b: Point,
+  pm: ParentMap = parentMap(doc),
+): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const chord = Math.hypot(dx, dy) || 1;
+  const unitNormal: Point = [-dy / chord, dx / chord];
+
+  const quadToCubic = (bendMm: number) => {
+    const qx = (a[0] + b[0]) * 0.5 + 2 * bendMm * unitNormal[0];
+    const qy = (a[1] + b[1]) * 0.5 + 2 * bendMm * unitNormal[1];
+    const c1: Point = [a[0] + (2 / 3) * (qx - a[0]), a[1] + (2 / 3) * (qy - a[1])];
+    const c2: Point = [b[0] + (2 / 3) * (qx - b[0]), b[1] + (2 / 3) * (qy - b[1])];
+    return {
+      a,
+      b,
+      path: [["M", a[0], a[1]], ["C", c1[0], c1[1], c2[0], c2[1], b[0], b[1]]] as Cmd[],
+      tangentFrom: c1,
+      tangentTo: c2,
+    };
+  };
+
+  if (c.route === "straight") {
+    if (c.bendMm && Math.abs(c.bendMm) > 1e-4) return quadToCubic(c.bendMm);
+    return { a, b, path: connPolyline([a, b]), tangentFrom: b, tangentTo: a };
+  }
+  if (c.route === "orthogonal") {
+    if (Math.abs(a[0] - b[0]) < 1e-4 || Math.abs(a[1] - b[1]) < 1e-4) {
+      return { a, b, path: connPolyline([a, b]), tangentFrom: b, tangentTo: a };
+    }
+    const mx = (a[0] + b[0]) / 2;
+    return { a, b, path: connPolyline([a, [mx, a[1]], [mx, b[1]], b]), tangentFrom: [mx, a[1]], tangentTo: [mx, b[1]] };
+  }
+  if (c.route === "auto_orthogonal" || c.route === "auto_organic") {
+    return routeConnectorAuto(doc, c, a, b, pm);
+  }
+  if (c.bendMm !== undefined) {
+    if (Math.abs(c.bendMm) <= 1e-4) return { a, b, path: connPolyline([a, b]), tangentFrom: b, tangentTo: a };
+    return quadToCubic(c.bendMm);
+  }
+  const dirA = ownGet(CONN_OUTWARD, c.from.port);
+  const dirB = ownGet(CONN_OUTWARD, c.to.port);
+  if (dirA && dirB && Math.abs(dirA[0] * dirB[0] + dirA[1] * dirB[1]) < 0.25) {
+    const d = chord / 3;
+    const c1: Point = [a[0] + dirA[0] * d, a[1] + dirA[1] * d];
+    const c2: Point = [b[0] + dirB[0] * d, b[1] + dirB[1] * d];
+    return { a, b, path: [["M", a[0], a[1]], ["C", c1[0], c1[1], c2[0], c2[1], b[0], b[1]]], tangentFrom: c1, tangentTo: c2 };
+  }
+  const midX = (a[0] + b[0]) * 0.5;
+  const midY = (a[1] + b[1]) * 0.5;
+  const cx = doc.artboard.widthMm * 0.5;
+  const cy = doc.artboard.heightMm * 0.5;
+  const awayDot = (midX - cx) * unitNormal[0] + (midY - cy) * unitNormal[1];
+  const sign = awayDot >= 0 ? 1 : -1;
+  const autoBend = sign * Math.min(chord * 0.12, 10);
+  return quadToCubic(autoBend);
+}
+
+export function connectorPath(
+  doc: FigSmithDocV1,
+  c: ConnectorNode,
+  pm: ParentMap = parentMap(doc),
+): { a: Point; b: Point; path: Cmd[]; tangentFrom: Point; tangentTo: Point } | null {
+  const ends = connectorEnds(doc, c, pm);
+  if (!ends) return null;
+  const raw = routeConnectorBetween(doc, c, ends[0], ends[1], pm);
+  const a = ownGet(doc.nodes, c.from.nodeId)?.type === "text" ? connToward(raw.a, raw.tangentFrom, CONN_TEXT_STANDOFF_MM) : raw.a;
+  const b = ownGet(doc.nodes, c.to.nodeId)?.type === "text" ? connToward(raw.b, raw.tangentTo, CONN_TEXT_STANDOFF_MM) : raw.b;
+  return a === raw.a && b === raw.b ? raw : routeConnectorBetween(doc, c, a, b, pm);
+}
+
 /** World AABB of any node. */
 export function worldBounds(doc: FigSmithDocV1, id: Id, pm: ParentMap = parentMap(doc)): Box | null {
   const n = ownGet(doc.nodes, id);
   if (!n) return null;
   if (n.type === "connector") {
+    if (n.route === "auto_orthogonal" || n.route === "auto_organic") {
+      const geo = connectorPath(doc, n, pm);
+      if (geo) {
+        const sample = sampleCmdsArcLength(geo.path, 12);
+        if (sample.pts.length > 0) return boundsOf(sample.pts);
+      }
+    }
     const e = connectorEnds(doc, n, pm);
     return e ? boundsOf(e) : null;
   }

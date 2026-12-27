@@ -128,6 +128,75 @@ pub struct PackVerifyReport {
     pub ruzstd_roundtrip_ok: bool,
 }
 
+#[derive(Debug, Clone)]
+pub struct LoadedPackManifest {
+    pub manifest: PackManifestV1,
+    pub sha256: String,
+    pub compressed_bytes: usize,
+    pub uncompressed_tar_bytes: usize,
+}
+
+/// Compact columnar tuple item in `v4-search-index.json`:
+/// `[id, title, catIdx, packIdx, licIdx, tagsStr]`.
+pub type V4SearchItem = (String, String, usize, usize, usize, String);
+
+/// Super-lean progressive-boot search index for Web Studio (`<1.5s` boot).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct V4SearchIndex {
+    pub version: u32,
+    pub total_icons: usize,
+    pub packs: Vec<String>,
+    pub categories: Vec<String>,
+    pub licenses: Vec<String>,
+    pub items: Vec<V4SearchItem>,
+}
+
+/// Web Studio pack manifest entry (`apps/web/public/packs/packs-manifest.json`).
+/// Includes both snake_case ingest keys (`pack_id`, `compressed_bytes`, `icon_count`,
+/// `zero_attribution_only`) and camelCase OPFS loader keys (`id`, `file`, `bytes`,
+/// `iconCount`, `priority`, `zeroAttributionOnly`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WebPackManifestEntry {
+    pub id: String,
+    pub pack_id: String,
+    pub file: String,
+    pub filename: String,
+    pub url: String,
+    pub title: String,
+    #[serde(rename = "iconCount")]
+    pub icon_count_camel: usize,
+    pub icon_count: usize,
+    pub bytes: usize,
+    pub compressed_bytes: usize,
+    pub compressed_mb: f64,
+    pub uncompressed_tar_bytes: usize,
+    pub sha256: String,
+    pub priority: String,
+    #[serde(rename = "zeroAttributionOnly")]
+    pub zero_attribution_only_camel: bool,
+    pub zero_attribution_only: bool,
+    pub zero_attribution_count: usize,
+    pub cc_by_3_count: usize,
+    pub license_counts: BTreeMap<String, usize>,
+    pub category_counts: BTreeMap<String, usize>,
+    pub ruzstd_verified: bool,
+    pub lazy: bool,
+}
+
+/// Web Studio progressive pack manifest (`apps/web/public/packs/packs-manifest.json`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WebPacksManifest {
+    pub schema_version: String,
+    pub version: u32,
+    pub total_packs: usize,
+    pub total_icons: usize,
+    #[serde(rename = "totalIcons")]
+    pub total_icons_camel: usize,
+    pub search_index: String,
+    pub packs: Vec<WebPackManifestEntry>,
+}
+
 #[derive(Debug, Error)]
 pub enum PackError {
     #[error("I/O error: {0}")]
@@ -288,6 +357,142 @@ pub fn decompress_with_ruzstd(zst_bytes: &[u8]) -> Result<Vec<u8>, PackError> {
         .read_to_end(&mut out)
         .map_err(|e| PackError::RuzstdDecompress(format!("{e}")))?;
     Ok(out)
+}
+
+/// Read and verify a `.fspack`'s `manifest.v1.json` using pure-Rust `ruzstd 0.9.1` without
+/// mutating the archive on disk.
+pub fn read_pack_manifest_ruzstd(pack_path: &Path) -> Result<LoadedPackManifest, PackError> {
+    let zst_bytes = fs::read(pack_path)?;
+    let compressed_bytes = zst_bytes.len();
+    let sha256 = sha256_hex(&zst_bytes);
+    let tar_bytes = decompress_with_ruzstd(&zst_bytes)?;
+    let uncompressed_tar_bytes = tar_bytes.len();
+
+    let mut archive = tar::Archive::new(Cursor::new(&tar_bytes));
+    let mut manifest_bytes: Option<Vec<u8>> = None;
+    for entry_res in archive.entries()? {
+        let mut entry = entry_res?;
+        let path_str = entry.path()?.to_string_lossy().to_string();
+        if path_str == "manifest.v1.json" {
+            let mut buf = Vec::new();
+            entry.read_to_end(&mut buf)?;
+            manifest_bytes = Some(buf);
+            break;
+        }
+    }
+
+    let manifest: PackManifestV1 = serde_json::from_slice(
+        manifest_bytes
+            .as_deref()
+            .ok_or_else(|| PackError::VerifyFailed("missing manifest.v1.json in .fspack".into()))?,
+    )?;
+
+    Ok(LoadedPackManifest {
+        manifest,
+        sha256,
+        compressed_bytes,
+        uncompressed_tar_bytes,
+    })
+}
+
+/// Build the compact V4 progressive-boot columnar/tuple search index across one or more packs.
+/// Tuple format: `[id, title, catIdx, packIdx, licIdx, tagsStr]`.
+pub fn build_v4_search_index(pack_entries: &[(&str, &[PackIconRecord])]) -> V4SearchIndex {
+    let packs: Vec<String> = pack_entries.iter().map(|(pid, _)| (*pid).to_string()).collect();
+
+    let mut cat_set: BTreeSet<String> = BTreeSet::new();
+    let mut lic_set: BTreeSet<String> = BTreeSet::new();
+    let mut total_icons = 0usize;
+    for (_, icons) in pack_entries {
+        total_icons += icons.len();
+        for ic in *icons {
+            cat_set.insert(ic.category.clone());
+            lic_set.insert(ic.spdx.clone());
+        }
+    }
+
+    let categories: Vec<String> = cat_set.into_iter().collect();
+    let licenses: Vec<String> = lic_set.into_iter().collect();
+    let cat_idx_map: BTreeMap<&str, usize> = categories
+        .iter()
+        .enumerate()
+        .map(|(i, c)| (c.as_str(), i))
+        .collect();
+    let lic_idx_map: BTreeMap<&str, usize> = licenses
+        .iter()
+        .enumerate()
+        .map(|(i, l)| (l.as_str(), i))
+        .collect();
+
+    let mut items: Vec<V4SearchItem> = Vec::with_capacity(total_icons);
+    for (pack_idx, (_, icons)) in pack_entries.iter().enumerate() {
+        for ic in *icons {
+            let cat_idx = cat_idx_map[ic.category.as_str()];
+            let lic_idx = lic_idx_map[ic.spdx.as_str()];
+
+            // Compact deduplicated tags string (synonyms + ontology CURIEs + hidden search aliases),
+            // omitting bare single-word tokens already verbatim inside title/id to minimize wire size.
+            let mut title_id_tokens: BTreeSet<String> = BTreeSet::new();
+            for raw in ic
+                .title
+                .split(|c: char| !c.is_alphanumeric())
+                .chain(ic.id.split(|c: char| !c.is_alphanumeric()))
+            {
+                if !raw.is_empty() {
+                    title_id_tokens.insert(raw.to_ascii_lowercase());
+                }
+            }
+
+            let mut seen_tags: BTreeSet<String> = BTreeSet::new();
+            let mut tags: Vec<String> = Vec::new();
+            for raw_tag in ic
+                .semantics
+                .synonyms
+                .iter()
+                .chain(&ic.semantics.ontology_ids)
+                .chain(&ic.semantics.hidden_search_aliases)
+            {
+                let trimmed = raw_tag.trim();
+                if trimmed.is_empty() {
+                    continue;
+                }
+                let lower = trimmed.to_ascii_lowercase();
+                // Always keep ontology CURIEs (contain ':') and multi-part phrases; skip single tokens
+                // already covered by title/id to keep v4-search-index.json ultra-lean for <1.5s boot.
+                let is_ontology = trimmed.contains(':');
+                let is_single_alnum = trimmed.chars().all(|c| c.is_alphanumeric());
+                if !is_ontology && is_single_alnum && title_id_tokens.contains(&lower) {
+                    continue;
+                }
+                if seen_tags.insert(lower) {
+                    tags.push(if is_ontology {
+                        trimmed.to_string()
+                    } else {
+                        trimmed.to_ascii_lowercase()
+                    });
+                }
+            }
+            let tags_str = tags.join(" ");
+
+            items.push((
+                ic.id.clone(),
+                ic.title.clone(),
+                cat_idx,
+                pack_idx,
+                lic_idx,
+                tags_str,
+            ));
+        }
+    }
+
+    V4SearchIndex {
+        version: 4,
+        total_icons: items.len(),
+        packs,
+        categories,
+        licenses,
+        items,
+    }
 }
 
 pub struct PackSpec<'a> {
@@ -711,5 +916,82 @@ mod tests {
         );
         assert!(res.is_err());
         let _ = fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn v4_search_index_and_ruzstd_manifest_reader_roundtrip() {
+        let (mut rec1, svg1) = sample_icon(
+            "niaid_10",
+            "US-Gov-PD",
+            true,
+            &["Treg", "Regulatory", "immune-cell"],
+            &["CL:0000815"],
+        );
+        rec1.category = "cells-immune".into();
+        let (mut rec2, _svg2) = sample_icon(
+            "fs_ed_sc3_spatial_grid",
+            "CC0-1.0",
+            true,
+            &["spatial-transcriptomics", "spatial", "grid"],
+            &["EFO:0030005"],
+        );
+        rec2.title = "Spatial Capture Grid".into();
+        rec2.category = "labware-assays".into();
+
+        let mut svgs = BTreeMap::new();
+        svgs.insert(rec1.id.clone(), svg1);
+        let tmp = std::env::temp_dir().join("figsmith_test_manifest_reader.fspack");
+        let built = build_fspack(
+            &PackSpec {
+                pack_id: "pack-core-hero",
+                title: "Core Hero",
+                description: "Test",
+                zero_attribution_only: true,
+                max_bytes: None,
+            },
+            &[rec1.clone()],
+            &svgs,
+            &tmp,
+        )
+        .expect("build pack");
+
+        let loaded = read_pack_manifest_ruzstd(&tmp).expect("read manifest via ruzstd");
+        assert_eq!(loaded.sha256, built.sha256);
+        assert_eq!(loaded.compressed_bytes, built.compressed_bytes);
+        assert_eq!(loaded.manifest.icon_count, 1);
+        assert_eq!(loaded.manifest.icons[0].id, "niaid_10");
+        let _ = fs::remove_file(&tmp);
+
+        let idx = build_v4_search_index(&[
+            ("pack-core-hero", &[rec1]),
+            ("pack-editorial-v3", &[rec2]),
+        ]);
+        assert_eq!(idx.version, 4);
+        assert_eq!(idx.total_icons, 2);
+        assert_eq!(idx.packs, vec!["pack-core-hero", "pack-editorial-v3"]);
+        assert_eq!(idx.categories, vec!["cells-immune", "labware-assays"]);
+        assert_eq!(idx.licenses, vec!["CC0-1.0", "US-Gov-PD"]);
+        assert_eq!(idx.items.len(), 2);
+        // Item 0: pack-core-hero (0), cells-immune (0), US-Gov-PD (1)
+        assert_eq!(idx.items[0].0, "niaid_10");
+        assert_eq!(idx.items[0].2, 0);
+        assert_eq!(idx.items[0].3, 0);
+        assert_eq!(idx.items[0].4, 1);
+        assert!(idx.items[0].5.contains("CL:0000815"));
+        assert!(idx.items[0].5.contains("treg"));
+        // Item 1: pack-editorial-v3 (1), labware-assays (1), CC0-1.0 (0)
+        assert_eq!(idx.items[1].0, "fs_ed_sc3_spatial_grid");
+        assert_eq!(idx.items[1].2, 1);
+        assert_eq!(idx.items[1].3, 1);
+        assert_eq!(idx.items[1].4, 0);
+        assert!(idx.items[1].5.contains("spatial-transcriptomics"));
+        assert!(idx.items[1].5.contains("EFO:0030005"));
+
+        // Verify JSON wire keys match camelCase V4 schema
+        let json_val = serde_json::to_value(&idx).unwrap();
+        assert_eq!(json_val["version"], 4);
+        assert_eq!(json_val["totalIcons"], 2);
+        assert!(json_val["items"][1].is_array());
+        assert_eq!(json_val["items"][1].as_array().unwrap().len(), 6);
     }
 }

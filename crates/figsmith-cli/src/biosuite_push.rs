@@ -1282,6 +1282,8 @@ pub fn process_verified_panel_push(
             clip_shape: None,
             clip_radius_mm: None,
             zoom_source: None,
+            visual_role: None,
+            editorial_shader: None,
         });
 
         // Validate the candidate insertion on a scratch `Session` BEFORE touching `.figsmith-cache`

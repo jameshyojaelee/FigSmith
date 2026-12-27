@@ -317,6 +317,8 @@ pub struct SceneGeometry {
     pub bounds: BTreeMap<Id, BoxMm>,
     /// Connector routes in world mm (polyline, or 4 Bézier points for `curve`).
     pub routes: BTreeMap<Id, Vec<Point>>,
+    /// Exact vector paths for `AutoOrthogonal` / `AutoOrganic` connectors from `figsmith-geom`.
+    pub route_paths: BTreeMap<Id, Vec<Seg>>,
     /// Wrapped lines of area text (`boxWidthMm`), so renderers without a shaper agree with it.
     pub text_lines: BTreeMap<Id, Vec<Vec<LineRun>>>,
     /// Glyph placement of text on a path.
@@ -366,6 +368,7 @@ pub fn local_box(
         SceneNode::Icon(n) => Some(b(n.width_mm, icon_height(doc, &n.icon_id, n.width_mm))),
         SceneNode::Membrane(n) => spine_box(&n.spine).map(|x| inflate(x, n.thickness_mm / 2.0)),
         SceneNode::Dna(n) => spine_box(&n.spine).map(|x| inflate(x, n.amplitude_mm)),
+        SceneNode::ParametricProtein(n) => Some(b(n.width_mm, n.height_mm)),
         SceneNode::Microplate(n) => Some(b(n.width_mm, n.width_mm / PLATE_ASPECT)),
         SceneNode::Labware(n) => Some(b(n.width_mm, n.height_mm)),
         SceneNode::Text(n) => Some(metrics.text_box(n)),
@@ -460,6 +463,9 @@ impl SceneGeometry {
             if let Some(r) = geom.routes.get(nid) {
                 g.routes.insert(nid.clone(), r.clone());
             }
+            if let Some(rp) = geom.route_paths.get(nid) {
+                g.route_paths.insert(nid.clone(), rp.clone());
+            }
         }
         g.expanded = Some(Box::new(ExpandedScene {
             scene,
@@ -550,6 +556,71 @@ impl SceneGeometry {
                 let a = port_point(doc, &g, &c.from.node_id, c.from.port.as_str());
                 let b = port_point(doc, &g, &c.to.node_id, c.to.port.as_str());
                 if let (Some((pa, na)), Some((pb, nb))) = (a, b) {
+                    if matches!(c.route, Route::AutoOrthogonal | Route::AutoOrganic) {
+                        let style = match c.route {
+                            Route::AutoOrthogonal => figsmith_geom::RouteStyle::AutoOrthogonal,
+                            _ => figsmith_geom::RouteStyle::AutoOrganic,
+                        };
+                        let obstacles: Vec<figsmith_geom::ObstacleRect> = tree
+                            .order
+                            .iter()
+                            .filter(|oid| {
+                                *oid != nid
+                                    && *oid != &c.from.node_id
+                                    && *oid != &c.to.node_id
+                                    && tree.same_scope(oid, nid)
+                                    && tree.effective_visible(doc, oid)
+                                    && doc
+                                        .nodes
+                                        .get(*oid)
+                                        .is_some_and(|n| !n.is_derived())
+                            })
+                            .filter_map(|oid| {
+                                let bx = g.bounds.get(oid)?;
+                                Some(figsmith_geom::ObstacleRect::new(
+                                    oid.as_str(),
+                                    bx.x,
+                                    bx.y,
+                                    bx.max_x(),
+                                    bx.max_y(),
+                                    2.0,
+                                ))
+                            })
+                            .collect();
+                        let src_anchor = figsmith_geom::PortAnchor::new(
+                            pa[0],
+                            pa[1],
+                            normal_to_port_dir(na),
+                        );
+                        let dst_anchor = figsmith_geom::PortAnchor::new(
+                            pb[0],
+                            pb[1],
+                            normal_to_port_dir(nb),
+                        );
+                        let opts = figsmith_geom::RouteOptions::default();
+                        if let Ok(routed) = figsmith_geom::routing::route_connector(
+                            &src_anchor,
+                            &dst_anchor,
+                            style,
+                            &obstacles,
+                            &opts,
+                        ) {
+                            let segs = crate::appearance::bezpath_to_segs(&routed.path);
+                            let pts: Vec<Point> = if !routed.waypoints.is_empty() {
+                                routed.waypoints.iter().map(|p| [p.x, p.y]).collect()
+                            } else {
+                                seg_endpoints(&segs)
+                            };
+                            let bbox_pts = seg_endpoints(&segs);
+                            if let Some(bx) = aabb_of(&bbox_pts).or_else(|| aabb_of(&pts)) {
+                                g.bounds
+                                    .insert(nid.clone(), inflate(bx, c.stroke_pt * MM_PER_PT / 2.0));
+                            }
+                            g.route_paths.insert(nid.clone(), segs);
+                            g.routes.insert(nid.clone(), pts);
+                            continue;
+                        }
+                    }
                     let route = connector_route_with_bend(c.route, pa, na, pb, nb, c.bend_mm);
                     if let Some(bx) = aabb_of(&route) {
                         g.bounds
@@ -614,11 +685,11 @@ pub fn connector_route_with_bend(
 pub fn connector_route(route: Route, a: Point, na: Point, b: Point, nb: Point) -> Vec<Point> {
     match route {
         Route::Straight => vec![a, b],
-        Route::Orthogonal => {
+        Route::Orthogonal | Route::AutoOrthogonal => {
             let mx = (a[0] + b[0]) / 2.0;
             vec![a, [mx, a[1]], [mx, b[1]], b]
         }
-        Route::Curve => {
+        Route::Curve | Route::AutoOrganic => {
             let d = ((b[0] - a[0]).powi(2) + (b[1] - a[1]).powi(2)).sqrt() / 3.0;
             vec![
                 a,
@@ -628,6 +699,40 @@ pub fn connector_route(route: Route, a: Point, na: Point, b: Point, nb: Point) -
             ]
         }
     }
+}
+
+fn normal_to_port_dir(n: Point) -> figsmith_geom::PortDir {
+    let len = n[0].hypot(n[1]);
+    if len < 1e-6 {
+        return figsmith_geom::PortDir::Auto;
+    }
+    if n[0].abs() >= n[1].abs() {
+        if n[0] >= 0.0 {
+            figsmith_geom::PortDir::East
+        } else {
+            figsmith_geom::PortDir::West
+        }
+    } else if n[1] >= 0.0 {
+        figsmith_geom::PortDir::South
+    } else {
+        figsmith_geom::PortDir::North
+    }
+}
+
+fn seg_endpoints(segs: &[Seg]) -> Vec<Point> {
+    let mut pts = Vec::new();
+    for s in segs {
+        match *s {
+            Seg::M(p) | Seg::L(p) => pts.push(p),
+            Seg::C(a, b, c) => {
+                pts.push(a);
+                pts.push(b);
+                pts.push(c);
+            }
+            Seg::Z => {}
+        }
+    }
+    pts
 }
 
 /// Flatten a route into a polyline (curves sampled at 16 steps).
@@ -700,6 +805,29 @@ pub fn node_ports(
                     t.apply(lp),
                     normalize(t.apply_vector(n)),
                 ));
+            }
+        }
+    }
+    if let SceneNode::ParametricProtein(prot) = node {
+        if prot.pinned_residues.as_ref().is_some_and(|v| !v.is_empty()) {
+            if let Ok(spec) = prot.to_protein_spec() {
+                if let Ok(proj) =
+                    figsmith_bio::protein::project_protein(&spec, prot.width_mm, prot.height_mm)
+                {
+                    let tf = if node.flip_x() || node.flip_y() {
+                        t.then_local(&Affine::flip_in_box(&lb, node.flip_x(), node.flip_y()))
+                    } else {
+                        t
+                    };
+                    for rp in &proj.ports {
+                        let pt = tf.apply([rp.x_mm, rp.y_mm]);
+                        let nrm = normalize(tf.apply_vector(rp.normal_2d));
+                        out.push((rp.id.clone(), pt, nrm));
+                        if rp.query != rp.id {
+                            out.push((rp.query.clone(), pt, nrm));
+                        }
+                    }
+                }
             }
         }
     }
@@ -964,5 +1092,91 @@ impl SpatialIndex {
             }
         }
         snap
+    }
+}
+
+#[cfg(test)]
+mod wave3_protein_flip_tests {
+    use super::*;
+    use crate::schema::{id, ParametricProteinNode, Preset};
+
+    #[test]
+    fn flipped_parametric_protein_ports_mirror_across_local_box() {
+        let mut pdb = String::new();
+        for i in 0..8 {
+            let x = (i as f64) * 3.8;
+            let y = if i % 2 == 0 { 0.0 } else { 2.0 };
+            pdb.push_str(&format!(
+                "ATOM  {:5}  CA  ALA A{:4}    {:8.3}{:8.3}{:8.3}  1.00 85.00           C  \n",
+                i + 1,
+                i + 1,
+                x,
+                y,
+                0.0
+            ));
+        }
+
+        let make_doc = |flip_x: bool| {
+            let mut doc = FigSmithDocV1::new_empty(id("pf"), "Flip", Preset::Nature1Col, 80.0);
+            doc.nodes.insert(
+                id("prot"),
+                SceneNode::ParametricProtein(ParametricProteinNode {
+                    id: id("prot"),
+                    name: "P".into(),
+                    visible: true,
+                    locked: false,
+                    opacity: 1.0,
+                    credit_ids: vec![],
+                    origin_mm: [10.0, 15.0],
+                    rotation_deg: 0.0,
+                    scale: 1.0,
+                    flip_x,
+                    flip_y: false,
+                    shadow: false,
+                    blend_mode: None,
+                    scale_x: None,
+                    scale_y: None,
+                    skew_x_deg: None,
+                    skew_y_deg: None,
+                    visual_role: None,
+                    editorial_shader: None,
+                    width_mm: 40.0,
+                    height_mm: 40.0,
+                    pdb_or_cif: pdb.clone(),
+                    format: Some("pdb".into()),
+                    render_style: Some("cartoon_ribbon".into()),
+                    color_mode: Some("secondary_structure".into()),
+                    camera_quat: Some([1.0, 0.0, 0.0, 0.0]),
+                    zoom: Some(1.0),
+                    pinned_residues: Some(vec!["A:ALA1".into()]),
+                }),
+            );
+            doc.layers[0].roots.push(id("prot"));
+            doc
+        };
+
+        let doc_unflipped = make_doc(false);
+        let tree_u = SceneTree::build(&doc_unflipped).unwrap();
+        let geom_u = SceneGeometry::build(&doc_unflipped, &tree_u, &HeuristicTextMetrics::default());
+        let ports_u = node_ports(&doc_unflipped, &geom_u, &id("prot"));
+        let (_, pt_u, nrm_u) = ports_u.iter().find(|(n, _, _)| n == "A:ALA1").unwrap();
+
+        let doc_flipped = make_doc(true);
+        let tree_f = SceneTree::build(&doc_flipped).unwrap();
+        let geom_f = SceneGeometry::build(&doc_flipped, &tree_f, &HeuristicTextMetrics::default());
+        let ports_f = node_ports(&doc_flipped, &geom_f, &id("prot"));
+        let (_, pt_f, nrm_f) = ports_f.iter().find(|(n, _, _)| n == "A:ALA1").unwrap();
+
+        // Mirror around box center x = origin_x (10) + width/2 (20) = 30.0
+        let expected_x = 2.0 * 30.0 - pt_u[0];
+        assert!(
+            (pt_f[0] - expected_x).abs() < 1e-6,
+            "flipped port x={} did not mirror unflipped x={} around 30.0 (expected {expected_x})",
+            pt_f[0],
+            pt_u[0]
+        );
+        assert!((pt_f[1] - pt_u[1]).abs() < 1e-6);
+        assert!((nrm_f[0] + nrm_u[0]).abs() < 1e-6);
+        assert!((nrm_f[1] - nrm_u[1]).abs() < 1e-6);
     }
 }

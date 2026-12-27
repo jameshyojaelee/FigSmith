@@ -1,0 +1,55 @@
+{% set name = "figsmith" %}
+{% set version = "0.3.2" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/jameshyojaelee/FigSmith/archive/refs/tags/v{{ version }}.tar.gz
+  # Compute from the tagged GitHub source archive (note: release `SHA256SUMS.txt` covers prebuilt
+  # binaries/DMGs; verify the tag archive via `curl -sL <url> | shasum -a 256`).
+  sha256: REPLACE_WITH_RELEASE_TARBALL_SHA256
+
+build:
+  number: 0
+  # Unix build script uses `${PREFIX}`; add a `%LIBRARY_PREFIX%` `bld.bat` before enabling Windows.
+  skip: true  # [win]
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - cargo install --no-track --locked --root "${PREFIX}" --path crates/figsmith-cli
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - figsmith --version
+    - figsmith info --json
+    - figsmith doctor --json
+    - figsmith render --help
+
+about:
+  home: https://github.com/jameshyojaelee/FigSmith
+  dev_url: https://github.com/jameshyojaelee/FigSmith
+  doc_url: https://github.com/jameshyojaelee/FigSmith#readme
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: Pure-Rust biological schematic compiler, Reviewer #2 figure auditor, and MCP server
+  description: |
+    FigSmith is a local-first, MIT-licensed biological schematic studio and
+    Figures-as-Code CLI compiler (`figsmith render`). It compiles canonical
+    `.figsmith` scenes into deterministic Type-42 PDF, SVG, PNG, EPS, PLOS-PACE
+    TIFF, and PPTX figures with zero-network Reviewer #2 pre-submission auditing
+    (`FIG-001`..`FIG-015`), Make/Ninja depfiles, and manuscript prose checking.
+
+extra:
+  recipe-maintainers:
+    - jameshyojaelee

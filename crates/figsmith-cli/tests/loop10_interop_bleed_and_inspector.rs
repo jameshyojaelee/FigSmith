@@ -652,6 +652,8 @@ fn loop10_3_pdf_trimbox_bleedbox_and_unclipped_bleed_export_across_formats() {
             fill_gradient: None,
             fill_pattern: None,
             extra_strokes: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
 

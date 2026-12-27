@@ -1,5 +1,6 @@
 // Six museum-grade, live-editable publication showcase figures (docs/FIGSMITH_V2_PIXELOLOGY_CRAFT.md §4)
-// + 51 curated V1.0 starter `.figsmith` templates loaded from `public/templates/index.json`.
+// + 92 curated starter `.figsmith` templates (including 40 V3 editorial figures & 4 Motion Studio abstracts)
+// loaded from `public/templates/index.json`.
 // Every showcase uses ONLY verified shaded Servier Medical Art & NIH NIAID BioArt (`style: "original"`),
 // upgraded 3D parametric primitives, crisp vector data plots, explicit "Synthetic" tags, and 0 Reviewer #2 errors.
 import { hexToOklab, oklabToHex } from "../color/color";
@@ -92,10 +93,134 @@ export type CuratedTemplatesIndex = {
   templates: CuratedTemplateEntry[];
 };
 
+export const CURATED_TEMPLATE_MODES = [
+  "manuscript-plate",
+  "pathway",
+  "plate",
+  "workflow",
+  "workflow-abstract",
+] as const;
+
+const CURATED_TEMPLATE_MODE_SET = new Set<string>(CURATED_TEMPLATE_MODES);
+
+export type CuratedTemplateFilter = {
+  query?: string;
+  mode?: StudioMode | CuratedTemplateEntry["mode"] | "all";
+  category?: string | "all";
+  style?: "all" | "studio" | "editorial";
+  motionOnly?: boolean;
+  zeroAttributionOnly?: boolean;
+  featuredOnly?: boolean;
+};
+
 export function curatedModeToStudioMode(m: CuratedTemplateEntry["mode"]): StudioMode {
-  if (m === "manuscript-plate") return "plate";
+  if (m === "manuscript-plate" || m === "plate") return "plate";
   if (m === "pathway") return "pathway";
   return "workflow";
+}
+
+export function isCuratedTemplateEntry(value: unknown): value is CuratedTemplateEntry {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  if (typeof v.documentId !== "string" || !v.documentId.trim()) return false;
+  if (typeof v.file !== "string" || !v.file.trim()) return false;
+  if (typeof v.title !== "string" || !v.title.trim()) return false;
+  if (typeof v.mode !== "string" || !CURATED_TEMPLATE_MODE_SET.has(v.mode)) return false;
+  if (typeof v.journalPreset !== "string" || !v.journalPreset.trim()) return false;
+  if (typeof v.nodeCount !== "number" || !Number.isFinite(v.nodeCount) || v.nodeCount < 0) return false;
+  if (typeof v.iconCount !== "number" || !Number.isFinite(v.iconCount) || v.iconCount < 0) return false;
+  if (typeof v.uniqueCredits !== "number" || !Number.isFinite(v.uniqueCredits) || v.uniqueCredits < 0) return false;
+  if (!Array.isArray(v.linkedApps) || !v.linkedApps.every((a) => typeof a === "string")) return false;
+  if (typeof v.hasCcBy3Warning !== "boolean") return false;
+  if (typeof v.zeroAttributionEligible !== "boolean") return false;
+  if (typeof v.bytes !== "number" || !Number.isFinite(v.bytes) || v.bytes <= 0) return false;
+  if (typeof v.sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(v.sha256)) return false;
+  if (v.id !== undefined && typeof v.id !== "string") return false;
+  if (v.preset !== undefined && typeof v.preset !== "string") return false;
+  if (v.category !== undefined && typeof v.category !== "string") return false;
+  if (v.featured !== undefined && typeof v.featured !== "boolean") return false;
+  if (v.style !== undefined && v.style !== "studio" && v.style !== "editorial") return false;
+  if (v.hasMotion !== undefined && typeof v.hasMotion !== "boolean") return false;
+  return true;
+}
+
+/** Strictly parse and validate a `public/templates/index.json` payload (92 curated templates). */
+export function parseCuratedTemplatesIndex(raw: unknown): CuratedTemplatesIndex {
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Invalid curated templates index: expected JSON object");
+  }
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.schemaVersion !== "string" || !obj.schemaVersion.trim()) {
+    throw new Error("Invalid curated templates index: missing schemaVersion");
+  }
+  if (!Array.isArray(obj.templates)) {
+    throw new Error("Invalid curated templates index: templates must be an array");
+  }
+  const templates: CuratedTemplateEntry[] = [];
+  for (let i = 0; i < obj.templates.length; i++) {
+    const entry = obj.templates[i];
+    if (!isCuratedTemplateEntry(entry)) {
+      const docId =
+        entry && typeof entry === "object" && "documentId" in entry
+          ? String((entry as { documentId?: unknown }).documentId)
+          : `index#${i}`;
+      throw new Error(`Invalid CuratedTemplateEntry at index ${i} (${docId})`);
+    }
+    templates.push(entry);
+  }
+  const totalTemplates =
+    typeof obj.totalTemplates === "number" && Number.isFinite(obj.totalTemplates)
+      ? obj.totalTemplates
+      : templates.length;
+  if (totalTemplates !== templates.length) {
+    throw new Error(
+      `Curated templates index totalTemplates (${totalTemplates}) does not match templates.length (${templates.length})`,
+    );
+  }
+  const zeroAttributionTemplateCount =
+    typeof obj.zeroAttributionTemplateCount === "number" && Number.isFinite(obj.zeroAttributionTemplateCount)
+      ? obj.zeroAttributionTemplateCount
+      : templates.filter((t) => t.zeroAttributionEligible).length;
+  const byMode: Record<string, number> =
+    obj.byMode && typeof obj.byMode === "object" ? { ...(obj.byMode as Record<string, number>) } : {};
+
+  return {
+    schemaVersion: obj.schemaVersion,
+    totalTemplates,
+    zeroAttributionTemplateCount,
+    byMode,
+    templates,
+  };
+}
+
+/** Filter curated templates cleanly by search text, mode, category (`v3_figures`, etc.), style, motion, or zero-attribution. */
+export function filterCuratedTemplates(
+  templates: readonly CuratedTemplateEntry[],
+  filter: CuratedTemplateFilter = {},
+): CuratedTemplateEntry[] {
+  const q = (filter.query ?? "").trim().toLowerCase();
+  const mode = filter.mode && filter.mode !== "all" ? filter.mode : null;
+  const category = filter.category && filter.category !== "all" ? filter.category : null;
+  const style = filter.style && filter.style !== "all" ? filter.style : null;
+
+  return templates.filter((t) => {
+    if (filter.motionOnly && !t.hasMotion) return false;
+    if (filter.zeroAttributionOnly && !t.zeroAttributionEligible) return false;
+    if (filter.featuredOnly && !t.featured) return false;
+    if (category !== null && (t.category ?? "") !== category) return false;
+    if (style !== null) {
+      const effectiveStyle = t.style ?? (t.file.includes("editorial_v2") || t.category === "v3_figures" ? "editorial" : "studio");
+      if (effectiveStyle !== style) return false;
+    }
+    if (mode !== null) {
+      if (t.mode !== mode && curatedModeToStudioMode(t.mode) !== mode) return false;
+    }
+    if (q) {
+      const hay = `${t.title} ${t.documentId} ${t.journalPreset} ${t.category ?? ""} ${t.mode}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 }
 
 let curatedIndexPromise: Promise<CuratedTemplatesIndex | null> | null = null;
@@ -110,7 +235,7 @@ export function loadCuratedTemplatesIndex(): Promise<CuratedTemplatesIndex | nul
       const base = import.meta.env?.BASE_URL ?? "./";
       const resp = await fetch(`${base}templates/index.json`);
       if (!resp.ok) return null;
-      return (await resp.json()) as CuratedTemplatesIndex;
+      return parseCuratedTemplatesIndex(await resp.json());
     } catch {
       return null;
     }
@@ -129,7 +254,7 @@ export async function fetchCuratedTemplateDoc(entry: CuratedTemplateEntry): Prom
 /** Resolve credit from live catalog first, falling back to verified bundled showcase metadata. */
 export function resolveShowcaseCredit(id: Id): Credit | undefined {
   const live = creditFor(id);
-  if (live && live.modifications_history.length > 0) return live;
+  if (live && live.modifications_history.length > 0 && !/^0+$/.test(live.sha256_norm)) return live;
   return SHOWCASE_CREDITS[id] ?? live;
 }
 

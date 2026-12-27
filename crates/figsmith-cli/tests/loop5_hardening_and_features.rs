@@ -327,6 +327,8 @@ fn p0_fs_1_rejects_crlf_tokens_symlinks_unknown_fields_and_emits_panel_verificat
             clip_shape: None,
             clip_radius_mm: None,
             zoom_source: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     doc.provenance.insert(
@@ -392,6 +394,8 @@ fn p1_fs_2_3_4_and_p2_fs_2_6_auditor_math_row_order_inspector_cvd_strokes_and_re
             clip_shape: None,
             clip_radius_mm: None,
             zoom_source: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     let sb = ScaleBarNode {
@@ -410,6 +414,8 @@ fn p1_fs_2_3_4_and_p2_fs_2_6_auditor_math_row_order_inspector_cvd_strokes_and_re
         stroke_pt: 1.0,
         font_pt: 7.0,
         blend_mode: None,
+        visual_role: None,
+        editorial_shader: None,
     };
     d_bar.nodes.insert(id("sb"), SceneNode::ScaleBar(sb.clone()));
     let png_bytes = tiny_png(400, 300);
@@ -491,6 +497,9 @@ fn p1_fs_2_3_4_and_p2_fs_2_6_auditor_math_row_order_inspector_cvd_strokes_and_re
             skew_y_deg: None,
             symbol_ref: None,
             repeat: None,
+            boolean_op: None,
+            visual_role: None,
+            editorial_shader: None,
         })
     };
     let mk_child_shape = |sid: &str| {
@@ -527,6 +536,8 @@ fn p1_fs_2_3_4_and_p2_fs_2_6_auditor_math_row_order_inspector_cvd_strokes_and_re
             fill_gradient: None,
             fill_pattern: None,
             extra_strokes: None,
+            visual_role: None,
+            editorial_shader: None,
         })
     };
     // Panel A at (5.0, 10.05) and Panel B at (95.0, 10.00): 0.05 mm difference <= 0.25 mm GRID!
@@ -639,6 +650,8 @@ fn p1_fs_2_3_4_and_p2_fs_2_6_auditor_math_row_order_inspector_cvd_strokes_and_re
             clip_shape: None,
             clip_radius_mm: None,
             zoom_source: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     d_svg.provenance.insert(
@@ -734,6 +747,8 @@ fn p1_fs_2_3_4_and_p2_fs_2_6_auditor_math_row_order_inspector_cvd_strokes_and_re
             bend_mm: None,
             badge: None,
             blend_mode: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     d_conn.nodes.insert(
@@ -760,6 +775,8 @@ fn p1_fs_2_3_4_and_p2_fs_2_6_auditor_math_row_order_inspector_cvd_strokes_and_re
             bend_mm: None,
             badge: None,
             blend_mode: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     let rep_conn = engine::run_audit(&d_conn, 0, Target::svg(), &ws, None, false).unwrap();

@@ -143,7 +143,8 @@ describe("Publication Primitives & Rich SVG Export", () => {
     expect(svg).toContain("<linearGradient");
     expect(svg).toContain("<pattern");
     expect(svg).toContain("<clipPath");
-    expect(svg).toContain("<filter");
+    expect(svg).toContain('data-shader="ambient-contact-shadow"');
+    expect(svg).not.toContain("<filter");
     expect(svg).not.toContain("<foreignObject");
     expect(svg).not.toContain("<style");
     expect(svg).not.toMatch(/\sclass=/);

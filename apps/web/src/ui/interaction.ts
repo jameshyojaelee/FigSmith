@@ -3,6 +3,7 @@ import { mm3 } from "../scene/canonical";
 import {
   apply,
   connectorEnds,
+  connectorPath,
   corners,
   groupBaseLocalBox,
   hasPose,
@@ -13,6 +14,7 @@ import {
   parentMap,
   parentWorld,
   repeatInstanceWorldMatrices,
+  sampleCmdsArcLength,
   worldBounds,
   worldMatrix,
   type ParentMap,
@@ -29,8 +31,17 @@ export function hitTest(doc: FigSmithDocV1, p: Point, tolMm: number): Id | null 
     if (!n || !n.visible || hiddenLayer.has(pm.get(id)?.layer ?? "")) continue;
     if (!ancestorsVisible(doc, id, pm)) continue;
     if (n.type === "connector") {
+      const hitTol = tolMm + n.strokePt * 0.35;
+      const geo = connectorPath(doc, n, pm);
+      if (geo) {
+        const pts = sampleCmdsArcLength(geo.path, 16).pts;
+        for (let i = 0; i < pts.length - 1; i++) {
+          if (distToSeg(p, pts[i], pts[i + 1]) <= hitTol) return id;
+        }
+        continue;
+      }
       const e = connectorEnds(doc, n, pm);
-      if (e && distToSeg(p, e[0], e[1]) <= tolMm + n.strokePt * 0.35) return id;
+      if (e && distToSeg(p, e[0], e[1]) <= hitTol) return id;
       continue;
     }
     if (n.type === "scale_bar") continue;

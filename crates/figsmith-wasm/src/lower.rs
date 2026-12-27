@@ -5,18 +5,23 @@
 //! badge paints last. Parametric biology goes through `figsmith-bio` using the §1 adapter
 //! (k = 96/25.4 px/mm; evaluate in px, divide by k before world placement).
 
-use figsmith_core::appearance::{crop_placement, panel_clip, rich_fill, zoom_marks, RichFill};
+use figsmith_core::appearance::{
+    bezpath_to_segs, crop_placement, panel_clip, rich_fill, segs_to_bezpath, zoom_marks, RichFill,
+};
+use figsmith_core::editorial_shaders::{
+    ambient_contact_shadow, bridson_blue_noise_stipple, directional_rim_bevel,
+};
 use figsmith_core::figsmith_bio::membrane::{build_bilayer, DockInterval, MembraneParams};
 use figsmith_core::figsmith_bio::microplate::PlateFormat;
 use figsmith_core::figsmith_bio::nucleic::{build_bdna, DnaParams, RungPalette};
 use figsmith_core::figsmith_bio::{BioTheme, Rgb, Spine as BioSpine};
-use figsmith_core::outline::{compound_path_segs, node_outline, shape_segs};
+use figsmith_core::outline::{compound_path_segs, node_outline, shape_segs, vector_path_segs};
 use figsmith_core::schema::{
     cubic_point, Baseline, BlendMode, BoxMm, ConnectorKind, ExtraStroke, FigSmithDocV1,
     FillGradient, FillPattern, GroupNode, IconStyle, Id, LabwareKind, LinkedPanelNode,
-    NormalizationTier, Paint, Route, ScaleUnit, SceneNode, ShapeKind, ShapeNode, Spine,
-    StrokeDash, StrokeMarker, TextAlign, TextNode, VectorPathNode, WellStatus, MM_PER_PT,
-    PLATE_ASPECT,
+    NormalizationTier, Paint, PathLineCap, PathLineJoin, Route, ScaleUnit, SceneNode, ShapeKind,
+    ShapeNode, Spine, StrokeDash, StrokeMarker, TextAlign, TextNode, VectorPathNode, WellStatus,
+    MM_PER_PT, PLATE_ASPECT,
 };
 use figsmith_core::spatial::{icon_height, scale_bar_local_box, Affine, SceneGeometry};
 use figsmith_core::typeset::{explicit_lines, path_runs, LineRun};
@@ -244,7 +249,12 @@ impl Cx<'_> {
     }
 
     /// Children back to front. A clip child masks its siblings and paints only its strokes.
+    /// When `g.boolean_op` is set and >= 2 closed vector paths/shapes exist, evaluates live curve
+    /// booleans while preserving `clip_child_id` and non-path/open-path siblings (e.g. text).
     fn children(&mut self, g: &GroupNode, depth: usize) {
+        if self.try_boolean_group(g, depth) {
+            return;
+        }
         let mask = g.clip_child_id.as_ref().and_then(|c| {
             let node = self.doc.nodes.get(c)?;
             Some((c, node, node_outline(node)?))
@@ -305,6 +315,252 @@ impl Cx<'_> {
         for p in over {
             self.path(nid, m, p);
         }
+    }
+
+    fn emit_extra_strokes(
+        &mut self,
+        nid: &Id,
+        m: Affine,
+        base: &PathPrim,
+        extra: &Option<Vec<ExtraStroke>>,
+        under: bool,
+    ) {
+        for e in extra
+            .iter()
+            .flatten()
+            .filter(|e| e.under_fill.unwrap_or(false) == under)
+        {
+            self.path(
+                nid,
+                m,
+                PathPrim {
+                    fill: None,
+                    rich: None,
+                    stroke: Some(Ink {
+                        hex: hex(self.doc, &e.stroke),
+                        alpha: e.opacity.unwrap_or(1.0),
+                    }),
+                    width: e.stroke_pt * MM_PER_PT,
+                    dash: e.dash.clone().filter(|d| !d.is_empty()),
+                    ..base.clone()
+                },
+            );
+        }
+    }
+
+    fn emit_contact_shadow(&mut self, nid: &Id, m: Affine, node: &SceneNode, b: BoxMm, radius_mm: f64) {
+        if node.shadow() || node.editorial_shader() == Some("ambient_contact") {
+            let elev = (b.w.min(b.h) * 0.06).clamp(0.45, 1.8);
+            let sh = ambient_contact_shadow(b, radius_mm, elev);
+            for ring in sh.rings.iter().rev() {
+                let mut prim = PathPrim::fill(ring.path.clone(), &ring.fill_hex);
+                prim.fill = Some(Ink {
+                    hex: ring.fill_hex.clone(),
+                    alpha: ring.opacity,
+                });
+                self.path(nid, m, prim);
+            }
+        }
+    }
+
+    /// Emit pure-vector filter-free editorial shader AFTER node artwork (`rim_bevel` or `stipple`).
+    /// Uses unified `135.0°` incident key-light angle matching `figsmith-cli/src/render.rs`.
+    fn emit_shader_over(&mut self, nid: &Id, m: Affine, node: &SceneNode, b: BoxMm, radius_mm: f64) {
+        match node.editorial_shader() {
+            Some("rim_bevel") => {
+                let bevel = directional_rim_bevel(b, radius_mm, 135.0);
+                let clip = Clip::Path {
+                    segs: geom::map(&bevel.clip_path, &m),
+                    evenodd: false,
+                };
+                self.items.push(push(1.0, Some(clip), None));
+                let mut hi = PathPrim::fill(bevel.highlight_crescent, &bevel.highlight_hex);
+                hi.fill = Some(Ink {
+                    hex: bevel.highlight_hex,
+                    alpha: bevel.highlight_opacity,
+                });
+                hi.evenodd = true;
+                self.path(nid, m, hi);
+                let mut sh = PathPrim::fill(bevel.rim_shadow_crescent, &bevel.shadow_hex);
+                sh.fill = Some(Ink {
+                    hex: bevel.shadow_hex,
+                    alpha: bevel.shadow_opacity,
+                });
+                sh.evenodd = true;
+                self.path(nid, m, sh);
+                self.items.push(Item::Pop);
+            }
+            Some("stipple") => {
+                let min_dist = (b.w.min(b.h) * 0.08).clamp(0.45, 2.0);
+                let mut field = bridson_blue_noise_stipple(b, min_dist, 0x05EE_D571);
+                field.modulate_by_light(135.0, 0.08, 0.28);
+                if !field.dots.is_empty() {
+                    let mut segs = Vec::with_capacity(field.dots.len() * 6);
+                    for dot in &field.dots {
+                        segs.extend(geom::ellipse(
+                            dot.x_mm,
+                            dot.y_mm,
+                            dot.radius_mm,
+                            dot.radius_mm,
+                        ));
+                    }
+                    let mut prim = PathPrim::fill(segs, "#2E3540");
+                    prim.fill = Some(Ink {
+                        hex: "#2E3540".to_owned(),
+                        alpha: 0.22,
+                    });
+                    self.path(nid, m, prim);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn try_boolean_group(&mut self, g: &GroupNode, depth: usize) -> bool {
+        let Some(op) = g.boolean_op else {
+            return false;
+        };
+        if g.children.len() < 2 {
+            return false;
+        }
+        let clip_id = g.clip_child_id.as_ref();
+        let mut operands: Vec<(&Id, kurbo::BezPath, &SceneNode, bool)> = Vec::new();
+        let mut operand_ids: std::collections::HashSet<&Id> = std::collections::HashSet::new();
+        for cid in &g.children {
+            if Some(cid) == clip_id {
+                continue;
+            }
+            let Some(child) = self.doc.nodes.get(cid) else {
+                continue;
+            };
+            if !child.visible() {
+                continue;
+            }
+            let Some(outline) = node_outline(child) else {
+                continue;
+            };
+            if !outline.closed {
+                continue;
+            }
+            // `node_outline(child)` already applied `flip_in_box`, so map by `self.world(cid)`.
+            let w = self.world(cid);
+            let page_segs = geom::map(&outline.segs, &w);
+            operands.push((cid, segs_to_bezpath(&page_segs), child, outline.evenodd));
+            operand_ids.insert(cid);
+        }
+        if operands.len() < 2 {
+            return false;
+        }
+        let mut acc = operands[0].1.clone();
+        let mut acc_rule = if operands[0].3 {
+            figsmith_geom::FillRule::EvenOdd
+        } else {
+            figsmith_geom::FillRule::NonZero
+        };
+        for (_, bp, _, evenodd) in &operands[1..] {
+            let opts = figsmith_geom::boolean::BooleanOptions {
+                fill_rule_a: acc_rule,
+                fill_rule_b: if *evenodd {
+                    figsmith_geom::FillRule::EvenOdd
+                } else {
+                    figsmith_geom::FillRule::NonZero
+                },
+                ..figsmith_geom::boolean::BooleanOptions::default()
+            };
+            match figsmith_geom::boolean::boolean_op_with_options(&acc, bp, op.to_geom(), &opts) {
+                Ok(next) => {
+                    acc = next;
+                    acc_rule = figsmith_geom::FillRule::NonZero;
+                }
+                Err(_) => return false,
+            }
+        }
+        let segs = bezpath_to_segs(&acc);
+        let first_op_id = operands[0].0;
+        let bbox = self.geom.bounds.get(&g.id).copied().unwrap_or(BoxMm {
+            x: 0.0,
+            y: 0.0,
+            w: 1.0,
+            h: 1.0,
+        });
+        let (fill, rich, stroke, width) = match operands[0].2 {
+            SceneNode::Shape(s) => {
+                let (f, r) = self.fill(&s.fill, &s.fill_gradient, &s.fill_pattern, &bbox);
+                let st = if s.stroke_pt > 0.0 {
+                    s.stroke.as_ref().map(|p| Ink::solid(hex(self.doc, p)))
+                } else {
+                    None
+                };
+                (f, r, st, s.stroke_pt * MM_PER_PT)
+            }
+            SceneNode::VectorPath(vp) => {
+                let (f, r) = self.fill(&vp.fill, &vp.fill_gradient, &vp.fill_pattern, &bbox);
+                let st = if vp.stroke_pt > 0.0 {
+                    vp.stroke.as_ref().map(|p| Ink::solid(hex(self.doc, p)))
+                } else {
+                    None
+                };
+                (f, r, st, vp.stroke_pt * MM_PER_PT)
+            }
+            _ => (None, None, None, 0.0),
+        };
+        let bool_prim = if segs.is_empty() {
+            None
+        } else {
+            Some(PathPrim {
+                segs,
+                fill,
+                rich,
+                stroke,
+                width,
+                dash: None,
+                evenodd: false,
+                round: true,
+                line_cap: None,
+                line_join: None,
+            })
+        };
+
+        let mask = clip_id.and_then(|c| {
+            let node = self.doc.nodes.get(c)?;
+            Some((c, node, node_outline(node)?))
+        });
+        if let Some((cid, _, ref outline)) = mask {
+            let clip = Clip::Path {
+                segs: geom::map(&outline.segs, &self.world(cid)),
+                evenodd: outline.evenodd,
+            };
+            self.items.push(push(1.0, Some(clip), None));
+        }
+
+        let mut pending_bool = bool_prim;
+        for cid in &g.children {
+            if Some(cid) == clip_id {
+                continue;
+            }
+            if cid == first_op_id {
+                if let Some(prim) = pending_bool.take() {
+                    self.path(&g.id, Affine::IDENTITY, prim);
+                }
+            } else if operand_ids.contains(cid) {
+                continue;
+            } else {
+                self.visit(cid, depth + 1);
+            }
+        }
+
+        if let Some((cid, clip_node, _)) = mask {
+            self.items.push(Item::Pop);
+            if clip_node.visible() {
+                let m = self.world_flipped(cid, clip_node);
+                self.isolated(clip_node, |cx| match clip_node {
+                    SceneNode::Shape(n) => cx.shape(cid, m, n, false),
+                    SceneNode::VectorPath(n) => cx.vector_path(cid, m, n, false),
+                    _ => {}
+                });
+            }
+        }
+        true
     }
 
     fn shape(&mut self, nid: &Id, m: Affine, n: &ShapeNode, filled: bool) {
@@ -379,19 +635,96 @@ impl Cx<'_> {
             _ => (None, None),
         };
         let dash = n.dash.as_ref().filter(|d| !d.is_empty()).cloned();
-        let main = PathPrim {
-            segs,
-            fill,
-            rich,
-            stroke: stroke_hex.as_ref().map(|c| Ink::solid(c.clone())),
-            width: sw,
-            dash,
-            evenodd: n.is_evenodd(),
-            round: true,
-            line_cap: n.line_cap,
-            line_join: n.line_join,
-        };
-        self.stack(nid, m, main, &n.extra_strokes);
+        let has_var_width = n.width_profile.as_ref().is_some_and(|w| !w.is_empty())
+            || n.nib_angle_deg.is_some();
+        if has_var_width {
+            let extra_base = PathPrim {
+                segs: segs.clone(),
+                fill: None,
+                rich: None,
+                stroke: None,
+                width: sw,
+                dash: None,
+                evenodd: n.is_evenodd(),
+                round: true,
+                line_cap: n.line_cap,
+                line_join: n.line_join,
+            };
+            self.emit_extra_strokes(nid, m, &extra_base, &n.extra_strokes, true);
+            if fill.is_some() {
+                self.path(
+                    nid,
+                    m,
+                    PathPrim {
+                        segs: segs.clone(),
+                        fill,
+                        rich,
+                        stroke: None,
+                        width: 0.0,
+                        dash: None,
+                        evenodd: n.is_evenodd(),
+                        round: true,
+                        line_cap: n.line_cap,
+                        line_join: n.line_join,
+                    },
+                );
+            }
+            if let Some(c) = &stroke_hex {
+                let profile = match &n.width_profile {
+                    Some(stops) if !stops.is_empty() => figsmith_geom::WidthProfile::new(
+                        stops.iter().map(|s| s.to_geom()).collect(),
+                    ),
+                    _ => figsmith_geom::WidthProfile::uniform(sw),
+                };
+                let opts = figsmith_geom::StrokeOptions {
+                    join: match n.line_join {
+                        Some(PathLineJoin::Miter) => figsmith_geom::StrokeJoin::Miter,
+                        Some(PathLineJoin::Bevel) => figsmith_geom::StrokeJoin::Bevel,
+                        _ => figsmith_geom::StrokeJoin::Round,
+                    },
+                    cap: match n.line_cap {
+                        Some(PathLineCap::Butt) => figsmith_geom::StrokeCap::Butt,
+                        Some(PathLineCap::Square) => figsmith_geom::StrokeCap::Square,
+                        _ => figsmith_geom::StrokeCap::Round,
+                    },
+                    nib_angle_deg: n.nib_angle_deg,
+                    ..figsmith_geom::StrokeOptions::default()
+                };
+                let mut expanded_any = false;
+                if let Ok(prof) = profile {
+                    for (anchors, closed) in n.contours() {
+                        let bp = segs_to_bezpath(&vector_path_segs(anchors, closed));
+                        if let Ok(exp) =
+                            figsmith_geom::width::expand_stroke_with_profile(&bp, &prof, &opts)
+                        {
+                            let esegs = bezpath_to_segs(&exp);
+                            if !esegs.is_empty() {
+                                self.path(nid, m, PathPrim::fill(esegs, c));
+                                expanded_any = true;
+                            }
+                        }
+                    }
+                }
+                if !expanded_any {
+                    self.path(nid, m, PathPrim::stroke(segs, c, sw));
+                }
+            }
+            self.emit_extra_strokes(nid, m, &extra_base, &n.extra_strokes, false);
+        } else {
+            let main = PathPrim {
+                segs,
+                fill,
+                rich,
+                stroke: stroke_hex.as_ref().map(|c| Ink::solid(c.clone())),
+                width: sw,
+                dash,
+                evenodd: n.is_evenodd(),
+                round: true,
+                line_cap: n.line_cap,
+                line_join: n.line_join,
+            };
+            self.stack(nid, m, main, &n.extra_strokes);
+        }
         if filled && !n.closed && n.anchors.len() >= 2 {
             if let Some(color) = stroke_hex {
                 let scale = geom::affine_scale(&m);
@@ -554,6 +887,13 @@ impl Cx<'_> {
         match node {
             SceneNode::Icon(n) => {
                 let h = icon_height(doc, &n.icon_id, n.width_mm);
+                let icon_local = BoxMm {
+                    x: 0.0,
+                    y: 0.0,
+                    w: n.width_mm,
+                    h,
+                };
+                self.emit_contact_shadow(nid, m, node, icon_local, 1.0);
                 let credit = doc.attribution.get(&n.icon_id);
                 let digest = credit.map(|c| match n.style {
                     IconStyle::Studio => c.sha256_norm.clone(),
@@ -576,6 +916,7 @@ impl Cx<'_> {
                     digest,
                     recolor,
                 });
+                self.emit_shader_over(nid, m, node, icon_local, 1.0);
             }
             SceneNode::Membrane(n) => {
                 let head = hex(doc, &n.head);
@@ -643,6 +984,56 @@ impl Cx<'_> {
                     }
                 }
             }
+            SceneNode::ParametricProtein(prot) => {
+                let m = self.world_flipped(nid, node);
+                let lb = BoxMm {
+                    x: 0.0,
+                    y: 0.0,
+                    w: prot.width_mm,
+                    h: prot.height_mm,
+                };
+                self.emit_contact_shadow(nid, m, node, lb, 1.5);
+                if let Ok(spec) = prot.to_protein_spec() {
+                    if let Ok(proj) = figsmith_bio::protein::project_protein(
+                        &spec,
+                        prot.width_mm,
+                        prot.height_mm,
+                    ) {
+                        for shape in &proj.paths {
+                            let segs = bezpath_to_segs(&shape.path);
+                            if segs.is_empty() {
+                                continue;
+                            }
+                            let fill = shape.fill.as_ref().map(|hex| Ink {
+                                hex: hex.clone(),
+                                alpha: shape.fill_opacity,
+                            });
+                            let stroke = if shape.stroke_width_mm > 0.0 {
+                                shape.stroke.as_ref().map(|hex| Ink::solid(hex.clone()))
+                            } else {
+                                None
+                            };
+                            self.path(
+                                nid,
+                                m,
+                                PathPrim {
+                                    segs,
+                                    fill,
+                                    rich: None,
+                                    stroke,
+                                    width: shape.stroke_width_mm,
+                                    dash: None,
+                                    evenodd: false,
+                                    round: true,
+                                    line_cap: Some(PathLineCap::Round),
+                                    line_join: Some(PathLineJoin::Round),
+                                },
+                            );
+                        }
+                    }
+                }
+                self.emit_shader_over(nid, m, node, lb, 1.5);
+            }
             SceneNode::Microplate(n) => self.plate(nid, m, n),
             SceneNode::Labware(n) => {
                 let liquid = hex(doc, &n.liquid);
@@ -653,14 +1044,42 @@ impl Cx<'_> {
             }
             SceneNode::Shape(n) => {
                 let m = self.world_flipped(nid, node);
+                let lb = BoxMm {
+                    x: 0.0,
+                    y: 0.0,
+                    w: n.width_mm,
+                    h: n.height_mm,
+                };
+                let r = match n.kind {
+                    ShapeKind::Ellipse => n.width_mm.min(n.height_mm) / 2.0,
+                    _ => n.corner_radius_mm.unwrap_or(n.radius_mm),
+                };
+                self.emit_contact_shadow(nid, m, node, lb, r);
                 self.shape(nid, m, n, true);
+                self.emit_shader_over(nid, m, node, lb, r);
             }
             SceneNode::VectorPath(n) => {
                 let m = self.world_flipped(nid, node);
+                let lb_opt = n.local_bounds();
+                if let Some(lb) = lb_opt {
+                    self.emit_contact_shadow(nid, m, node, lb, 0.5);
+                }
                 self.vector_path(nid, m, n, true);
+                if let Some(lb) = lb_opt {
+                    self.emit_shader_over(nid, m, node, lb, 0.5);
+                }
             }
             SceneNode::Text(n) => self.text(nid, m, n),
-            SceneNode::LinkedPanel(n) => self.linked_panel(nid, m, n),
+            SceneNode::LinkedPanel(n) => {
+                let lp_local = BoxMm {
+                    x: 0.0,
+                    y: 0.0,
+                    w: n.width_mm,
+                    h: n.height_mm,
+                };
+                self.emit_contact_shadow(nid, m, node, lp_local, n.clip_radius_mm.unwrap_or(0.0));
+                self.linked_panel(nid, m, n);
+            }
             SceneNode::Connector(c) => self.connector(nid, c),
             SceneNode::ScaleBar(b) => {
                 let Some(lb) = scale_bar_local_box(doc, b) else {
@@ -858,7 +1277,9 @@ impl Cx<'_> {
             .unwrap_or(1.0);
         let sw = c.stroke_pt * MM_PER_PT * parent_scale;
         let ink = hex(self.doc, &c.stroke);
-        let segs = if c.route == Route::Curve && route.len() == 4 {
+        let segs = if let Some(rp) = self.geom.route_paths.get(nid) {
+            rp.clone()
+        } else if c.route == Route::Curve && route.len() == 4 {
             vec![Seg::M(route[0]), Seg::C(route[1], route[2], route[3])]
         } else {
             geom::polyline(route, false)

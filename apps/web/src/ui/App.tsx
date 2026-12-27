@@ -3,7 +3,7 @@
 // Home view: 260 px HomeNav + centered HomeView (Hero + 6 live rendered Showcases).
 // Studio view: 260 px full-height Left Library + Bench (42 px Canvas Ribbon over [Stage | 320 px Inspector]).
 import { ChevronLeft, Menu, Share2, ShieldCheck, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { assets } from "../bridge/assets";
 import {
   getOsiHost,
@@ -34,11 +34,13 @@ import {
   cycleTab,
   docStore,
   newBlankDocument,
+  openDocInNewTab,
   openStudioMotionFigure,
   reopenClosedTab,
   runUpdateCheck,
   shouldSuppressUiMcpEcho,
   studio,
+  toast,
   useDoc,
   useStudio,
 } from "../state/studio";
@@ -58,6 +60,14 @@ import { markOnboardingDone } from "./OnboardingChecklist";
 import { CommandPalette, ShortcutsSheet, Toast } from "./Overlays";
 import { PersonalAiDrawer } from "./PersonalAiDrawer";
 import { PlateBuilderDialog } from "./PlateBuilderDialog";
+import { Reviewer2DemoBanner } from "./Reviewer2DemoBanner";
+import {
+  auditReviewer2DemoDoc,
+  buildFlawedReviewer2DemoDoc,
+  commitReviewer2DemoAutoFix,
+  REVIEWER2_DEMO_DOC_ID,
+  shouldLaunchReviewer2Demo,
+} from "./Reviewer2DemoTour";
 import { ReviewerSheet, useReportState } from "./ReviewerSheet";
 import { richTooltipCoordinator, RichTooltipProvider } from "./RichTooltip";
 import { isTyping, Stage } from "./Stage";
@@ -196,6 +206,61 @@ export function App() {
   const docSnap = useDoc();
   const { report } = useReportState();
   const [detectedApps, setDetectedApps] = useState<DetectedVectorApp[]>([]);
+  const [reviewer2DemoActive, setReviewer2DemoActive] = useState(() =>
+    typeof window !== "undefined" && shouldLaunchReviewer2Demo(window.location.search),
+  );
+  const [reviewer2BeforeScore, setReviewer2BeforeScore] = useState<number | undefined>(() => {
+    if (typeof window !== "undefined" && shouldLaunchReviewer2Demo(window.location.search)) {
+      return auditReviewer2DemoDoc(
+        docStore.doc.documentId === REVIEWER2_DEMO_DOC_ID ? docStore.doc : buildFlawedReviewer2DemoDoc(),
+      ).effectiveScore;
+    }
+    return undefined;
+  });
+  const reviewer2BootedRef = useRef(false);
+
+  // Interactive `?demo=reviewer2` landing hook: ensures the flawed Nature 2-col figure is active
+  // (studio.ts already boots directly into it with zero HomeView flash) and displays the 1-click pill.
+  useEffect(() => {
+    if (reviewer2BootedRef.current || typeof window === "undefined") return;
+    if (!shouldLaunchReviewer2Demo(window.location.search)) return;
+    reviewer2BootedRef.current = true;
+    const flawed =
+      docStore.doc.documentId === REVIEWER2_DEMO_DOC_ID
+        ? docStore.doc
+        : buildFlawedReviewer2DemoDoc();
+    const initialAudit = auditReviewer2DemoDoc(flawed);
+    setReviewer2BeforeScore(initialAudit.effectiveScore);
+    openDocInNewTab(flawed, {
+      fileName: `${flawed.title}.figsmith`,
+      saveState: "new",
+      mode: "plate",
+      renderStyle: "editorial",
+      reuseIfSameDocId: true,
+    });
+    setReviewer2DemoActive(true);
+  }, []);
+
+  const reviewer2DemoAudit = useMemo(() => {
+    if (!reviewer2DemoActive || docSnap.doc.documentId !== REVIEWER2_DEMO_DOC_ID) return null;
+    return auditReviewer2DemoDoc(docSnap.doc, docSnap.rev);
+  }, [reviewer2DemoActive, docSnap.doc, docSnap.rev]);
+
+  const handleReviewer2DemoAutoFix = () => {
+    const res = commitReviewer2DemoAutoFix(docStore);
+    if (res.ok) {
+      toast("Reviewer #2: 100/100 Pass · 0E 0W (⌘Z to undo)");
+    }
+  };
+
+  const handleReviewer2DemoReset = () => {
+    const fresh = buildFlawedReviewer2DemoDoc();
+    const initialAudit = auditReviewer2DemoDoc(fresh);
+    setReviewer2BeforeScore(initialAudit.effectiveScore);
+    docStore.replace(fresh);
+    studio.set({ selection: [] });
+    toast("Reviewer #2 demo reset (4 flaws restored)");
+  };
 
   useEffect(() => {
     if (!exportHubOpen) return;
@@ -897,6 +962,19 @@ export function App() {
       </div>
 
       {/* Top-level modals, sheets & non-inert Toast mounted outside inert .studio shell */}
+      {reviewer2DemoActive && reviewer2DemoAudit && view === "studio" && (
+        <Reviewer2DemoBanner
+          audit={reviewer2DemoAudit}
+          beforeScore={reviewer2BeforeScore}
+          onAutoFix={handleReviewer2DemoAutoFix}
+          onReset={handleReviewer2DemoReset}
+          onDismiss={() => setReviewer2DemoActive(false)}
+          onInspectFindings={() => {
+            markOnboardingDone("run-reviewer");
+            studio.set({ reviewerOpen: true, reviewerTab: "checks" });
+          }}
+        />
+      )}
       <Toast
         bottomOffset={view === "studio" && layout.motionDock.open ? layout.motionDock.height : 0}
         rightOffset={view === "studio" ? rightWidth : 0}

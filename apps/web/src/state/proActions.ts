@@ -584,6 +584,7 @@ export function extractDocumentColors(doc: FigSmithDocV1, scopeNodeIds?: Id[]): 
       case "linked_panel":
         if (n.zoomSource?.stroke) recordPaint(n.zoomSource.stroke, id);
         break;
+      case "parametric_protein":
       case "group":
         break;
     }
@@ -841,6 +842,7 @@ function recolorSingleNode(theme: Theme, n: SceneNode, normMap: Map<Hex, Hex>): 
       return null;
     }
 
+    case "parametric_protein":
     case "group":
       return null;
   }

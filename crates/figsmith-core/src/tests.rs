@@ -116,6 +116,10 @@ fn text(i: &str, x: f64, y: f64, pt: f64, s: &str) -> SceneNode {
         halo_hex: None,
         halo_pt: None,
         outlined: None,
+        bio_typeset: None,
+        species_mode: None,
+        visual_role: None,
+        editorial_shader: None,
     })
 }
 
@@ -163,6 +167,8 @@ fn shape(
         fill_gradient: None,
         fill_pattern: None,
         extra_strokes: None,
+        visual_role: None,
+        editorial_shader: None,
     })
 }
 
@@ -225,6 +231,8 @@ fn icon(i: &str, credit_id: &str, x: f64, y: f64, w: f64) -> SceneNode {
         scale_y: None,
         skew_x_deg: None,
         skew_y_deg: None,
+        visual_role: None,
+        editorial_shader: None,
     })
 }
 
@@ -260,6 +268,8 @@ fn panel_node(i: &str, x: f64, y: f64, w: f64, h: f64) -> SceneNode {
         clip_shape: None,
         clip_radius_mm: None,
         zoom_source: None,
+        visual_role: None,
+        editorial_shader: None,
     })
 }
 
@@ -371,6 +381,8 @@ fn scale_bar(i: &str, panel: &str, um: f64) -> SceneNode {
         stroke_pt: 1.0,
         font_pt: 7.0,
         blend_mode: None,
+        visual_role: None,
+        editorial_shader: None,
     })
 }
 
@@ -398,6 +410,9 @@ fn group(i: &str, x: f64, y: f64, children: &[&str], panel: Option<Panel>) -> Sc
         clip_child_id: None,
         symbol_ref: None,
         repeat: None,
+        boolean_op: None,
+        visual_role: None,
+        editorial_shader: None,
     })
 }
 
@@ -444,6 +459,8 @@ fn connector(i: &str, from: (&str, &str), to: (&str, &str), route: Route) -> Sce
         bend_mm: None,
         badge: None,
         blend_mode: None,
+        visual_role: None,
+        editorial_shader: None,
     })
 }
 
@@ -497,6 +514,8 @@ fn all_types_doc() -> FigSmithDocV1 {
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     add(
@@ -534,6 +553,8 @@ fn all_types_doc() -> FigSmithDocV1 {
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     add(
@@ -570,6 +591,8 @@ fn all_types_doc() -> FigSmithDocV1 {
             color_ramp: None,
             show_colorbar: None,
             units: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     add(
@@ -597,6 +620,8 @@ fn all_types_doc() -> FigSmithDocV1 {
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     add(
@@ -2777,6 +2802,8 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     add(
@@ -2814,6 +2841,8 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     let cont_wells: Vec<Well> = (0..96)
@@ -2860,6 +2889,8 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     let r_starter = run(&starter);
@@ -2938,6 +2969,9 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             clip_child_id: None,
             symbol_ref: None,
             repeat: None,
+            boolean_op: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     add(
@@ -2975,6 +3009,9 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             clip_child_id: None,
             symbol_ref: None,
             repeat: None,
+            boolean_op: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     let r_xpanel = run(&xpanel);
@@ -3025,6 +3062,8 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     let r_rg = run(&rg_plate);
@@ -3079,6 +3118,8 @@ fn fig004_astra_6_3_semantic_scope_and_continuous_ramp_regressions() {
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     let r_fake = run(&fake_cont);
@@ -3423,6 +3464,10 @@ fn sample_vector_path(i: &str) -> SceneNode {
         extra_strokes: None,
         subpaths: None,
         fill_rule: None,
+        width_profile: None,
+        nib_angle_deg: None,
+        visual_role: None,
+        editorial_shader: None,
     })
 }
 
@@ -3634,6 +3679,8 @@ fn extended_shape_brush_kinds_and_optional_fields_roundtrip_and_validate() {
             fill_gradient: None,
             fill_pattern: None,
             extra_strokes: None,
+            visual_role: None,
+            editorial_shader: None,
         };
         add(&mut doc, SceneNode::Shape(node));
     }

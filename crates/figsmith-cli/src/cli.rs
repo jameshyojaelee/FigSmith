@@ -24,6 +24,9 @@ use crate::render::{self, ExportKind, Overlay, RenderInputs};
 use crate::tools::{canonical_text, Harness};
 use crate::workspace::{atomic_write, Workspace};
 
+#[path = "render_cmd.rs"]
+pub mod render_cmd;
+
 #[derive(Debug, Parser)]
 #[command(
     name = "figsmith",
@@ -132,6 +135,8 @@ pub enum Commands {
         #[arg(long)]
         json: bool,
     },
+    /// Figures-as-Code compiler: batch/incremental render `.figsmith` files or directories with `--strict-audit`, `--depfile`, `--prose`, and `--watch`.
+    Render(render_cmd::RenderArgs),
     /// Semantic composition macros (`compose plate|pathway|workflow`) reading closed JSON request.
     Compose {
         #[command(subcommand)]
@@ -770,6 +775,10 @@ pub fn execute(cli: Cli) -> i32 {
                 );
             }
             0
+        }
+
+        Commands::Render(args) => {
+            render_cmd::execute_render(args, &cli.packs, cli.workspace.as_deref())
         }
 
         Commands::Compose { kind } => {

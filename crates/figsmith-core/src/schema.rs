@@ -12,6 +12,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::canon::has_max_dp;
 use crate::error::{Failure, FailureCode};
+pub use crate::salience::VisualRole;
 
 /// Literal persisted `schemaVersion` (`"figsmith-v" + SCENE_SCHEMA_VERSION`).
 pub const SCHEMA_VERSION_LITERAL: &str = "figsmith-v1.0.0";
@@ -67,6 +68,19 @@ where
 
 fn is_false(b: &bool) -> bool {
     !*b
+}
+
+/// Supported V4 editorial shader identifiers (`editorial_shaders.rs`).
+pub fn is_valid_editorial_shader(s: &str) -> bool {
+    matches!(s, "ambient_contact" | "rim_bevel" | "stipple")
+}
+
+/// Supported V4 `TextNode.species_mode` values (`bio_typeset.rs`).
+pub fn is_valid_species_mode(s: &str) -> bool {
+    matches!(
+        s.to_ascii_lowercase().as_str(),
+        "auto" | "human_hgnc" | "human" | "hgnc" | "mouse_mgi" | "mouse" | "mgi" | "bacterial" | "prokaryotic"
+    )
 }
 
 /// `#RRGGBB` in either case (used for optional V2 tint overrides).
@@ -336,7 +350,57 @@ literal_enum!(
         NecessaryStimulation = "necessary_stimulation",
     }
 );
-literal_enum!(Route { Straight = "straight", Orthogonal = "orthogonal", Curve = "curve" });
+literal_enum!(
+    Route {
+        Straight = "straight",
+        Orthogonal = "orthogonal",
+        Curve = "curve",
+        AutoOrthogonal = "auto_orthogonal",
+        AutoOrganic = "auto_organic",
+    }
+);
+/// Alias matching the V4 connector routing contract (`AutoOrthogonal`, `AutoOrganic`).
+pub type ConnectorRouting = Route;
+
+literal_enum!(
+    /// Curve-preserving live 2D boolean operation on a [`GroupNode`] (`figsmith-geom`).
+    BooleanOpKind {
+        Unite = "unite",
+        Subtract = "subtract",
+        Intersect = "intersect",
+        Exclude = "exclude",
+    }
+);
+
+impl BooleanOpKind {
+    pub fn to_geom(self) -> figsmith_geom::BooleanOp {
+        match self {
+            BooleanOpKind::Unite => figsmith_geom::BooleanOp::Unite,
+            BooleanOpKind::Subtract => figsmith_geom::BooleanOp::Subtract,
+            BooleanOpKind::Intersect => figsmith_geom::BooleanOp::Intersect,
+            BooleanOpKind::Exclude => figsmith_geom::BooleanOp::Exclude,
+        }
+    }
+}
+
+/// Variable-width stroke profile stop along a [`VectorPathNode`] (`t ∈ [0.0, 1.0]`).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct WidthStopSpec {
+    pub t: f64,
+    pub left_mm: f64,
+    pub right_mm: f64,
+}
+
+impl WidthStopSpec {
+    pub fn to_geom(self) -> figsmith_geom::WidthStop {
+        figsmith_geom::WidthStop {
+            t: self.t,
+            left_mm: self.left_mm,
+            right_mm: self.right_mm,
+        }
+    }
+}
 literal_enum!(TextAlign { Left = "left", Center = "center", Right = "right" });
 literal_enum!(ShapeKind {
     Rect = "rect",
@@ -1256,6 +1320,10 @@ macro_rules! node_struct {
             pub skew_x_deg: Option<f64>,
             #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
             pub skew_y_deg: Option<f64>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            pub visual_role: Option<VisualRole>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            pub editorial_shader: Option<String>,
             $($(#[$fm])* pub $f: $t,)*
         }
     };
@@ -1272,6 +1340,10 @@ macro_rules! node_struct {
             pub credit_ids: Vec<Id>,
             #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
             pub blend_mode: Option<BlendMode>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            pub visual_role: Option<VisualRole>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            pub editorial_shader: Option<String>,
             $($(#[$fm])* pub $f: $t,)*
         }
     };
@@ -1396,8 +1468,49 @@ node_struct!(
         halo_pt: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
         outlined: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        bio_typeset: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        species_mode: Option<String>,
     }
 );
+
+impl TextNode {
+    /// Parse `species_mode` into a `bio_typeset::SpeciesMode` (default `Auto`).
+    pub fn parsed_species_mode(&self) -> crate::bio_typeset::SpeciesMode {
+        match self
+            .species_mode
+            .as_deref()
+            .map(|s| s.to_ascii_lowercase())
+            .as_deref()
+        {
+            Some("human_hgnc" | "human" | "hgnc") => crate::bio_typeset::SpeciesMode::HumanHgnc,
+            Some("mouse_mgi" | "mouse" | "mgi") => crate::bio_typeset::SpeciesMode::MouseMgi,
+            Some("bacterial" | "prokaryotic") => crate::bio_typeset::SpeciesMode::Bacterial,
+            _ => crate::bio_typeset::SpeciesMode::Auto,
+        }
+    }
+
+    /// Return styled runs after applying `BioTypesetLexer` when `bio_typeset == Some(true)`.
+    pub fn effective_runs(&self) -> Vec<Run> {
+        if self.bio_typeset != Some(true) {
+            return self.runs.clone();
+        }
+        let species = self.parsed_species_mode();
+        let mut out = Vec::new();
+        for r in &self.runs {
+            if r.italic || r.baseline != Baseline::Normal {
+                out.push(r.clone());
+            } else {
+                let lexer = crate::bio_typeset::BioTypesetLexer::new(species)
+                    .with_ink(r.ink.clone())
+                    .with_bold(r.bold);
+                out.extend(lexer.typeset(&r.text));
+            }
+        }
+        out
+    }
+}
 /// Single cubic Bézier anchor on a [`VectorPathNode`] (coordinates in mm relative to `origin_mm`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -1487,6 +1600,10 @@ node_struct!(
         subpaths: Option<Vec<SubPath>>,
         #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
         fill_rule: Option<FillRule>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        width_profile: Option<Vec<WidthStopSpec>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        nib_angle_deg: Option<f64>,
     }
 );
 /// Alias matching the Pro Vector expansion contract.
@@ -1607,8 +1724,78 @@ node_struct!(
         symbol_ref: Option<Id>,
         #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "non_null")]
         repeat: Option<RepeatSpec>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        boolean_op: Option<BooleanOpKind>,
     }
 );
+
+node_struct!(
+    /// Pure-Rust 3D-to-2D PDB / mmCIF / AlphaFold parametric protein projector node (`V4`).
+    ParametricProteinNode,
+    pose {
+        width_mm: f64,
+        height_mm: f64,
+        pdb_or_cif: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        format: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        render_style: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        color_mode: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        camera_quat: Option<[f64; 4]>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        zoom: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pinned_residues: Option<Vec<String>>,
+    }
+);
+
+impl ParametricProteinNode {
+    /// Build a `figsmith_bio::protein::ProteinSpec` from this node's parameters.
+    pub fn to_protein_spec(&self) -> Result<figsmith_bio::protein::ProteinSpec, String> {
+        use figsmith_bio::protein::{
+            CameraProjection, ProteinColorMode, ProteinRenderStyle, ProteinSpec, StructureFormat,
+        };
+        let format = match self.format.as_deref() {
+            None => None,
+            Some("pdb" | "PDB") => Some(StructureFormat::Pdb),
+            Some("mmcif" | "cif" | "MMCIF" | "CIF") => Some(StructureFormat::MmCif),
+            Some(other) => return Err(format!("unknown protein format '{other}'")),
+        };
+        let style = match self.render_style.as_deref() {
+            None | Some("cartoon_ribbon") => ProteinRenderStyle::CartoonRibbon,
+            Some("goodsell_silhouette") => ProteinRenderStyle::GoodsellSilhouette,
+            Some("backbone_tube") => ProteinRenderStyle::BackboneTube,
+            Some("surface_dots") => ProteinRenderStyle::SurfaceDots,
+            Some(other) => return Err(format!("unknown protein render_style '{other}'")),
+        };
+        let color_mode = match self.color_mode.as_deref() {
+            None | Some("secondary_structure") => ProteinColorMode::SecondaryStructure,
+            Some("alphafold_plddt") => ProteinColorMode::AlphaFoldPlddt,
+            Some("chain") => ProteinColorMode::Chain,
+            Some("hydrophobicity") => ProteinColorMode::Hydrophobicity,
+            Some("monochrome") => ProteinColorMode::Monochrome,
+            Some(other) => return Err(format!("unknown protein color_mode '{other}'")),
+        };
+        let mut cam = CameraProjection::identity();
+        if let Some(q) = self.camera_quat {
+            cam.quat = q;
+        }
+        if let Some(z) = self.zoom {
+            cam.zoom = z;
+        }
+        let mut spec = ProteinSpec::new(self.pdb_or_cif.clone())
+            .with_style(style)
+            .with_color_mode(color_mode)
+            .with_camera(cam);
+        spec.format = format;
+        if let Some(anchors) = &self.pinned_residues {
+            spec.anchor_queries = anchors.clone();
+        }
+        Ok(spec)
+    }
+}
 node_struct!(
     /// Calibrated scale bar attached to a linked panel (no pose).
     ScaleBarNode,
@@ -1634,6 +1821,8 @@ pub enum SceneNode {
     Membrane(ParametricMembraneNode),
     #[serde(rename = "parametric_dna")]
     Dna(ParametricDnaNode),
+    #[serde(rename = "parametric_protein")]
+    ParametricProtein(ParametricProteinNode),
     #[serde(rename = "microplate")]
     Microplate(MicroplateNode),
     #[serde(rename = "labware")]
@@ -1660,6 +1849,7 @@ macro_rules! each_node {
             SceneNode::Icon($n) => $e,
             SceneNode::Membrane($n) => $e,
             SceneNode::Dna($n) => $e,
+            SceneNode::ParametricProtein($n) => $e,
             SceneNode::Microplate($n) => $e,
             SceneNode::Labware($n) => $e,
             SceneNode::Connector($n) => $e,
@@ -1679,6 +1869,7 @@ macro_rules! each_posed {
             SceneNode::Icon($n) => $e,
             SceneNode::Membrane($n) => $e,
             SceneNode::Dna($n) => $e,
+            SceneNode::ParametricProtein($n) => $e,
             SceneNode::Microplate($n) => $e,
             SceneNode::Labware($n) => $e,
             SceneNode::Text($n) => $e,
@@ -1761,6 +1952,14 @@ impl SceneNode {
     pub fn blend_mode(&self) -> Option<BlendMode> {
         each_node!(self, n => n.blend_mode).filter(|b| *b != BlendMode::Normal)
     }
+    /// Optional V4 80/15/5 focal-salience visual role.
+    pub fn visual_role(&self) -> Option<VisualRole> {
+        each_node!(self, n => n.visual_role)
+    }
+    /// Optional V4 filter-free editorial shader name (`"ambient_contact" | "rim_bevel" | "stipple"`).
+    pub fn editorial_shader(&self) -> Option<&str> {
+        each_node!(self, n => n.editorial_shader.as_deref())
+    }
     pub fn set_visible(&mut self, v: bool) {
         each_node!(self, n => n.visible = v)
     }
@@ -1776,6 +1975,7 @@ impl SceneNode {
             SceneNode::Icon(_) => "icon",
             SceneNode::Membrane(_) => "parametric_membrane",
             SceneNode::Dna(_) => "parametric_dna",
+            SceneNode::ParametricProtein(_) => "parametric_protein",
             SceneNode::Microplate(_) => "microplate",
             SceneNode::Labware(_) => "labware",
             SceneNode::Connector(_) => "connector",
@@ -2448,6 +2648,11 @@ impl<'a> V<'a> {
             return Err(fail(format!("{p}/id")));
         }
         self.unit(&format!("{p}/opacity"), n.opacity())?;
+        if let Some(shader) = n.editorial_shader() {
+            if !is_valid_editorial_shader(shader) {
+                return Err(fail(format!("{p}/editorialShader")));
+            }
+        }
         let cids = n.credit_ids();
         for (i, c) in cids.iter().enumerate() {
             if !self.root.attribution.contains_key(c) {
@@ -2600,6 +2805,44 @@ impl<'a> V<'a> {
                     return Err(fail(format!("{p}/bpPerTurn")));
                 }
             }
+            SceneNode::ParametricProtein(x) => {
+                const MAX_PDB_OR_CIF_BYTES: usize = 16_000_000;
+                self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, true)?;
+                self.mm(&format!("{p}/heightMm"), x.height_mm, 0.0, MAX_ABS_MM, true)?;
+                let has_illegal_xml_ctrl = x
+                    .pdb_or_cif
+                    .bytes()
+                    .any(|b| b < 0x20 && b != b'\t' && b != b'\n' && b != b'\r');
+                if x.pdb_or_cif.trim().is_empty()
+                    || x.pdb_or_cif.len() > MAX_PDB_OR_CIF_BYTES
+                    || has_illegal_xml_ctrl
+                {
+                    return Err(fail(format!("{p}/pdbOrCif")));
+                }
+                if let Some(q) = x.camera_quat {
+                    let mut max_abs = 0.0_f64;
+                    for (i, v) in q.iter().enumerate() {
+                        self.finite(&format!("{p}/cameraQuat/{i}"), *v)?;
+                        max_abs = max_abs.max(v.abs());
+                    }
+                    if max_abs <= 1e-12 {
+                        return Err(fail(format!("{p}/cameraQuat")));
+                    }
+                    let scaled_norm2: f64 = q.iter().map(|v| (v / max_abs).powi(2)).sum();
+                    if !scaled_norm2.is_finite() || (max_abs * scaled_norm2.sqrt()) <= 1e-6 {
+                        return Err(fail(format!("{p}/cameraQuat")));
+                    }
+                }
+                if let Some(z) = x.zoom {
+                    self.finite(&format!("{p}/zoom"), z)?;
+                    if !(0.05..=20.0).contains(&z) {
+                        return Err(fail(format!("{p}/zoom")));
+                    }
+                }
+                if x.to_protein_spec().is_err() {
+                    return Err(fail(p));
+                }
+            }
             SceneNode::Microplate(x) => {
                 if ![6, 12, 24, 48, 96, 384].contains(&x.format) {
                     return Err(fail(format!("{p}/format")));
@@ -2731,6 +2974,11 @@ impl<'a> V<'a> {
                 if let Some(v) = x.halo_pt {
                     self.pt(&format!("{p}/haloPt"), v)?;
                 }
+                if let Some(sm) = &x.species_mode {
+                    if !is_valid_species_mode(sm) {
+                        return Err(fail(format!("{p}/speciesMode")));
+                    }
+                }
             }
             SceneNode::Shape(x) => {
                 self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, false)?;
@@ -2850,6 +3098,28 @@ impl<'a> V<'a> {
                     }
                 }
                 self.appearance(&p, &x.fill_gradient, &x.fill_pattern, &x.extra_strokes)?;
+                if let Some(profile) = &x.width_profile {
+                    if profile.len() < 2 || profile.len() > 128 {
+                        return Err(fail(format!("{p}/widthProfile")));
+                    }
+                    for (i, st) in profile.iter().enumerate() {
+                        self.finite(&format!("{p}/widthProfile/{i}/t"), st.t)?;
+                        self.finite(&format!("{p}/widthProfile/{i}/leftMm"), st.left_mm)?;
+                        self.finite(&format!("{p}/widthProfile/{i}/rightMm"), st.right_mm)?;
+                        if !(0.0..=1.0).contains(&st.t) || st.left_mm < 0.0 || st.right_mm < 0.0 {
+                            return Err(fail(format!("{p}/widthProfile/{i}")));
+                        }
+                        if i > 0 && st.t < profile[i - 1].t {
+                            return Err(fail(format!("{p}/widthProfile/{i}/t")));
+                        }
+                    }
+                }
+                if let Some(angle) = x.nib_angle_deg {
+                    self.finite(&format!("{p}/nibAngleDeg"), angle)?;
+                    if !(-180.0..=180.0).contains(&angle) {
+                        return Err(fail(format!("{p}/nibAngleDeg")));
+                    }
+                }
                 let visible_stroke = (x.stroke.is_some() && x.stroke_pt > 0.0)
                     || x.extra_strokes.as_ref().is_some_and(|e| !e.is_empty());
                 if x.fill.is_none()
@@ -3110,8 +3380,22 @@ pub fn node_has_port(doc: &FigSmithDocV1, node: &SceneNode, port: &str) -> bool 
         return true;
     }
     if let SceneNode::Icon(ic) = node {
-        if let Some(c) = doc.attribution.get(&ic.icon_id) {
-            return c.ports.iter().any(|p| p.name.as_str() == port);
+        if let Some(credit) = doc.attribution.get(&ic.icon_id) {
+            return credit.ports.iter().any(|p| p.name.as_str() == port);
+        }
+    }
+    if let SceneNode::ParametricProtein(prot) = node {
+        if let Some(pinned) = &prot.pinned_residues {
+            if pinned.iter().any(|r| r == port) {
+                return true;
+            }
+        }
+        if let Ok(spec) = prot.to_protein_spec() {
+            if let Ok(proj) = figsmith_bio::protein::project_protein(&spec, prot.width_mm, prot.height_mm) {
+                if proj.ports.iter().any(|rp| rp.id == port || rp.query == port) {
+                    return true;
+                }
+            }
         }
     }
     false
@@ -3337,4 +3621,186 @@ pub fn validate(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
     validate_motion_hooks(doc)?;
     crate::motion::validate_motion_structural(doc, &tree)?;
     Ok(tree)
+}
+
+#[cfg(test)]
+mod wave3_regression_tests {
+    use super::*;
+
+    fn minimal_pdb() -> String {
+        "ATOM      1  CA  ALA A   1       0.000   0.000   0.000  1.00 80.00           C  \n"
+            .to_owned()
+    }
+
+    fn doc_with_node(node: SceneNode) -> FigSmithDocV1 {
+        let mut doc = FigSmithDocV1::new_empty(id("d1"), "Test", Preset::Nature1Col, 80.0);
+        let nid = node.id().clone();
+        doc.nodes.insert(nid.clone(), node);
+        doc.layers[0].roots.push(nid);
+        doc
+    }
+
+    #[test]
+    fn parametric_protein_wire_parity_and_validation_bounds() {
+        let node = ParametricProteinNode {
+            id: id("p1"),
+            name: "Prot".into(),
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: [0.0, 0.0],
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
+            width_mm: 40.0,
+            height_mm: 40.0,
+            pdb_or_cif: minimal_pdb(),
+            format: Some("pdb".into()),
+            render_style: Some("cartoon_ribbon".into()),
+            color_mode: Some("secondary_structure".into()),
+            camera_quat: Some([1.0e200, 0.0, 0.0, 0.0]),
+            zoom: Some(1.0),
+            pinned_residues: None,
+        };
+
+        // Wire serialization MUST emit originMm and creditIds even when zero/empty, and NEVER xMm/yMm
+        let val = serde_json::to_value(SceneNode::ParametricProtein(node.clone())).unwrap();
+        assert!(val.get("originMm").is_some(), "originMm must always serialize");
+        assert!(val.get("creditIds").is_some(), "creditIds must always serialize");
+        assert!(val.get("xMm").is_none(), "xMm must not be serialized");
+        assert!(val.get("yMm").is_none(), "yMm must not be serialized");
+
+        // 1e200 quaternion passes overflow-safe scaled norm validation
+        assert!(validate(&doc_with_node(SceneNode::ParametricProtein(node.clone()))).is_ok());
+
+        // Zero-norm quaternion rejected
+        let mut zero_q = node.clone();
+        zero_q.camera_quat = Some([0.0, 0.0, 0.0, 0.0]);
+        assert!(validate(&doc_with_node(SceneNode::ParametricProtein(zero_q))).is_err());
+
+        // Zoom bounds [0.05, 20.0]
+        for bad_z in [0.04, 20.01, 100.0] {
+            let mut bad = node.clone();
+            bad.zoom = Some(bad_z);
+            assert!(validate(&doc_with_node(SceneNode::ParametricProtein(bad))).is_err());
+        }
+        for ok_z in [0.05, 20.0] {
+            let mut ok = node.clone();
+            ok.zoom = Some(ok_z);
+            assert!(validate(&doc_with_node(SceneNode::ParametricProtein(ok))).is_ok());
+        }
+
+        // Illegal XML 1.0 control char in pdb_or_cif rejected
+        let mut ctrl = node.clone();
+        ctrl.pdb_or_cif.push('\x07');
+        assert!(validate(&doc_with_node(SceneNode::ParametricProtein(ctrl))).is_err());
+
+        // VectorPathNode width_profile (2..=128 monotonic) and nib_angle_deg [-180, 180]
+        let base_vp = VectorPathNode {
+            id: id("vp1"),
+            name: "Path".into(),
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: [5.0, 5.0],
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
+            anchors: vec![
+                PathAnchor {
+                    x: 0.0,
+                    y: 0.0,
+                    in_x: None,
+                    in_y: None,
+                    out_x: None,
+                    out_y: None,
+                    smooth: None,
+                },
+                PathAnchor {
+                    x: 10.0,
+                    y: 0.0,
+                    in_x: None,
+                    in_y: None,
+                    out_x: None,
+                    out_y: None,
+                    smooth: None,
+                },
+            ],
+            closed: false,
+            fill: None,
+            stroke: Some(Paint::new("#1E293B").unwrap()),
+            stroke_pt: 1.0,
+            fill_gradient: None,
+            fill_pattern: None,
+            extra_strokes: None,
+            dash: None,
+            line_cap: None,
+            line_join: None,
+            marker_start: None,
+            marker_end: None,
+            subpaths: None,
+            fill_rule: None,
+            width_profile: Some(vec![
+                WidthStopSpec {
+                    t: 0.0,
+                    left_mm: 0.2,
+                    right_mm: 0.2,
+                },
+                WidthStopSpec {
+                    t: 1.0,
+                    left_mm: 0.8,
+                    right_mm: 0.8,
+                },
+            ]),
+            nib_angle_deg: Some(45.0),
+        };
+        assert!(validate(&doc_with_node(SceneNode::VectorPath(base_vp.clone()))).is_ok());
+
+        let mut single_stop = base_vp.clone();
+        single_stop.width_profile = Some(vec![WidthStopSpec {
+            t: 0.5,
+            left_mm: 0.3,
+            right_mm: 0.3,
+        }]);
+        assert!(validate(&doc_with_node(SceneNode::VectorPath(single_stop))).is_err());
+
+        let mut non_mono = base_vp.clone();
+        non_mono.width_profile = Some(vec![
+            WidthStopSpec {
+                t: 0.6,
+                left_mm: 0.3,
+                right_mm: 0.3,
+            },
+            WidthStopSpec {
+                t: 0.2,
+                left_mm: 0.3,
+                right_mm: 0.3,
+            },
+        ]);
+        assert!(validate(&doc_with_node(SceneNode::VectorPath(non_mono))).is_err());
+
+        let mut bad_nib = base_vp;
+        bad_nib.nib_angle_deg = Some(181.0);
+        assert!(validate(&doc_with_node(SceneNode::VectorPath(bad_nib))).is_err());
+    }
 }

@@ -3,6 +3,116 @@
 // Pure DOM-free module so compaction, handoff, persistence safety, and R-18 privacy redaction
 // are unit-tested directly.
 import type { CopilotEffort, CopilotProviderId, PrivacyTier } from "../bridge/platform";
+import type { FigSmithDocV1 } from "../scene/types";
+import { buildSpatialPromptEnvelope, type ScopedRunPolicy } from "../state/spatialScope";
+
+export type ExtendedCopilotProviderId = CopilotProviderId | "mlx_local";
+export const MLX_LOCAL_PROVIDER_ID = "mlx_local" as const;
+export const MLX_LOCAL_DEFAULT_ENDPOINT = "http://127.0.0.1:8080";
+
+export type MlxModelPreset = {
+  value: string;
+  label: string;
+  badge?: string;
+  subtitle?: string;
+};
+
+export const MLX_LOCAL_MODEL_PRESETS: readonly MlxModelPreset[] = [
+  {
+    value: "mlx-community/Qwen2.5-14B-Instruct-4bit",
+    label: "Qwen 2.5 14B (MLX 4-bit)",
+    badge: "MLX Local",
+    subtitle: "Recommended Apple Silicon loopback model (127.0.0.1:8080)",
+  },
+  {
+    value: "mlx-community/Qwen2.5-32B-Instruct-4bit",
+    label: "Qwen 2.5 32B (MLX 4-bit)",
+    badge: "MLX Pro",
+    subtitle: "High-accuracy local figure & pathway synthesis on 32GB+ Mac",
+  },
+  {
+    value: "mlx-community/Llama-3.3-70B-Instruct-4bit",
+    label: "Llama 3.3 70B (MLX 4-bit)",
+    badge: "MLX 70B",
+    subtitle: "Flagship local Apple Silicon model (64GB+ unified memory)",
+  },
+  {
+    value: "mlx-community/DeepSeek-R1-Distill-Qwen-14B-4bit",
+    label: "DeepSeek-R1 14B (MLX 4-bit)",
+    badge: "MLX Reason",
+    subtitle: "Air-gapped chain-of-thought scientific layout planning",
+  },
+];
+
+export type SlashRecipeId =
+  | "/pathway-rtk"
+  | "/crispr-screen"
+  | "/consort-trial"
+  | "/graphical-abstract";
+
+export type SlashDomainRecipe = {
+  command: SlashRecipeId;
+  label: string;
+  shortTag: string;
+  preset: string;
+  summary: string;
+  prompt: string;
+};
+
+export const SLASH_DOMAIN_RECIPES: readonly SlashDomainRecipe[] = [
+  {
+    command: "/pathway-rtk",
+    label: "RTK Pathway",
+    shortTag: "Signaling",
+    preset: "nature-2col",
+    summary: "Membrane bilayer, docked RTK dimer, RAS→RAF→MEK→ERK +P cascade, nuclear readout",
+    prompt:
+      "Build a publication-grade Nature 2-column Receptor Tyrosine Kinase (RTK) signaling cascade: draw a curved plasma membrane bilayer at top, dock an RTK homodimer with ligand binding and +P autophosphorylation badges, route a clean RAS -> RAF -> MEK -> ERK cascade with auto_organic SBGN activation connectors and +P badges into a nuclear compartment activating target gene transcription. Apply 80/15/5 visual salience hierarchy (quiet membrane/cytoplasm context, vivid focal active cascade) and run Reviewer #2 audit.",
+  },
+  {
+    command: "/crispr-screen",
+    label: "CRISPR Screen",
+    shortTag: "Functional Genomics",
+    preset: "cell-2col",
+    summary: "sgRNA library, lentiviral transduction, drug vs #9E9E9E vehicle control, MAGeCK hit ranking",
+    prompt:
+      "Build a publication-grade Cell 2-column pooled CRISPR-Cas9 screen workflow: Panel A shows pooled sgRNA lentiviral library transduction at low MOI into Cas9+ cells; Panel B splits into Treatment vs Vehicle Control (strictly neutral #9E9E9E control styling) over selection timepoints with auto_orthogonal connectors; Panel C summarizes genomic DNA PCR, NGS readout, and top enriched/depleted hit genes with italicized human HGNC gene symbols. Run Reviewer #2 audit before finishing.",
+  },
+  {
+    command: "/consort-trial",
+    label: "CONSORT Trial",
+    shortTag: "Clinical Flow",
+    preset: "nature-2col",
+    summary: "Enrollment, Exclusion criteria, Randomized arms (n=), Follow-up, Intention-to-treat analysis",
+    prompt:
+      "Build a clean CONSORT 2010 randomized clinical trial flow diagram on a crisp publication artboard: top Enrollment box ('Assessed for eligibility, n = ...') branching right to an Excluded box (not meeting inclusion criteria, declined, other) and down to 'Randomized (n = ...)'; split symmetrically into Intervention Arm and Placebo/Control Arm (neutral #9E9E9E accent) through Allocation, Follow-Up, and Analysis stages using obstacle-free auto_orthogonal elbow connectors and uniform 7 pt sans-serif typography. Run Reviewer #2 audit.",
+  },
+  {
+    command: "/graphical-abstract",
+    label: "Graphical Abstract",
+    shortTag: "Cell / Nature GA",
+    preset: "cell-graphical-abstract",
+    summary: "3-stage left-to-right causal story, 80/15/5 salience, bold <=4-word headers, zero clip-art soup",
+    prompt:
+      "Build a high-impact Cell Graphical Abstract structured as a clean 3-stage left-to-right visual story (1. Perturbation / Input -> 2. Core Causal Mechanism -> 3. Phenotypic Outcome). Enforce an 80/15/5 OKLab chroma hierarchy (quiet structural background, muted supporting actors, one vivid CVD-safe focal accent on the causal mechanism, neutral #9E9E9E control), bold <=4-word stage headers, generous whitespace, pure-vector AmbientContact shadows, and pass Reviewer #2 with zero errors or warnings.",
+  },
+];
+
+export function isLocalOnlyProvider(provider: ExtendedCopilotProviderId): boolean {
+  return provider === "ollama" || provider === "mlx_local";
+}
+
+export function isProviderAllowedUnderPrivacy(
+  provider: ExtendedCopilotProviderId,
+  tier: PrivacyTier,
+): boolean {
+  return tier !== "airgapped_local_only" || isLocalOnlyProvider(provider);
+}
+
+export function getSlashDomainRecipe(command: string): SlashDomainRecipe | null {
+  const norm = command.trim().toLowerCase();
+  return SLASH_DOMAIN_RECIPES.find((r) => r.command === norm) ?? null;
+}
 
 export const THREADS_STORAGE_KEY = "figsmith.copilot.threads.v1";
 const MAX_PERSISTED_DOCS = 12;
@@ -33,7 +143,7 @@ export type CopilotChatTurn = {
   text: string;
   thinking?: string;
   tools?: CopilotToolTrace[];
-  provider?: CopilotProviderId;
+  provider?: ExtendedCopilotProviderId;
   modelLabel?: string;
   effort?: CopilotEffort | null;
   fromModel?: string;
@@ -50,7 +160,7 @@ export type CopilotThreadState = {
   compactedSummary: string | null;
   compactedSummaryTier?: PrivacyTier;
   compactedTurnCount: number;
-  lastProvider: CopilotProviderId | null;
+  lastProvider: ExtendedCopilotProviderId | null;
   lastModelLabel: string | null;
   updatedAt: number;
 };
@@ -67,9 +177,14 @@ export type ParsedSlashCommand =
   | { kind: "clear" }
   | {
       kind: "handoff";
-      targetProvider: CopilotProviderId | null;
+      targetProvider: ExtendedCopilotProviderId | null;
       unknownTarget: string | null;
       remainder: string;
+    }
+  | {
+      kind: "recipe";
+      recipe: SlashDomainRecipe;
+      extraText: string;
     }
   | null;
 
@@ -118,8 +233,8 @@ function isValidRole(role: unknown): role is CopilotChatTurn["role"] {
   return role === "user" || role === "assistant" || role === "handoff" || role === "compact";
 }
 
-function isValidProvider(p: unknown): p is CopilotProviderId {
-  return p === "claude" || p === "codex" || p === "gemini" || p === "ollama";
+function isValidProvider(p: unknown): p is ExtendedCopilotProviderId {
+  return p === "claude" || p === "codex" || p === "gemini" || p === "ollama" || p === "mlx_local";
 }
 
 function isValidTier(t: unknown): t is PrivacyTier {
@@ -303,12 +418,16 @@ export function parseSlashCommand(input: string): ParsedSlashCommand {
   const cmd = cmdRaw.toLowerCase();
   if (cmd === "/compact") return { kind: "compact" };
   if (cmd === "/clear" || cmd === "/new" || cmd === "/reset") return { kind: "clear" };
+  const recipe = getSlashDomainRecipe(cmd);
+  if (recipe) {
+    return { kind: "recipe", recipe, extraText: restParts.join(" ").trim() };
+  }
   if (cmd === "/handoff" || cmd === "/switch") {
     const first = restParts[0]?.toLowerCase() ?? "";
     if (!first) {
       return { kind: "handoff", targetProvider: null, unknownTarget: null, remainder: "" };
     }
-    const providerMap: Record<string, CopilotProviderId> = {
+    const providerMap: Record<string, ExtendedCopilotProviderId> = {
       claude: "claude",
       codex: "codex",
       chatgpt: "codex",
@@ -317,6 +436,10 @@ export function parseSlashCommand(input: string): ParsedSlashCommand {
       google: "gemini",
       ollama: "ollama",
       local: "ollama",
+      mlx: "mlx_local",
+      mlx_local: "mlx_local",
+      "mlx-local": "mlx_local",
+      "apple-silicon": "mlx_local",
     };
     const target = providerMap[first] ?? null;
     if (!target) {
@@ -440,7 +563,7 @@ export function compactThreadDeterministic(
 
 export function isModelTransition(
   thread: CopilotThreadState,
-  nextProvider: CopilotProviderId,
+  nextProvider: ExtendedCopilotProviderId,
   nextModelLabel: string,
 ): boolean {
   const hasPriorConvo =
@@ -455,14 +578,15 @@ export function isModelTransition(
 
 /**
  * Returns true if historical prose from `originTier` must be redacted before replay to `nextProvider`
- * under `activeTier` (R-18 Privacy Shield).
+ * under `activeTier` (R-18 Privacy Shield). Enforced consistently across ALL providers (including
+ * local providers like `mlx_local`/`ollama` and Copy Brief) so switching to a local provider cannot
+ * launder lower-tier history under `metrics_only_redaction`.
  */
 export function shouldRedactHistoryForTier(
   originTier: PrivacyTier | undefined,
   activeTier: PrivacyTier,
-  nextProvider: CopilotProviderId,
+  _nextProvider: ExtendedCopilotProviderId,
 ): boolean {
-  if (nextProvider === "ollama") return false;
   if (activeTier !== "metrics_only_redaction") return false;
   return originTier !== "metrics_only_redaction";
 }
@@ -470,8 +594,9 @@ export function shouldRedactHistoryForTier(
 /**
  * Assemble the prompt payload sent to the active CLI, injecting:
  * 1. Live active figure context header (R-18 redacted when `privacyTier !== "open_local_default"`).
- * 2. Cross-model handoff notice when transitioning between providers/models mid-thread.
- * 3. Compacted session summary + bounded recent multi-turn transcript, strictly enforcing R-18
+ * 2. Optional active Lasso-to-Prompt `ScopedRunPolicy` spatial constraint envelope.
+ * 3. Cross-model handoff notice when transitioning between providers/models mid-thread.
+ * 4. Compacted session summary + bounded recent multi-turn transcript, strictly enforcing R-18
  *    privacy redaction if the user escalated into `metrics_only_redaction` mid-conversation, and
  *    always stripping embedded `data:image/` blobs from prior turns.
  */
@@ -479,17 +604,24 @@ export function buildMultiTurnPrompt(params: {
   thread: CopilotThreadState;
   contextHeader: string;
   userText: string;
-  nextProvider: CopilotProviderId;
+  nextProvider: ExtendedCopilotProviderId;
   nextModelLabel: string;
   privacyTier: PrivacyTier;
+  scopedPolicy?: ScopedRunPolicy | null;
+  docForScope?: FigSmithDocV1 | null;
 }): { enrichedPrompt: string; handedOff: boolean; fromLabel: string | null } {
-  const { thread, contextHeader, userText, nextProvider, nextModelLabel, privacyTier } = params;
+  const { thread, contextHeader, userText, nextProvider, nextModelLabel, privacyTier, scopedPolicy, docForScope } = params;
   const handedOff = isModelTransition(thread, nextProvider, nextModelLabel);
   const fromLabel = handedOff
     ? `${thread.lastProvider ?? "previous"}${thread.lastModelLabel ? ` (${thread.lastModelLabel})` : ""}`
     : null;
 
   const parts: string[] = [contextHeader];
+
+  if (scopedPolicy && docForScope) {
+    const env = buildSpatialPromptEnvelope(docForScope, scopedPolicy.region, userText, scopedPolicy);
+    parts.push(env.systemConstraintBlock);
+  }
 
   if (handedOff) {
     parts.push(
@@ -551,7 +683,7 @@ export function buildMultiTurnPrompt(params: {
 }
 
 export const PROVIDER_INSTALL_HINTS: Record<
-  CopilotProviderId,
+  ExtendedCopilotProviderId,
   { cmd: string; signInLabel: string }
 > = {
   claude: {
@@ -569,5 +701,9 @@ export const PROVIDER_INSTALL_HINTS: Record<
   ollama: {
     cmd: "brew install ollama && ollama serve",
     signInLabel: "Check local Ollama",
+  },
+  mlx_local: {
+    cmd: "pip install mlx-lm && mlx_lm.server --model mlx-community/Qwen2.5-14B-Instruct-4bit --port 8080",
+    signInLabel: "Check local MLX server",
   },
 };

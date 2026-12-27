@@ -1,20 +1,74 @@
 // Unified engine bridge: Dedicated Web Worker hosting pure-Rust figsmith-wasm
-// (all 13 §5 WorkerOps + 2,020-icon ruzstd .fspack + krilla Type-42 PDF + PLOS LZW TIFF
-// + Arimo/STIX-shaped FIG-001..015) with graceful fallback to TypeScriptEngine in
-// Node/Vitest or environments where WASM Workers are unavailable.
+// (all 13 §5 WorkerOps + Two-Stage OPFS streaming for 77,020 icons across
+// `pack-core-hero.fspack` + lazy `pack-editorial-v3.fspack` + krilla Type-42 PDF
+// + PLOS LZW TIFF + Arimo/STIX-shaped FIG-001..015) with graceful fallback to
+// TypeScriptEngine in Node/Vitest or environments where WASM Workers are unavailable.
 import { useSyncExternalStore } from "react";
 import { runReviewer, type AuditContext } from "../audit/reviewer";
-import { ensureIconSvg, inlineIconSvg, onPackReady, registerPackSvgFetcher, searchIcons, toHit } from "../catalog/catalog";
+import {
+  applyIconCredits,
+  ensureIconSvg,
+  getV4SearchIndex,
+  inlineIconSvg,
+  onPackReady,
+  packIdForIcon,
+  reconcileDocumentAttribution,
+  registerPackCreditFetcher,
+  registerPackSvgFetcher,
+  searchIcons,
+  toHit,
+  type HydratedIconCredit,
+} from "../catalog/catalog";
 import { recolorSpec } from "../color/recolor";
 import type { EvaluatedFrame } from "../motion/types";
 import { buildDisplayList, type LocalDraw } from "../render/displayList";
 import { encodeCanonical, parseStrict } from "../scene/canonical";
 import { validateDoc } from "../scene/validate";
 import { assets } from "./assets";
+import {
+  CORE_HERO_PACK_ID,
+  EDITORIAL_V3_PACK_ID,
+  opfsPackStream,
+  type PackCacheTier,
+  type PackHydrationState,
+  type PackStreamSnapshot,
+} from "./opfsPackStream";
 import { base64ToBytes, isOsiMobileHost, osiPlatform } from "./osiHost";
 import { sha256Hex } from "./platform";
 import type { FigSmithDocV1, Hit, Id, RequestV1, Report, Stamp, Target } from "./rpcTypes";
-import type { WorkerInitResult } from "./wasmWorker";
+import type {
+  WorkerIconCredit,
+  WorkerIconCreditsResult,
+  WorkerIconSvgsResult,
+  WorkerInitResult,
+  WorkerPackLoadResult,
+  WorkerPackStreamEvent,
+} from "./wasmWorker";
+
+export { CORE_HERO_PACK_ID, EDITORIAL_V3_PACK_ID, reconcileDocumentAttribution };
+
+export type PackStreamStatus = PackStreamSnapshot & {
+  mountedPacks: string[];
+};
+
+export type PackLoadResult = {
+  packId: string;
+  sha256: string;
+  cacheTier: PackCacheTier;
+  fromCache: boolean;
+  loadedIcons: number;
+  loadedPacks: number;
+  mountedPacks: string[];
+  packStream: PackStreamSnapshot;
+};
+
+const EMPTY_PACK_STREAM_SNAPSHOT: PackStreamSnapshot = {
+  stage1Ready: false,
+  totalIcons: 0,
+  indexedIcons: 0,
+  indexBuildMs: 0,
+  packs: {},
+};
 
 export type EngineInfo = {
   engine: "typescript" | "wasm";
@@ -30,6 +84,9 @@ export type EngineInfo = {
     hasFonts: boolean;
     cacheTier: "opfs" | "indexeddb" | "memory" | null;
     packHash: string | null;
+    stage1Ready?: boolean;
+    totalIcons?: number;
+    mountedPacks?: string[];
   };
 };
 
@@ -43,6 +100,12 @@ export type WasmRuntimeState = {
   hasFonts: boolean;
   cacheTier: "opfs" | "indexeddb" | "memory" | null;
   packHash: string | null;
+  packHashes: Record<string, string>;
+  stage1Ready: boolean;
+  totalIcons: number;
+  indexedIcons: number;
+  mountedPacks: string[];
+  packStream: PackStreamSnapshot;
   error: string | null;
 };
 
@@ -68,7 +131,14 @@ class WasmWorkerClient {
   private reqId = 1;
   private pending = new Map<
     number,
-    { resolve: (v: { result: unknown; buffer?: ArrayBuffer }) => void; reject: (e: Error) => void }
+    {
+      resolve: (v: {
+        result: unknown;
+        buffer?: ArrayBuffer;
+        reconciledCredits?: Record<string, WorkerIconCredit>;
+      }) => void;
+      reject: (e: Error) => void;
+    }
   >();
   private initPromise: Promise<WasmRuntimeState> | null = null;
   private listeners = new Set<() => void>();
@@ -82,18 +152,76 @@ class WasmWorkerClient {
     hasFonts: false,
     cacheTier: null,
     packHash: null,
+    packHashes: {},
+    stage1Ready: false,
+    totalIcons: 0,
+    indexedIcons: 0,
+    mountedPacks: [],
+    packStream: { ...EMPTY_PACK_STREAM_SNAPSHOT, packs: {} },
     error: null,
   };
+  private packStatusSnapshot: PackStreamStatus = {
+    ...EMPTY_PACK_STREAM_SNAPSHOT,
+    packs: {},
+    mountedPacks: [],
+  };
+
+  constructor() {
+    opfsPackStream.subscribe(() => {
+      if (this.worker) return;
+      this.refreshPackStatusSnapshot();
+      this.listeners.forEach((l) => l());
+    });
+  }
 
   getState = (): WasmRuntimeState => this.state;
+
+  getPackStreamStatus = (): PackStreamStatus => {
+    if (this.worker || this.state.stage1Ready || this.state.mountedPacks.length > 0) {
+      return this.packStatusSnapshot;
+    }
+    const localSnap = opfsPackStream.getSnapshot();
+    if (
+      localSnap.stage1Ready !== this.packStatusSnapshot.stage1Ready ||
+      localSnap.totalIcons !== this.packStatusSnapshot.totalIcons ||
+      localSnap.indexedIcons !== this.packStatusSnapshot.indexedIcons ||
+      localSnap.packs !== this.packStatusSnapshot.packs
+    ) {
+      this.packStatusSnapshot = {
+        ...localSnap,
+        mountedPacks: Object.values(localSnap.packs)
+          .filter((p: PackHydrationState) => p.status === "cached")
+          .map((p: PackHydrationState) => p.packId),
+      };
+    }
+    return this.packStatusSnapshot;
+  };
 
   subscribe = (fn: () => void): (() => void) => {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
   };
 
+  private refreshPackStatusSnapshot() {
+    if (this.worker || this.state.stage1Ready || this.state.mountedPacks.length > 0) {
+      this.packStatusSnapshot = {
+        ...this.state.packStream,
+        mountedPacks: [...this.state.mountedPacks],
+      };
+    } else {
+      const localSnap = opfsPackStream.getSnapshot();
+      this.packStatusSnapshot = {
+        ...localSnap,
+        mountedPacks: Object.values(localSnap.packs)
+          .filter((p) => p.status === "cached")
+          .map((p) => p.packId),
+      };
+    }
+  }
+
   private setState(patch: Partial<WasmRuntimeState>) {
     this.state = { ...this.state, ...patch };
+    this.refreshPackStatusSnapshot();
     this.listeners.forEach((l) => l());
   }
 
@@ -113,16 +241,66 @@ class WasmWorkerClient {
     this.initPromise = (async () => {
       try {
         const w = new Worker(new URL("./wasmWorker.ts", import.meta.url), { type: "module" });
-        w.onmessage = (ev: MessageEvent<{ id: number; ok: boolean; result?: unknown; buffer?: ArrayBuffer; error?: string; code?: string }>) => {
+        w.onmessage = (
+          ev: MessageEvent<
+            | WorkerPackStreamEvent
+            | {
+                id: number;
+                ok: boolean;
+                result?: unknown;
+                buffer?: ArrayBuffer;
+                reconciledCredits?: Record<string, WorkerIconCredit>;
+                error?: string;
+                code?: string;
+              }
+          >,
+        ) => {
           const msg = ev.data;
-          const slot = this.pending.get(msg.id);
+          if ("event" in msg && msg.event === "pack_stream_update") {
+            const prevMounted = this.state.mountedPacks.length;
+            const prevHash = this.state.packHash;
+            const nextHashes = msg.packHashes ?? this.state.packHashes;
+            this.setState({
+              loadedIcons: msg.loadedIcons,
+              loadedPacks: msg.loadedPacks,
+              cacheTier: msg.cacheTier,
+              packHash: msg.packHash,
+              packHashes: nextHashes,
+              stage1Ready: msg.packStream.stage1Ready,
+              totalIcons: msg.packStream.totalIcons,
+              indexedIcons: msg.packStream.indexedIcons,
+              mountedPacks: msg.mountedPacks,
+              packStream: msg.packStream,
+            });
+            if (msg.mountedPacks.length > prevMounted || (msg.packHash && msg.packHash !== prevHash)) {
+              onPackReady(msg.packHash, nextHashes);
+            }
+            return;
+          }
+          const rpcMsg = msg as {
+            id: number;
+            ok: boolean;
+            result?: unknown;
+            buffer?: ArrayBuffer;
+            reconciledCredits?: Record<string, WorkerIconCredit>;
+            error?: string;
+            code?: string;
+          };
+          const slot = this.pending.get(rpcMsg.id);
           if (!slot) return;
-          this.pending.delete(msg.id);
-          if (msg.ok) {
-            slot.resolve({ result: msg.result, buffer: msg.buffer });
+          this.pending.delete(rpcMsg.id);
+          if (rpcMsg.ok) {
+            if (rpcMsg.reconciledCredits && Object.keys(rpcMsg.reconciledCredits).length > 0) {
+              applyIconCredits(rpcMsg.reconciledCredits);
+            }
+            slot.resolve({
+              result: rpcMsg.result,
+              buffer: rpcMsg.buffer,
+              reconciledCredits: rpcMsg.reconciledCredits,
+            });
           } else {
-            const err = new Error(msg.error || "WASM worker error") as Error & { code?: string };
-            err.code = msg.code;
+            const err = new Error(rpcMsg.error || "WASM worker error") as Error & { code?: string };
+            err.code = rpcMsg.code;
             slot.reject(err);
           }
         };
@@ -162,12 +340,14 @@ class WasmWorkerClient {
             // ODR unavailable in simulator/dev build -> graceful fallback to bundled pack
           }
         }
+        const manifestPayload = opfsPackStream.getManifestPayload() ?? undefined;
         const { result } = odrPackBytes
           ? await this.call<WorkerInitResult>(
-              { op: "init", baseUrl, odrPackBytes },
+              { op: "init", baseUrl, odrPackBytes, manifestPayload },
               [odrPackBytes.buffer],
             )
-          : await this.call<WorkerInitResult>({ op: "init", baseUrl });
+          : await this.call<WorkerInitResult>({ op: "init", baseUrl, manifestPayload });
+        const initHashes = result.packHashes ?? {};
         this.setState({
           status: "ready",
           version: result.version,
@@ -178,9 +358,15 @@ class WasmWorkerClient {
           hasFonts: result.hasFonts,
           cacheTier: result.cacheTier,
           packHash: result.packHash,
+          packHashes: initHashes,
+          stage1Ready: result.stage1Ready,
+          totalIcons: result.totalIcons,
+          indexedIcons: result.indexedIcons,
+          mountedPacks: result.mountedPacks,
+          packStream: result.packStream,
           error: null,
         });
-        onPackReady(result.packHash);
+        onPackReady(result.packHash, initHashes);
         return this.state;
       } catch (err) {
         this.worker?.terminate();
@@ -196,16 +382,97 @@ class WasmWorkerClient {
     return this.initPromise;
   }
 
-  private call<T>(payload: Record<string, unknown>, transfer: Transferable[] = []): Promise<{ result: T; buffer?: ArrayBuffer }> {
+  /** Ensure a pack (`pack-core-hero` or lazy `pack-editorial-v3`) is hydrated via OPFS and mounted in WASM. */
+  async ensurePackLoaded(packId: string): Promise<PackLoadResult> {
+    await this.init();
+    if (this.isReady()) {
+      const { result } = await this.call<WorkerPackLoadResult>({
+        op: "ensure_pack_loaded",
+        packId,
+      });
+      const nextHashes = result.packHashes ?? { ...this.state.packHashes, [result.packId]: result.sha256 };
+      this.setState({
+        loadedIcons: result.loadedIcons,
+        loadedPacks: result.loadedPacks,
+        packHashes: nextHashes,
+        stage1Ready: result.packStream.stage1Ready,
+        totalIcons: result.packStream.totalIcons,
+        indexedIcons: result.packStream.indexedIcons,
+        mountedPacks: result.mountedPacks,
+        packStream: result.packStream,
+      });
+      onPackReady(this.state.packHash ?? result.sha256.slice(0, 16), nextHashes);
+      return result;
+    }
+
+    // Fallback (Node/Vitest or environments without Dedicated Web Worker): hydrate via shared opfsPackStream
+    if (!opfsPackStream.getManifestEntry(packId) && typeof window !== "undefined" && typeof fetch !== "undefined") {
+      const baseUrl = new URL(import.meta.env?.BASE_URL ?? "./", window.location.href).href;
+      await opfsPackStream.bootStage1(baseUrl);
+    }
+    const hydrated = await opfsPackStream.ensurePackHydrated(packId);
+    const snap = opfsPackStream.getSnapshot();
+    const mounted = Object.values(snap.packs)
+      .filter((p) => p.status === "cached")
+      .map((p) => p.packId);
+    const loadedIcons = Object.values(snap.packs)
+      .filter((p) => p.status === "cached")
+      .reduce((acc, p) => acc + p.iconCount, 0);
+    this.refreshPackStatusSnapshot();
+    this.listeners.forEach((l) => l());
+    return {
+      packId: hydrated.packId,
+      sha256: hydrated.sha256,
+      cacheTier: hydrated.cacheTier,
+      fromCache: hydrated.fromCache,
+      loadedIcons,
+      loadedPacks: mounted.length,
+      mountedPacks: mounted,
+      packStream: snap,
+    };
+  }
+
+  async ensurePackLoadedForIcon(iconId: string): Promise<PackLoadResult> {
+    const packId = packIdForIcon(iconId);
+    return this.ensurePackLoaded(packId);
+  }
+
+  private call<T>(
+    payload: Record<string, unknown>,
+    transfer: Transferable[] = [],
+  ): Promise<{ result: T; buffer?: ArrayBuffer; reconciledCredits?: Record<string, WorkerIconCredit> }> {
     if (!this.worker) return Promise.reject(new Error("WASM worker unavailable"));
     const id = this.reqId++;
     return new Promise((resolve, reject) => {
       this.pending.set(id, {
-        resolve: resolve as (v: { result: unknown; buffer?: ArrayBuffer }) => void,
+        resolve: resolve as (v: {
+          result: unknown;
+          buffer?: ArrayBuffer;
+          reconciledCredits?: Record<string, WorkerIconCredit>;
+        }) => void,
         reject,
       });
       this.worker!.postMessage({ ...payload, id }, transfer);
     });
+  }
+
+  private buildPackHintsForIds(ids: readonly string[]): Record<string, string> {
+    const hints: Record<string, string> = {};
+    for (const id of ids) {
+      if (id) hints[id] = packIdForIcon(id);
+    }
+    return hints;
+  }
+
+  private buildPackHintsForDoc(doc: FigSmithDocV1): Record<string, string> {
+    const ids: string[] = [];
+    for (const node of Object.values(doc.nodes)) {
+      if (node.type === "icon" && node.iconId) ids.push(node.iconId);
+    }
+    for (const credit of Object.values(doc.attribution)) {
+      if (credit.id) ids.push(credit.id);
+    }
+    return this.buildPackHintsForIds(ids);
   }
 
   /** Collect local linked media blobs and any non-pack icon SVGs referenced by `doc`. */
@@ -243,19 +510,61 @@ class WasmWorkerClient {
     return out;
   }
 
+  async getIconSvgsWithErrors(ids: string[]): Promise<WorkerIconSvgsResult> {
+    if (!ids.length) return { svgs: {}, packErrors: {} };
+    await this.init();
+    if (!this.isReady()) return { svgs: {}, packErrors: { _transport: "WASM worker unavailable" } };
+    try {
+      const { result } = await this.call<WorkerIconSvgsResult | Record<string, string>>({
+        op: "get_icon_svgs",
+        ids,
+        packHints: this.buildPackHintsForIds(ids),
+      });
+      if (result && typeof result === "object" && "svgs" in result) {
+        return {
+          svgs: (result as WorkerIconSvgsResult).svgs ?? {},
+          packErrors: (result as WorkerIconSvgsResult).packErrors ?? {},
+        };
+      }
+      return { svgs: (result as Record<string, string>) ?? {}, packErrors: {} };
+    } catch (err) {
+      return {
+        svgs: {},
+        packErrors: { _transport: err instanceof Error ? err.message : String(err) },
+      };
+    }
+  }
+
   async getIconSvgs(ids: string[]): Promise<Record<string, string>> {
+    const { svgs } = await this.getIconSvgsWithErrors(ids);
+    return svgs;
+  }
+
+  async getIconCredits(ids: string[]): Promise<Record<string, HydratedIconCredit>> {
     if (!ids.length) return {};
     await this.init();
     if (!this.isReady()) return {};
     try {
-      const { result } = await this.call<Record<string, string>>({ op: "get_icon_svgs", ids });
-      return result ?? {};
+      const { result } = await this.call<WorkerIconCreditsResult>({
+        op: "get_icon_credits",
+        ids,
+        packHints: this.buildPackHintsForIds(ids),
+      });
+      const credits = result?.credits ?? {};
+      if (Object.keys(credits).length > 0) {
+        applyIconCredits(credits);
+      }
+      return credits;
     } catch {
       return {};
     }
   }
 
   async search(query: string, zeroOnly: boolean, limit: number): Promise<Hit[]> {
+    // Main thread owns the single Stage-1 inverted search index across all 77,020 icons (P1-1).
+    if (getV4SearchIndex()) {
+      return searchIcons(query, { zeroOnly, limit }).map((s) => toHit(s.icon));
+    }
     await this.init();
     if (!this.isReady()) {
       return searchIcons(query, { zeroOnly, limit }).map((s) => toHit(s.icon));
@@ -267,13 +576,15 @@ class WasmWorkerClient {
   async audit(doc: FigSmithDocV1, target: Target): Promise<Report> {
     await this.init();
     if (!this.isReady()) throw new Error("WASM audit unavailable");
-    const extraAssets = await this.collectExtraAssets(doc);
+    const reconciled = await reconcileDocumentAttribution(doc);
+    const extraAssets = await this.collectExtraAssets(reconciled);
     const { result } = await this.call<Report>({
       op: "sync_and_audit",
-      docJson: encodeCanonical(doc),
-      docId: doc.documentId,
+      docJson: encodeCanonical(reconciled),
+      docId: reconciled.documentId,
       target,
       extraAssets,
+      packHints: this.buildPackHintsForDoc(reconciled),
     });
     return result;
   }
@@ -285,14 +596,16 @@ class WasmWorkerClient {
   ): Promise<{ bytes: Uint8Array; report: Report }> {
     await this.init();
     if (!this.isReady()) throw new Error("WASM export unavailable");
-    const extraAssets = await this.collectExtraAssets(doc);
+    const reconciled = await reconcileDocumentAttribution(doc);
+    const extraAssets = await this.collectExtraAssets(reconciled);
     const { result, buffer } = await this.call<Report>({
       op: "sync_and_export",
-      docJson: encodeCanonical(doc),
-      docId: doc.documentId,
+      docJson: encodeCanonical(reconciled),
+      docId: reconciled.documentId,
       target,
       allowWarnings,
       extraAssets,
+      packHints: this.buildPackHintsForDoc(reconciled),
     });
     if (!buffer) throw new Error("WASM export returned empty buffer");
     return { bytes: new Uint8Array(buffer), report: result };
@@ -301,13 +614,15 @@ class WasmWorkerClient {
   async savePortable(doc: FigSmithDocV1): Promise<Uint8Array> {
     await this.init();
     if (!this.isReady()) throw new Error("WASM portable save unavailable");
-    const docJson = encodeCanonical(doc);
-    const extraAssets = await this.collectExtraAssets(doc);
+    const reconciled = await reconcileDocumentAttribution(doc);
+    const docJson = encodeCanonical(reconciled);
+    const extraAssets = await this.collectExtraAssets(reconciled);
     const { buffer } = await this.call<unknown>({
       op: "sync_and_save_portable",
       docJson,
-      docId: doc.documentId,
+      docId: reconciled.documentId,
       extraAssets,
+      packHints: this.buildPackHintsForDoc(reconciled),
     });
     if (!buffer) throw new Error("WASM portable save returned empty buffer");
     return new Uint8Array(buffer);
@@ -332,6 +647,7 @@ class WasmWorkerClient {
         op: "decode_icon",
         docJson: encodeCanonical(doc),
         docId: doc.documentId,
+        packHints: this.buildPackHintsForDoc(doc),
       });
       return result;
     } catch {
@@ -346,6 +662,25 @@ export function useWasmStatus(): WasmRuntimeState {
   return useSyncExternalStore(wasmRuntime.subscribe, wasmRuntime.getState);
 }
 
+/** Hydrate a `.fspack` archive (`pack-core-hero` or lazy `pack-editorial-v3`) on demand and mount it in WASM. */
+export function ensurePackLoaded(packId: string): Promise<PackLoadResult> {
+  return wasmRuntime.ensurePackLoaded(packId);
+}
+
+/** Resolve an icon's owning pack (e.g. `fs_ed_*3_*` -> `pack-editorial-v3`) and hydrate it lazily on demand. */
+export function ensurePackLoadedForIcon(iconId: string): Promise<PackLoadResult> {
+  return wasmRuntime.ensurePackLoadedForIcon(iconId);
+}
+
+/** Live snapshot of Stage-1 index readiness and per-pack Stage-2 OPFS hydration status. */
+export function getPackStreamStatus(): PackStreamStatus {
+  return wasmRuntime.getPackStreamStatus();
+}
+
+export function usePackStreamStatus(): PackStreamStatus {
+  return useSyncExternalStore(wasmRuntime.subscribe, wasmRuntime.getPackStreamStatus);
+}
+
 export async function probeWasm(): Promise<EngineInfo["wasm"]> {
   const st = await wasmRuntime.init();
   return {
@@ -358,6 +693,9 @@ export async function probeWasm(): Promise<EngineInfo["wasm"]> {
     hasFonts: st.hasFonts,
     cacheTier: st.cacheTier,
     packHash: st.packHash,
+    stage1Ready: st.stage1Ready,
+    totalIcons: st.totalIcons,
+    mountedPacks: st.mountedPacks,
   };
 }
 
@@ -413,14 +751,15 @@ export function request<M extends RequestV1["method"]>(
 export const engine: FigSmithEngine = new TypeScriptEngine();
 
 registerPackSvgFetcher(
-  (ids) => wasmRuntime.getIconSvgs(ids),
+  (ids) => wasmRuntime.getIconSvgsWithErrors(ids),
   () => {
     const st = wasmRuntime.getState();
-    return { status: st.status, packHash: st.packHash };
+    return { status: st.status, packHash: st.packHash, packHashes: st.packHashes };
   },
 );
+registerPackCreditFetcher((ids) => wasmRuntime.getIconCredits(ids));
 
-// Start hydrating fonts + pack-core-hero.fspack in the background on browser boot.
+// Start Stage-1 search index + fonts + background pack-core-hero.fspack hydration on browser boot.
 if (typeof window !== "undefined" && typeof Worker !== "undefined") {
   void wasmRuntime.init();
 }

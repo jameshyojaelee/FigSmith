@@ -19,9 +19,13 @@ pub mod svg_out;
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use figsmith_core::appearance::{bezpath_to_segs, segs_to_bezpath};
 use figsmith_core::auditor::{
     audit, AuditInputs, EncodedOutput, LinkedArt, LinkedArtInspector, SourceResolver, Target,
     TargetFormat,
+};
+use figsmith_core::bio_typeset::{
+    runs_to_unicode_string, BioTypesetLexer, SpeciesMode, SymbolContext,
 };
 use figsmith_core::biosuite::{MediaObservation, SourceObservation};
 use figsmith_core::canon::parse_strict;
@@ -32,12 +36,14 @@ use figsmith_core::io::{
     encode_plain, load_any, png_dimensions, required_digests, write_portable, Loaded,
     PortableBundle, MAX_IMAGE_PIXELS, MAX_SCENE_OR_MEDIA_BYTES, MAX_SVG_BYTES,
 };
+use figsmith_core::outline::svg_d;
 use figsmith_core::pack::{FsPack, Hit, DEFAULT_MAX_TAR_BYTES};
+use figsmith_core::salience::{FocalSalienceSolver, SalienceElement, VisualRole, INVARIANT_CONTROL_HEX};
 use figsmith_core::schema::{
     FigSmithDocV1, HashHex, Id, License, Mime, SceneNode, SceneTree, Selector,
 };
 use figsmith_core::sha256_hex;
-use figsmith_core::spatial::{HeuristicTextMetrics, SpatialIndex};
+use figsmith_core::spatial::{HeuristicTextMetrics, SceneGeometry, SpatialIndex};
 use serde::Serialize;
 use serde_json::{json, Value};
 use wasm_bindgen::prelude::*;
@@ -97,6 +103,440 @@ pub fn figsmith_build_info_json() -> String {
     serde_json::to_string(&info).unwrap_or_else(|_| "{}".to_string())
 }
 
+// ---------------------------------------------------------------------------------------------
+// V4 Pure-Rust WASM Engines: Protein Projector, Curve Booleans, rstar Routing, BioTypeset, Salience
+// ---------------------------------------------------------------------------------------------
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CameraProjectionInput {
+    #[serde(default)]
+    quat: Option<[f64; 4]>,
+    #[serde(default)]
+    zoom: Option<f64>,
+    #[serde(default)]
+    perspective: Option<f64>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ProteinSpecInput {
+    #[serde(alias = "pdb_or_cif", alias = "pdbOrCif")]
+    source: Option<String>,
+    #[serde(default)]
+    format: Option<String>,
+    #[serde(default, alias = "render_style", alias = "renderStyle")]
+    style: Option<String>,
+    #[serde(default, alias = "color_mode")]
+    color_mode: Option<String>,
+    #[serde(default)]
+    camera: Option<CameraProjectionInput>,
+    #[serde(default, alias = "camera_quat")]
+    camera_quat: Option<[f64; 4]>,
+    #[serde(default)]
+    zoom: Option<f64>,
+    #[serde(default)]
+    perspective: Option<f64>,
+    #[serde(default, alias = "anchor_queries", alias = "pinned_residues", alias = "pinnedResidues")]
+    anchor_queries: Option<Vec<String>>,
+    #[serde(default, alias = "include_hetatm")]
+    include_hetatm: Option<bool>,
+    #[serde(default, alias = "cvd_safe")]
+    cvd_safe: Option<bool>,
+    #[serde(default, alias = "depth_fog")]
+    depth_fog: Option<f64>,
+    #[serde(default)]
+    subdivisions: Option<usize>,
+    #[serde(default, alias = "margin_fraction")]
+    margin_fraction: Option<f64>,
+}
+
+/// Pure-Rust implementation of [`project_protein_json`] (callable from native tests and WASM).
+pub fn project_protein_json_inner(
+    spec_json: &str,
+    w_mm: f64,
+    h_mm: f64,
+) -> Result<String, String> {
+    use figsmith_bio::protein::{
+        project_protein, CameraProjection, ProteinColorMode, ProteinRenderStyle, ProteinSpec,
+        StructureFormat,
+    };
+
+    let inp: ProteinSpecInput =
+        serde_json::from_str(spec_json).map_err(|e| format!("invalid protein spec JSON: {e}"))?;
+    let source = inp
+        .source
+        .ok_or_else(|| "protein spec requires 'source' or 'pdbOrCif'".to_owned())?;
+    let format = match inp.format.as_deref() {
+        None => None,
+        Some("pdb" | "PDB") => Some(StructureFormat::Pdb),
+        Some("mmcif" | "cif" | "MMCIF" | "CIF") => Some(StructureFormat::MmCif),
+        Some(other) => return Err(format!("unknown protein format '{other}'")),
+    };
+    let style = match inp.style.as_deref() {
+        None | Some("cartoon_ribbon") => ProteinRenderStyle::CartoonRibbon,
+        Some("goodsell_silhouette") => ProteinRenderStyle::GoodsellSilhouette,
+        Some("backbone_tube") => ProteinRenderStyle::BackboneTube,
+        Some("surface_dots") => ProteinRenderStyle::SurfaceDots,
+        Some(other) => return Err(format!("unknown protein render style '{other}'")),
+    };
+    let color_mode = match inp.color_mode.as_deref() {
+        None | Some("secondary_structure") => ProteinColorMode::SecondaryStructure,
+        Some("alphafold_plddt") => ProteinColorMode::AlphaFoldPlddt,
+        Some("chain") => ProteinColorMode::Chain,
+        Some("hydrophobicity") => ProteinColorMode::Hydrophobicity,
+        Some("monochrome") => ProteinColorMode::Monochrome,
+        Some(other) => return Err(format!("unknown protein color mode '{other}'")),
+    };
+    let mut cam = CameraProjection::identity();
+    if let Some(c) = inp.camera {
+        if let Some(q) = c.quat {
+            cam.quat = q;
+        }
+        if let Some(z) = c.zoom {
+            cam.zoom = z;
+        }
+        if let Some(p) = c.perspective {
+            cam.perspective = p;
+        }
+    }
+    if let Some(q) = inp.camera_quat {
+        cam.quat = q;
+    }
+    if let Some(z) = inp.zoom {
+        cam.zoom = z;
+    }
+    if let Some(p) = inp.perspective {
+        cam.perspective = p;
+    }
+    let mut spec = ProteinSpec::new(source)
+        .with_style(style)
+        .with_color_mode(color_mode)
+        .with_camera(cam);
+    spec.format = format;
+    if let Some(a) = inp.anchor_queries {
+        spec.anchor_queries = a;
+    }
+    if let Some(h) = inp.include_hetatm {
+        spec.include_hetatm = h;
+    }
+    if let Some(c) = inp.cvd_safe {
+        spec.cvd_safe = c;
+    }
+    if let Some(f) = inp.depth_fog {
+        spec.depth_fog = Some(f);
+    }
+    if let Some(sub) = inp.subdivisions {
+        spec.subdivisions = sub;
+    }
+    if let Some(m) = inp.margin_fraction {
+        spec.margin_fraction = m;
+    }
+
+    let projected =
+        project_protein(&spec, w_mm, h_mm).map_err(|e| format!("protein projection failed: {e}"))?;
+    let svg = projected
+        .to_svg_document(w_mm, h_mm, &figsmith_bio::BioTheme::default())
+        .unwrap_or_default();
+
+    let paths = projected
+        .paths
+        .into_iter()
+        .map(|s| crate::rpc::ProteinVectorShapeDto {
+            d: s.svg_d,
+            fill: s.fill,
+            fill_opacity: s.fill_opacity,
+            stroke: s.stroke,
+            stroke_width_mm: s.stroke_width_mm,
+            z_depth: s.z_depth,
+            token: s.token,
+            chain_id: s.chain_id,
+            residue_seq: s.residue_seq,
+        })
+        .collect();
+    let ports = projected
+        .ports
+        .into_iter()
+        .map(|p| crate::rpc::ResidueAnchorPortDto {
+            id: p.id,
+            query: p.query,
+            chain_id: p.chain_id,
+            residue_name: p.residue_name,
+            residue_seq: p.residue_seq,
+            insertion_code: p.insertion_code,
+            x_mm: p.x_mm,
+            y_mm: p.y_mm,
+            z_depth: p.z_depth,
+            occluded: p.occluded,
+            normal_2d: p.normal_2d,
+            b_factor: p.b_factor,
+            secondary_structure: p.secondary_structure,
+        })
+        .collect();
+    let st = projected.stats;
+    let stats = crate::rpc::ProteinStatsDto {
+        format: st.format,
+        atom_count: st.atom_count,
+        residue_count: st.residue_count,
+        chain_count: st.chain_count,
+        helix_residues: st.helix_residues,
+        strand_residues: st.strand_residues,
+        coil_residues: st.coil_residues,
+        dssp_computed: st.dssp_computed,
+        shape_count: st.shape_count,
+        crossing_splits: st.crossing_splits,
+        bounding_radius_angstrom: st.bounding_radius_angstrom,
+        mean_bfactor: st.mean_bfactor,
+        plddt_band_counts: st.plddt_band_counts,
+    };
+
+    let payload = crate::rpc::ProjectProteinResponse {
+        paths,
+        ports,
+        stats,
+        svg,
+    };
+    serde_json::to_string(&payload).map_err(|e| format!("serialization failed: {e}"))
+}
+
+/// Project a 3D PDB / mmCIF / AlphaFold structure to 2D vector SVG paths, residue `AnchorPort`s,
+/// and structural telemetry.
+#[wasm_bindgen]
+pub fn project_protein_json(spec_json: &str, w_mm: f64, h_mm: f64) -> Result<String, JsValue> {
+    project_protein_json_inner(spec_json, w_mm, h_mm).map_err(|e| JsValue::from_str(&e))
+}
+
+#[derive(serde::Deserialize)]
+#[serde(untagged)]
+enum BooleanPathsInput {
+    List(Vec<String>),
+    Obj {
+        paths: Vec<String>,
+        #[serde(default, alias = "fillRule")]
+        fill_rule: Option<String>,
+    },
+}
+
+/// Pure-Rust implementation of [`boolean_op_svg_paths`].
+pub fn boolean_op_svg_paths_inner(paths_json: &str, op_str: &str) -> Result<String, String> {
+    let op = match op_str.to_ascii_lowercase().as_str() {
+        "unite" | "union" => figsmith_geom::BooleanOp::Unite,
+        "subtract" | "difference" => figsmith_geom::BooleanOp::Subtract,
+        "intersect" | "intersection" => figsmith_geom::BooleanOp::Intersect,
+        "exclude" | "xor" => figsmith_geom::BooleanOp::Exclude,
+        other => return Err(format!("unknown boolean op '{other}'")),
+    };
+    let parsed: BooleanPathsInput =
+        serde_json::from_str(paths_json).map_err(|e| format!("invalid paths JSON: {e}"))?;
+    let (raw_paths, fill_rule) = match parsed {
+        BooleanPathsInput::List(v) => (v, figsmith_geom::FillRule::NonZero),
+        BooleanPathsInput::Obj { paths, fill_rule } => {
+            let fr = match fill_rule.as_deref().map(|s| s.to_ascii_lowercase()).as_deref() {
+                Some("evenodd" | "even_odd") => figsmith_geom::FillRule::EvenOdd,
+                _ => figsmith_geom::FillRule::NonZero,
+            };
+            (paths, fr)
+        }
+    };
+    if raw_paths.len() < 2 {
+        return Err("boolean_op_svg_paths requires at least 2 SVG path strings".to_owned());
+    }
+    let mut bez_paths = Vec::with_capacity(raw_paths.len());
+    for (i, d) in raw_paths.iter().enumerate() {
+        let bp = kurbo::BezPath::from_svg(d)
+            .map_err(|e| format!("invalid SVG path at index {i}: {e}"))?;
+        bez_paths.push(bp);
+    }
+    let mut acc = bez_paths[0].clone();
+    for bp in &bez_paths[1..] {
+        acc = figsmith_geom::boolean::boolean_op(&acc, bp, op, fill_rule)
+            .map_err(|e| format!("boolean operation failed: {e}"))?;
+    }
+    let segs = bezpath_to_segs(&acc);
+    let area = figsmith_geom::path_area(&acc).unwrap_or(0.0);
+    let resp = crate::rpc::BooleanPathsResponse {
+        svg_d: svg_d(&segs),
+        area_mm2: area,
+    };
+    serde_json::to_string(&resp).map_err(|e| format!("serialization failed: {e}"))
+}
+
+/// Curve-preserving 2D boolean operation (`unite | subtract | intersect | exclude`) on SVG paths.
+#[wasm_bindgen]
+pub fn boolean_op_svg_paths(paths_json: &str, op_str: &str) -> Result<String, JsValue> {
+    boolean_op_svg_paths_inner(paths_json, op_str).map_err(|e| JsValue::from_str(&e))
+}
+
+/// Pure-Rust implementation of [`route_connectors_json`].
+pub fn route_connectors_json_inner(req_json: &str) -> Result<String, String> {
+    let req: crate::rpc::RouteConnectorsRequest =
+        serde_json::from_str(req_json).map_err(|e| format!("invalid route request JSON: {e}"))?;
+    let opts: figsmith_geom::RouteOptions = req.options.map(Into::into).unwrap_or_default();
+    let obstacles: Vec<figsmith_geom::ObstacleRect> =
+        req.obstacles.into_iter().map(Into::into).collect();
+    let specs = if !req.connectors.is_empty() {
+        req.connectors
+    } else if let (Some(source), Some(target)) = (req.source, req.target) {
+        vec![figsmith_geom::ConnectorSpec {
+            id: "connector".to_owned(),
+            source,
+            target,
+            style: req.style.unwrap_or(figsmith_geom::RouteStyle::AutoOrthogonal),
+        }]
+    } else {
+        return Err("route request requires 'connectors' array or 'source'+'target'".to_owned());
+    };
+    let routed = figsmith_geom::routing::route_batch(&specs, &obstacles, &opts)
+        .map_err(|e| format!("connector routing failed: {e}"))?;
+    let dtos: Vec<crate::rpc::RoutedConnectorDto> = routed
+        .into_iter()
+        .map(|r| {
+            let segs = bezpath_to_segs(&r.path);
+            crate::rpc::RoutedConnectorDto {
+                id: r.id,
+                svg_d: svg_d(&segs),
+                waypoints: r.waypoints.iter().map(|p| [p.x, p.y]).collect(),
+                jumps: r.jumps.into_iter().map(Into::into).collect(),
+                bend_count: r.bend_count,
+                length_mm: r.length_mm,
+            }
+        })
+        .collect();
+    serde_json::to_string(&json!({ "routed": dtos }))
+        .map_err(|e| format!("serialization failed: {e}"))
+}
+
+/// Route one or more connectors around obstacle AABBs via `figsmith-geom`'s `rstar` router.
+#[wasm_bindgen]
+pub fn route_connectors_json(req_json: &str) -> Result<String, JsValue> {
+    route_connectors_json_inner(req_json).map_err(|e| JsValue::from_str(&e))
+}
+
+/// Typeset biological nomenclature text (HGNC/MGI/bacterial genes, proteins, SI thin spaces,
+/// true minus/times, chemical sub/superscripts) into styled `Run`s.
+#[wasm_bindgen]
+pub fn bio_typeset_json(text: &str, species: &str, context: &str) -> String {
+    let sp = match species.to_ascii_lowercase().as_str() {
+        "human_hgnc" | "human" | "hgnc" => SpeciesMode::HumanHgnc,
+        "mouse_mgi" | "mouse" | "mgi" => SpeciesMode::MouseMgi,
+        "bacterial" | "prokaryotic" => SpeciesMode::Bacterial,
+        _ => SpeciesMode::Auto,
+    };
+    let ctx = match context.to_ascii_lowercase().as_str() {
+        "gene" | "transcript" | "allele" => SymbolContext::Gene,
+        "protein" | "peptide" => SymbolContext::Protein,
+        _ => SymbolContext::Auto,
+    };
+    let runs = BioTypesetLexer::new(sp).with_context(ctx).typeset(text);
+    let unicode_text = runs_to_unicode_string(&runs);
+    let resp = crate::rpc::BioTypesetResponse { runs, unicode_text };
+    serde_json::to_string(&resp).unwrap_or_else(|_| "{\"runs\":[],\"unicodeText\":\"\"}".to_owned())
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SpotlightRequestWrapper {
+    doc: FigSmithDocV1,
+    #[serde(default)]
+    hero_ids: Vec<String>,
+}
+
+/// Pure-Rust implementation of [`spotlight_salience_json`].
+pub fn spotlight_salience_json_inner(doc_json: &str) -> Result<String, String> {
+    let (doc, hero_ids): (FigSmithDocV1, Vec<String>) =
+        if let Ok(wrapped) = serde_json::from_str::<SpotlightRequestWrapper>(doc_json) {
+            (wrapped.doc, wrapped.hero_ids)
+        } else {
+            let d: FigSmithDocV1 =
+                serde_json::from_str(doc_json).map_err(|e| format!("invalid document JSON: {e}"))?;
+            (d, Vec::new())
+        };
+    let tree = SceneTree::build(&doc).map_err(|e| format!("invalid scene tree: {e}"))?;
+    let geom = SceneGeometry::build(&doc, &tree, &HeuristicTextMetrics::default());
+    let artboard_area = (doc.artboard.width_mm * doc.artboard.height_mm).max(1.0);
+    let canvas_bg = doc
+        .artboard
+        .background_hex
+        .effective_hex(doc.theme.palette_id);
+
+    let mut elements = Vec::new();
+    for nid in &tree.order {
+        if !tree.effective_visible(&doc, nid) {
+            continue;
+        }
+        let Some(node) = doc.nodes.get(nid) else {
+            continue;
+        };
+        let Some(bounds) = geom.bounds.get(nid).copied() else {
+            continue;
+        };
+        if bounds.area() <= 0.0 {
+            continue;
+        }
+        let (fill_opt, stroke_opt, stroke_pt) = match node {
+            SceneNode::Shape(s) => (
+                s.fill.as_ref().map(|p| doc.theme.resolve(p)),
+                s.stroke.as_ref().map(|p| doc.theme.resolve(p)),
+                s.stroke_pt,
+            ),
+            SceneNode::VectorPath(vp) => (
+                vp.fill.as_ref().map(|p| doc.theme.resolve(p)),
+                vp.stroke.as_ref().map(|p| doc.theme.resolve(p)),
+                vp.stroke_pt,
+            ),
+            SceneNode::Labware(l) => (
+                Some(doc.theme.resolve(&l.liquid)),
+                Some(doc.theme.stroke.clone()),
+                0.5,
+            ),
+            SceneNode::Membrane(m) => (
+                Some(doc.theme.resolve(&m.head)),
+                Some(doc.theme.resolve(&m.tail)),
+                0.75,
+            ),
+            SceneNode::Dna(d) => (
+                Some(doc.theme.resolve(&d.strands[0])),
+                Some(doc.theme.resolve(&d.strands[1])),
+                0.75,
+            ),
+            SceneNode::Icon(_) => (Some(doc.theme.slots[0].clone()), Some(doc.theme.stroke.clone()), 0.75),
+            SceneNode::ParametricProtein(_) => (Some(doc.theme.slots[0].clone()), Some(doc.theme.stroke.clone()), 0.5),
+            _ => continue,
+        };
+        let Some(fill) = fill_opt else {
+            continue;
+        };
+        let role = node.visual_role().unwrap_or_else(|| {
+            if fill.as_str().eq_ignore_ascii_case(INVARIANT_CONTROL_HEX) {
+                VisualRole::Control
+            } else if bounds.area() / artboard_area >= 0.18 {
+                VisualRole::Context
+            } else if bounds.area() / artboard_area <= 0.04 {
+                VisualRole::Focal
+            } else {
+                VisualRole::Support
+            }
+        });
+        let mut el = SalienceElement::new(nid.as_str(), role, bounds, fill);
+        el.stroke = stroke_opt;
+        el.stroke_width_pt = stroke_pt;
+        elements.push(el);
+    }
+
+    let solver = FocalSalienceSolver::new(canvas_bg);
+    let hero_refs: Vec<&str> = hero_ids.iter().map(String::as_str).collect();
+    let plan = solver.spotlight_mechanism(&elements, &hero_refs, artboard_area);
+    let _ = segs_to_bezpath;
+    serde_json::to_string(&plan).map_err(|e| format!("serialization failed: {e}"))
+}
+
+/// Analyze 80/15/5 OKLab focal salience and compute deterministic 1-Click Spotlight Mechanism
+/// recoloring for a `FigSmithDocV1` document.
+#[wasm_bindgen]
+pub fn spotlight_salience_json(doc_json: &str) -> Result<String, JsValue> {
+    spotlight_salience_json_inner(doc_json).map_err(|e| JsValue::from_str(&e))
+}
+
 /// Pure-Rust wire output: canonical JSON response envelope + transferred binary buffers.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WireOutput {
@@ -143,6 +583,7 @@ impl Outliner for ShapedOutliner<'_> {
 
 struct SessionAssets<'a> {
     icons: &'a BTreeMap<HashHex, Vec<u8>>,
+    pack_icon_index: &'a BTreeMap<HashHex, (usize, String)>,
     media: &'a BTreeMap<HashHex, Vec<u8>>,
     packs: &'a [FsPack],
     #[cfg(feature = "export")]
@@ -158,13 +599,9 @@ impl AssetSource for SessionAssets<'_> {
         if let Some(b) = self.icons.get(digest) {
             return Some(b.as_slice());
         }
-        for pack in self.packs {
-            for ic in pack.icons.values() {
-                if ic.record.sha256_norm == digest.as_str()
-                    || ic.record.sha256_raw == digest.as_str()
-                {
-                    return Some(ic.svg.as_slice());
-                }
+        if let Some((pack_idx, icon_id)) = self.pack_icon_index.get(digest) {
+            if let Some(ic) = self.packs.get(*pack_idx).and_then(|p| p.get(icon_id)) {
+                return Some(ic.svg.as_slice());
             }
         }
         None
@@ -239,7 +676,10 @@ pub struct WasmSession {
     cache_epoch: u32,
     registry: Registry,
     portable_snapshot: bool,
+    /// Standalone uploaded / portable-bundle icon SVG bytes (pack icons live solely in `packs`).
     icons: BTreeMap<HashHex, Vec<u8>>,
+    /// Lightweight digest index `(pack_idx, icon_id)` into `self.packs` (avoids duplicating pack SVGs).
+    pack_icon_index: BTreeMap<HashHex, (usize, String)>,
     media: BTreeMap<HashHex, Vec<u8>>,
     packs: Vec<FsPack>,
     cancelled: BTreeSet<u32>,
@@ -269,6 +709,7 @@ impl WasmSession {
             registry: Registry::default(),
             portable_snapshot: false,
             icons: BTreeMap::new(),
+            pack_icon_index: BTreeMap::new(),
             media: BTreeMap::new(),
             packs: Vec::new(),
             cancelled: BTreeSet::new(),
@@ -377,24 +818,67 @@ impl WasmSession {
         }
         serde_json::to_string(&out).unwrap_or_else(|_| "{}".to_string())
     }
+
+    /// Batch-lookup full attribution credit metadata for catalog icon IDs across loaded `.fspack`
+    /// archives. Returns a JSON map `{ "<iconId>": { id, title, source, author, spdx, sourceUrl,
+    /// sha256Raw, sha256Norm, sha256Verbatim, ports, modificationsHistory } }`.
+    #[wasm_bindgen]
+    pub fn get_icon_credits_json(&self, ids_json: &str) -> Result<String, JsValue> {
+        self.get_icon_credits_json_inner(ids_json)
+            .map_err(|e| JsValue::from_str(&e))
+    }
 }
 
 impl WasmSession {
-    /// Pure-Rust `.fspack` loader (`ruzstd 0.9.1`). Returns JSON metadata summary.
+    /// Pure-Rust implementation of [`WasmSession::get_icon_credits_json`].
+    pub fn get_icon_credits_json_inner(&self, ids_json: &str) -> Result<String, String> {
+        let ids: Vec<String> = serde_json::from_str(ids_json)
+            .map_err(|e| format!("invalid icon ids JSON array: {e}"))?;
+        let mut out: BTreeMap<String, crate::rpc::IconCreditDto> = BTreeMap::new();
+        for id in ids {
+            if out.contains_key(&id) {
+                continue;
+            }
+            for pack in &self.packs {
+                if let Some(icon) = pack.get(&id) {
+                    let sha_norm = icon.record.sha256_norm.clone();
+                    let sha_raw = if icon.record.sha256_raw.is_empty() {
+                        sha_norm.clone()
+                    } else {
+                        icon.record.sha256_raw.clone()
+                    };
+                    let sha_verbatim = sha_norm.clone();
+                    out.insert(
+                        id,
+                        crate::rpc::IconCreditDto {
+                            id: icon.id.as_str().to_owned(),
+                            title: icon.record.title.clone(),
+                            source: icon.record.source.clone(),
+                            author: icon.record.author.clone(),
+                            spdx: icon.license,
+                            source_url: icon.record.source_url.clone(),
+                            sha256_raw: sha_raw,
+                            sha256_norm: sha_norm,
+                            sha256_verbatim: sha_verbatim,
+                            ports: icon.record.anchor_ports.clone(),
+                            modifications_history: icon.record.modifications_history.clone(),
+                        },
+                    );
+                    break;
+                }
+            }
+        }
+        serde_json::to_string(&out).map_err(|e| format!("serialization failed: {e}"))
+    }
+
+    /// Pure-Rust `.fspack` loader (`ruzstd 0.9.1`). Replaces any previously mounted pack with the
+    /// same `pack_id` and maintains a zero-copy digest index into `self.packs`.
     pub fn load_pack_bytes(
         &mut self,
         bytes: &[u8],
         expected_sha256: Option<&str>,
     ) -> Result<String, figsmith_core::CoreError> {
         let pack = FsPack::load(bytes, expected_sha256, DEFAULT_MAX_TAR_BYTES)?;
-        for ic in pack.icons.values() {
-            if let Ok(h) = HashHex::new(ic.record.sha256_norm.clone()) {
-                self.icons.entry(h).or_insert_with(|| ic.svg.clone());
-            }
-            if let Ok(h) = HashHex::new(ic.record.sha256_raw.clone()) {
-                self.icons.entry(h).or_insert_with(|| ic.svg.clone());
-            }
-        }
         let summary = json!({
             "packId": pack.pack_id,
             "sha256": pack.sha256,
@@ -402,7 +886,35 @@ impl WasmSession {
             "rejectedCount": pack.rejected.len(),
         })
         .to_string();
-        self.packs.push(pack);
+
+        let pack_idx = if let Some(existing_idx) = self
+            .packs
+            .iter()
+            .position(|existing| existing.pack_id == pack.pack_id)
+        {
+            self.pack_icon_index
+                .retain(|_, (idx, _)| *idx != existing_idx);
+            self.packs[existing_idx] = pack;
+            existing_idx
+        } else {
+            let idx = self.packs.len();
+            self.packs.push(pack);
+            idx
+        };
+
+        for (icon_id, ic) in &self.packs[pack_idx].icons {
+            let id_str = icon_id.as_str().to_owned();
+            if let Ok(h) = HashHex::new(ic.record.sha256_norm.clone()) {
+                self.pack_icon_index.insert(h, (pack_idx, id_str.clone()));
+            }
+            if !ic.record.sha256_raw.is_empty() && ic.record.sha256_raw != ic.record.sha256_norm {
+                if let Ok(h) = HashHex::new(ic.record.sha256_raw.clone()) {
+                    self.pack_icon_index
+                        .entry(h)
+                        .or_insert_with(|| (pack_idx, id_str));
+                }
+            }
+        }
         Ok(summary)
     }
 
@@ -583,6 +1095,7 @@ impl WasmSession {
     fn assets(&self) -> SessionAssets<'_> {
         SessionAssets {
             icons: &self.icons,
+            pack_icon_index: &self.pack_icon_index,
             media: &self.media,
             packs: &self.packs,
             #[cfg(feature = "export")]
@@ -2793,5 +3306,631 @@ mod tests {
         assert!(pdf_txt.contains("/MediaBox"), "missing /MediaBox");
         assert!(pdf_txt.contains("/BleedBox"), "missing /BleedBox");
         assert!(pdf_txt.contains("/TrimBox"), "missing /TrimBox");
+    }
+
+    #[test]
+    fn v4_wasm_engines_protein_boolean_routing_typeset_and_salience() {
+        // 1. project_protein_json_inner
+        let mut pdb = String::new();
+        for i in 0..8 {
+            let theta = (i as f64) * 100.0_f64.to_radians();
+            let x = 2.3 * theta.cos();
+            let y = 2.3 * theta.sin();
+            let z = (i as f64) * 1.5;
+            let resseq = i + 1;
+            pdb.push_str(&format!(
+                "ATOM  {:5}  CA  ALA A{:4}    {:8.3}{:8.3}{:8.3}  1.00 92.50           C  \n",
+                resseq, resseq, x, y, z
+            ));
+        }
+        let spec_json = serde_json::json!({
+            "pdbOrCif": pdb,
+            "renderStyle": "cartoon_ribbon",
+            "colorMode": "alphafold_plddt",
+            "pinnedResidues": ["A:ALA3"]
+        })
+        .to_string();
+        let proj_str = project_protein_json_inner(&spec_json, 60.0, 60.0).unwrap();
+        let proj_val: serde_json::Value = serde_json::from_str(&proj_str).unwrap();
+        let paths = proj_val["paths"].as_array().unwrap();
+        assert!(!paths.is_empty());
+        assert!(paths[0]["d"].as_str().is_some_and(|s| !s.is_empty()));
+        assert!(paths[0]["fillOpacity"].as_f64().is_some());
+        assert!(paths[0]["strokeWidthMm"].as_f64().is_some());
+        assert!(paths[0]["zDepth"].as_f64().is_some());
+        let ports = proj_val["ports"].as_array().unwrap();
+        assert_eq!(ports.len(), 1);
+        assert!(ports[0]["xMm"].as_f64().is_some());
+        assert!(ports[0]["yMm"].as_f64().is_some());
+        assert!(ports[0]["normal2d"].as_array().is_some_and(|a| a.len() == 2));
+        assert!(ports[0]["zDepth"].as_f64().is_some());
+        assert!(ports[0]["occluded"].as_bool().is_some());
+        assert_eq!(proj_val["stats"]["residueCount"].as_u64(), Some(8));
+
+        // 2. boolean_op_svg_paths_inner
+        let paths_json = serde_json::json!([
+            "M0 0L10 0L10 10L0 10Z",
+            "M5 0L15 0L15 10L5 10Z"
+        ])
+        .to_string();
+        let bool_str = boolean_op_svg_paths_inner(&paths_json, "unite").unwrap();
+        let bool_val: serde_json::Value = serde_json::from_str(&bool_str).unwrap();
+        let area = bool_val["areaMm2"].as_f64().unwrap();
+        assert!((area - 150.0).abs() < 2.0, "expected ~150 mm^2, got {area}");
+        assert!(!bool_val["svgD"].as_str().unwrap().is_empty());
+
+        // 3. route_connectors_json_inner
+        let route_req = serde_json::json!({
+            "connectors": [{
+                "id": "c1",
+                "source": { "x": 0.0, "y": 10.0, "dir": "east" },
+                "target": { "x": 40.0, "y": 10.0, "dir": "west" },
+                "style": "auto_orthogonal"
+            }],
+            "obstacles": [{
+                "id": "obs1",
+                "min_x": 15.0,
+                "min_y": 2.0,
+                "max_x": 25.0,
+                "max_y": 18.0,
+                "clearance_mm": 2.0
+            }]
+        })
+        .to_string();
+        let route_str = route_connectors_json_inner(&route_req).unwrap();
+        let route_val: serde_json::Value = serde_json::from_str(&route_str).unwrap();
+        let routed = route_val["routed"].as_array().unwrap();
+        assert_eq!(routed.len(), 1);
+        assert!(routed[0]["waypoints"].as_array().unwrap().len() >= 4);
+        assert!(!routed[0]["svgD"].as_str().unwrap().is_empty());
+
+        // 4. bio_typeset_json
+        let ts_str = bio_typeset_json("TP53 mRNA at -20 C (10 uM)", "human_hgnc", "gene");
+        let ts_val: serde_json::Value = serde_json::from_str(&ts_str).unwrap();
+        let runs = ts_val["runs"].as_array().unwrap();
+        assert!(runs.iter().any(|r| r["text"] == "TP53" && r["italic"] == true));
+        assert!(ts_val["unicodeText"].as_str().unwrap().contains('\u{2212}'));
+
+        // 5. spotlight_salience_json_inner
+        let mut doc = FigSmithDocV1::new_empty(
+            figsmith_core::schema::id("sal1"),
+            "Salience",
+            figsmith_core::schema::Preset::Nature1Col,
+            60.0,
+        );
+        doc.nodes.insert(
+            figsmith_core::schema::id("bg"),
+            SceneNode::Shape(figsmith_core::schema::ShapeNode {
+                id: figsmith_core::schema::id("bg"),
+                name: "Tissue".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [2.0, 2.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: Some(VisualRole::Context),
+                editorial_shader: None,
+                kind: figsmith_core::schema::ShapeKind::Rect,
+                width_mm: 70.0,
+                height_mm: 50.0,
+                radius_mm: 0.0,
+                fill: Some(figsmith_core::schema::Paint::new("#FF3366").unwrap()),
+                stroke: None,
+                stroke_pt: 0.0,
+                stroke_dash: None,
+                corner_radius_mm: None,
+                dash: None,
+                sides: None,
+                inner_radius_ratio: None,
+                fill_gradient: None,
+                fill_pattern: None,
+                extra_strokes: None,
+            }),
+        );
+        doc.nodes.insert(
+            figsmith_core::schema::id("hero"),
+            SceneNode::Shape(figsmith_core::schema::ShapeNode {
+                id: figsmith_core::schema::id("hero"),
+                name: "Enzyme".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [30.0, 20.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: Some(VisualRole::Focal),
+                editorial_shader: None,
+                kind: figsmith_core::schema::ShapeKind::Ellipse,
+                width_mm: 10.0,
+                height_mm: 10.0,
+                radius_mm: 0.0,
+                fill: Some(figsmith_core::schema::Paint::new("#888888").unwrap()),
+                stroke: None,
+                stroke_pt: 0.0,
+                stroke_dash: None,
+                corner_radius_mm: None,
+                dash: None,
+                sides: None,
+                inner_radius_ratio: None,
+                fill_gradient: None,
+                fill_pattern: None,
+                extra_strokes: None,
+            }),
+        );
+        doc.layers[0].roots = vec![
+            figsmith_core::schema::id("bg"),
+            figsmith_core::schema::id("hero"),
+        ];
+        let doc_json = serde_json::to_string(&doc).unwrap();
+        let sal_str = spotlight_salience_json_inner(&doc_json).unwrap();
+        let sal_val: serde_json::Value = serde_json::from_str(&sal_str).unwrap();
+        assert_eq!(sal_val["elements"].as_array().unwrap().len(), 2);
+        assert!(sal_val["after"]["role_chroma_means"]["context"].as_f64().unwrap() <= 0.025 + 1e-6);
+        assert!(sal_val["after"]["role_chroma_means"]["focal"].as_f64().unwrap() >= 0.11 - 1e-6);
+    }
+
+    #[test]
+    fn wave3_wasm_dto_parity_camera_deny_unknown_and_route_camel_case() {
+        let mut pdb = String::new();
+        for i in 0..8 {
+            let theta = (i as f64) * 100.0_f64.to_radians();
+            pdb.push_str(&format!(
+                "ATOM  {:5}  CA  ALA A{:4}    {:8.3}{:8.3}{:8.3}  1.00 90.00           C  \n",
+                i + 1,
+                i + 1,
+                2.3 * theta.cos(),
+                2.3 * theta.sin(),
+                (i as f64) * 1.5
+            ));
+        }
+
+        // 1. Nested `camera` on partial JSON must NOT silently reset to identity
+        let id_str = project_protein_json_inner(
+            &serde_json::json!({
+                "source": pdb,
+                "pinnedResidues": ["A:ALA1"]
+            })
+            .to_string(),
+            60.0,
+            60.0,
+        )
+        .unwrap();
+        let rot_str = project_protein_json_inner(
+            &serde_json::json!({
+                "source": pdb,
+                "camera": { "quat": [std::f64::consts::FRAC_1_SQRT_2, std::f64::consts::FRAC_1_SQRT_2, 0.0, 0.0], "zoom": 1.5 },
+                "pinnedResidues": ["A:ALA1"]
+            })
+            .to_string(),
+            60.0,
+            60.0,
+        )
+        .unwrap();
+        let id_v: Value = serde_json::from_str(&id_str).unwrap();
+        let rot_v: Value = serde_json::from_str(&rot_str).unwrap();
+        let dx = (id_v["ports"][0]["xMm"].as_f64().unwrap()
+            - rot_v["ports"][0]["xMm"].as_f64().unwrap())
+        .abs();
+        let dy = (id_v["ports"][0]["yMm"].as_f64().unwrap()
+            - rot_v["ports"][0]["yMm"].as_f64().unwrap())
+        .abs();
+        assert!(dx + dy > 1.0, "nested camera was ignored (dx={dx}, dy={dy})");
+
+        // 2. Unknown fields must be rejected via deny_unknown_fields
+        let bad_field = serde_json::json!({
+            "source": pdb,
+            "unknownCameraTypo": [1, 0, 0, 0]
+        })
+        .to_string();
+        assert!(project_protein_json_inner(&bad_field, 60.0, 60.0).is_err());
+
+        // 3. route_connectors_json accepts camelCase ObstacleRect & RouteOptions and emits camelCase CrossingJump
+        let camel_route = serde_json::json!({
+            "connectors": [
+                {
+                    "id": "horiz",
+                    "source": { "x": 0.0, "y": 20.0, "dir": "east" },
+                    "target": { "x": 40.0, "y": 20.0, "dir": "west" },
+                    "style": "auto_orthogonal"
+                },
+                {
+                    "id": "vert",
+                    "source": { "x": 20.0, "y": 0.0, "dir": "south" },
+                    "target": { "x": 20.0, "y": 40.0, "dir": "north" },
+                    "style": "auto_orthogonal"
+                }
+            ],
+            "obstacles": [{
+                "id": "corner",
+                "minX": 2.0,
+                "minY": 2.0,
+                "maxX": 8.0,
+                "maxY": 8.0,
+                "clearanceMm": 1.5
+            }],
+            "options": {
+                "gridClearanceMm": 2.0,
+                "bendPenalty": 8.0,
+                "busSpacingMm": 1.5,
+                "crossingJumpRadiusMm": 1.2
+            }
+        })
+        .to_string();
+        let rv: Value =
+            serde_json::from_str(&route_connectors_json_inner(&camel_route).unwrap()).unwrap();
+        let routed = rv["routed"].as_array().unwrap();
+        assert_eq!(routed.len(), 2);
+        let jumps = routed[1]["jumps"].as_array().unwrap();
+        assert!(!jumps.is_empty(), "expected orthogonal crossing jump");
+        assert_eq!(jumps[0]["overConnector"].as_str(), Some("vert"));
+        assert_eq!(jumps[0]["underConnector"].as_str(), Some("horiz"));
+        assert!((jumps[0]["radiusMm"].as_f64().unwrap() - 1.2).abs() < 1e-6);
+    }
+
+    #[test]
+    fn wave3_wasm_lower_shaders_varwidth_extra_strokes_boolean_flip_and_sub_sup() {
+        use figsmith_core::schema::{
+            id, Baseline, BooleanOpKind, ExtraStroke, GroupNode, Paint, PathAnchor, Preset, Run,
+            SceneNode, ShapeKind, ShapeNode, TextAlign, TextNode, VectorPathNode, WidthStopSpec,
+            MM_PER_PT,
+        };
+
+        let mut doc = FigSmithDocV1::new_empty(id("wl"), "WasmLower", Preset::Nature1Col, 90.0);
+        let mk_shape = |nid: &str, x: f64, y: f64, shader: Option<&str>| {
+            SceneNode::Shape(ShapeNode {
+                id: id(nid),
+                name: nid.into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [x, y],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: shader.map(str::to_owned),
+                kind: ShapeKind::Rect,
+                width_mm: 16.0,
+                height_mm: 12.0,
+                radius_mm: 2.0,
+                fill: Some(Paint::new("#4A90D9").unwrap()),
+                stroke: Some(Paint::new("#1E293B").unwrap()),
+                stroke_pt: 0.75,
+                stroke_dash: None,
+                corner_radius_mm: None,
+                dash: None,
+                sides: None,
+                inner_radius_ratio: None,
+                fill_gradient: None,
+                fill_pattern: None,
+                extra_strokes: None,
+            })
+        };
+
+        // 1. rim_bevel + stipple shaders
+        doc.nodes.insert(id("bevel_box"), mk_shape("bevel_box", 4.0, 4.0, Some("rim_bevel")));
+        doc.nodes.insert(id("stipple_box"), mk_shape("stipple_box", 24.0, 4.0, Some("stipple")));
+
+        // 2. Variable-width VectorPath WITH extra_strokes
+        doc.nodes.insert(
+            id("vw_extra"),
+            SceneNode::VectorPath(VectorPathNode {
+                id: id("vw_extra"),
+                name: "VW".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [4.0, 22.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                anchors: vec![
+                    PathAnchor { x: 0.0, y: 0.0, in_x: None, in_y: None, out_x: None, out_y: None, smooth: None },
+                    PathAnchor { x: 20.0, y: 0.0, in_x: None, in_y: None, out_x: None, out_y: None, smooth: None },
+                ],
+                closed: false,
+                fill: None,
+                stroke: Some(Paint::new("#1E293B").unwrap()),
+                stroke_pt: 1.0,
+                fill_gradient: None,
+                fill_pattern: None,
+                extra_strokes: Some(vec![ExtraStroke {
+                    stroke: Paint::new("#E11D48").unwrap(),
+                    stroke_pt: 2.0,
+                    opacity: Some(0.5),
+                    dash: None,
+                    under_fill: Some(true),
+                }]),
+                dash: None,
+                line_cap: None,
+                line_join: None,
+                marker_start: None,
+                marker_end: None,
+                subpaths: None,
+                fill_rule: None,
+                width_profile: Some(vec![
+                    WidthStopSpec { t: 0.0, left_mm: 0.2, right_mm: 0.2 },
+                    WidthStopSpec { t: 1.0, left_mm: 0.7, right_mm: 0.7 },
+                ]),
+                nib_angle_deg: None,
+            }),
+        );
+
+        // 3. Boolean group with flip_x operand + Text child
+        doc.nodes.insert(
+            id("tri_f"),
+            SceneNode::VectorPath(VectorPathNode {
+                id: id("tri_f"),
+                name: "TriF".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [50.0, 4.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: true,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                anchors: vec![
+                    PathAnchor { x: 0.0, y: 0.0, in_x: None, in_y: None, out_x: None, out_y: None, smooth: None },
+                    PathAnchor { x: 10.0, y: 5.0, in_x: None, in_y: None, out_x: None, out_y: None, smooth: None },
+                    PathAnchor { x: 0.0, y: 10.0, in_x: None, in_y: None, out_x: None, out_y: None, smooth: None },
+                ],
+                closed: true,
+                fill: Some(Paint::new("#2B6CB0").unwrap()),
+                stroke: None,
+                stroke_pt: 0.0,
+                fill_gradient: None,
+                fill_pattern: None,
+                extra_strokes: None,
+                dash: None,
+                line_cap: None,
+                line_join: None,
+                marker_start: None,
+                marker_end: None,
+                subpaths: None,
+                fill_rule: None,
+                width_profile: None,
+                nib_angle_deg: None,
+            }),
+        );
+        doc.nodes.insert(id("cut_f"), mk_shape("cut_f", 50.0, 4.0, None));
+        if let Some(SceneNode::Shape(s)) = doc.nodes.get_mut(&id("cut_f")) {
+            s.width_mm = 5.0;
+            s.height_mm = 10.0;
+            s.radius_mm = 0.0;
+        }
+        doc.nodes.insert(
+            id("kept_txt"),
+            SceneNode::Text(TextNode {
+                id: id("kept_txt"),
+                name: "SubSup".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [4.0, 40.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                runs: vec![
+                    Run {
+                        text: "Ca".into(),
+                        bold: false,
+                        italic: false,
+                        baseline: Baseline::Normal,
+                        ink: Paint::new("#1E293B").unwrap(),
+                    },
+                    Run {
+                        text: "2+".into(),
+                        bold: false,
+                        italic: false,
+                        baseline: Baseline::Super,
+                        ink: Paint::new("#1E293B").unwrap(),
+                    },
+                    Run {
+                        text: "2".into(),
+                        bold: false,
+                        italic: false,
+                        baseline: Baseline::Sub,
+                        ink: Paint::new("#1E293B").unwrap(),
+                    },
+                ],
+                font_pt: 10.0,
+                align: TextAlign::Left,
+                box_width_mm: None,
+                font_family: None,
+                line_height: None,
+                letter_spacing_em: None,
+                halo_hex: None,
+                halo_pt: None,
+                path_id: None,
+                path_offset: None,
+                outlined: None,
+                bio_typeset: Some(true),
+                species_mode: None,
+            }),
+        );
+        doc.nodes.insert(
+            id("bg_w"),
+            SceneNode::Group(GroupNode {
+                id: id("bg_w"),
+                name: "BG".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [0.0, 0.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                children: vec![id("tri_f"), id("cut_f"), id("kept_txt")],
+                panel: None,
+                clip_child_id: None,
+                symbol_ref: None,
+                repeat: None,
+                boolean_op: Some(BooleanOpKind::Subtract),
+            }),
+        );
+        doc.layers[0].roots = vec![id("bevel_box"), id("stipple_box"), id("vw_extra"), id("bg_w")];
+
+        let tree = SceneTree::build(&doc).unwrap();
+        let geom = SceneGeometry::build(&doc, &tree, &HeuristicTextMetrics::default());
+        let dl = lower::lower(&doc, &geom);
+        let sess = WasmSession::new();
+        let svg = to_svg(&dl, &sess.assets());
+
+        // rim_bevel emits evenodd crescent inside a clipPath
+        assert!(svg.contains("fill-rule=\"evenodd\""), "rim_bevel evenodd missing");
+        // stipple emits #2E3540 at 0.22 opacity
+        assert!(svg.contains("fill=\"#2E3540\" fill-opacity=\"0.22\""), "stipple missing");
+        // variable-width extra_stroke #E11D48 must be emitted
+        assert!(svg.contains("stroke=\"#E11D48\""), "variable-width extra_stroke missing");
+        // Text child in boolean group must survive, and sub/sup uses sub_sup_metrics (0.74 * 10pt)
+        assert!(svg.contains(">Ca</tspan>"), "text child in boolean group was dropped");
+        let expected_sub_mm = crate::geom::num(0.74 * 10.0 * MM_PER_PT);
+        assert!(
+            svg.contains(&format!("font-size=\"{expected_sub_mm}\"")),
+            "expected sub_sup_metrics font-size {expected_sub_mm} in {svg}"
+        );
+        // Verify single-flip boolean area on `bg_w`
+        let bool_item = dl
+            .items
+            .iter()
+            .find_map(|it| match it {
+                crate::display::Item::Path { id: pid, p, .. } if pid == &id("bg_w") => Some(p),
+                _ => None,
+            })
+            .expect("boolean group path item");
+        let bp = segs_to_bezpath(&bool_item.segs);
+        let area = figsmith_geom::path_area(&bp).unwrap().abs();
+        assert!(
+            (area - 37.5).abs() < 0.5,
+            "WASM boolean double-flip bug: expected ~37.5, got {area}"
+        );
+    }
+
+    #[test]
+    fn review5_load_pack_bytes_replaces_duplicate_zero_svg_dup_and_get_icon_credits_json() {
+        let mut sess = WasmSession::new();
+        let pack_bytes = std::fs::read(repo_root().join("corpus/packs/pack-core-hero.fspack"))
+            .expect("pack-core-hero.fspack exists");
+
+        // Load once, then load again with the same pack_id -> MUST replace, never duplicate!
+        sess.load_pack_bytes(&pack_bytes, None).unwrap();
+        let count1 = sess.loaded_icon_count();
+        assert_eq!(sess.loaded_pack_count(), 1);
+        assert!(
+            sess.icons.is_empty(),
+            "pack SVGs must not be duplicated into WasmSession.icons"
+        );
+        assert!(!sess.pack_icon_index.is_empty());
+
+        sess.load_pack_bytes(&pack_bytes, None).unwrap();
+        assert_eq!(
+            sess.loaded_pack_count(),
+            1,
+            "reloading same pack_id must replace existing pack entry"
+        );
+        assert_eq!(sess.loaded_icon_count(), count1);
+        assert!(sess.icons.is_empty());
+
+        // Pick a real icon ID and verify digest lookup + get_icon_credits_json
+        let sample_id = sess.packs[0].icons.keys().next().unwrap().as_str().to_owned();
+        let sample_norm = HashHex::new(sess.packs[0].icons.values().next().unwrap().record.sha256_norm.clone()).unwrap();
+        assert!(
+            sess.assets().icon_svg(&sample_norm).is_some(),
+            "pack_icon_index must resolve pack icon SVG by sha256_norm"
+        );
+
+        let ids_json = serde_json::json!([sample_id, "nonexistent_icon_id_xyz"]).to_string();
+        let credits_str = sess.get_icon_credits_json_inner(&ids_json).unwrap();
+        let credits: Value = serde_json::from_str(&credits_str).unwrap();
+        let obj = credits.as_object().unwrap();
+        assert_eq!(obj.len(), 1, "unknown IDs must be omitted");
+        let entry = &obj[&sample_id];
+        for key in [
+            "id",
+            "title",
+            "source",
+            "author",
+            "spdx",
+            "sourceUrl",
+            "sha256Raw",
+            "sha256Norm",
+            "sha256Verbatim",
+            "ports",
+            "modificationsHistory",
+        ] {
+            assert!(
+                entry.get(key).is_some(),
+                "missing credit field '{key}' in {entry}"
+            );
+        }
+        assert_eq!(entry["id"].as_str(), Some(sample_id.as_str()));
+        assert_eq!(entry["sha256Norm"].as_str(), Some(sample_norm.as_str()));
     }
 }

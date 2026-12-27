@@ -562,6 +562,12 @@ export function setPreset(preset: Preset) {
         next = { ...n, originMm: scalePt(n.originMm), widthMm: w, heightMm: h };
         break;
       }
+      case "parametric_protein": {
+        const w = mm3(Math.max(10, n.widthMm * sIso));
+        const h = mm3(Math.max(10, n.heightMm * sIso));
+        next = { ...n, originMm: scalePt(n.originMm), widthMm: w, heightMm: h };
+        break;
+      }
       case "text": {
         const nextPt = Math.max(n.fontPt, minSafePt);
         const rawOx = mm3(clampNum(n.originMm[0] * sx, 1.5, Math.max(1.5, boundW - 6)));
@@ -626,9 +632,15 @@ export function setHeight(heightMm: number) {
   const d = doc();
   commit([{ op: "layout", preset: d.journalPreset, artboard: { ...d.artboard, heightMm: mm3(Math.max(10, heightMm)) } }], "Artboard height");
 }
-export function setArtboardBackground(bg: "#FFFFFF" | "#0F172A") {
+export function setArtboardBackground(bg: "#FFFFFF" | "#0F172A" | "#0D1017" | "transparent") {
   const d = doc();
-  commit([{ op: "layout", preset: d.journalPreset, artboard: { ...d.artboard, backgroundHex: bg } }], bg === "#FFFFFF" ? "Journal Print White" : "Dark Slide artboard");
+  const label =
+    bg === "#FFFFFF"
+      ? "Journal Print White"
+      : bg === "transparent"
+        ? "Transparent artboard"
+        : "Dark Slide artboard";
+  commit([{ op: "layout", preset: d.journalPreset, artboard: { ...d.artboard, backgroundHex: bg } }], label);
 }
 export function applyTheme(p: Palette) {
   commit([{ op: "theme", theme: themeFor(p) }], `Theme: ${p}`);

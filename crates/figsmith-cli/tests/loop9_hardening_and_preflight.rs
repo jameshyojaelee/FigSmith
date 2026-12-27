@@ -843,6 +843,8 @@ fn loop9_3_preflight_report_presets_nan_bleed_dpi_font7_okabe_ito_provenance_and
             fill_gradient: None,
             fill_pattern: None,
             extra_strokes: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     clean_doc.nodes.insert(
@@ -880,6 +882,8 @@ fn loop9_3_preflight_report_presets_nan_bleed_dpi_font7_okabe_ito_provenance_and
             fill_gradient: None,
             fill_pattern: None,
             extra_strokes: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     clean_doc.nodes.insert(
@@ -920,6 +924,10 @@ fn loop9_3_preflight_report_presets_nan_bleed_dpi_font7_okabe_ito_provenance_and
             halo_hex: None,
             halo_pt: None,
             outlined: None,
+            bio_typeset: None,
+            species_mode: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     clean_doc.nodes.insert(
@@ -949,6 +957,8 @@ fn loop9_3_preflight_report_presets_nan_bleed_dpi_font7_okabe_ito_provenance_and
             clip_shape: None,
             clip_radius_mm: None,
             zoom_source: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
     clean_doc.provenance.insert(
@@ -1617,6 +1627,10 @@ fn loop9_6_plos_case_insensitive_target_default_preset_override_encode_and_dpi40
             halo_hex: None,
             halo_pt: None,
             outlined: None,
+            bio_typeset: None,
+            species_mode: None,
+            visual_role: None,
+            editorial_shader: None,
         }),
     );
 

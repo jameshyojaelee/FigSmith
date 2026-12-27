@@ -1,0 +1,13 @@
+[package]
+name = "figsmith"
+version = "0.3.2"
+entrypoint = "lib.typ"
+authors = ["FigSmith Contributors <https://github.com/jameshyojaelee/FigSmith>"]
+license = "MIT"
+description = "Figures-as-Code compiler integration for FigSmith (.figsmith) publication schematics in Typst."
+repository = "https://github.com/jameshyojaelee/FigSmith"
+homepage = "https://github.com/jameshyojaelee/FigSmith"
+keywords = ["biology", "scientific-figures", "schematics", "svg", "figsmith", "bioinformatics"]
+categories = ["visualization", "integration"]
+compiler = "0.12.0"
+exclude = ["README.md"]

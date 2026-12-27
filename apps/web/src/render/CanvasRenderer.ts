@@ -9,7 +9,16 @@ import type { EvaluatedFrame } from "../motion/types";
 import { invert, sampleAtDistance, sampleCmdsArcLength, transformCmds } from "../scene/geometry";
 import { PT_TO_MM } from "../scene/registry";
 import type { Artboard, ArtboardSpec, BlendMode, Cmd, Hex } from "../scene/types";
-import { tintSvg, type LocalDraw, type PathDraw, type RecolorSpec, type ShadowSpec, type SpriteDraw, type TextDraw } from "./displayList";
+import {
+  buildAmbientContactShadowPaths,
+  tintSvg,
+  type LocalDraw,
+  type PathDraw,
+  type RecolorSpec,
+  type ShadowSpec,
+  type SpriteDraw,
+  type TextDraw,
+} from "./displayList";
 import { SpriteCache, cacheCapFor, lodFor } from "./spriteCache";
 
 const BLEND_TO_GCO: Record<BlendMode, GlobalCompositeOperation> = {
@@ -106,12 +115,15 @@ function cmdBounds(cmds: Cmd[]): { x0: number; y0: number; x1: number; y1: numbe
   return Number.isFinite(x0) ? { x0, y0, x1, y1 } : { x0: 0, y0: 0, x1: 0, y1: 0 };
 }
 
-function applyShadow(ctx: CanvasRenderingContext2D, sh: ShadowSpec | null | undefined, pxPerMmBacking: number) {
-  if (!sh) return;
-  ctx.shadowColor = hexToRgba(sh.color, sh.opacity);
-  ctx.shadowOffsetX = sh.dxMm * pxPerMmBacking;
-  ctx.shadowOffsetY = sh.dyMm * pxPerMmBacking;
-  ctx.shadowBlur = sh.blurMm * pxPerMmBacking;
+function paintAmbientShadowCanvas(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }) {
+  if (box.w <= 0 || box.h <= 0) return;
+  ctx.save();
+  for (const ring of buildAmbientContactShadowPaths(box, 0, 1.0)) {
+    ctx.globalAlpha = ring.fillOpacity;
+    ctx.fillStyle = ring.fill;
+    ctx.fill(buildPath2D(ring.cmds));
+  }
+  ctx.restore();
 }
 
 async function rasterize(src: Blob, w: number, h: number): Promise<ImageBitmap> {
@@ -394,11 +406,12 @@ export class CanvasRenderer {
     rootCtx.setTransform(k, 0, 0, k, (this.cssW / 2 - this.camera.cx * this.pxPerMm) * this.dpr, (this.cssH / 2 - this.camera.cy * this.pxPerMm) * this.dpr);
     rootCtx.lineJoin = "round";
     rootCtx.lineCap = "round";
-    if (ab) {
+    if (ab && ab.backgroundHex !== "transparent") {
       rootCtx.fillStyle = ab.backgroundHex;
       rootCtx.fillRect(-ab.bleedMm, -ab.bleedMm, ab.widthMm + 2 * ab.bleedMm, ab.heightMm + 2 * ab.bleedMm);
     }
     for (const eab of this.extraArtboards) {
+      if (eab.backgroundHex === "transparent") continue;
       rootCtx.fillStyle = eab.backgroundHex;
       rootCtx.fillRect(
         eab.originMm[0] - eab.bleedMm,
@@ -464,7 +477,6 @@ export class CanvasRenderer {
             activeCtx.save();
             if (d.opacity < 1) activeCtx.globalAlpha *= d.opacity;
             if (d.blendMode && d.blendMode !== "normal") activeCtx.globalCompositeOperation = BLEND_TO_GCO[d.blendMode];
-            if (d.shadow) applyShadow(activeCtx, d.shadow, k);
             applyPushClip(activeCtx, d);
             break;
           }
@@ -476,7 +488,6 @@ export class CanvasRenderer {
               frame.parentCtx.setTransform(1, 0, 0, 1, 0, 0);
               if (frame.opacity < 1) frame.parentCtx.globalAlpha *= frame.opacity;
               frame.parentCtx.globalCompositeOperation = BLEND_TO_GCO[frame.blendMode];
-              if (frame.shadow) applyShadow(frame.parentCtx, frame.shadow, k);
               frame.parentCtx.drawImage(frame.offscreen as CanvasImageSource, 0, 0);
               frame.parentCtx.restore();
               frame.parentCtx.restore();
@@ -524,15 +535,18 @@ export class CanvasRenderer {
     this.onFrame?.();
   }
 
-  private drawPath(d: PathDraw, k: number) {
+  private drawPath(d: PathDraw, _k: number) {
     const ctx = this.ctx;
     const p = buildPath2D(d.path);
-    const hasShadow = Boolean(d.shadow);
     const hasFill = Boolean(d.fillPaint || d.fill);
     const hasStroke = Boolean(d.stroke && d.strokePt > 0);
     if (!hasFill && !hasStroke) return;
     const rule = d.fillRule ?? "nonzero";
     const hasBlend = Boolean(d.blendMode && d.blendMode !== "normal");
+    if (d.shadow) {
+      const b = cmdBounds(d.path);
+      paintAmbientShadowCanvas(ctx, { x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0 });
+    }
     if (hasBlend && d.blendMode) {
       ctx.save();
       ctx.globalCompositeOperation = BLEND_TO_GCO[d.blendMode];
@@ -542,9 +556,8 @@ export class CanvasRenderer {
       const fOp = d.fillOpacity ?? 1;
       const fp = d.fillPaint;
       const gradTx = fp && (fp.kind === "linear" || fp.kind === "radial") ? fp.gradientTransform : undefined;
-      const needsSave = hasShadow || fOp < 1 || fp?.kind === "hatch" || fp?.kind === "pattern" || Boolean(gradTx);
+      const needsSave = fOp < 1 || fp?.kind === "hatch" || fp?.kind === "pattern" || Boolean(gradTx);
       if (needsSave) ctx.save();
-      if (hasShadow) applyShadow(ctx, d.shadow, k);
       if (fOp < 1) ctx.globalAlpha *= fOp;
 
       if (fp?.kind === "linear") {
@@ -660,9 +673,8 @@ export class CanvasRenderer {
 
     if (hasStroke && d.stroke) {
       const sOp = d.strokeOpacity ?? 1;
-      const needsSave = (hasShadow && !hasFill) || sOp < 1 || Boolean(d.strokeCap) || Boolean(d.strokeJoin);
+      const needsSave = sOp < 1 || Boolean(d.strokeCap) || Boolean(d.strokeJoin);
       if (needsSave) ctx.save();
-      if (hasShadow && !hasFill) applyShadow(ctx, d.shadow, k);
       if (sOp < 1) ctx.globalAlpha *= sOp;
       if (d.strokeCap) ctx.lineCap = d.strokeCap;
       if (d.strokeJoin) ctx.lineJoin = d.strokeJoin;
@@ -697,8 +709,8 @@ export class CanvasRenderer {
         this.cache.request(d.key, lod, w, h);
       }
     }
+    if (d.shadow) paintAmbientShadowCanvas(ctx, d.box);
     ctx.save();
-    if (d.shadow) applyShadow(ctx, d.shadow, k);
     if (d.matrix) {
       ctx.transform(d.matrix[0], d.matrix[1], d.matrix[2], d.matrix[3], d.matrix[4], d.matrix[5]);
     } else {

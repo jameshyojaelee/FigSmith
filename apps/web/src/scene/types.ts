@@ -40,10 +40,12 @@ export type Size = [Int, Int];
 export type Preset =
   | "nature-1col" | "nature-2col" | "science-1col" | "science-compact-1col"
   | "science-2col" | "science-3col" | "cell-1col" | "cell-2col" | "cell-graphical-abstract"
-  | "elsevier-graphical-abstract" | "pnas" | "elife" | "plos-pace" | "nih-r01" | "biorxiv" | "poster-48x36";
+  | "elsevier-graphical-abstract" | "pnas" | "elife" | "plos-pace" | "nih-r01" | "biorxiv" | "poster-48x36"
+  | "card-16x10" | "card-4x5";
 
+export type ArtboardBackground = "#FFFFFF" | "#0F172A" | "#0D1017" | "transparent";
 export type ArtboardGuide = { id: Id; axis: "x" | "y"; posMm: Mm };
-export type Artboard = { unit: "mm"; widthMm: Mm; heightMm: Mm; bleedMm: Mm; backgroundHex: "#FFFFFF" | "#0F172A"; guides?: ArtboardGuide[] };
+export type Artboard = { unit: "mm"; widthMm: Mm; heightMm: Mm; bleedMm: Mm; backgroundHex: ArtboardBackground; guides?: ArtboardGuide[] };
 export type ArtboardSpec = {
   id: Id;
   name: string;
@@ -52,9 +54,10 @@ export type ArtboardSpec = {
   widthMm: Mm;
   heightMm: Mm;
   bleedMm: Mm;
-  backgroundHex: "#FFFFFF" | "#0F172A";
+  backgroundHex: ArtboardBackground;
   guides?: ArtboardGuide[];
 };
+export type MotionHook = { key: string; role: string; originMm?: Point };
 
 export type BlendMode = "normal" | "multiply" | "screen" | "overlay" | "darken" | "lighten";
 
@@ -164,9 +167,55 @@ export type FigSmithDocV1 = {
   motion?: Motion;
   artboards?: ArtboardSpec[];
   symbols?: Record<Id, SymbolDef>;
+  motionHooks?: Record<Id, MotionHook>;
 };
 
-export type Base = { id: Id; name: string; visible: boolean; locked: boolean; opacity: Unit; creditIds: Id[]; blendMode?: BlendMode };
+export type VisualRole = "context" | "support" | "focal" | "control";
+export type EditorialShader = "ambient_contact" | "rim_bevel" | "stipple";
+export type BooleanOp = "unite" | "subtract" | "intersect" | "exclude";
+export type WidthStop = { t: Unit; leftMm: Mm; rightMm: Mm };
+export type ConnectorRouting = "straight" | "orthogonal" | "curve" | "auto_orthogonal" | "auto_organic";
+export type SpeciesMode =
+  | "auto"
+  | "human"
+  | "human_hgnc"
+  | "hgnc"
+  | "mouse"
+  | "mouse_mgi"
+  | "mgi"
+  | "bacterial"
+  | "prokaryotic";
+export type ProteinFormat = "pdb" | "mmcif" | "cif" | "PDB" | "MMCIF" | "CIF";
+export type ProteinRenderStyle = "cartoon_ribbon" | "goodsell_silhouette" | "backbone_tube" | "surface_dots";
+export type ProteinColorMode = "secondary_structure" | "alphafold_plddt" | "chain" | "hydrophobicity" | "monochrome";
+export type ProjectedProteinPath = {
+  d: string;
+  fill?: Hex | null;
+  fillOpacity?: Unit;
+  stroke?: Hex | null;
+  strokeWidthMm?: Mm;
+  token?: string;
+};
+export type ProjectedResiduePort = {
+  id: Id;
+  xMm: Mm;
+  yMm: Mm;
+  occluded?: boolean;
+  normal2d?: [number, number];
+};
+
+export type Base = {
+  id: Id;
+  name: string;
+  visible: boolean;
+  locked: boolean;
+  opacity: Unit;
+  creditIds: Id[];
+  blendMode?: BlendMode;
+  visualRole?: VisualRole;
+  editorialShader?: EditorialShader;
+};
+export type BaseNode = Base;
 export type Pose = {
   originMm: Point; rotationDeg: number; scale: number;
   scaleX?: number; scaleY?: number; skewXDeg?: number; skewYDeg?: number;
@@ -193,6 +242,20 @@ export type ParametricDnaNode = Base & Pose & {
   type: "parametric_dna"; spine: Spine; pitchMm: Mm; amplitudeMm: Mm; phaseDeg: 130; bpPerTurn: 10.5;
   rungs: boolean; strands: [Paint, Paint];
 };
+export type ParametricProteinNode = Base & Pose & {
+  type: "parametric_protein";
+  pdbOrCif: string;
+  xMm?: Mm;
+  yMm?: Mm;
+  widthMm: Mm;
+  heightMm: Mm;
+  format?: ProteinFormat;
+  renderStyle?: ProteinRenderStyle;
+  colorMode?: ProteinColorMode;
+  cameraQuat?: [number, number, number, number];
+  zoom?: number;
+  pinnedResidues?: string[];
+};
 export type Well = { value: number | null; status: "ok" | "missing" | "overflow" | "undetermined"; fill: Paint | null };
 export type PlateFormat = 6 | 12 | 24 | 48 | 96 | 384;
 export type ColorEncoding = "categorical" | "continuous";
@@ -211,7 +274,7 @@ export type ConnectorKind =
   | "stimulation" | "modulation" | "necessary_stimulation";
 export type ConnectorNode = Base & {
   type: "connector"; from: Endpoint; to: Endpoint; kind: ConnectorKind;
-  route: "straight" | "orthogonal" | "curve"; stroke: Paint; strokePt: Pt;
+  route: ConnectorRouting; stroke: Paint; strokePt: Pt;
   bendMm?: Mm; badge?: string;
 };
 export type TextNode = Base & Pose & {
@@ -228,6 +291,8 @@ export type TextNode = Base & Pose & {
   haloHex?: Hex;
   haloPt?: Pt;
   outlined?: boolean;
+  bioTypeset?: boolean;
+  speciesMode?: SpeciesMode;
 };
 export type PathAnchor = {
   x: Mm;
@@ -259,6 +324,8 @@ export type VectorPathNode = Base & Pose & {
   markerEnd?: StrokeMarker;
   subpaths?: SubPath[];
   fillRule?: FillRule;
+  widthProfile?: WidthStop[];
+  nibAngleDeg?: number;
 };
 
 export type ShapeKind = "rect" | "ellipse" | "line" | "polygon" | "star" | "callout" | "bracket";
@@ -298,13 +365,14 @@ export type GroupNode = Base & Pose & {
   clipChildId?: Id;
   symbolRef?: Id;
   repeat?: RepeatSpec;
+  booleanOp?: BooleanOp;
 };
 export type ScaleBarNode = Base & {
   type: "scale_bar"; panelId: Id; lengthUm: number; unit: "nm" | "µm" | "mm";
   corner: "tl" | "tr" | "bl" | "br"; insetMm: Point; ink: Paint; strokePt: Pt; fontPt: Pt;
 };
 export type SceneNode =
-  | IconNode | ParametricMembraneNode | ParametricDnaNode | MicroplateNode | LabwareNode
+  | IconNode | ParametricMembraneNode | ParametricDnaNode | ParametricProteinNode | MicroplateNode | LabwareNode
   | ConnectorNode | TextNode | ShapeNode | VectorPathNode | LinkedPanelNode | GroupNode | ScaleBarNode;
 export type NodeType = SceneNode["type"];
 export type PosedNode = Exclude<SceneNode, ConnectorNode | ScaleBarNode>;
@@ -318,8 +386,23 @@ export type Credit = {
   sha256_raw: Hash; sha256_norm: Hash; sha256_verbatim: Hash; modifications_history: string[];
   tags: string[]; viewBox: [number, number]; ports: { name: Id; x: number; y: number }[]; notice: string;
 };
-export type App = "pstash" | "flowcyto" | "sigcurve" | "pixelogy";
-export type Selector = { app: App | "local"; file: string; kind: "map" | "gate" | "plot" | "plate" | "panel" | "image"; key: Id };
+export type App =
+  | "pstash"
+  | "flowcyto"
+  | "sigcurve"
+  | "pixelogy"
+  | "bondsmith"
+  | "cytocount"
+  | "lab-skills"
+  | "local"
+  | (string & {});
+export type Selector = {
+  app: App;
+  file: string;
+  kind: "map" | "gate" | "plot" | "plate" | "panel" | "image";
+  key: Id;
+  artifactId?: Id;
+};
 export type Media = {
   mime: "image/svg+xml" | "image/png" | "application/json"; sha256: Hash;
   bytes: Int; nativePx: Size | null; umPerPx: number | null; embeddedBarVerified: boolean;

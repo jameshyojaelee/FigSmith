@@ -14,6 +14,7 @@ pub mod copilot;
 pub mod error;
 pub mod fonts;
 pub mod interop_handoff;
+pub mod local_agent;
 pub mod macos;
 pub mod menu;
 pub mod motion_export;
@@ -28,17 +29,18 @@ pub use figsmith_export;
 
 use crate::bridge::{
     default_figsmith_dir, discover_all_biosuite_peers, format_utc_rfc3339, start_loopback_bridge,
-    DesktopRuntimeHandle, DesktopRuntimeInfo, VerifiedBioSuitePeer, DEFAULT_BRIDGE_PORT,
+    DesktopRuntimeHandle, DesktopRuntimeInfo, McpDocSyncEvent, ShadowProposalBranch,
+    VerifiedBioSuitePeer, DEFAULT_BRIDGE_PORT,
 };
 use crate::clipboard::{
     ClipboardCopyMode, ClipboardSelectionPayload, ClipboardWriteReport, DesktopClipboardManager,
 };
 use crate::copilot::{
     default_cli_search_dirs, detect_providers_with_auth_in_dirs, is_animate_mode,
-    locate_figure_harness_skill, run_copilot_prompt_with_mcp_streaming_cancellable,
-    run_copilot_sign_in, CopilotAuthEvent, CopilotPromptRequest, CopilotPromptResponse,
-    CopilotProvider, CopilotProvidersReport, CopilotRunRegistry, CopilotSignInResult,
-    CopilotStreamEvent, McpLaunchAuth,
+    locate_figure_harness_skill, run_copilot_prompt_with_local_agent, run_copilot_sign_in,
+    CopilotAuthEvent, CopilotPromptRequest, CopilotPromptResponse, CopilotProvider,
+    CopilotProvidersReport, CopilotRunRegistry, CopilotSignInResult, CopilotStreamEvent,
+    LocalAgentLaunchContext, McpLaunchAuth,
 };
 use crate::error::DesktopError;
 use crate::macos::{
@@ -318,6 +320,52 @@ pub mod commands {
     }
 
     #[tauri::command]
+    pub fn begin_shadow_proposal(
+        bridge: State<'_, ManagedRuntimeBridge>,
+        document_id: String,
+    ) -> Result<ShadowProposalBranch, DesktopError> {
+        let guard = bridge
+            .0
+            .lock()
+            .map_err(|_| DesktopError::ToolError("Runtime bridge lock poisoned".to_string()))?;
+        let handle = guard
+            .as_ref()
+            .ok_or_else(|| DesktopError::ToolError("Runtime bridge not active".to_string()))?;
+        handle.begin_shadow_proposal(&document_id)
+    }
+
+    #[tauri::command]
+    pub fn accept_shadow_proposal(
+        bridge: State<'_, ManagedRuntimeBridge>,
+        proposal_id: String,
+    ) -> Result<bool, DesktopError> {
+        let guard = bridge
+            .0
+            .lock()
+            .map_err(|_| DesktopError::ToolError("Runtime bridge lock poisoned".to_string()))?;
+        let handle = guard
+            .as_ref()
+            .ok_or_else(|| DesktopError::ToolError("Runtime bridge not active".to_string()))?;
+        Ok(handle.accept_shadow_proposal(&proposal_id))
+    }
+
+    #[tauri::command]
+    pub fn discard_shadow_proposal(
+        bridge: State<'_, ManagedRuntimeBridge>,
+        proposal_id: String,
+        expected_rev: Option<u64>,
+    ) -> Result<Option<McpDocSyncEvent>, DesktopError> {
+        let guard = bridge
+            .0
+            .lock()
+            .map_err(|_| DesktopError::ToolError("Runtime bridge lock poisoned".to_string()))?;
+        let handle = guard
+            .as_ref()
+            .ok_or_else(|| DesktopError::ToolError("Runtime bridge not active".to_string()))?;
+        handle.discard_shadow_proposal(&proposal_id, expected_rev)
+    }
+
+    #[tauri::command]
     pub async fn copilot_run_prompt(
         window: tauri::WebviewWindow,
         privacy: State<'_, PrivacyState>,
@@ -337,74 +385,104 @@ pub mod commands {
         let (run_handle, _cancel_guard) = runs.inner().register_run(&req_id_for_run);
 
         let server_tier = privacy.get()?;
+        let effective_tier =
+            PrivacyTier::strictest(server_tier, request.privacy_tier.unwrap_or(server_tier));
         let animate_mode = is_animate_mode(request.mode.as_deref())?;
         let mcp_url = runtime.mcp_http_url.clone();
         let audit_dir = default_figsmith_dir().ok();
 
         let is_dry_run = request.dry_run;
-        let (bearer_token, extra_scrub_secrets, before_revs, animate_scope_guard, pre_motion_snap) =
-            {
-                let guard = bridge.0.lock().map_err(|_| {
-                    DesktopError::ToolError("Runtime bridge lock poisoned".to_string())
-                })?;
-                if let Some(handle) = guard.as_ref() {
-                    let handoff = handle.handoff_token().to_string();
-                    let mut synced_doc_id: Option<String> = None;
-                    // Skip mutating Harness on dry_run (`L2`, `#48 #8`).
-                    if !is_dry_run {
-                        if let Some(doc_json) = request.active_doc_json.as_deref() {
-                            let sync_res = handle.sync_document_from_ui(
-                                doc_json,
-                                request.active_doc_rev.unwrap_or(0),
-                            );
-                            if animate_mode {
-                                let (doc_id, _) = sync_res?;
-                                synced_doc_id = Some(doc_id);
-                            } else if let Ok((doc_id, _)) = sync_res {
-                                synced_doc_id = Some(doc_id);
-                            }
-                        } else if animate_mode {
-                            return Err(DesktopError::BadRequest(
-                                "Animate mode requires an open document snapshot".to_string(),
-                            ));
+        let (
+            bearer_token,
+            extra_scrub_secrets,
+            before_revs,
+            animate_scope_guard,
+            pre_motion_snap,
+            local_executor,
+        ) = {
+            let guard = bridge.0.lock().map_err(|_| {
+                DesktopError::ToolError("Runtime bridge lock poisoned".to_string())
+            })?;
+            if let Some(handle) = guard.as_ref() {
+                let handoff = handle.handoff_token().to_string();
+                let mut synced_doc_id: Option<String> = None;
+                // Skip mutating Harness on dry_run (`L2`, `#48 #8`).
+                if !is_dry_run {
+                    if let Some(doc_json) = request.active_doc_json.as_deref() {
+                        let sync_res = handle.sync_document_from_ui(
+                            doc_json,
+                            request.active_doc_rev.unwrap_or(0),
+                        );
+                        if animate_mode {
+                            let (doc_id, _) = sync_res?;
+                            synced_doc_id = Some(doc_id);
+                        } else if let Ok((doc_id, _)) = sync_res {
+                            synced_doc_id = Some(doc_id);
                         }
+                    } else if animate_mode {
+                        return Err(DesktopError::BadRequest(
+                            "Animate mode requires an open document snapshot".to_string(),
+                        ));
                     }
-                    let pre_snap = if animate_mode && !is_dry_run {
-                        synced_doc_id.as_deref().and_then(|id| {
-                            handle
-                                .snapshot_doc(id)
-                                .map(|(doc, _)| (id.to_string(), doc.motion))
-                        })
-                    } else {
-                        None
-                    };
-                    let (tok, scope_guard) = if animate_mode && !is_dry_run {
-                        let scoped = handle.register_animate_scope(synced_doc_id.clone())?;
-                        let tok_str = scoped.token().to_string();
-                        (Some(tok_str), Some(scoped))
-                    } else {
-                        (Some(handoff.clone()), None)
-                    };
-                    let revs = if is_dry_run {
-                        std::collections::HashMap::new()
-                    } else {
-                        handle.snapshot_doc_revs()
-                    };
-                    (tok, vec![handoff], revs, scope_guard, pre_snap)
-                } else if animate_mode {
-                    return Err(DesktopError::ToolError(
-                        "Runtime bridge not active for animate mode".to_string(),
-                    ));
-                } else {
-                    (None, Vec::new(), std::collections::HashMap::new(), None, None)
                 }
-            };
+                let pre_snap = if animate_mode && !is_dry_run {
+                    synced_doc_id.as_deref().and_then(|id| {
+                        handle
+                            .snapshot_doc(id)
+                            .map(|(doc, _)| (id.to_string(), doc.motion))
+                    })
+                } else {
+                    None
+                };
+                let (tok, scope_guard) = if animate_mode && !is_dry_run {
+                    let scoped = handle.register_animate_scope(synced_doc_id.clone())?;
+                    let tok_str = scoped.token().to_string();
+                    (Some(tok_str), Some(scoped))
+                } else {
+                    (Some(handoff.clone()), None)
+                };
+                let revs = if is_dry_run {
+                    std::collections::HashMap::new()
+                } else {
+                    handle.snapshot_doc_revs()
+                };
+                let exec: Option<Arc<dyn crate::local_agent::LocalToolExecutor + Send + Sync>> =
+                    if is_dry_run {
+                        None
+                    } else {
+                        Some(Arc::new(handle.local_tool_executor(
+                            synced_doc_id.clone(),
+                            animate_mode,
+                            effective_tier,
+                        )))
+                    };
+                (tok, vec![handoff], revs, scope_guard, pre_snap, exec)
+            } else if animate_mode {
+                return Err(DesktopError::ToolError(
+                    "Runtime bridge not active for animate mode".to_string(),
+                ));
+            } else {
+                (
+                    None,
+                    Vec::new(),
+                    std::collections::HashMap::new(),
+                    None,
+                    None,
+                    None,
+                )
+            }
+        };
 
         let mcp_auth = McpLaunchAuth {
             bearer_token,
             runtime_dir: audit_dir.clone(),
             extra_scrub_secrets,
         };
+        let local_agent_ctx = Some(LocalAgentLaunchContext {
+            executor: local_executor,
+            ollama_endpoint_override: None,
+            mlx_endpoint_override: None,
+        });
 
         let stream_window = window.clone();
         let on_stream_event: Arc<dyn Fn(CopilotStreamEvent) + Send + Sync> = Arc::new(move |ev| {
@@ -414,7 +492,7 @@ pub mod commands {
         let mut resp = tauri::async_runtime::spawn_blocking(move || {
             let dirs = default_cli_search_dirs();
             let skill = locate_figure_harness_skill();
-            run_copilot_prompt_with_mcp_streaming_cancellable(
+            run_copilot_prompt_with_local_agent(
                 &request,
                 server_tier,
                 &mcp_url,
@@ -425,6 +503,7 @@ pub mod commands {
                 Some(req_id_for_run.as_str()),
                 Some(run_handle),
                 true,
+                local_agent_ctx,
                 Some(on_stream_event),
             )
         })
@@ -475,6 +554,16 @@ pub mod commands {
                                 resp.stderr.push_str(reason);
                                 if motion_invalid && resp.exit_code == Some(0) {
                                     resp.exit_code = Some(4);
+                                }
+                            } else {
+                                if !resp.stderr.is_empty() && !resp.stderr.ends_with('\n') {
+                                    resp.stderr.push('\n');
+                                }
+                                resp.stderr.push_str(
+                                    "WARNING: Copilot Animate rollback failed — unable to restore pre-run motion snapshot; document may retain partial or invalid motion changes.",
+                                );
+                                if resp.exit_code.is_none() || resp.exit_code == Some(0) {
+                                    resp.exit_code = Some(5);
                                 }
                             }
                         }
@@ -823,6 +912,9 @@ pub fn run() {
             commands::copilot_sign_in,
             commands::copilot_cancel_sign_in,
             commands::sync_active_document,
+            commands::begin_shadow_proposal,
+            commands::accept_shadow_proposal,
+            commands::discard_shadow_proposal,
             commands::copilot_run_prompt,
             commands::save_export_file,
             commands::export_eps_bytes,

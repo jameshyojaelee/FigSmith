@@ -148,6 +148,10 @@ fn text_node(nid: &Id, origin: [f64; 2], s: &str, pt: f64, bold: bool, align: Te
             halo_hex: None,
             halo_pt: None,
             outlined: None,
+            bio_typeset: None,
+            species_mode: None,
+            visual_role: None,
+            editorial_shader: None,
         })
     })
 }
@@ -178,6 +182,8 @@ fn icon_node(nid: &Id, credit: &Credit, origin: [f64; 2], width: f64) -> SceneNo
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: None,
         })
     })
 }
@@ -200,6 +206,8 @@ fn connector(nid: &Id, from: (&Id, &str), to: (&Id, &str), kind: ConnectorKind, 
             bend_mm: None,
             badge: None,
             blend_mode: None,
+            visual_role: None,
+            editorial_shader: None,
         })
     })
 }
@@ -704,6 +712,8 @@ fn layout_pathway(
         scale_y: None,
         skew_x_deg: None,
         skew_y_deg: None,
+        visual_role: None,
+        editorial_shader: None,
     };
     let mut probe = FigSmithDocV1::new_empty(id("probe"), "probe", ctx.spec.id, 100.0);
     for (k, i) in receptors.iter().enumerate() {
@@ -987,6 +997,8 @@ fn layout_workflow(
             fill_gradient: None,
             fill_pattern: None,
             extra_strokes: None,
+            visual_role: None,
+            editorial_shader: None,
         })));
         let (asc, _) = vertical_em();
         b.push(text_node(&pid("num", sid), [cx, y0 + PAD + diam / 2.0 + asc * em * 0.5 - 0.1], &(si + 1).to_string(), body, true, TextAlign::Center, &ink));
@@ -1054,6 +1066,8 @@ fn layout_workflow(
             fill_gradient: None,
             fill_pattern: None,
             extra_strokes: None,
+            visual_role: None,
+            editorial_shader: None,
         })));
         let (tmin, tmax) = (groups[0].0, groups[groups.len() - 1].0);
         let mut lanes: [Vec<BoxMm>; 2] = [Vec::new(), Vec::new()];
@@ -1074,6 +1088,8 @@ fn layout_workflow(
                 fill_gradient: None,
                 fill_pattern: None,
                 extra_strokes: None,
+                visual_role: None,
+                editorial_shader: None,
             })));
             let label = &labels[gi];
             let mut placed = false;
@@ -1259,6 +1275,8 @@ fn compose_inner(h: &mut Harness, req: &Value) -> Result<Value, MacroFailure> {
                             clip_shape: None,
                             clip_radius_mm: None,
                             zoom_source: None,
+                            visual_role: None,
+                            editorial_shader: None,
                         })));
                         let um = v.evidence.media.um_per_px;
                         let is_png = v.evidence.media.mime == Mime::Png;
@@ -1276,6 +1294,8 @@ fn compose_inner(h: &mut Harness, req: &Value) -> Result<Value, MacroFailure> {
                                 corner: serde_json::from_value::<Corner>(lk["bar"]["corner"].clone()).unwrap_or(Corner::Br),
                                 inset_mm: [1.0, 1.0], ink: Paint::new("#FFFFFF").expect("paint"), stroke_pt: 1.0, font_pt: spec.body_pt,
                                 blend_mode: None,
+                                visual_role: None,
+                                editorial_shader: None,
                             })));
                         }
                         items.push(Item { sid: sid.clone(), node: nid, link: Some("live") });

@@ -18,6 +18,7 @@
 //!    when both PID and handoff token still match).
 
 use crate::error::DesktopError;
+use crate::local_agent::{LocalDocumentContext, LocalToolExecutionResult, LocalToolExecutor};
 use crate::privacy::{
     enforce_preview_privacy, DocumentSensitivity, PrivacyState, PrivacyTier,
 };
@@ -153,6 +154,21 @@ pub struct McpToolActivityEvent {
     pub rev: Option<u32>,
 }
 
+/// Snapshot of a document before an AI/MCP proposal run, enabling Ghost Visual Diff comparison
+/// and atomic revert back to `base_doc_json` with monotonically incremented `rev`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShadowProposalBranch {
+    pub proposal_id: String,
+    pub document_id: String,
+    pub base_rev: u32,
+    pub base_doc_json: String,
+    pub created_at: String,
+}
+
+const MAX_SHADOW_PROPOSALS: usize = 16;
+const MAX_SHADOW_PROPOSALS_BYTES: usize = 64 * 1024 * 1024;
+
 pub type McpDocSyncCallback = Arc<dyn Fn(McpDocSyncEvent) + Send + Sync>;
 pub type McpToolActivityCallback = Arc<dyn Fn(McpToolActivityEvent) + Send + Sync>;
 
@@ -185,6 +201,47 @@ struct BridgeSessionState {
     on_tool_activity: Option<McpToolActivityCallback>,
     /// Active per-run Animate-mode scoped bearer tokens (`token -> pinned documentId`, `C1`).
     animate_scopes: HashMap<String, Option<String>>,
+    /// Bounded FIFO table of active shadow proposal snapshots keyed by `proposal_id`.
+    shadow_proposals: HashMap<String, ShadowProposalBranch>,
+    /// Insertion order for evicting oldest shadow proposals beyond `MAX_SHADOW_PROPOSALS`
+    /// or `MAX_SHADOW_PROPOSALS_BYTES`.
+    shadow_proposal_order: std::collections::VecDeque<String>,
+    /// Total JSON byte footprint of active shadow proposals in `shadow_proposals`.
+    shadow_proposals_bytes: usize,
+}
+
+impl BridgeSessionState {
+    fn insert_shadow_proposal(&mut self, proposal: ShadowProposalBranch) {
+        let new_bytes = proposal.base_doc_json.len();
+        while self.shadow_proposal_order.len() >= MAX_SHADOW_PROPOSALS
+            || (self.shadow_proposals_bytes.saturating_add(new_bytes) > MAX_SHADOW_PROPOSALS_BYTES
+                && !self.shadow_proposal_order.is_empty())
+        {
+            if let Some(evicted_id) = self.shadow_proposal_order.pop_front() {
+                if let Some(evicted) = self.shadow_proposals.remove(&evicted_id) {
+                    self.shadow_proposals_bytes = self
+                        .shadow_proposals_bytes
+                        .saturating_sub(evicted.base_doc_json.len());
+                }
+            }
+        }
+        self.shadow_proposals_bytes = self.shadow_proposals_bytes.saturating_add(new_bytes);
+        self.shadow_proposal_order
+            .push_back(proposal.proposal_id.clone());
+        self.shadow_proposals
+            .insert(proposal.proposal_id.clone(), proposal);
+    }
+
+    fn remove_shadow_proposal(&mut self, proposal_id: &str) -> Option<ShadowProposalBranch> {
+        self.shadow_proposal_order.retain(|id| id != proposal_id);
+        let removed = self.shadow_proposals.remove(proposal_id);
+        if let Some(ref p) = removed {
+            self.shadow_proposals_bytes = self
+                .shadow_proposals_bytes
+                .saturating_sub(p.base_doc_json.len());
+        }
+        removed
+    }
 }
 
 /// RAII guard for a per-run server-enforced Animate-mode MCP bearer token (`SEC-01`, `C1`, `#53 #7`).
@@ -228,6 +285,7 @@ pub struct DesktopRuntimeHandle {
     thread: Option<JoinHandle<()>>,
     session: Arc<Mutex<BridgeSessionState>>,
     animate_rw: Arc<std::sync::RwLock<()>>,
+    privacy_state: PrivacyState,
     mcp_server: FigSmithMcpServer,
 }
 
@@ -451,6 +509,199 @@ impl DesktopRuntimeHandle {
             }
         }
         out
+    }
+
+    /// Snapshot an active document into a bounded `ShadowProposalBranch` before a local/MCP
+    /// proposal run so Studio can compare a Ghost Visual Diff or revert atomically.
+    pub fn begin_shadow_proposal(
+        &self,
+        doc_id: &str,
+    ) -> Result<ShadowProposalBranch, DesktopError> {
+        let (base_rev, base_doc_json) = {
+            let h = self
+                .mcp_server
+                .harness
+                .lock()
+                .map_err(|_| DesktopError::ToolError("MCP harness lock poisoned".to_string()))?;
+            let branch = h.docs.get(doc_id).ok_or_else(|| {
+                DesktopError::BadRequest(format!(
+                    "Document '{doc_id}' is not loaded in the live MCP harness"
+                ))
+            })?;
+            let bytes = figsmith_core::io::encode_plain(&branch.doc).map_err(|f| {
+                DesktopError::ToolError(format!(
+                    "Failed to encode document snapshot ({}): {}",
+                    f.code.as_str(),
+                    f.pointer
+                ))
+            })?;
+            let json = String::from_utf8(bytes).map_err(|e| {
+                DesktopError::ToolError(format!("Encoded snapshot was not valid UTF-8: {e}"))
+            })?;
+            (branch.rev, json)
+        };
+
+        if base_doc_json.len() > MAX_SHADOW_PROPOSALS_BYTES {
+            return Err(DesktopError::BadRequest(format!(
+                "Document snapshot ({} bytes) exceeds MAX_SHADOW_PROPOSALS_BYTES ({MAX_SHADOW_PROPOSALS_BYTES})",
+                base_doc_json.len()
+            )));
+        }
+
+        let proposal = ShadowProposalBranch {
+            proposal_id: format!("proposal-{}", generate_random_hex(8)?),
+            document_id: doc_id.to_string(),
+            base_rev,
+            base_doc_json,
+            created_at: format_utc_rfc3339(SystemTime::now()),
+        };
+
+        let mut guard = self
+            .session
+            .lock()
+            .map_err(|_| DesktopError::ToolError("Bridge session lock poisoned".to_string()))?;
+        guard.insert_shadow_proposal(proposal.clone());
+        Ok(proposal)
+    }
+
+    /// Look up an active `ShadowProposalBranch` by `proposal_id`.
+    pub fn get_shadow_proposal(&self, proposal_id: &str) -> Option<ShadowProposalBranch> {
+        self.session
+            .lock()
+            .ok()
+            .and_then(|g| g.shadow_proposals.get(proposal_id).cloned())
+    }
+
+    /// Accept a `ShadowProposalBranch`, clearing its stored rollback snapshot.
+    pub fn accept_shadow_proposal(&self, proposal_id: &str) -> bool {
+        if let Ok(mut guard) = self.session.lock() {
+            return guard.remove_shadow_proposal(proposal_id).is_some();
+        }
+        false
+    }
+
+    /// Discard a `ShadowProposalBranch` and atomically restore its base document snapshot with a
+    /// monotonically incremented `rev`, emitting a live `McpDocSyncEvent` when the document changed.
+    ///
+    /// When `expected_rev` is provided, verifies the live document's current `rev` matches
+    /// `expected_rev` before restoring (returning `BadRequest` with `REVISION_CONFLICT` on stale
+    /// rev). Clones the proposal first and removes it from session state ONLY after restore
+    /// succeeds.
+    pub fn discard_shadow_proposal(
+        &self,
+        proposal_id: &str,
+        expected_rev: Option<u64>,
+    ) -> Result<Option<McpDocSyncEvent>, DesktopError> {
+        let proposal = {
+            let guard = self
+                .session
+                .lock()
+                .map_err(|_| DesktopError::ToolError("Bridge session lock poisoned".to_string()))?;
+            guard.shadow_proposals.get(proposal_id).cloned()
+        };
+        let Some(proposal) = proposal else {
+            return Ok(None);
+        };
+
+        let base_doc =
+            figsmith_core::io::decode_plain(proposal.base_doc_json.as_bytes()).map_err(|f| {
+                DesktopError::ToolError(format!(
+                    "Stored shadow proposal snapshot failed decode ({}): {}",
+                    f.code.as_str(),
+                    f.pointer
+                ))
+            })?;
+
+        let mut sync_event: Option<McpDocSyncEvent> = None;
+        {
+            let mut h = self
+                .mcp_server
+                .harness
+                .lock()
+                .map_err(|_| DesktopError::ToolError("MCP harness lock poisoned".to_string()))?;
+            let branch = h
+                .docs
+                .get_mut(proposal.document_id.as_str())
+                .ok_or_else(|| {
+                    DesktopError::BadRequest(format!(
+                        "Document '{}' is no longer loaded in the live MCP harness",
+                        proposal.document_id
+                    ))
+                })?;
+
+            if let Some(exp_rev) = expected_rev {
+                if u64::from(branch.rev) != exp_rev {
+                    return Err(DesktopError::BadRequest(format!(
+                        "REVISION_CONFLICT: cannot discard shadow proposal '{}' for '{}': expected rev {}, current rev is {}",
+                        proposal.proposal_id, proposal.document_id, exp_rev, branch.rev
+                    )));
+                }
+            } else if branch.rev < proposal.base_rev {
+                return Err(DesktopError::BadRequest(format!(
+                    "REVISION_CONFLICT: shadow proposal '{}' base_rev {} exceeds current rev {} of '{}'",
+                    proposal.proposal_id, proposal.base_rev, branch.rev, proposal.document_id
+                )));
+            }
+
+            if branch.doc != base_doc {
+                let next_rev = branch.rev.saturating_add(1);
+                let mut restored = Branch::open(base_doc).map_err(|f| {
+                    DesktopError::ToolError(format!(
+                        "Stored shadow proposal snapshot failed validation ({}): {}",
+                        f.code.as_str(),
+                        f.pointer
+                    ))
+                })?;
+                restored.rev = next_rev;
+                restored.file = branch.file.clone();
+                restored.portable = branch.portable;
+                *branch = restored;
+                sync_event = Some(McpDocSyncEvent {
+                    document_id: proposal.document_id.clone(),
+                    rev: next_rev,
+                    tool: "shadow_proposal_discard".to_string(),
+                    created: false,
+                    doc_json: proposal.base_doc_json,
+                });
+            }
+        }
+
+        // Remove proposal from session ONLY after restore succeeded.
+        let doc_cb = {
+            let mut guard = self
+                .session
+                .lock()
+                .map_err(|_| DesktopError::ToolError("Bridge session lock poisoned".to_string()))?;
+            let _ = guard.remove_shadow_proposal(proposal_id);
+            guard.on_doc_sync.clone()
+        };
+
+        if let Some(ref ev) = sync_event {
+            if let Some(cb) = doc_cb {
+                cb(ev.clone());
+            }
+        }
+        Ok(sync_event)
+    }
+
+    /// Create a cloneable in-process `LocalToolExecutor` bridging `local_agent::LocalToolAgentLoop`
+    /// directly to this live MCP `Harness` with authoritative `(documentId, rev)` injection,
+    /// R-18 privacy enforcement, Animate-mode scoping, and live Studio canvas sync callbacks.
+    pub fn local_tool_executor(
+        &self,
+        pinned_document_id: Option<String>,
+        animate_only: bool,
+        min_privacy_tier: PrivacyTier,
+    ) -> BridgeLocalToolExecutor {
+        BridgeLocalToolExecutor {
+            mcp_server: self.mcp_server.clone(),
+            privacy_state: self.privacy_state.clone(),
+            min_privacy_tier,
+            session: Arc::clone(&self.session),
+            pinned_document_id,
+            animate_only,
+            recent_icon_ids: Arc::new(Mutex::new(Vec::new())),
+        }
     }
 
     /// Gracefully stop the listener and delete `desktop-runtime.json` ONLY when owned by this
@@ -866,7 +1117,7 @@ pub fn start_loopback_bridge(
         handoff_token.clone(),
         mcp_session_id,
         mcp_server.clone(),
-        privacy_state,
+        privacy_state.clone(),
         Arc::clone(&session),
         Arc::clone(&animate_rw),
         Arc::clone(&active_ws),
@@ -905,8 +1156,363 @@ pub fn start_loopback_bridge(
         thread: Some(thread),
         session,
         animate_rw,
+        privacy_state,
         mcp_server,
     })
+}
+
+/// Direct in-process `LocalToolExecutor` bridging `local_agent::LocalToolAgentLoop` to FigSmith's
+/// live MCP `Harness`, supplying authoritative `(documentId, rev)` before every tool call and
+/// forwarding real-time `McpDocSyncEvent` / `McpToolActivityEvent` updates to the Studio UI.
+#[derive(Clone)]
+pub struct BridgeLocalToolExecutor {
+    mcp_server: FigSmithMcpServer,
+    privacy_state: PrivacyState,
+    min_privacy_tier: PrivacyTier,
+    session: Arc<Mutex<BridgeSessionState>>,
+    pinned_document_id: Option<String>,
+    animate_only: bool,
+    recent_icon_ids: Arc<Mutex<Vec<String>>>,
+}
+
+impl LocalToolExecutor for BridgeLocalToolExecutor {
+    fn current_context(&self) -> LocalDocumentContext {
+        let mut known_icon_ids: Vec<String> = self
+            .recent_icon_ids
+            .lock()
+            .map(|g| g.clone())
+            .unwrap_or_default();
+
+        let Ok(h) = self.mcp_server.harness.lock() else {
+            return LocalDocumentContext {
+                document_id: String::new(),
+                rev: 0,
+                default_layer_id: None,
+                known_node_ids: Vec::new(),
+                known_icon_ids,
+            };
+        };
+
+        // When pinned to a specific documentId, NEVER fall back to `h.current` or another open
+        // tab if the pinned document is absent (prevents silent cross-tab mutation in Build mode).
+        let branch = match self.pinned_document_id.as_deref() {
+            Some(pinned_id) => h.docs.get(pinned_id),
+            None => h
+                .current
+                .as_ref()
+                .and_then(|id| h.docs.get(id))
+                .or_else(|| h.docs.values().next()),
+        };
+
+        // Supplement recent icon search hits with catalog IDs (capped at 256) for did_you_mean.
+        if known_icon_ids.len() < 256 {
+            'packs: for pack in &h.catalog.packs {
+                for icon_id in pack.icons.keys() {
+                    let s = icon_id.as_str();
+                    if !known_icon_ids.iter().any(|existing| existing == s) {
+                        known_icon_ids.push(s.to_string());
+                        if known_icon_ids.len() >= 256 {
+                            break 'packs;
+                        }
+                    }
+                }
+            }
+        }
+
+        if let Some(b) = branch {
+            LocalDocumentContext {
+                document_id: b.doc.document_id.as_str().to_string(),
+                rev: b.rev,
+                default_layer_id: b
+                    .doc
+                    .layers
+                    .first()
+                    .map(|l| l.id.as_str().to_string())
+                    .or_else(|| Some("main".to_string())),
+                known_node_ids: b
+                    .doc
+                    .nodes
+                    .keys()
+                    .map(|k| k.as_str().to_string())
+                    .collect(),
+                known_icon_ids,
+            }
+        } else {
+            LocalDocumentContext {
+                document_id: String::new(),
+                rev: 0,
+                default_layer_id: None,
+                known_node_ids: Vec::new(),
+                known_icon_ids,
+            }
+        }
+    }
+
+    fn execute_tool(
+        &self,
+        tool_name: &str,
+        canonical_args: serde_json::Value,
+    ) -> LocalToolExecutionResult {
+        let arg_doc_id = canonical_args
+            .get("documentId")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_string);
+
+        // 1. Server-side Animate-mode allowlist + Build/Animate document pin guard (`SEC-01`, `C1`, `P1-6`).
+        if self.animate_only && !crate::copilot::ANIMATE_MODE_MCP_TOOLS.contains(&tool_name) {
+            let msg = format!("Tool '{tool_name}' is not permitted in Animate mode");
+            return LocalToolExecutionResult {
+                ok: false,
+                output: serde_json::json!({
+                    "ok": false,
+                    "code": "FORBIDDEN",
+                    "error": msg
+                }),
+                error_message: Some(msg),
+                new_rev: None,
+            };
+        }
+        if let (Some(pin), Some(arg_doc)) =
+            (self.pinned_document_id.as_deref(), arg_doc_id.as_deref())
+        {
+            if arg_doc != pin {
+                let msg = format!(
+                    "Local agent is pinned to documentId '{pin}'; refusing cross-document access to '{arg_doc}'"
+                );
+                return LocalToolExecutionResult {
+                    ok: false,
+                    output: serde_json::json!({
+                        "ok": false,
+                        "code": "FORBIDDEN",
+                        "error": msg
+                    }),
+                    error_message: Some(msg),
+                    new_rev: None,
+                };
+            }
+        }
+
+        let is_preview_call = matches!(tool_name, "render_preview_png" | "simulate_cvd_preview");
+        let server_tier = self
+            .privacy_state
+            .get()
+            .unwrap_or(PrivacyTier::MetricsOnlyRedaction);
+        let tier = PrivacyTier::strictest(server_tier, self.min_privacy_tier);
+
+        // 2. Pre-dispatch R-18 preview sensitivity barrier.
+        if is_preview_call {
+            let ui_sens = self
+                .session
+                .lock()
+                .map(|g| g.document_sensitivity)
+                .unwrap_or(DocumentSensitivity {
+                    has_unknown_media: true,
+                    ..Default::default()
+                });
+            let sensitivity =
+                derive_server_doc_sensitivity(&self.mcp_server, arg_doc_id.as_deref(), ui_sens);
+            if let Err(err) =
+                enforce_preview_privacy(tier, Some(self.min_privacy_tier), sensitivity, false)
+            {
+                if let Some(cb) = self
+                    .session
+                    .lock()
+                    .ok()
+                    .and_then(|g| g.on_tool_activity.clone())
+                {
+                    cb(McpToolActivityEvent {
+                        tool: tool_name.to_string(),
+                        ok: false,
+                        document_id: arg_doc_id,
+                        rev: None,
+                    });
+                }
+                let msg = err.to_string();
+                return LocalToolExecutionResult {
+                    ok: false,
+                    output: serde_json::json!({
+                        "ok": false,
+                        "code": err.code(),
+                        "error": msg
+                    }),
+                    error_message: Some(msg),
+                    new_rev: None,
+                };
+            }
+        }
+
+        // 3. Dispatch directly through the live MCP `Harness`, capturing changed docs atomically.
+        let (ok, output, error_message, new_rev, resp_doc_id, changed_events) = {
+            let Ok(mut h) = self.mcp_server.harness.lock() else {
+                let msg = "MCP harness lock poisoned".to_string();
+                return LocalToolExecutionResult {
+                    ok: false,
+                    output: serde_json::json!({ "ok": false, "error": msg }),
+                    error_message: Some(msg),
+                    new_rev: None,
+                };
+            };
+            h.policy = privacy_tier_to_policy(tier);
+            let before_revs: HashMap<String, u32> = h
+                .docs
+                .iter()
+                .map(|(k, b)| (k.as_str().to_string(), b.rev))
+                .collect();
+
+            match h.call(tool_name, &canonical_args) {
+                Ok(Ok(tool_ok)) => {
+                    let rev = tool_ok
+                        .json
+                        .get("rev")
+                        .and_then(serde_json::Value::as_u64)
+                        .map(|r| r as u32);
+                    let doc_id = tool_ok
+                        .json
+                        .get("documentId")
+                        .and_then(serde_json::Value::as_str)
+                        .map(str::to_string)
+                        .or_else(|| arg_doc_id.clone());
+
+                    let mut evs = Vec::new();
+                    for (did, branch) in &h.docs {
+                        let key = did.as_str();
+                        let prev = before_revs.get(key).copied();
+                        if prev.is_none() || prev != Some(branch.rev) {
+                            if let Ok(bytes) = figsmith_core::io::encode_plain(&branch.doc) {
+                                if let Ok(doc_json) = String::from_utf8(bytes) {
+                                    evs.push(McpDocSyncEvent {
+                                        document_id: key.to_string(),
+                                        rev: branch.rev,
+                                        tool: tool_name.to_string(),
+                                        created: prev.is_none(),
+                                        doc_json,
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    (true, tool_ok.json, None, rev, doc_id, evs)
+                }
+                Ok(Err(tool_err)) => {
+                    let msg = format!(
+                        "{}: {}",
+                        tool_err.failure.code.as_str(),
+                        tool_err.failure.pointer
+                    );
+                    (
+                        false,
+                        tool_err.to_json(),
+                        Some(msg),
+                        None,
+                        arg_doc_id.clone(),
+                        Vec::new(),
+                    )
+                }
+                Err(_) => {
+                    let msg = format!("Unknown MCP tool '{tool_name}'");
+                    (
+                        false,
+                        serde_json::json!({ "ok": false, "code": "UNKNOWN_TOOL", "error": msg }),
+                        Some(msg),
+                        None,
+                        arg_doc_id.clone(),
+                        Vec::new(),
+                    )
+                }
+            }
+        };
+
+        // 4. Post-dispatch R-18 preview sensitivity barrier (prevents mid-call tier tightening race).
+        if is_preview_call && ok {
+            let post_server_tier = self
+                .privacy_state
+                .get()
+                .unwrap_or(PrivacyTier::MetricsOnlyRedaction);
+            let post_tier = PrivacyTier::strictest(post_server_tier, self.min_privacy_tier);
+            let ui_sens = self
+                .session
+                .lock()
+                .map(|g| g.document_sensitivity)
+                .unwrap_or(DocumentSensitivity {
+                    has_unknown_media: true,
+                    ..Default::default()
+                });
+            let sensitivity = derive_server_doc_sensitivity(
+                &self.mcp_server,
+                resp_doc_id.as_deref(),
+                ui_sens,
+            );
+            if let Err(err) =
+                enforce_preview_privacy(post_tier, Some(self.min_privacy_tier), sensitivity, false)
+            {
+                let msg = err.to_string();
+                return LocalToolExecutionResult {
+                    ok: false,
+                    output: serde_json::json!({
+                        "ok": false,
+                        "code": err.code(),
+                        "error": msg
+                    }),
+                    error_message: Some(msg),
+                    new_rev: None,
+                };
+            }
+        }
+
+        // 5. Harvest discovered icon IDs from `search_icons` to sharpen `did_you_mean` hints.
+        if ok && tool_name == "search_icons" {
+            if let Some(items) = output
+                .pointer("/data/items")
+                .and_then(serde_json::Value::as_array)
+            {
+                if let Ok(mut guard) = self.recent_icon_ids.lock() {
+                    for item in items {
+                        if let Some(icon_id) =
+                            item.get("id").and_then(serde_json::Value::as_str)
+                        {
+                            if !guard.iter().any(|existing| existing == icon_id) {
+                                guard.push(icon_id.to_string());
+                            }
+                        }
+                    }
+                    if guard.len() > 64 {
+                        let excess = guard.len() - 64;
+                        guard.drain(..excess);
+                    }
+                }
+            }
+        }
+
+        // 6. Emit live activity + doc-sync callbacks to update Studio canvas immediately.
+        let (doc_cb, act_cb) = self
+            .session
+            .lock()
+            .map(|g| (g.on_doc_sync.clone(), g.on_tool_activity.clone()))
+            .unwrap_or((None, None));
+        if let Some(cb) = act_cb {
+            cb(McpToolActivityEvent {
+                tool: tool_name.to_string(),
+                ok,
+                document_id: resp_doc_id,
+                rev: new_rev,
+            });
+        }
+        if ok {
+            if let Some(cb) = doc_cb {
+                for ev in changed_events {
+                    cb(ev);
+                }
+            }
+        }
+
+        LocalToolExecutionResult {
+            ok,
+            output,
+            error_message,
+            new_rev,
+        }
+    }
 }
 
 struct ActiveConnGuard(Arc<AtomicUsize>);
@@ -2899,6 +3505,335 @@ mod tests {
         )
         .unwrap();
         assert_eq!(parsed.privacy_mode, PrivacyTier::AirgappedLocalOnly);
+
+        handle.shutdown_and_cleanup();
+    }
+
+    #[test]
+    fn bridge_local_tool_executor_and_shadow_proposal_branch_work_end_to_end() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let privacy = PrivacyState::new(PrivacyTier::MetricsOnlyRedaction);
+        let mut handle = start_loopback_bridge(runtime_dir, 0, privacy).unwrap();
+
+        let synced: Arc<Mutex<Vec<McpDocSyncEvent>>> = Arc::new(Mutex::new(Vec::new()));
+        let activities: Arc<Mutex<Vec<McpToolActivityEvent>>> = Arc::new(Mutex::new(Vec::new()));
+        let synced_c = Arc::clone(&synced);
+        let act_c = Arc::clone(&activities);
+        handle.set_mcp_callbacks(
+            Arc::new(move |ev| synced_c.lock().unwrap().push(ev)),
+            Arc::new(move |act| act_c.lock().unwrap().push(act)),
+        );
+
+        let build_exec = handle.local_tool_executor(None, false, PrivacyTier::MetricsOnlyRedaction);
+        let create_res = build_exec.execute_tool(
+            "create_journal_plate",
+            serde_json::json!({
+                "documentId": "doc-local-1",
+                "title": "Local Agent Plate",
+                "preset": "nature-2col",
+                "heightMm": 100.0,
+                "rows": 1,
+                "cols": 2,
+                "marginMm": 4.0,
+                "gapMm": 3.0
+            }),
+        );
+        assert!(create_res.ok, "{:?}", create_res.error_message);
+        assert_eq!(create_res.new_rev, Some(0));
+
+        let ctx0 = build_exec.current_context();
+        assert_eq!(ctx0.document_id, "doc-local-1");
+        assert_eq!(ctx0.rev, 0);
+        assert_eq!(ctx0.default_layer_id.as_deref(), Some("main"));
+
+        // Begin a ShadowProposalBranch before mutating, then discard and verify monotonic rollback.
+        let proposal = handle.begin_shadow_proposal("doc-local-1").unwrap();
+        assert_eq!(proposal.base_rev, 0);
+        assert!(handle.get_shadow_proposal(&proposal.proposal_id).is_some());
+
+        let shape_res = build_exec.execute_tool(
+            "draw_shape",
+            serde_json::json!({
+                "documentId": "doc-local-1",
+                "rev": 0,
+                "nodeId": "box-1",
+                "layerId": "main",
+                "kind": "rect",
+                "originMm": [10.0, 10.0],
+                "widthMm": 20.0,
+                "heightMm": 12.0,
+                "radiusMm": 1.0,
+                "fill": "#0072B2",
+                "stroke": "#0F172A",
+                "strokePt": 1.0
+            }),
+        );
+        assert!(shape_res.ok, "{:?}", shape_res.error_message);
+        assert_eq!(shape_res.new_rev, Some(1));
+        assert_eq!(build_exec.current_context().rev, 1);
+        assert!(build_exec
+            .current_context()
+            .known_node_ids
+            .iter()
+            .any(|id| id == "box-1"));
+
+        let reverted = handle
+            .discard_shadow_proposal(&proposal.proposal_id, Some(1))
+            .unwrap()
+            .expect("expected rollback sync event");
+        assert_eq!(reverted.document_id, "doc-local-1");
+        assert_eq!(reverted.rev, 2, "discard must bump rev monotonically");
+        assert!(!build_exec
+            .current_context()
+            .known_node_ids
+            .iter()
+            .any(|id| id == "box-1"));
+
+        // Accept clears a subsequent proposal without reverting.
+        let prop2 = handle.begin_shadow_proposal("doc-local-1").unwrap();
+        assert!(handle.accept_shadow_proposal(&prop2.proposal_id));
+        assert!(handle.get_shadow_proposal(&prop2.proposal_id).is_none());
+
+        // Animate-scoped executor forbids build mutations and wrong documentId, allows motion tools.
+        let anim_exec = handle.local_tool_executor(
+            Some("doc-local-1".to_string()),
+            true,
+            PrivacyTier::MetricsOnlyRedaction,
+        );
+        let bad_tool = anim_exec.execute_tool(
+            "delete_nodes",
+            serde_json::json!({
+                "documentId": "doc-local-1",
+                "rev": 2,
+                "nodeIds": ["panel-1"],
+                "cascade": true
+            }),
+        );
+        assert!(!bad_tool.ok);
+        assert_eq!(bad_tool.output["code"], "FORBIDDEN");
+
+        let wrong_doc = anim_exec.execute_tool(
+            "configure_motion",
+            serde_json::json!({
+                "documentId": "other-doc",
+                "rev": 2,
+                "preset": "tweet-16x9",
+                "durationS": 10.0,
+                "seamlessLoop": true,
+                "backdrop": "paper",
+                "citation": null
+            }),
+        );
+        assert!(!wrong_doc.ok);
+        assert_eq!(wrong_doc.output["code"], "FORBIDDEN");
+
+        let ok_motion = anim_exec.execute_tool(
+            "configure_motion",
+            serde_json::json!({
+                "documentId": "doc-local-1",
+                "rev": 2,
+                "preset": "tweet-16x9",
+                "durationS": 10.0,
+                "seamlessLoop": true,
+                "backdrop": "paper",
+                "citation": null
+            }),
+        );
+        assert!(ok_motion.ok, "{:?}", ok_motion.error_message);
+        assert_eq!(ok_motion.new_rev, Some(3));
+
+        // R-18 preview barrier hard-blocks render_preview_png when linked panel sensitivity is set.
+        handle.set_document_sensitivity(DocumentSensitivity {
+            has_linked_panel_node: true,
+            ..Default::default()
+        });
+        let blocked_preview = build_exec.execute_tool(
+            "render_preview_png",
+            serde_json::json!({
+                "documentId": "doc-local-1",
+                "rev": 3,
+                "maxDim": 768,
+                "overlay": "none"
+            }),
+        );
+        assert!(!blocked_preview.ok);
+        assert_eq!(blocked_preview.output["code"], "PRIVACY_PIXEL_REDACTED");
+        assert!(synced.lock().unwrap().len() >= 4);
+        assert!(activities.lock().unwrap().len() >= 4);
+
+        handle.shutdown_and_cleanup();
+    }
+
+    #[test]
+    fn wave3_review3_escalated_min_privacy_tier_and_shadow_proposal_and_pin_safety() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        // Server privacy state is OpenLocalDefault, but client escalates request to MetricsOnlyRedaction.
+        let privacy = PrivacyState::new(PrivacyTier::OpenLocalDefault);
+        let mut handle = start_loopback_bridge(runtime_dir, 0, privacy).unwrap();
+
+        let seed_exec = handle.local_tool_executor(None, false, PrivacyTier::OpenLocalDefault);
+        for (doc_id, title) in [("doc-tab-a", "Tab A"), ("doc-tab-b", "Tab B")] {
+            let res = seed_exec.execute_tool(
+                "create_journal_plate",
+                serde_json::json!({
+                    "documentId": doc_id,
+                    "title": title,
+                    "preset": "nature-2col",
+                    "heightMm": 100.0,
+                    "rows": 1,
+                    "cols": 2,
+                    "marginMm": 4.0,
+                    "gapMm": 3.0
+                }),
+            );
+            assert!(res.ok, "{:?}", res.error_message);
+        }
+
+        // 1. P1-4: Client-escalated min_privacy_tier blocks render_preview_png under OpenLocalDefault
+        //    AND sets harness `h.policy.metrics_only = true`.
+        handle.set_document_sensitivity(DocumentSensitivity {
+            has_raster_node: true,
+            ..Default::default()
+        });
+        let escalated_exec = handle.local_tool_executor(
+            Some("doc-tab-a".to_string()),
+            false,
+            PrivacyTier::MetricsOnlyRedaction,
+        );
+        let blocked = escalated_exec.execute_tool(
+            "render_preview_png",
+            serde_json::json!({
+                "documentId": "doc-tab-a",
+                "rev": 0,
+                "maxDim": 768,
+                "overlay": "none"
+            }),
+        );
+        assert!(!blocked.ok);
+        assert_eq!(blocked.output["code"], "PRIVACY_PIXEL_REDACTED");
+
+        let summary_ok = escalated_exec.execute_tool(
+            "get_scene_summary",
+            serde_json::json!({ "documentId": "doc-tab-a", "rev": 0 }),
+        );
+        assert!(summary_ok.ok, "{:?}", summary_ok.error_message);
+        assert!(
+            handle.mcp_server.harness.lock().unwrap().policy.metrics_only,
+            "escalated min_privacy_tier must propagate to h.policy.metrics_only"
+        );
+
+        // 2. P1-6: Build-mode pinned_document_id NEVER falls back to another open tab when pinned doc is absent.
+        let missing_pin_exec = handle.local_tool_executor(
+            Some("doc-closed-tab".to_string()),
+            false,
+            PrivacyTier::OpenLocalDefault,
+        );
+        let empty_ctx = missing_pin_exec.current_context();
+        assert!(
+            empty_ctx.document_id.is_empty(),
+            "missing pinned doc must NOT fall back to another open tab, got '{}'",
+            empty_ctx.document_id
+        );
+        assert!(empty_ctx.known_node_ids.is_empty());
+
+        let cross_doc = missing_pin_exec.execute_tool(
+            "draw_shape",
+            serde_json::json!({
+                "documentId": "doc-tab-b",
+                "rev": 0,
+                "nodeId": "sneaky-box",
+                "layerId": "main",
+                "kind": "rect",
+                "originMm": [5.0, 5.0],
+                "widthMm": 10.0,
+                "heightMm": 10.0,
+                "radiusMm": 0.0,
+                "fill": "#0072B2",
+                "stroke": "#0F172A",
+                "strokePt": 1.0
+            }),
+        );
+        assert!(!cross_doc.ok);
+        assert_eq!(cross_doc.output["code"], "FORBIDDEN");
+
+        // 3. P1-6: ShadowProposalBranch stale-rev conflict and missing-doc error keep proposal intact.
+        let prop = handle.begin_shadow_proposal("doc-tab-a").unwrap();
+        let draw_res = escalated_exec.execute_tool(
+            "draw_shape",
+            serde_json::json!({
+                "documentId": "doc-tab-a",
+                "rev": 0,
+                "nodeId": "box-stale-test",
+                "layerId": "main",
+                "kind": "rect",
+                "originMm": [5.0, 5.0],
+                "widthMm": 10.0,
+                "heightMm": 10.0,
+                "radiusMm": 0.0,
+                "fill": "#0072B2",
+                "stroke": "#0F172A",
+                "strokePt": 1.0
+            }),
+        );
+        assert!(draw_res.ok, "{:?}", draw_res.error_message);
+        // Current rev is now 1; discarding with stale expected_rev = Some(0) MUST return conflict
+        // AND keep proposal stored in session.
+        let stale_err = handle
+            .discard_shadow_proposal(&prop.proposal_id, Some(0))
+            .unwrap_err();
+        assert!(
+            stale_err.to_string().contains("REVISION_CONFLICT"),
+            "expected REVISION_CONFLICT, got: {stale_err}"
+        );
+        assert!(
+            handle.get_shadow_proposal(&prop.proposal_id).is_some(),
+            "proposal must remain in session after failed discard"
+        );
+
+        // Missing document during discard returns explicit Err and retains proposal.
+        let prop_b = handle.begin_shadow_proposal("doc-tab-b").unwrap();
+        handle.mcp_server.harness.lock().unwrap().docs.remove("doc-tab-b");
+        let missing_err = handle
+            .discard_shadow_proposal(&prop_b.proposal_id, None)
+            .unwrap_err();
+        assert!(
+            missing_err.to_string().contains("no longer loaded"),
+            "expected missing document error, got: {missing_err}"
+        );
+        assert!(handle.get_shadow_proposal(&prop_b.proposal_id).is_some());
+
+        // Matching expected_rev = Some(1) succeeds atomically and removes proposal from session.
+        let ok_revert = handle
+            .discard_shadow_proposal(&prop.proposal_id, Some(1))
+            .unwrap()
+            .expect("expected rollback event");
+        assert_eq!(ok_revert.rev, 2);
+        assert!(handle.get_shadow_proposal(&prop.proposal_id).is_none());
+
+        // 4. P1-6: MAX_SHADOW_PROPOSALS_BYTES FIFO byte cap evicts oldest proposals cleanly.
+        {
+            let mut state = BridgeSessionState::default();
+            let big_chunk = "x".repeat(25 * 1024 * 1024); // 25 MiB each; 3x = 75 MiB > 64 MiB cap
+            for i in 0..3 {
+                state.insert_shadow_proposal(ShadowProposalBranch {
+                    proposal_id: format!("prop-big-{i}"),
+                    document_id: "doc-big".to_string(),
+                    base_rev: i,
+                    base_doc_json: big_chunk.clone(),
+                    created_at: "2026-12-26T00:00:00Z".to_string(),
+                });
+            }
+            assert!(
+                state.shadow_proposals_bytes <= MAX_SHADOW_PROPOSALS_BYTES,
+                "shadow_proposals_bytes exceeded 64 MiB cap: {}",
+                state.shadow_proposals_bytes
+            );
+            assert!(!state.shadow_proposals.contains_key("prop-big-0"));
+            assert!(state.shadow_proposals.contains_key("prop-big-1"));
+            assert!(state.shadow_proposals.contains_key("prop-big-2"));
+        }
 
         handle.shutdown_and_cleanup();
     }

@@ -13,6 +13,12 @@
 
 use crate::bridge::{format_utc_rfc3339, McpDocSyncEvent};
 use crate::error::DesktopError;
+use crate::local_agent::{
+    probe_openai_compat_models, run_local_tool_loop_typed, validate_loopback_endpoint,
+    LocalAgentEvent, LocalAgentMode, LocalBackendKind, LocalDocumentContext, LocalHttpError,
+    LocalToolAgentConfig, LocalToolExecutionResult, LocalToolExecutor, LoopbackEndpoint,
+    MicroProfile, DEFAULT_LM_STUDIO_ENDPOINT, DEFAULT_MLX_ENDPOINT, DEFAULT_OLLAMA_ENDPOINT,
+};
 use crate::privacy::{append_privacy_audit_log, PrivacyAuditRecord, PrivacyTier};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -32,6 +38,14 @@ const DEFAULT_TIMEOUT_MS: u64 = 240_000;
 const MIN_TIMEOUT_MS: u64 = 5_000;
 const MAX_TIMEOUT_MS: u64 = 420_000;
 const DEFAULT_OLLAMA_MODEL: &str = "qwen2.5:14b";
+const DEFAULT_MLX_MODEL: &str = "default";
+const OLLAMA_URL_ENV: &str = "FIGSMITH_OLLAMA_URL";
+const MLX_URL_ENV: &str = "FIGSMITH_MLX_URL";
+const MLX_PROBE_TIMEOUT_MS: u64 = 900;
+const MAX_CHUNK_HEADER_BYTES: usize = 4 * 1024;
+const MAX_RESPONSE_BODY_BYTES: usize = MAX_OUTPUT_BYTES * 2;
+const MAX_WIRE_BYTES: usize = MAX_RESPONSE_BODY_BYTES + 256 * 1024;
+const MAX_STREAM_TOOL_NAME_CHARS: usize = 128;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -40,10 +54,18 @@ pub enum CopilotProvider {
     Codex,
     Gemini,
     Ollama,
+    #[serde(rename = "mlx_local")]
+    MlxLocal,
 }
 
 impl CopilotProvider {
-    pub const ALL: [Self; 4] = [Self::Claude, Self::Codex, Self::Gemini, Self::Ollama];
+    pub const ALL: [Self; 5] = [
+        Self::Claude,
+        Self::Codex,
+        Self::Gemini,
+        Self::Ollama,
+        Self::MlxLocal,
+    ];
 
     pub fn parse(raw: &str) -> Result<Self, DesktopError> {
         match raw.trim().to_ascii_lowercase().as_str() {
@@ -51,8 +73,9 @@ impl CopilotProvider {
             "codex" => Ok(Self::Codex),
             "gemini" => Ok(Self::Gemini),
             "ollama" => Ok(Self::Ollama),
+            "mlx_local" | "mlx" => Ok(Self::MlxLocal),
             other => Err(DesktopError::BadRequest(format!(
-                "Unsupported copilot provider '{other}'. Allowed: claude, codex, gemini, ollama."
+                "Unsupported copilot provider '{other}'. Allowed: claude, codex, gemini, ollama, mlx_local."
             ))),
         }
     }
@@ -63,6 +86,7 @@ impl CopilotProvider {
             Self::Codex => "codex",
             Self::Gemini => "gemini",
             Self::Ollama => "ollama",
+            Self::MlxLocal => "mlx_local",
         }
     }
 
@@ -72,11 +96,12 @@ impl CopilotProvider {
             Self::Codex => "Codex CLI",
             Self::Gemini => "Gemini CLI",
             Self::Ollama => "Ollama (Local)",
+            Self::MlxLocal => "Apple Silicon MLX (Local)",
         }
     }
 
     pub const fn is_local_only(self) -> bool {
-        matches!(self, Self::Ollama)
+        matches!(self, Self::Ollama | Self::MlxLocal)
     }
 }
 
@@ -157,6 +182,12 @@ impl CancelHandle {
 
     pub fn is_cancelled(&self) -> bool {
         self.cancelled.load(Ordering::Acquire)
+    }
+
+    /// Borrow the underlying atomic cancellation flag for in-process streaming loops
+    /// (`local_agent::LocalToolAgentLoop`), ensuring Stop aborts HTTP streams immediately.
+    pub fn cancel_flag(&self) -> &AtomicBool {
+        &self.cancelled
     }
 
     pub fn attach_child_pid(&self, pid: u32) {
@@ -604,7 +635,7 @@ impl EphemeralMcpFixture {
                     fixture.gemini_work_dir = Some(work_dir);
                 }
             }
-            CopilotProvider::Ollama => {}
+            CopilotProvider::Ollama | CopilotProvider::MlxLocal => {}
         }
         Ok(fixture)
     }
@@ -1047,11 +1078,13 @@ pub fn probe_ollama_http_tags_at(addr: &str) -> Option<Vec<String>> {
     Some(models)
 }
 
-fn probe_ollama_models(binary: &Path, try_http: bool) -> Vec<String> {
+fn probe_ollama_models_at(binary: &Path, endpoint: &LoopbackEndpoint, try_http: bool) -> Vec<String> {
     if try_http {
-        if let Some(models) = probe_ollama_http_tags_at(OLLAMA_LOOPBACK_ADDR) {
-            if !models.is_empty() {
-                return models;
+        if let Some(addr) = endpoint.socket_addrs().first() {
+            if let Some(models) = probe_ollama_http_tags_at(&addr.to_string()) {
+                if !models.is_empty() {
+                    return models;
+                }
             }
         }
     }
@@ -1059,7 +1092,7 @@ fn probe_ollama_models(binary: &Path, try_http: bool) -> Vec<String> {
         binary,
         &["list"],
         Duration::from_millis(AUTH_PROBE_TIMEOUT_MS),
-        &[("OLLAMA_HOST", "http://127.0.0.1:11434")],
+        &[("OLLAMA_HOST", endpoint.base_url.as_str())],
     ) else {
         return Vec::new();
     };
@@ -1211,6 +1244,57 @@ pub fn detect_providers_with_auth_in_dirs(
     detect_providers_internal(privacy_tier, mcp_http_url, skill_path, search_dirs, true)
 }
 
+/// Resolve strictly-loopback endpoint for local Ollama (`/api/chat` and `/api/tags`).
+///
+/// Honors `env_override` (explicit override or `FIGSMITH_OLLAMA_URL`) when set and non-empty,
+/// rejecting any non-loopback URL with `PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED`.
+pub fn ollama_endpoint_from_override(
+    env_override: Option<&str>,
+) -> Result<LoopbackEndpoint, DesktopError> {
+    if let Some(raw) = env_override.map(str::trim).filter(|s| !s.is_empty()) {
+        validate_loopback_endpoint(raw)
+    } else {
+        validate_loopback_endpoint(DEFAULT_OLLAMA_ENDPOINT)
+    }
+}
+
+/// Resolve strictly-loopback candidate endpoints for Apple Silicon MLX / OpenAI-compatible servers.
+///
+/// Honors `env_override` (`FIGSMITH_MLX_URL`) when set and non-empty (rejecting any non-loopback
+/// URL with `PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED`), otherwise returns the default loopback endpoints:
+/// `http://127.0.0.1:8080` (`mlx_lm.server`) and fallback `http://127.0.0.1:1234` (LM Studio).
+pub fn mlx_candidate_endpoints(
+    env_override: Option<&str>,
+) -> Result<Vec<LoopbackEndpoint>, DesktopError> {
+    if let Some(raw) = env_override.map(str::trim).filter(|s| !s.is_empty()) {
+        let ep = validate_loopback_endpoint(raw)?;
+        return Ok(vec![ep]);
+    }
+    Ok(vec![
+        validate_loopback_endpoint(DEFAULT_MLX_ENDPOINT)?,
+        validate_loopback_endpoint(DEFAULT_LM_STUDIO_ENDPOINT)?,
+    ])
+}
+
+/// Probe validated loopback MLX / OpenAI-compatible endpoints in order, returning the first
+/// reachable server and its loaded model IDs (`0` non-loopback sockets).
+pub fn probe_mlx_local_endpoints(
+    endpoints: &[LoopbackEndpoint],
+    timeout: Duration,
+) -> Option<(LoopbackEndpoint, Vec<String>)> {
+    for ep in endpoints {
+        if let Ok(raw_models) = probe_openai_compat_models(ep, timeout) {
+            let models: Vec<String> = raw_models
+                .into_iter()
+                .filter(|name| validate_model_name(name).is_ok())
+                .take(32)
+                .collect();
+            return Some((ep.clone(), models));
+        }
+    }
+    None
+}
+
 fn detect_providers_internal(
     privacy_tier: PrivacyTier,
     mcp_http_url: &str,
@@ -1219,13 +1303,16 @@ fn detect_providers_internal(
     probe_auth: bool,
 ) -> CopilotProvidersReport {
     let home = user_home_dir();
+    let mlx_env_override = std::env::var(MLX_URL_ENV).ok();
+    let ollama_env_override = std::env::var(OLLAMA_URL_ENV).ok();
     let providers: Vec<CopilotProviderInfo> = thread::scope(|s| {
         let handles: Vec<_> = CopilotProvider::ALL
             .iter()
             .map(|&provider| {
                 let home_ref = home.as_deref();
+                let mlx_override_ref = mlx_env_override.as_deref();
+                let ollama_override_ref = ollama_env_override.as_deref();
                 s.spawn(move || {
-                    let resolved = resolve_binary_in_dirs(provider.binary_name(), search_dirs);
                     let allowed_under_privacy =
                         privacy_tier != PrivacyTier::AirgappedLocalOnly || provider.is_local_only();
                     let blocked_reason = if allowed_under_privacy {
@@ -1234,12 +1321,136 @@ fn detect_providers_internal(
                         Some("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED".to_string())
                     };
 
-                    if provider == CopilotProvider::Ollama {
-                        let http_models = if probe_auth {
-                            probe_ollama_http_tags_at(OLLAMA_LOOPBACK_ADDR)
-                        } else {
-                            None
+                    if provider == CopilotProvider::MlxLocal {
+                        let candidates = match mlx_candidate_endpoints(mlx_override_ref) {
+                            Ok(c) => c,
+                            Err(_) => {
+                                // Non-loopback FIGSMITH_MLX_URL rejected by R-18 guard (0 sockets).
+                                return CopilotProviderInfo {
+                                    provider,
+                                    display_name: provider.display_name().to_string(),
+                                    local_only: true,
+                                    available: false,
+                                    binary_path: None,
+                                    allowed_under_privacy: false,
+                                    blocked_reason: Some(
+                                        "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED".to_string(),
+                                    ),
+                                    detected_models: Vec::new(),
+                                    auth_status: CopilotAuthStatus::LocalStopped,
+                                    auth_label: Some(
+                                        "Non-loopback FIGSMITH_MLX_URL blocked".to_string(),
+                                    ),
+                                    can_sign_in: false,
+                                };
+                            }
                         };
+
+                        let (available, binary_path, auth_status, auth_label, detected_models) =
+                            if probe_auth {
+                                if let Some((ep, models)) = probe_mlx_local_endpoints(
+                                    &candidates,
+                                    Duration::from_millis(MLX_PROBE_TIMEOUT_MS),
+                                ) {
+                                    let label = if models.is_empty() {
+                                        "Running locally".to_string()
+                                    } else {
+                                        format!(
+                                            "Running · {} local {}",
+                                            models.len(),
+                                            if models.len() == 1 { "model" } else { "models" }
+                                        )
+                                    };
+                                    (
+                                        true,
+                                        Some(ep.base_url),
+                                        CopilotAuthStatus::LocalRunning,
+                                        Some(label),
+                                        models,
+                                    )
+                                } else {
+                                    (
+                                        false,
+                                        None,
+                                        CopilotAuthStatus::LocalStopped,
+                                        Some("Server stopped (:8080 / :1234)".to_string()),
+                                        Vec::new(),
+                                    )
+                                }
+                            } else {
+                                (false, None, CopilotAuthStatus::Unknown, None, Vec::new())
+                            };
+
+                        return CopilotProviderInfo {
+                            provider,
+                            display_name: provider.display_name().to_string(),
+                            local_only: true,
+                            available,
+                            binary_path,
+                            allowed_under_privacy,
+                            blocked_reason,
+                            detected_models,
+                            auth_status,
+                            auth_label,
+                            can_sign_in: false,
+                        };
+                    }
+
+                    let resolved = resolve_binary_in_dirs(provider.binary_name(), search_dirs);
+
+                    if provider == CopilotProvider::Ollama {
+                        let ollama_ep = match ollama_endpoint_from_override(ollama_override_ref) {
+                            Ok(ep) => ep,
+                            Err(_) => {
+                                return CopilotProviderInfo {
+                                    provider,
+                                    display_name: provider.display_name().to_string(),
+                                    local_only: true,
+                                    available: false,
+                                    binary_path: None,
+                                    allowed_under_privacy: false,
+                                    blocked_reason: Some(
+                                        "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED".to_string(),
+                                    ),
+                                    detected_models: Vec::new(),
+                                    auth_status: CopilotAuthStatus::LocalStopped,
+                                    auth_label: Some(
+                                        "Non-loopback FIGSMITH_OLLAMA_URL blocked".to_string(),
+                                    ),
+                                    can_sign_in: false,
+                                };
+                            }
+                        };
+
+                        // When `probe_auth == false` (`detect_providers_in_dirs`), NEVER perform
+                        // live TCP or `ollama list` subprocess probing so discovery stays fast
+                        // and deterministic.
+                        if !probe_auth {
+                            return CopilotProviderInfo {
+                                provider,
+                                display_name: provider.display_name().to_string(),
+                                local_only: true,
+                                available: resolved.is_some(),
+                                binary_path: resolved
+                                    .as_ref()
+                                    .map(|p| p.to_string_lossy().to_string()),
+                                allowed_under_privacy,
+                                blocked_reason,
+                                detected_models: Vec::new(),
+                                auth_status: if resolved.is_some() {
+                                    CopilotAuthStatus::Unknown
+                                } else {
+                                    CopilotAuthStatus::NotInstalled
+                                },
+                                auth_label: None,
+                                can_sign_in: false,
+                            };
+                        }
+
+                        let http_models = ollama_ep
+                            .socket_addrs()
+                            .first()
+                            .and_then(|addr| probe_ollama_http_tags_at(&addr.to_string()));
                         let (available, auth_status, auth_label, detected_models) =
                             if let Some(models) = http_models {
                                 let label = if models.is_empty() {
@@ -1253,8 +1464,8 @@ fn detect_providers_internal(
                                 };
                                 (true, CopilotAuthStatus::LocalRunning, Some(label), models)
                             } else if let Some(ref bin) = resolved {
-                                // Skip redundant HTTP probe when `probe_auth` just checked it above.
-                                let cli_models = probe_ollama_models(bin, !probe_auth);
+                                // Skip redundant HTTP probe when we just checked it above.
+                                let cli_models = probe_ollama_models_at(bin, &ollama_ep, false);
                                 if !cli_models.is_empty() {
                                     let label = format!(
                                         "{} local {}",
@@ -1262,15 +1473,13 @@ fn detect_providers_internal(
                                         if cli_models.len() == 1 { "model" } else { "models" }
                                     );
                                     (true, CopilotAuthStatus::LocalRunning, Some(label), cli_models)
-                                } else if probe_auth {
+                                } else {
                                     (
                                         true,
                                         CopilotAuthStatus::LocalStopped,
                                         Some("Daemon stopped".to_string()),
                                         Vec::new(),
                                     )
-                                } else {
-                                    (true, CopilotAuthStatus::Unknown, None, Vec::new())
                                 }
                             } else {
                                 (false, CopilotAuthStatus::NotInstalled, None, Vec::new())
@@ -1298,7 +1507,7 @@ fn detect_providers_internal(
                             CopilotProvider::Claude => probe_claude_auth(bin),
                             CopilotProvider::Codex => probe_codex_auth(bin),
                             CopilotProvider::Gemini => probe_gemini_auth_in_home(home_ref),
-                            CopilotProvider::Ollama => unreachable!(),
+                            CopilotProvider::Ollama | CopilotProvider::MlxLocal => unreachable!(),
                         },
                     };
                     let can_sign_in = resolved.is_some()
@@ -1395,7 +1604,7 @@ fn is_official_auth_host(provider: CopilotProvider, host: &str) -> bool {
                 || matches_domain("openai.com")
         }
         CopilotProvider::Gemini => matches_domain("accounts.google.com"),
-        CopilotProvider::Ollama => false,
+        CopilotProvider::Ollama | CopilotProvider::MlxLocal => false,
     }
 }
 
@@ -1478,8 +1687,54 @@ pub fn run_copilot_sign_in(
         )));
     }
 
+    if provider == CopilotProvider::MlxLocal {
+        let env_override = std::env::var(MLX_URL_ENV).ok();
+        let candidates = mlx_candidate_endpoints(env_override.as_deref())?;
+        if let Some((ep, models)) =
+            probe_mlx_local_endpoints(&candidates, Duration::from_millis(MLX_PROBE_TIMEOUT_MS))
+        {
+            let label = if models.is_empty() {
+                "Running locally".to_string()
+            } else {
+                format!(
+                    "Running · {} local {}",
+                    models.len(),
+                    if models.len() == 1 { "model" } else { "models" }
+                )
+            };
+            let msg = format!(
+                "Local Apple Silicon MLX / OpenAI-compatible server is running at {}.",
+                ep.base_url
+            );
+            emit("signed_in", msg.clone(), None);
+            return Ok(CopilotSignInResult {
+                provider,
+                signed_in: true,
+                auth_status: CopilotAuthStatus::LocalRunning,
+                auth_label: Some(label),
+                message: msg,
+                auth_url: None,
+            });
+        }
+        return Ok(CopilotSignInResult {
+            provider,
+            signed_in: false,
+            auth_status: CopilotAuthStatus::LocalStopped,
+            auth_label: Some("Server stopped (:8080 / :1234)".to_string()),
+            message: "Start `mlx_lm.server --port 8080` or LM Studio on 127.0.0.1:1234 locally, then refresh."
+                .to_string(),
+            auth_url: None,
+        });
+    }
+
     if provider == CopilotProvider::Ollama {
-        if let Some(models) = probe_ollama_http_tags_at(OLLAMA_LOOPBACK_ADDR) {
+        let env_override = std::env::var(OLLAMA_URL_ENV).ok();
+        let ollama_ep = ollama_endpoint_from_override(env_override.as_deref())?;
+        let http_models = ollama_ep
+            .socket_addrs()
+            .first()
+            .and_then(|addr| probe_ollama_http_tags_at(&addr.to_string()));
+        if let Some(models) = http_models {
             let label = format!(
                 "Running · {} local {}",
                 models.len(),
@@ -1491,7 +1746,7 @@ pub fn run_copilot_sign_in(
                 signed_in: true,
                 auth_status: CopilotAuthStatus::LocalRunning,
                 auth_label: Some(label),
-                message: "Local Ollama daemon is running on 127.0.0.1:11434.".to_string(),
+                message: format!("Local Ollama daemon is running on {}.", ollama_ep.base_url),
                 auth_url: None,
             });
         }
@@ -1519,7 +1774,7 @@ pub fn run_copilot_sign_in(
         CopilotProvider::Claude => probe_claude_auth(&binary),
         CopilotProvider::Codex => probe_codex_auth(&binary),
         CopilotProvider::Gemini => probe_gemini_auth_in_home(home.as_deref()),
-        CopilotProvider::Ollama => unreachable!(),
+        CopilotProvider::Ollama | CopilotProvider::MlxLocal => unreachable!(),
     };
     if pre_status == CopilotAuthStatus::SignedIn {
         let msg = format!(
@@ -1948,6 +2203,10 @@ pub fn build_provider_args(
             "run".to_string(),
             model.unwrap_or(DEFAULT_OLLAMA_MODEL).to_string(),
         ],
+        CopilotProvider::MlxLocal => vec![
+            "--model".to_string(),
+            model.unwrap_or(DEFAULT_MLX_MODEL).to_string(),
+        ],
     }
 }
 
@@ -2146,6 +2405,17 @@ fn clean_mcp_tool_name(raw: &str) -> String {
         .or_else(|| raw.strip_prefix("figsmith__"))
         .unwrap_or(raw);
     stripped.to_string()
+}
+
+/// Strip MCP server prefixes, scrub any leaked session/CLI secrets, and bound to <= 128 chars
+/// before emitting tool names onto UI stream events (`P1-5`).
+fn sanitize_stream_tool_name(raw: &str, auth: &McpLaunchAuth) -> String {
+    let scrubbed = scrub_secrets(clean_mcp_tool_name(raw), auth);
+    if scrubbed.chars().count() <= MAX_STREAM_TOOL_NAME_CHARS {
+        scrubbed
+    } else {
+        scrubbed.chars().take(MAX_STREAM_TOOL_NAME_CHARS).collect()
+    }
 }
 
 enum ClaudeStreamLine {
@@ -2530,7 +2800,7 @@ fn read_stdout_streaming<R: Read>(
                         }
                         in_thinking = false;
                         needs_turn_break = true;
-                        let clean_name = clean_mcp_tool_name(&name);
+                        let clean_name = sanitize_stream_tool_name(&name, &mcp_auth);
                         if let Some(tid) = id {
                             claude_tool_names.insert(tid, clean_name.clone());
                         }
@@ -2550,7 +2820,8 @@ fn read_stdout_streaming<R: Read>(
                             let resolved_tool = tool_use_id
                                 .as_deref()
                                 .and_then(|id| claude_tool_names.get(id).cloned())
-                                .or_else(|| last_tool.clone());
+                                .or_else(|| last_tool.clone())
+                                .map(|t| sanitize_stream_tool_name(&t, &mcp_auth));
                             emit(CopilotStreamEvent {
                                 request_id: request_id.clone(),
                                 kind: "tool_done".to_string(),
@@ -2647,7 +2918,8 @@ fn read_stdout_streaming<R: Read>(
                                                     .or_else(|| item.get("name"))
                                                     .and_then(|v| v.as_str())
                                                     .unwrap_or("mcp_tool");
-                                                let clean_name = clean_mcp_tool_name(raw_name);
+                                                let clean_name =
+                                                    sanitize_stream_tool_name(raw_name, &mcp_auth);
                                                 if ev_type == "item.started" {
                                                     if in_thinking {
                                                         needs_thinking_break = true;
@@ -2902,7 +3174,7 @@ fn read_stdout_streaming<R: Read>(
                                         .or_else(|| val.get("name"))
                                         .and_then(|v| v.as_str())
                                         .unwrap_or("mcp_tool");
-                                    let clean_name = clean_mcp_tool_name(raw_name);
+                                    let clean_name = sanitize_stream_tool_name(raw_name, &mcp_auth);
                                     if let Some(tid) = val.get("tool_id").and_then(|v| v.as_str()) {
                                         gemini_tool_names.insert(tid.to_string(), clean_name.clone());
                                     }
@@ -2921,7 +3193,8 @@ fn read_stdout_streaming<R: Read>(
                                         .get("tool_id")
                                         .and_then(|v| v.as_str())
                                         .and_then(|tid| gemini_tool_names.get(tid).cloned())
-                                        .or_else(|| last_tool.clone());
+                                        .or_else(|| last_tool.clone())
+                                        .map(|t| sanitize_stream_tool_name(&t, &mcp_auth));
                                     let status_str = val
                                         .get("status")
                                         .and_then(|v| v.as_str())
@@ -3005,7 +3278,7 @@ fn read_stdout_streaming<R: Read>(
                         });
                     }
                 }
-                CopilotProvider::Ollama => {
+                CopilotProvider::Ollama | CopilotProvider::MlxLocal => {
                     let safe = scrub_secrets(raw_line, &mcp_auth);
                     push_bounded(&mut plain_buf, &safe, limit);
                     if !safe.is_empty() {
@@ -3167,6 +3440,7 @@ pub fn run_ollama_http_chat_streaming(
     let start = Instant::now();
     let mut raw_buf: Vec<u8> = Vec::new();
     let mut tmp = [0u8; 4096];
+    let mut total_wire_bytes: usize = 0;
 
     // 1. Read HTTP response headers cleanly without ever dropping partial bytes on TimedOut.
     let hdr_end = loop {
@@ -3201,7 +3475,17 @@ pub fn run_ollama_http_chat_streaming(
         }
         match stream.read(&mut tmp) {
             Ok(0) => return OllamaHttpOutcome::Unreachable,
-            Ok(n) => raw_buf.extend_from_slice(&tmp[..n]),
+            Ok(n) => {
+                total_wire_bytes = total_wire_bytes.saturating_add(n);
+                if total_wire_bytes > MAX_WIRE_BYTES {
+                    return OllamaHttpOutcome::HttpError {
+                        status_code: 502,
+                        message: "Local Ollama HTTP response exceeded total wire byte limit."
+                            .to_string(),
+                    };
+                }
+                raw_buf.extend_from_slice(&tmp[..n]);
+            }
             Err(e)
                 if e.kind() == std::io::ErrorKind::WouldBlock
                     || e.kind() == std::io::ErrorKind::TimedOut =>
@@ -3374,6 +3658,15 @@ pub fn run_ollama_http_chat_streaming(
         }
     };
 
+    if content_length.is_some_and(|cl| cl >= MAX_RESPONSE_BODY_BYTES) {
+        return OllamaHttpOutcome::HttpError {
+            status_code: 502,
+            message: format!(
+                "Local Ollama response body exceeded {MAX_RESPONSE_BODY_BYTES} byte limit."
+            ),
+        };
+    }
+
     let mut eof = false;
     loop {
         // Drain decoded payload out of `raw_buf`
@@ -3382,8 +3675,24 @@ pub fn run_ollama_http_chat_streaming(
                 match chunk_state {
                     ChunkState::SizeLine => {
                         let Some(crlf) = find_bytes(&raw_buf, b"\r\n") else {
+                            if raw_buf.len() > MAX_CHUNK_HEADER_BYTES {
+                                return OllamaHttpOutcome::HttpError {
+                                    status_code: 502,
+                                    message: format!(
+                                        "Local Ollama HTTP chunk header exceeded {MAX_CHUNK_HEADER_BYTES} byte limit."
+                                    ),
+                                };
+                            }
                             break;
                         };
+                        if crlf > MAX_CHUNK_HEADER_BYTES {
+                            return OllamaHttpOutcome::HttpError {
+                                status_code: 502,
+                                message: format!(
+                                    "Local Ollama HTTP chunk header exceeded {MAX_CHUNK_HEADER_BYTES} byte limit."
+                                ),
+                            };
+                        }
                         let hdr_part = &raw_buf[..crlf];
                         let size_part = match hdr_part.iter().position(|&b| b == b';') {
                             Some(semi) => &hdr_part[..semi],
@@ -3402,8 +3711,11 @@ pub fn run_ollama_http_chat_streaming(
                                 chunk_state = ChunkState::Data(sz);
                             }
                             None => {
-                                chunk_state = ChunkState::Done;
-                                break;
+                                return OllamaHttpOutcome::HttpError {
+                                    status_code: 502,
+                                    message: "Malformed HTTP chunked encoding from local Ollama: invalid chunk size line."
+                                        .to_string(),
+                                };
                             }
                         }
                     }
@@ -3412,6 +3724,14 @@ pub fn run_ollama_http_chat_streaming(
                             break;
                         }
                         let take = rem.min(raw_buf.len());
+                        if total_body_bytes.saturating_add(take) >= MAX_RESPONSE_BODY_BYTES {
+                            return OllamaHttpOutcome::HttpError {
+                                status_code: 502,
+                                message: format!(
+                                    "Local Ollama response body exceeded {MAX_RESPONSE_BODY_BYTES} byte limit."
+                                ),
+                            };
+                        }
                         feed_payload_bytes(
                             &raw_buf[..take],
                             &mut line_bytes,
@@ -3430,9 +3750,14 @@ pub fn run_ollama_http_chat_streaming(
                         if raw_buf.len() < 2 {
                             break;
                         }
-                        if &raw_buf[..2] == b"\r\n" {
-                            raw_buf.drain(..2);
+                        if &raw_buf[..2] != b"\r\n" {
+                            return OllamaHttpOutcome::HttpError {
+                                status_code: 502,
+                                message: "Malformed HTTP chunked encoding from local Ollama: missing CRLF trailer."
+                                    .to_string(),
+                            };
                         }
+                        raw_buf.drain(..2);
                         chunk_state = ChunkState::SizeLine;
                     }
                     ChunkState::Done => break,
@@ -3447,6 +3772,14 @@ pub fn run_ollama_http_chat_streaming(
                 None => raw_buf.len(),
             };
             if take > 0 {
+                if total_body_bytes.saturating_add(take) >= MAX_RESPONSE_BODY_BYTES {
+                    return OllamaHttpOutcome::HttpError {
+                        status_code: 502,
+                        message: format!(
+                            "Local Ollama response body exceeded {MAX_RESPONSE_BODY_BYTES} byte limit."
+                        ),
+                    };
+                }
                 feed_payload_bytes(
                     &raw_buf[..take],
                     &mut line_bytes,
@@ -3461,7 +3794,17 @@ pub fn run_ollama_http_chat_streaming(
             }
         }
 
-        if done_frame || eof || total_body_bytes >= MAX_OUTPUT_BYTES * 2 {
+        if done_frame {
+            break;
+        }
+        if eof {
+            if is_chunked && !matches!(chunk_state, ChunkState::Done) {
+                return OllamaHttpOutcome::HttpError {
+                    status_code: 502,
+                    message: "Malformed HTTP chunked encoding from local Ollama: unexpected EOF before chunk terminator."
+                        .to_string(),
+                };
+            }
             break;
         }
         if cancel_handle.is_some_and(|h| h.is_cancelled()) {
@@ -3478,6 +3821,14 @@ pub fn run_ollama_http_chat_streaming(
                 eof = true;
             }
             Ok(n) => {
+                total_wire_bytes = total_wire_bytes.saturating_add(n);
+                if total_wire_bytes > MAX_WIRE_BYTES {
+                    return OllamaHttpOutcome::HttpError {
+                        status_code: 502,
+                        message: "Local Ollama HTTP response exceeded total wire byte limit."
+                            .to_string(),
+                    };
+                }
                 raw_buf.extend_from_slice(&tmp[..n]);
             }
             Err(e)
@@ -3492,7 +3843,7 @@ pub fn run_ollama_http_chat_streaming(
         }
     }
 
-    if !line_bytes.is_empty() {
+    if !cancelled && !timed_out && !done_frame && !line_bytes.is_empty() {
         let _ = process_ndjson_line(&line_bytes);
     }
 
@@ -3602,6 +3953,178 @@ pub fn run_copilot_prompt_with_mcp_streaming(
     )
 }
 
+/// Sized adapter wrapping a dynamic `Arc<dyn LocalToolExecutor + Send + Sync>` for
+/// `local_agent::run_local_tool_loop`.
+struct ArcLocalToolExecutor(Arc<dyn LocalToolExecutor + Send + Sync>);
+
+impl LocalToolExecutor for ArcLocalToolExecutor {
+    fn current_context(&self) -> LocalDocumentContext {
+        self.0.current_context()
+    }
+
+    fn execute_tool(
+        &self,
+        tool_name: &str,
+        canonical_args: serde_json::Value,
+    ) -> LocalToolExecutionResult {
+        self.0.execute_tool(tool_name, canonical_args)
+    }
+}
+
+/// Optional local-agent wiring for Ollama (`/api/chat`) and Apple Silicon MLX
+/// (`/v1/chat/completions`) tool-calling runs (`LocalToolAgentLoop`).
+#[derive(Clone, Default)]
+pub struct LocalAgentLaunchContext {
+    pub executor: Option<Arc<dyn LocalToolExecutor + Send + Sync>>,
+    /// Optional strictly-loopback Ollama endpoint override (defaults to `http://127.0.0.1:11434`).
+    pub ollama_endpoint_override: Option<String>,
+    /// Optional strictly-loopback MLX endpoint override (defaults to `FIGSMITH_MLX_URL`, then `:8080`, then `:1234`).
+    pub mlx_endpoint_override: Option<String>,
+}
+
+/// Forward a `local_agent::LocalAgentEvent` into FigSmith's real-time `CopilotStreamEvent`
+/// channel (`figsmith:copilot-stream`), scrubbing secrets and matching Claude/Codex/Gemini pills.
+pub fn forward_local_agent_event(
+    ev: &LocalAgentEvent,
+    request_id: &str,
+    mcp_auth: &McpLaunchAuth,
+    in_thinking: &mut bool,
+    emit: &mut dyn FnMut(CopilotStreamEvent),
+) {
+    match ev {
+        LocalAgentEvent::ThinkingDelta { delta, .. } => {
+            let safe = scrub_secrets(delta.clone(), mcp_auth);
+            if !safe.is_empty() {
+                if !*in_thinking {
+                    *in_thinking = true;
+                    emit(CopilotStreamEvent {
+                        request_id: request_id.to_string(),
+                        kind: "status".to_string(),
+                        phase: Some("Reasoning…".to_string()),
+                        tool: None,
+                        text: None,
+                        ok: None,
+                    });
+                }
+                emit(CopilotStreamEvent {
+                    request_id: request_id.to_string(),
+                    kind: "thinking_delta".to_string(),
+                    phase: Some("Reasoning…".to_string()),
+                    tool: None,
+                    text: Some(safe),
+                    ok: None,
+                });
+            }
+        }
+        LocalAgentEvent::TextDelta { delta, .. } => {
+            *in_thinking = false;
+            let safe = scrub_secrets(delta.clone(), mcp_auth);
+            if !safe.is_empty() {
+                emit(CopilotStreamEvent {
+                    request_id: request_id.to_string(),
+                    kind: "delta".to_string(),
+                    phase: Some("Responding…".to_string()),
+                    tool: None,
+                    text: Some(safe),
+                    ok: None,
+                });
+            }
+        }
+        LocalAgentEvent::ToolCallStart { tool_name, .. } => {
+            *in_thinking = false;
+            let clean = sanitize_stream_tool_name(tool_name, mcp_auth);
+            emit(CopilotStreamEvent {
+                request_id: request_id.to_string(),
+                kind: "tool_start".to_string(),
+                phase: Some(format!("Running {clean}…")),
+                tool: Some(clean),
+                text: None,
+                ok: None,
+            });
+        }
+        LocalAgentEvent::ToolCallResult { tool_name, ok, .. } => {
+            let clean = sanitize_stream_tool_name(tool_name, mcp_auth);
+            emit(CopilotStreamEvent {
+                request_id: request_id.to_string(),
+                kind: "tool_done".to_string(),
+                phase: Some(if *ok {
+                    "Tool finished".to_string()
+                } else {
+                    "Tool warning".to_string()
+                }),
+                tool: Some(clean),
+                text: None,
+                ok: Some(*ok),
+            });
+        }
+        LocalAgentEvent::Finished {
+            cancelled,
+            timed_out,
+            ..
+        } => {
+            emit(CopilotStreamEvent {
+                request_id: request_id.to_string(),
+                kind: if *cancelled { "cancelled" } else { "done" }.to_string(),
+                phase: None,
+                tool: None,
+                text: None,
+                ok: Some(!*cancelled && !*timed_out),
+            });
+        }
+    }
+}
+
+fn build_local_agent_system_extra(
+    animate_mode: bool,
+    effective_tier: PrivacyTier,
+    brief: Option<&CopilotMotionBrief>,
+) -> String {
+    if animate_mode {
+        let open_tier = effective_tier == PrivacyTier::OpenLocalDefault;
+        let mut out = String::from(
+            "Animate mode: NEVER alter base artwork. Call get_scene_summary first, then configure_motion -> add_motion_beat -> animate_nodes -> validate_motion.",
+        );
+        if let Some(b) = brief {
+            let preset_json =
+                serde_json::to_string(&b.preset).unwrap_or_else(|_| "\"tweet-16x9\"".into());
+            let backdrop_json =
+                serde_json::to_string(&b.backdrop).unwrap_or_else(|_| "\"obsidian\"".into());
+            out.push_str(&format!(
+                "\nRequested motion config: preset={preset_json}, durationS={}, seamlessLoop={}, backdrop={backdrop_json}.",
+                b.duration_s, b.seamless_loop
+            ));
+            if open_tier {
+                if let Some(t) = b
+                    .paper_title
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                {
+                    out.push_str(&format!("\nApproved paper title: {t}"));
+                }
+                if let Some(d) = b.doi.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+                    out.push_str(&format!("\nApproved DOI: {d}"));
+                }
+                if let Some(f) = b
+                    .key_finding
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                {
+                    out.push_str(&format!("\nApproved key finding: {f}"));
+                }
+            } else {
+                out.push_str(
+                    "\n[R-18 Privacy Shield active: paper title, DOI, and key finding redacted.]",
+                );
+            }
+        }
+        out
+    } else {
+        "Build rules: call search_icons before place_icon; use north/east/south/west ports for connect_nodes; keep labels >= 7 pt with explicit \\n line breaks.".to_string()
+    }
+}
+
 /// Full cancellable streaming runner invoked by Tauri Desktop commands.
 #[allow(clippy::too_many_arguments)]
 pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
@@ -3615,6 +4138,39 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
     request_id: Option<&str>,
     cancel_handle: Option<Arc<CancelHandle>>,
     prefer_ollama_http: bool,
+    on_event: Option<Arc<dyn Fn(CopilotStreamEvent) + Send + Sync>>,
+) -> Result<CopilotPromptResponse, DesktopError> {
+    run_copilot_prompt_with_local_agent(
+        req,
+        server_tier,
+        mcp_http_url,
+        skill_path,
+        audit_dir,
+        search_dirs,
+        mcp_auth,
+        request_id,
+        cancel_handle,
+        prefer_ollama_http,
+        None,
+        on_event,
+    )
+}
+
+/// Full cancellable streaming runner with live in-process `LocalToolAgentLoop` support for both
+/// local Ollama (`/api/chat`) and Apple Silicon MLX (`/v1/chat/completions`).
+#[allow(clippy::too_many_arguments)]
+pub fn run_copilot_prompt_with_local_agent(
+    req: &CopilotPromptRequest,
+    server_tier: PrivacyTier,
+    mcp_http_url: &str,
+    skill_path: Option<&Path>,
+    audit_dir: Option<&Path>,
+    search_dirs: &[PathBuf],
+    mcp_auth: &McpLaunchAuth,
+    request_id: Option<&str>,
+    cancel_handle: Option<Arc<CancelHandle>>,
+    prefer_ollama_http: bool,
+    local_agent_ctx: Option<LocalAgentLaunchContext>,
     on_event: Option<Arc<dyn Fn(CopilotStreamEvent) + Send + Sync>>,
 ) -> Result<CopilotPromptResponse, DesktopError> {
     let provider = CopilotProvider::parse(&req.provider)?;
@@ -3661,7 +4217,7 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
             "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED",
         );
         return Err(DesktopError::PrivacyAirgapBlocked(format!(
-            "Air-gapped local-only mode blocks cloud CLI '{}'. Switch to local 'ollama' instead.",
+            "Air-gapped local-only mode blocks cloud CLI '{}'. Switch to local 'ollama' or 'mlx_local' instead.",
             provider.binary_name()
         )));
     }
@@ -3678,18 +4234,54 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
         )));
     }
 
+    // Validate MLX & Ollama loopback overrides early (including dry-run) so non-loopback
+    // endpoints are hard-blocked by R-18 before any socket can open (`P2-9`).
+    let env_mlx_url = std::env::var(MLX_URL_ENV).ok();
+    let explicit_mlx_override = local_agent_ctx
+        .as_ref()
+        .and_then(|c| c.mlx_endpoint_override.as_deref())
+        .or(env_mlx_url.as_deref());
+    let mlx_candidates = if provider == CopilotProvider::MlxLocal {
+        Some(mlx_candidate_endpoints(explicit_mlx_override)?)
+    } else {
+        None
+    };
+
+    let env_ollama_url = std::env::var(OLLAMA_URL_ENV).ok();
+    let explicit_ollama_override = local_agent_ctx
+        .as_ref()
+        .and_then(|c| c.ollama_endpoint_override.as_deref())
+        .or(env_ollama_url.as_deref());
+    let ollama_endpoint = if provider == CopilotProvider::Ollama {
+        Some(ollama_endpoint_from_override(explicit_ollama_override)?)
+    } else {
+        None
+    };
+
     let base_args = build_provider_args(
         provider,
         validated_model.as_deref(),
         validated_effort.as_deref(),
     );
-    let resolved = resolve_binary_in_dirs(provider.binary_name(), search_dirs);
+    let resolved = if provider == CopilotProvider::MlxLocal {
+        None
+    } else {
+        resolve_binary_in_dirs(provider.binary_name(), search_dirs)
+    };
 
     if req.dry_run {
         log_copilot_audit(audit_dir, effective_tier, provider, "dry_run_allowed");
+        let dry_bin = if provider == CopilotProvider::MlxLocal {
+            mlx_candidates
+                .as_ref()
+                .and_then(|v| v.first())
+                .map(|ep| ep.base_url.clone())
+        } else {
+            resolved.map(|p| p.to_string_lossy().to_string())
+        };
         return Ok(CopilotPromptResponse {
             provider,
-            binary_path: resolved.map(|p| p.to_string_lossy().to_string()),
+            binary_path: dry_bin,
             args: base_args,
             privacy_tier: effective_tier,
             executed: false,
@@ -3703,10 +4295,18 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
         });
     }
 
-    if animate_mode && provider == CopilotProvider::Ollama && !req.dry_run {
+    let local_executor = local_agent_ctx.as_ref().and_then(|c| c.executor.clone());
+    let can_use_local_tool_loop = match provider {
+        CopilotProvider::MlxLocal => true,
+        CopilotProvider::Ollama => prefer_ollama_http && local_executor.is_some(),
+        _ => false,
+    };
+
+    if animate_mode && provider == CopilotProvider::Ollama && !can_use_local_tool_loop {
         log_copilot_audit(audit_dir, effective_tier, provider, "ollama_animate_unsupported");
         return Err(DesktopError::BadRequest(
-            "Local Ollama CLI (`ollama run`) does not support live MCP tool calls in Animate mode. Use deterministic offline Auto-Animate recipes in the Motion Timeline, or configure `plugins/ollama/mcp-bridge.json`.".to_string(),
+            "Local Ollama CLI (`ollama run`) does not support live MCP tool calls in Animate mode. Start the local Ollama daemon (`ollama serve`) so FigSmith's local tool agent can drive Motion Studio tools."
+                .to_string(),
         ));
     }
 
@@ -3769,14 +4369,349 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
         });
     }
 
-    // Fast path for local Ollama: stream directly from loopback 127.0.0.1:11434/api/chat so
-    // reasoning models (DeepSeek-R1, Qwen3) stream live thinking + content tokens even if only
-    // the Ollama desktop daemon is running. Only falls back to `ollama run` when the daemon is
-    // unreachable (NEVER on HTTP 4xx/5xx, preventing outbound model pulls in Air-Gap mode).
+    // Wave 2 Local Tool-Calling Agent Loop (`LocalToolAgentLoop`) for BOTH Ollama (`/api/chat`)
+    // AND Apple Silicon MLX (`/v1/chat/completions`), bridging directly to the live MCP Harness
+    // with authoritative `(documentId, rev)` injection (0 REVISION_CONFLICT) in Build AND Animate!
+    if can_use_local_tool_loop {
+        let executor_arc = local_executor.ok_or_else(|| {
+            DesktopError::ToolError(format!(
+                "Local provider '{}' requires an active FigSmith MCP bridge executor",
+                provider.binary_name()
+            ))
+        })?;
+
+        let (backend, endpoint, model) = match provider {
+            CopilotProvider::Ollama => {
+                let ep = ollama_endpoint
+                    .clone()
+                    .ok_or_else(|| DesktopError::ToolError("Missing validated Ollama endpoint".to_string()))?;
+                let model = validated_model
+                    .clone()
+                    .unwrap_or_else(|| DEFAULT_OLLAMA_MODEL.to_string());
+                (LocalBackendKind::OllamaChat, ep, model)
+            }
+            CopilotProvider::MlxLocal => {
+                let candidates = mlx_candidates.unwrap_or_default();
+                let has_explicit_override = explicit_mlx_override
+                    .map(str::trim)
+                    .is_some_and(|s| !s.is_empty());
+
+                let (ep, probed_model) = if has_explicit_override && candidates.len() == 1 {
+                    let ep = candidates[0].clone();
+                    let first_model = if validated_model.is_none() {
+                        probe_mlx_local_endpoints(
+                            std::slice::from_ref(&ep),
+                            Duration::from_millis(MLX_PROBE_TIMEOUT_MS),
+                        )
+                        .and_then(|(_, models)| models.into_iter().next())
+                    } else {
+                        None
+                    };
+                    (ep, first_model)
+                } else if let Some((ep, models)) = probe_mlx_local_endpoints(
+                    &candidates,
+                    Duration::from_millis(MLX_PROBE_TIMEOUT_MS),
+                ) {
+                    (ep, models.into_iter().next())
+                } else {
+                    log_copilot_audit(audit_dir, effective_tier, provider, "mlx_unreachable");
+                    return Err(DesktopError::ToolError(
+                        "No local Apple Silicon MLX / OpenAI-compatible server found on 127.0.0.1:8080 or 127.0.0.1:1234. Start `mlx_lm.server --port 8080` or LM Studio locally."
+                            .to_string(),
+                    ));
+                };
+
+                let model = validated_model
+                    .clone()
+                    .or(probed_model)
+                    .unwrap_or_else(|| DEFAULT_MLX_MODEL.to_string());
+                (LocalBackendKind::OpenAiCompatMlx, ep, model)
+            }
+            _ => unreachable!(),
+        };
+
+        let cfg = LocalToolAgentConfig {
+            endpoint_url: endpoint.base_url.clone(),
+            backend,
+            model,
+            mode: if animate_mode {
+                LocalAgentMode::Animate
+            } else {
+                LocalAgentMode::Build
+            },
+            privacy_tier: effective_tier,
+            profile_override: if animate_mode {
+                Some(MicroProfile::AnimateMotion)
+            } else {
+                None
+            },
+            max_rounds: 8,
+            timeout_ms: timeout.as_millis() as u64,
+            temperature: 0.1,
+            system_prompt_extra: Some(build_local_agent_system_extra(
+                animate_mode,
+                effective_tier,
+                req.motion_brief.as_ref(),
+            )),
+        };
+
+        if let Some(cb) = &on_event {
+            cb(CopilotStreamEvent {
+                request_id: req_id_owned.clone(),
+                kind: "status".to_string(),
+                phase: Some("Thinking…".to_string()),
+                tool: None,
+                text: None,
+                ok: None,
+            });
+        }
+
+        let fallback_cancel = AtomicBool::new(false);
+        let cancel_flag = cancel_handle
+            .as_deref()
+            .map(CancelHandle::cancel_flag)
+            .unwrap_or(&fallback_cancel);
+        let adapter = ArcLocalToolExecutor(executor_arc);
+        let mut in_thinking = false;
+
+        let loop_res = run_local_tool_loop_typed(
+            &cfg,
+            &safe_user_prompt,
+            &adapter,
+            cancel_flag,
+            |ev| {
+                if let Some(cb) = &on_event {
+                    let mut sink = |stream_ev| cb(stream_ev);
+                    forward_local_agent_event(
+                        &ev,
+                        &req_id_owned,
+                        mcp_auth,
+                        &mut in_thinking,
+                        &mut sink,
+                    );
+                }
+            },
+        );
+
+        match loop_res {
+            Ok(report) => {
+                let stdout = scrub_secrets(report.final_text, mcp_auth);
+                let thinking = scrub_secrets(report.thinking, mcp_auth);
+                let outcome = if report.cancelled {
+                    "cancelled"
+                } else if report.timed_out {
+                    "timeout"
+                } else {
+                    "ok"
+                };
+                log_copilot_audit(audit_dir, effective_tier, provider, outcome);
+                return Ok(CopilotPromptResponse {
+                    provider,
+                    binary_path: Some(report.endpoint),
+                    args: base_args,
+                    privacy_tier: effective_tier,
+                    executed: true,
+                    exit_code: if report.cancelled || report.timed_out {
+                        None
+                    } else {
+                        Some(0)
+                    },
+                    timed_out: report.timed_out,
+                    cancelled: report.cancelled,
+                    thinking,
+                    stdout,
+                    stderr: String::new(),
+                    modified_docs: Vec::new(),
+                });
+            }
+            Err(local_err) => {
+                // Always propagate R-18 privacy or bad-request blocks immediately.
+                if let LocalHttpError::Other(err) = local_err {
+                    if matches!(
+                        err,
+                        DesktopError::PrivacyAirgapBlocked(_)
+                            | DesktopError::PrivacyPixelRedacted(_)
+                            | DesktopError::Forbidden(_)
+                            | DesktopError::BadRequest(_)
+                    ) {
+                        log_copilot_audit(audit_dir, effective_tier, provider, err.code());
+                        return Err(err);
+                    }
+                    let safe_err = scrub_secrets(err.to_string(), mcp_auth);
+                    log_copilot_audit(audit_dir, effective_tier, provider, "local_agent_error");
+                    if let Some(cb) = &on_event {
+                        cb(CopilotStreamEvent {
+                            request_id: req_id_owned.clone(),
+                            kind: "error".to_string(),
+                            phase: Some("Error".to_string()),
+                            tool: None,
+                            text: Some(safe_err.clone()),
+                            ok: Some(false),
+                        });
+                        cb(CopilotStreamEvent {
+                            request_id: req_id_owned,
+                            kind: "done".to_string(),
+                            phase: None,
+                            tool: None,
+                            text: None,
+                            ok: Some(false),
+                        });
+                    }
+                    return Ok(CopilotPromptResponse {
+                        provider,
+                        binary_path: Some(endpoint.base_url),
+                        args: base_args,
+                        privacy_tier: effective_tier,
+                        executed: true,
+                        exit_code: Some(1),
+                        timed_out: false,
+                        cancelled: false,
+                        thinking: String::new(),
+                        stdout: String::new(),
+                        stderr: safe_err,
+                        modified_docs: Vec::new(),
+                    });
+                }
+
+                // Typed dispatch (`P1-3`): ONLY `LocalHttpError::DaemonUnreachable` in non-airgap
+                // Ollama Build mode without an explicit endpoint override may fall back to
+                // `ollama run` CLI. HTTP 4xx/5xx, stream errors, and ALL `AirgappedLocalOnly`
+                // runs NEVER fall back to CLI (preventing outbound `registry.ollama.ai` pulls).
+                let has_ollama_override = explicit_ollama_override
+                    .map(str::trim)
+                    .is_some_and(|s| !s.is_empty());
+                if let LocalHttpError::DaemonUnreachable(ref msg) = local_err {
+                    if provider == CopilotProvider::Ollama
+                        && effective_tier == PrivacyTier::AirgappedLocalOnly
+                    {
+                        let safe_err = scrub_secrets(
+                            format!(
+                                "Local Ollama HTTP daemon at {} is unreachable under airgapped_local_only mode ({msg}). Start `ollama serve` locally; `ollama run` CLI fallback is disabled in air-gap mode to prevent outbound model pulls.",
+                                endpoint.base_url
+                            ),
+                            mcp_auth,
+                        );
+                        log_copilot_audit(
+                            audit_dir,
+                            effective_tier,
+                            provider,
+                            "ollama_daemon_unreachable_airgap",
+                        );
+                        if let Some(cb) = &on_event {
+                            cb(CopilotStreamEvent {
+                                request_id: req_id_owned.clone(),
+                                kind: "error".to_string(),
+                                phase: Some("Error".to_string()),
+                                tool: None,
+                                text: Some(safe_err.clone()),
+                                ok: Some(false),
+                            });
+                            cb(CopilotStreamEvent {
+                                request_id: req_id_owned,
+                                kind: "done".to_string(),
+                                phase: None,
+                                tool: None,
+                                text: None,
+                                ok: Some(false),
+                            });
+                        }
+                        return Err(DesktopError::ToolError(safe_err));
+                    }
+                    if provider == CopilotProvider::Ollama
+                        && !animate_mode
+                        && !has_ollama_override
+                        && resolved.is_some()
+                    {
+                        // Fall through to local `ollama run` CLI below (non-airgap only).
+                    } else {
+                        let safe_err = scrub_secrets(local_err.to_string(), mcp_auth);
+                        log_copilot_audit(audit_dir, effective_tier, provider, "local_agent_error");
+                        if let Some(cb) = &on_event {
+                            cb(CopilotStreamEvent {
+                                request_id: req_id_owned.clone(),
+                                kind: "error".to_string(),
+                                phase: Some("Error".to_string()),
+                                tool: None,
+                                text: Some(safe_err.clone()),
+                                ok: Some(false),
+                            });
+                            cb(CopilotStreamEvent {
+                                request_id: req_id_owned,
+                                kind: "done".to_string(),
+                                phase: None,
+                                tool: None,
+                                text: None,
+                                ok: Some(false),
+                            });
+                        }
+                        return Ok(CopilotPromptResponse {
+                            provider,
+                            binary_path: Some(endpoint.base_url),
+                            args: base_args,
+                            privacy_tier: effective_tier,
+                            executed: true,
+                            exit_code: Some(1),
+                            timed_out: false,
+                            cancelled: false,
+                            thinking: String::new(),
+                            stdout: String::new(),
+                            stderr: safe_err,
+                            modified_docs: Vec::new(),
+                        });
+                    }
+                } else {
+                    let safe_err = scrub_secrets(local_err.to_string(), mcp_auth);
+                    log_copilot_audit(audit_dir, effective_tier, provider, "local_agent_error");
+                    if let Some(cb) = &on_event {
+                        cb(CopilotStreamEvent {
+                            request_id: req_id_owned.clone(),
+                            kind: "error".to_string(),
+                            phase: Some("Error".to_string()),
+                            tool: None,
+                            text: Some(safe_err.clone()),
+                            ok: Some(false),
+                        });
+                        cb(CopilotStreamEvent {
+                            request_id: req_id_owned,
+                            kind: "done".to_string(),
+                            phase: None,
+                            tool: None,
+                            text: None,
+                            ok: Some(false),
+                        });
+                    }
+                    return Ok(CopilotPromptResponse {
+                        provider,
+                        binary_path: Some(endpoint.base_url),
+                        args: base_args,
+                        privacy_tier: effective_tier,
+                        executed: true,
+                        exit_code: Some(1),
+                        timed_out: false,
+                        cancelled: false,
+                        thinking: String::new(),
+                        stdout: String::new(),
+                        stderr: safe_err,
+                        modified_docs: Vec::new(),
+                    });
+                }
+            }
+        }
+    }
+
+    // Legacy direct Ollama `/api/chat` streaming fallback when invoked without a local MCP executor.
     if provider == CopilotProvider::Ollama && prefer_ollama_http {
         let ollama_model = validated_model
             .as_deref()
             .unwrap_or(DEFAULT_OLLAMA_MODEL);
+        let ollama_ep = ollama_endpoint
+            .as_ref()
+            .expect("validated Ollama endpoint present for Ollama provider");
+        let ollama_addr = ollama_ep
+            .socket_addrs()
+            .first()
+            .map(ToString::to_string)
+            .unwrap_or_else(|| OLLAMA_LOOPBACK_ADDR.to_string());
         if let Some(cb) = &on_event {
             cb(CopilotStreamEvent {
                 request_id: req_id_owned.clone(),
@@ -3788,7 +4723,7 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
             });
         }
         match run_ollama_http_chat_streaming(
-            OLLAMA_LOOPBACK_ADDR,
+            &ollama_addr,
             ollama_model,
             &stdin_payload,
             timeout,
@@ -3829,7 +4764,7 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
                     provider,
                     binary_path: resolved
                         .map(|p| p.to_string_lossy().to_string())
-                        .or_else(|| Some("http://127.0.0.1:11434/api/chat".to_string())),
+                        .or_else(|| Some(format!("{}/api/chat", ollama_ep.base_url))),
                     args: base_args,
                     privacy_tier: effective_tier,
                     executed: true,
@@ -3875,7 +4810,7 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
                     provider,
                     binary_path: resolved
                         .map(|p| p.to_string_lossy().to_string())
-                        .or_else(|| Some("http://127.0.0.1:11434/api/chat".to_string())),
+                        .or_else(|| Some(format!("{}/api/chat", ollama_ep.base_url))),
                     args: base_args,
                     privacy_tier: effective_tier,
                     executed: true,
@@ -3888,8 +4823,55 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
                     modified_docs: Vec::new(),
                 });
             }
-            OllamaHttpOutcome::Unreachable => {}
+            OllamaHttpOutcome::Unreachable => {
+                if effective_tier == PrivacyTier::AirgappedLocalOnly {
+                    let msg = format!(
+                        "Local Ollama HTTP daemon at {} is unreachable under airgapped_local_only mode. Start `ollama serve` locally; `ollama run` CLI fallback is disabled in air-gap mode to prevent outbound model pulls.",
+                        ollama_ep.base_url
+                    );
+                    log_copilot_audit(
+                        audit_dir,
+                        effective_tier,
+                        provider,
+                        "ollama_daemon_unreachable_airgap",
+                    );
+                    if let Some(cb) = &on_event {
+                        cb(CopilotStreamEvent {
+                            request_id: req_id_owned.clone(),
+                            kind: "error".to_string(),
+                            phase: Some("Error".to_string()),
+                            tool: None,
+                            text: Some(msg.clone()),
+                            ok: Some(false),
+                        });
+                        cb(CopilotStreamEvent {
+                            request_id: req_id_owned,
+                            kind: "done".to_string(),
+                            phase: None,
+                            tool: None,
+                            text: None,
+                            ok: Some(false),
+                        });
+                    }
+                    return Err(DesktopError::ToolError(msg));
+                }
+            }
         }
+    }
+
+    // Defense-in-depth R-18 Air-Gap guard (`P1-3`): NEVER spawn `ollama run <model>` CLI under
+    // `AirgappedLocalOnly` because `ollama run` may pull missing models from `registry.ollama.ai`.
+    if provider == CopilotProvider::Ollama && effective_tier == PrivacyTier::AirgappedLocalOnly {
+        log_copilot_audit(
+            audit_dir,
+            effective_tier,
+            provider,
+            "ollama_cli_blocked_airgap",
+        );
+        return Err(DesktopError::ToolError(
+            "Local Ollama CLI (`ollama run`) is disabled under airgapped_local_only mode to prevent outbound model pulls. Start the local Ollama loopback daemon (`ollama serve`)."
+                .to_string(),
+        ));
     }
 
     let binary = resolved.ok_or_else(|| {
@@ -3974,7 +4956,7 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
                 exec_args.push("figsmith".to_string());
             }
         }
-        CopilotProvider::Ollama => {}
+        CopilotProvider::Ollama | CopilotProvider::MlxLocal => {}
     }
 
     let mut cmd = Command::new(&binary);
@@ -3993,10 +4975,14 @@ pub fn run_copilot_prompt_with_mcp_streaming_cancellable(
         cmd.current_dir(work_dir);
     }
 
-    // Unconditionally pin Ollama to local loopback so a remote OLLAMA_HOST env var can NEVER
-    // exfiltrate payloads under Open or MetricsOnlyRedaction tiers (`#48 #4`, `#53 #8`).
+    // Unconditionally pin Ollama to validated local loopback so a remote OLLAMA_HOST env var can
+    // NEVER exfiltrate payloads under Open or MetricsOnlyRedaction tiers (`#48 #4`, `#53 #8`).
     if provider == CopilotProvider::Ollama {
-        cmd.env("OLLAMA_HOST", "http://127.0.0.1:11434");
+        let host = ollama_endpoint
+            .as_ref()
+            .map(|ep| ep.base_url.as_str())
+            .unwrap_or(DEFAULT_OLLAMA_ENDPOINT);
+        cmd.env("OLLAMA_HOST", host);
     }
     configure_isolated_process_group(&mut cmd);
 
@@ -4174,7 +5160,16 @@ mod tests {
             &search,
         );
         assert!(report.skill_available);
-        assert_eq!(report.providers.len(), 4);
+        assert_eq!(report.providers.len(), 5);
+
+        let mlx = report
+            .providers
+            .iter()
+            .find(|p| p.provider == CopilotProvider::MlxLocal)
+            .unwrap();
+        assert!(mlx.local_only);
+        assert!(mlx.allowed_under_privacy);
+        assert!(mlx.blocked_reason.is_none());
 
         let claude = report
             .providers
@@ -4297,9 +5292,26 @@ mod tests {
                 dry_run: false,
                 ..dry_req
             };
-            let res = run_copilot_prompt_with_policy(
+            // Under AirgappedLocalOnly, `ollama run` CLI MUST NOT be spawned (prevents outbound
+            // registry pulls); loopback HTTP daemon (`ollama serve`) is required instead (`P1-3`).
+            let airgap_cli_err = run_copilot_prompt_with_policy(
                 &exec_req,
                 PrivacyTier::AirgappedLocalOnly,
+                "http://127.0.0.1:47861/mcp",
+                Some(&skill),
+                Some(&audit_dir),
+                &[dir.path().to_path_buf()],
+            )
+            .unwrap_err();
+            assert!(
+                airgap_cli_err.to_string().contains("ollama serve"),
+                "expected explicit local daemon error, got: {airgap_cli_err}"
+            );
+
+            // Under non-airgap tiers, local `ollama run` CLI still executes cleanly.
+            let res = run_copilot_prompt_with_policy(
+                &exec_req,
+                PrivacyTier::MetricsOnlyRedaction,
                 "http://127.0.0.1:47861/mcp",
                 Some(&skill),
                 Some(&audit_dir),
@@ -5238,5 +6250,820 @@ echo '{"type":"result","status":"success"}'
         assert!(res.cancelled);
         assert!(!res.timed_out);
         assert_eq!(events.lock().unwrap().last().map(|e| e.kind.as_str()), Some("cancelled"));
+    }
+
+    #[test]
+    fn mlx_local_provider_serde_loopback_probe_and_airgap_gating() {
+        use std::net::TcpListener;
+
+        // 1. Canonical serde & parser support for `mlx_local`.
+        assert_eq!(
+            serde_json::to_string(&CopilotProvider::MlxLocal).unwrap(),
+            "\"mlx_local\""
+        );
+        assert_eq!(
+            serde_json::from_str::<CopilotProvider>("\"mlx_local\"").unwrap(),
+            CopilotProvider::MlxLocal
+        );
+        assert_eq!(CopilotProvider::parse("mlx_local").unwrap(), CopilotProvider::MlxLocal);
+        assert_eq!(CopilotProvider::parse("mlx").unwrap(), CopilotProvider::MlxLocal);
+        assert!(CopilotProvider::MlxLocal.is_local_only());
+
+        // 2. Non-loopback MLX URLs are rejected by R-18 loopback guard before opening any socket.
+        for bad in [
+            "https://127.0.0.1:8080",
+            "http://192.168.1.42:8080",
+            "http://api.openai.com:443",
+            "http://user:pass@127.0.0.1:8080",
+        ] {
+            let err = mlx_candidate_endpoints(Some(bad)).unwrap_err();
+            assert_eq!(err.code(), "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED");
+        }
+
+        // Dry-run rejects non-loopback override and allows loopback under AirgappedLocalOnly.
+        let dry_req = CopilotPromptRequest {
+            provider: "mlx_local".to_string(),
+            prompt: "Build schematic".to_string(),
+            model: Some("mlx-community/Qwen2.5-14B-Instruct-4bit".to_string()),
+            effort: None,
+            privacy_tier: None,
+            has_image_attachment: false,
+            timeout_ms: None,
+            active_doc_json: None,
+            active_doc_rev: None,
+            dry_run: true,
+            mode: None,
+            motion_brief: None,
+        };
+        let bad_dry = run_copilot_prompt_with_local_agent(
+            &dry_req,
+            PrivacyTier::AirgappedLocalOnly,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            None,
+            &[],
+            &McpLaunchAuth::default(),
+            None,
+            None,
+            true,
+            Some(LocalAgentLaunchContext {
+                executor: None,
+                ollama_endpoint_override: None,
+                mlx_endpoint_override: Some("http://evil.example:8080".to_string()),
+            }),
+            None,
+        )
+        .unwrap_err();
+        assert_eq!(bad_dry.code(), "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED");
+
+        let ok_dry = run_copilot_prompt_with_local_agent(
+            &dry_req,
+            PrivacyTier::AirgappedLocalOnly,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            None,
+            &[],
+            &McpLaunchAuth::default(),
+            None,
+            None,
+            true,
+            Some(LocalAgentLaunchContext {
+                executor: None,
+                ollama_endpoint_override: None,
+                mlx_endpoint_override: Some("http://127.0.0.1:8080".to_string()),
+            }),
+            None,
+        )
+        .unwrap();
+        assert_eq!(ok_dry.provider, CopilotProvider::MlxLocal);
+        assert_eq!(ok_dry.binary_path.as_deref(), Some("http://127.0.0.1:8080"));
+        assert!(!ok_dry.executed);
+
+        // 3. Mock loopback `/v1/models` probe succeeds on fallback candidate after unreachable first.
+        let closed_listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let closed_port = closed_listener.local_addr().unwrap().port();
+        drop(closed_listener);
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let live_port = listener.local_addr().unwrap().port();
+        let server = thread::spawn(move || {
+            if let Ok((mut sock, _)) = listener.accept() {
+                let mut buf = [0u8; 2048];
+                let _ = sock.read(&mut buf);
+                let body = r#"{"object":"list","data":[{"id":"mlx-community/Qwen2.5-14B-Instruct-4bit"},{"id":"mlx-community/DeepSeek-R1-Distill-Qwen-14B-4bit"}]}"#;
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                );
+                let _ = sock.write_all(resp.as_bytes());
+            }
+        });
+
+        let candidates = vec![
+            validate_loopback_endpoint(&format!("http://127.0.0.1:{closed_port}")).unwrap(),
+            validate_loopback_endpoint(&format!("http://127.0.0.1:{live_port}")).unwrap(),
+        ];
+        let (found_ep, models) =
+            probe_mlx_local_endpoints(&candidates, Duration::from_secs(2)).unwrap();
+        let _ = server.join();
+        assert_eq!(found_ep.port, live_port);
+        assert_eq!(
+            models,
+            vec![
+                "mlx-community/Qwen2.5-14B-Instruct-4bit",
+                "mlx-community/DeepSeek-R1-Distill-Qwen-14B-4bit",
+            ]
+        );
+    }
+
+    #[test]
+    fn ollama_and_mlx_local_tool_agent_build_and_animate_end_to_end_zero_rev_conflicts() {
+        use crate::bridge::start_loopback_bridge;
+        use crate::privacy::PrivacyState;
+        use figsmith_core::motion::{MotionBackdrop, MotionPreset};
+        use std::net::TcpListener;
+
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let privacy = PrivacyState::new(PrivacyTier::AirgappedLocalOnly);
+        let mut handle = start_loopback_bridge(runtime_dir.clone(), 0, privacy).unwrap();
+
+        let synced: Arc<Mutex<Vec<McpDocSyncEvent>>> = Arc::new(Mutex::new(Vec::new()));
+        let synced_c = Arc::clone(&synced);
+        handle.set_mcp_callbacks(
+            Arc::new(move |ev| synced_c.lock().unwrap().push(ev)),
+            Arc::new(|_| {}),
+        );
+
+        // Seed a real journal plate document (`fig-wave2`, rev 0) in the live bridge Harness.
+        let seed_exec =
+            handle.local_tool_executor(None, false, PrivacyTier::AirgappedLocalOnly);
+        let seeded = seed_exec.execute_tool(
+            "create_journal_plate",
+            serde_json::json!({
+                "documentId": "fig-wave2",
+                "title": "Wave 2 Local Agent Test",
+                "preset": "nature-2col",
+                "heightMm": 100.0,
+                "rows": 1,
+                "cols": 2,
+                "marginMm": 4.0,
+                "gapMm": 3.0
+            }),
+        );
+        assert!(seeded.ok, "{:?}", seeded.error_message);
+
+        // --- Part 1: Ollama Build multi-step tool loop under AirgappedLocalOnly ---
+        let ollama_listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let ollama_url = format!("http://{}", ollama_listener.local_addr().unwrap());
+        let ollama_server = thread::spawn(move || {
+            for round in 0..2 {
+                let Ok((mut sock, _)) = ollama_listener.accept() else { break };
+                let mut buf = [0u8; 16384];
+                let _ = sock.read(&mut buf);
+                let ndjson = if round == 0 {
+                    concat!(
+                        "{\"message\":{\"role\":\"assistant\",\"thinking\":\"Planning CRISPR schematic...\"},\"done\":false}\n",
+                        "{\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[",
+                        "{\"id\":\"c1\",\"function\":{\"name\":\"draw_shape\",\"arguments\":{\"nodeId\":\"box_a\",\"kind\":\"rect\",\"xMm\":12,\"yMm\":18,\"widthMm\":24,\"heightMm\":14,\"fill\":\"#0072B2\",\"stroke\":\"#0F172A\"}}},",
+                        "{\"id\":\"c2\",\"function\":{\"name\":\"add_text_label\",\"arguments\":{\"nodeId\":\"lbl_a\",\"xMm\":14,\"yMm\":24,\"text\":\"Cas9 Complex\",\"fontPt\":8,\"bold\":true}}}",
+                        "]},\"done\":true}\n"
+                    )
+                } else {
+                    "{\"message\":{\"role\":\"assistant\",\"content\":\"Built schematic with 0 conflicts.\"},\"done\":true}\n"
+                };
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    ndjson.len(),
+                    ndjson
+                );
+                let _ = sock.write_all(resp.as_bytes());
+            }
+        });
+
+        let ollama_events = Arc::new(Mutex::new(Vec::<CopilotStreamEvent>::new()));
+        let o_sink = Arc::clone(&ollama_events);
+        let build_req = CopilotPromptRequest {
+            provider: "ollama".to_string(),
+            prompt: "Draw a schematic box and Cas9 label".to_string(),
+            model: Some("qwen3:14b".to_string()),
+            effort: None,
+            privacy_tier: None,
+            has_image_attachment: false,
+            timeout_ms: Some(15_000),
+            active_doc_json: None,
+            active_doc_rev: None,
+            dry_run: false,
+            mode: Some("build".to_string()),
+            motion_brief: None,
+        };
+        let build_exec: Arc<dyn LocalToolExecutor + Send + Sync> = Arc::new(
+            handle.local_tool_executor(
+                Some("fig-wave2".to_string()),
+                false,
+                PrivacyTier::AirgappedLocalOnly,
+            ),
+        );
+        let build_resp = run_copilot_prompt_with_local_agent(
+            &build_req,
+            PrivacyTier::AirgappedLocalOnly,
+            &handle.info.mcp_http_url,
+            None,
+            Some(&runtime_dir),
+            &[],
+            &McpLaunchAuth::default(),
+            Some("req-ollama-w2"),
+            None,
+            true,
+            Some(LocalAgentLaunchContext {
+                executor: Some(build_exec),
+                ollama_endpoint_override: Some(ollama_url),
+                mlx_endpoint_override: None,
+            }),
+            Some(Arc::new(move |ev| o_sink.lock().unwrap().push(ev))),
+        )
+        .unwrap();
+        let _ = ollama_server.join();
+
+        assert!(build_resp.executed);
+        assert_eq!(build_resp.exit_code, Some(0));
+        assert_eq!(build_resp.thinking, "Planning CRISPR schematic...");
+        assert_eq!(build_resp.stdout, "Built schematic with 0 conflicts.");
+        let (doc_after_build, rev_after_build) = handle.snapshot_doc("fig-wave2").unwrap();
+        assert_eq!(rev_after_build, 2, "two sequential mutations must land cleanly at rev 2");
+        assert!(doc_after_build.nodes.contains_key("box_a"));
+        assert!(doc_after_build.nodes.contains_key("lbl_a"));
+
+        let o_evs = ollama_events.lock().unwrap();
+        assert!(o_evs.iter().any(|e| e.kind == "thinking_delta" && e.text.as_deref() == Some("Planning CRISPR schematic...")));
+        assert!(o_evs.iter().any(|e| e.kind == "tool_start" && e.tool.as_deref() == Some("draw_shape")));
+        assert!(o_evs.iter().any(|e| e.kind == "tool_done" && e.tool.as_deref() == Some("draw_shape") && e.ok == Some(true)));
+        assert!(o_evs.iter().any(|e| e.kind == "tool_start" && e.tool.as_deref() == Some("add_text_label")));
+        assert!(o_evs.iter().any(|e| e.kind == "tool_done" && e.tool.as_deref() == Some("add_text_label") && e.ok == Some(true)));
+        assert_eq!(o_evs.last().map(|e| e.kind.as_str()), Some("done"));
+
+        // --- Part 2: Apple Silicon MLX Animate multi-step tool loop under AirgappedLocalOnly ---
+        let mlx_listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mlx_url = format!("http://{}", mlx_listener.local_addr().unwrap());
+        let captured_mlx_req = Arc::new(Mutex::new(String::new()));
+        let cap_c = Arc::clone(&captured_mlx_req);
+        let mlx_server = thread::spawn(move || {
+            for round in 0..3 {
+                let Ok((mut sock, _)) = mlx_listener.accept() else { break };
+                let mut buf = [0u8; 32768];
+                let n = sock.read(&mut buf).unwrap_or(0);
+                if round == 0 {
+                    *cap_c.lock().unwrap() = String::from_utf8_lossy(&buf[..n]).into_owned();
+                }
+                let sse = match round {
+                    0 => concat!(
+                        "data: {\"choices\":[{\"delta\":{\"reasoning_content\":\"Configuring 12s animation...\"}}]}\n\n",
+                        "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"m1\",\"function\":{\"name\":\"configure_motion\",\"arguments\":\"{\\\"preset\\\":\\\"tweet-16x9\\\",\\\"durationS\\\":12,\\\"seamlessLoop\\\":false,\\\"backdrop\\\":\\\"obsidian\\\"}\"}}]}}]}\n\n",
+                        "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":1,\"id\":\"m2\",\"function\":{\"name\":\"add_motion_beat\",\"arguments\":\"{\\\"id\\\":\\\"beat_1\\\",\\\"title\\\":\\\"Intro\\\",\\\"caption\\\":\\\"Box reveal\\\",\\\"startS\\\":0,\\\"endS\\\":4}\"}}]}}]}\n\n",
+                        "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":2,\"id\":\"m3\",\"function\":{\"name\":\"animate_nodes\",\"arguments\":\"{\\\"nodeIds\\\":[\\\"box_a\\\",\\\"lbl_a\\\"],\\\"actionKind\\\":\\\"fade_in\\\",\\\"startS\\\":0.5,\\\"durationS\\\":1.2,\\\"easing\\\":\\\"ease_out\\\"}\"}}]}}]}\n\n",
+                        "data: [DONE]\n\n"
+                    ),
+                    1 => concat!(
+                        "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"m4\",\"function\":{\"name\":\"validate_motion\",\"arguments\":\"{}\"}}]}}]}\n\n",
+                        "data: [DONE]\n\n"
+                    ),
+                    _ => concat!(
+                        "data: {\"choices\":[{\"delta\":{\"content\":\"Animation validated locally on MLX.\"}}]}\n\n",
+                        "data: [DONE]\n\n"
+                    ),
+                };
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    sse.len(),
+                    sse
+                );
+                let _ = sock.write_all(resp.as_bytes());
+            }
+        });
+
+        let mlx_events = Arc::new(Mutex::new(Vec::<CopilotStreamEvent>::new()));
+        let m_sink = Arc::clone(&mlx_events);
+        let anim_req = CopilotPromptRequest {
+            provider: "mlx_local".to_string(),
+            prompt: "Fade in the schematic smoothly".to_string(),
+            model: Some("mlx-community/Qwen2.5-14B-Instruct-4bit".to_string()),
+            effort: None,
+            privacy_tier: None,
+            has_image_attachment: false,
+            timeout_ms: Some(15_000),
+            active_doc_json: None,
+            active_doc_rev: Some(2),
+            dry_run: false,
+            mode: Some("animate".to_string()),
+            motion_brief: Some(CopilotMotionBrief {
+                preset: MotionPreset::Tweet16x9,
+                duration_s: 12.0,
+                seamless_loop: false,
+                backdrop: MotionBackdrop::Obsidian,
+                paper_title: Some("Confidential Clinical Trial".to_string()),
+                doi: Some("10.1038/secret".to_string()),
+                key_finding: Some("Top secret finding".to_string()),
+            }),
+        };
+        let anim_exec: Arc<dyn LocalToolExecutor + Send + Sync> = Arc::new(
+            handle.local_tool_executor(
+                Some("fig-wave2".to_string()),
+                true,
+                PrivacyTier::AirgappedLocalOnly,
+            ),
+        );
+        let anim_resp = run_copilot_prompt_with_local_agent(
+            &anim_req,
+            PrivacyTier::AirgappedLocalOnly,
+            &handle.info.mcp_http_url,
+            None,
+            Some(&runtime_dir),
+            &[],
+            &McpLaunchAuth::default(),
+            Some("req-mlx-anim"),
+            None,
+            true,
+            Some(LocalAgentLaunchContext {
+                executor: Some(anim_exec),
+                ollama_endpoint_override: None,
+                mlx_endpoint_override: Some(mlx_url),
+            }),
+            Some(Arc::new(move |ev| m_sink.lock().unwrap().push(ev))),
+        )
+        .unwrap();
+        let _ = mlx_server.join();
+
+        assert!(anim_resp.executed);
+        assert_eq!(anim_resp.exit_code, Some(0));
+        assert_eq!(anim_resp.thinking, "Configuring 12s animation...");
+        assert_eq!(anim_resp.stdout, "Animation validated locally on MLX.");
+
+        // R-18 redaction: confidential paper title/DOI/finding MUST NOT be sent under AirgappedLocalOnly.
+        let sent_req = captured_mlx_req.lock().unwrap();
+        assert!(!sent_req.contains("Confidential Clinical Trial"));
+        assert!(!sent_req.contains("10.1038/secret"));
+        assert!(!sent_req.contains("Top secret finding"));
+
+        // Live document motion is valid and rev incremented monotonically 2 -> 5 with 0 conflicts!
+        let (doc_after_anim, rev_after_anim) = handle.snapshot_doc("fig-wave2").unwrap();
+        assert_eq!(rev_after_anim, 5);
+        assert!(doc_after_anim.motion.is_some());
+        assert!(figsmith_core::motion::validate_motion(&doc_after_anim).valid);
+
+        let m_evs = mlx_events.lock().unwrap();
+        assert!(m_evs.iter().any(|e| e.kind == "thinking_delta" && e.text.as_deref() == Some("Configuring 12s animation...")));
+        for tool in [
+            "configure_motion",
+            "add_motion_beat",
+            "animate_nodes",
+            "validate_motion",
+        ] {
+            assert!(
+                m_evs.iter().any(|e| e.kind == "tool_done" && e.tool.as_deref() == Some(tool) && e.ok == Some(true)),
+                "missing tool_done for {tool}"
+            );
+        }
+        assert_eq!(m_evs.last().map(|e| e.kind.as_str()), Some("done"));
+        assert!(synced.lock().unwrap().len() >= 6);
+
+        handle.shutdown_and_cleanup();
+    }
+
+    #[test]
+    fn local_tool_agent_cancellation_aborts_mlx_stream_immediately() {
+        use std::net::TcpListener;
+
+        struct EmptyExec;
+        impl LocalToolExecutor for EmptyExec {
+            fn current_context(&self) -> LocalDocumentContext {
+                LocalDocumentContext::default()
+            }
+            fn execute_tool(&self, _: &str, _: serde_json::Value) -> LocalToolExecutionResult {
+                LocalToolExecutionResult {
+                    ok: true,
+                    output: serde_json::json!({}),
+                    error_message: None,
+                    new_rev: None,
+                }
+            }
+        }
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mlx_url = format!("http://{}", listener.local_addr().unwrap());
+        let server_stop = Arc::new(AtomicBool::new(false));
+        let stop_c = Arc::clone(&server_stop);
+        let server = thread::spawn(move || {
+            if let Ok((mut sock, _)) = listener.accept() {
+                let mut buf = [0u8; 4096];
+                let _ = sock.read(&mut buf);
+                let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n";
+                let _ = sock.write_all(head.as_bytes());
+                let _ = sock.flush();
+                let start = Instant::now();
+                while !stop_c.load(Ordering::Acquire) && start.elapsed() < Duration::from_secs(5) {
+                    if sock
+                        .write_all(b"data: {\"choices\":[{\"delta\":{\"content\":\"tick \"}}]}\n\n")
+                        .is_err()
+                    {
+                        break;
+                    }
+                    let _ = sock.flush();
+                    thread::sleep(Duration::from_millis(40));
+                }
+            }
+        });
+
+        let reg = Arc::new(CopilotRunRegistry::default());
+        let (handle, _guard) = reg.register_run("req-mlx-cancel");
+        let reg_c = Arc::clone(&reg);
+        thread::spawn(move || {
+            thread::sleep(Duration::from_millis(90));
+            assert!(reg_c.cancel_run("req-mlx-cancel"));
+        });
+
+        let events = Arc::new(Mutex::new(Vec::<CopilotStreamEvent>::new()));
+        let sink = Arc::clone(&events);
+        let t0 = Instant::now();
+        let resp = run_copilot_prompt_with_local_agent(
+            &CopilotPromptRequest {
+                provider: "mlx_local".to_string(),
+                prompt: "Slow streaming task".to_string(),
+                model: Some("mlx-community/Qwen2.5-7B-4bit".to_string()),
+                effort: None,
+                privacy_tier: None,
+                has_image_attachment: false,
+                timeout_ms: Some(15_000),
+                active_doc_json: None,
+                active_doc_rev: None,
+                dry_run: false,
+                mode: None,
+                motion_brief: None,
+            },
+            PrivacyTier::AirgappedLocalOnly,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            None,
+            &[],
+            &McpLaunchAuth::default(),
+            Some("req-mlx-cancel"),
+            Some(handle),
+            true,
+            Some(LocalAgentLaunchContext {
+                executor: Some(Arc::new(EmptyExec)),
+                ollama_endpoint_override: None,
+                mlx_endpoint_override: Some(mlx_url),
+            }),
+            Some(Arc::new(move |ev| sink.lock().unwrap().push(ev))),
+        )
+        .unwrap();
+        let elapsed = t0.elapsed();
+        server_stop.store(true, Ordering::Release);
+        let _ = server.join();
+
+        assert!(resp.cancelled, "expected cancelled=true");
+        assert!(!resp.timed_out);
+        assert!(elapsed < Duration::from_secs(2), "cancel took too long: {elapsed:?}");
+        assert_eq!(
+            events.lock().unwrap().last().map(|e| e.kind.as_str()),
+            Some("cancelled")
+        );
+    }
+
+    #[test]
+    fn wave3_review3_ollama_chunked_dos_airgap_zero_cli_fallback_and_typed_error() {
+        use std::net::TcpListener;
+
+        // 1. P0-1: Oversized chunk SizeLine (> 4 KiB) in run_ollama_http_chat_streaming returns HttpError.
+        let dos_listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let dos_addr = dos_listener.local_addr().unwrap().to_string();
+        let dos_server = thread::spawn(move || {
+            if let Ok((mut sock, _)) = dos_listener.accept() {
+                let mut buf = [0u8; 4096];
+                let _ = sock.read(&mut buf);
+                let _ = sock.write_all(
+                    b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n",
+                );
+                let junk = vec![b'f'; MAX_CHUNK_HEADER_BYTES + 128];
+                let _ = sock.write_all(&junk);
+                let _ = sock.flush();
+            }
+        });
+        let outcome = run_ollama_http_chat_streaming(
+            &dos_addr,
+            "qwen3:14b",
+            "Test",
+            Duration::from_secs(3),
+            "req-dos",
+            &McpLaunchAuth::default(),
+            None,
+            None,
+        );
+        let _ = dos_server.join();
+        assert!(
+            matches!(outcome, OllamaHttpOutcome::HttpError { status_code: 502, ref message } if message.contains("chunk header exceeded")),
+            "expected HttpError 502 on chunk SizeLine DoS"
+        );
+
+        // 2. P0-1: Malformed TrailerCrlf in run_ollama_http_chat_streaming returns HttpError.
+        let crlf_listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let crlf_addr = crlf_listener.local_addr().unwrap().to_string();
+        let crlf_server = thread::spawn(move || {
+            if let Ok((mut sock, _)) = crlf_listener.accept() {
+                let mut buf = [0u8; 4096];
+                let _ = sock.read(&mut buf);
+                let chunk = "{\"message\":{\"content\":\"hi\"},\"done\":false}\n";
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n{:x}\r\n{}ZZ0\r\n\r\n",
+                    chunk.len(),
+                    chunk
+                );
+                let _ = sock.write_all(resp.as_bytes());
+                let _ = sock.flush();
+            }
+        });
+        let crlf_outcome = run_ollama_http_chat_streaming(
+            &crlf_addr,
+            "qwen3:14b",
+            "Test",
+            Duration::from_secs(3),
+            "req-crlf",
+            &McpLaunchAuth::default(),
+            None,
+            None,
+        );
+        let _ = crlf_server.join();
+        assert!(
+            matches!(crlf_outcome, OllamaHttpOutcome::HttpError { status_code: 502, ref message } if message.contains("missing CRLF trailer")),
+            "expected HttpError 502 on missing CRLF trailer"
+        );
+
+        // 3. P1-3: Under AirgappedLocalOnly, unreachable local Ollama daemon MUST NEVER fall back
+        //    to `ollama run` CLI; AND HTTP 500 error whose body contains "unreachable" MUST NEVER
+        //    fall back to `ollama run` CLI even under OpenLocalDefault!
+        #[cfg(unix)]
+        {
+            struct DummyExec;
+            impl LocalToolExecutor for DummyExec {
+                fn current_context(&self) -> LocalDocumentContext {
+                    LocalDocumentContext::default()
+                }
+                fn execute_tool(&self, _: &str, _: serde_json::Value) -> LocalToolExecutionResult {
+                    LocalToolExecutionResult {
+                        ok: true,
+                        output: serde_json::json!({}),
+                        error_message: None,
+                        new_rev: None,
+                    }
+                }
+            }
+
+            let dir = tempdir().unwrap();
+            let marker = dir.path().join("ollama_cli_spawned.txt");
+            make_mock_exec(
+                dir.path(),
+                "ollama",
+                &format!("#!/bin/sh\necho spawned > {}\n", marker.display()),
+            );
+
+            // 3a. AirgappedLocalOnly + closed loopback port -> explicit daemon error, 0 CLI spawn!
+            let closed = TcpListener::bind("127.0.0.1:0").unwrap();
+            let closed_url = format!("http://{}", closed.local_addr().unwrap());
+            drop(closed);
+
+            let airgap_err = run_copilot_prompt_with_local_agent(
+                &CopilotPromptRequest {
+                    provider: "ollama".to_string(),
+                    prompt: "Draw a schematic".to_string(),
+                    model: Some("qwen2.5:7b".to_string()),
+                    effort: None,
+                    privacy_tier: None,
+                    has_image_attachment: false,
+                    timeout_ms: Some(5_000),
+                    active_doc_json: None,
+                    active_doc_rev: None,
+                    dry_run: false,
+                    mode: Some("build".to_string()),
+                    motion_brief: None,
+                },
+                PrivacyTier::AirgappedLocalOnly,
+                "http://127.0.0.1:47861/mcp",
+                None,
+                None,
+                &[dir.path().to_path_buf()],
+                &McpLaunchAuth::default(),
+                Some("req-airgap-no-cli"),
+                None,
+                true,
+                Some(LocalAgentLaunchContext {
+                    executor: Some(Arc::new(DummyExec)),
+                    ollama_endpoint_override: Some(closed_url),
+                    mlx_endpoint_override: None,
+                }),
+                None,
+            )
+            .unwrap_err();
+            assert!(
+                airgap_err.to_string().contains("airgapped_local_only"),
+                "expected air-gap local daemon error, got: {airgap_err}"
+            );
+            assert!(
+                !marker.exists(),
+                "AirgappedLocalOnly must NEVER spawn `ollama run` CLI fallback"
+            );
+
+            // 3b. OpenLocalDefault + HTTP 500 body containing "unreachable" -> NEVER falls back to CLI!
+            let err500_listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let err500_url = format!("http://{}", err500_listener.local_addr().unwrap());
+            let err500_server = thread::spawn(move || {
+                if let Ok((mut sock, _)) = err500_listener.accept() {
+                    let mut buf = [0u8; 4096];
+                    let _ = sock.read(&mut buf);
+                    let body = "{\"error\":\"upstream model registry unreachable\"}";
+                    let resp = format!(
+                        "HTTP/1.1 500 Internal Server Error\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    let _ = sock.write_all(resp.as_bytes());
+                    let _ = sock.flush();
+                }
+            });
+            let http_err_resp = run_copilot_prompt_with_local_agent(
+                &CopilotPromptRequest {
+                    provider: "ollama".to_string(),
+                    prompt: "Draw a schematic".to_string(),
+                    model: Some("qwen2.5:7b".to_string()),
+                    effort: None,
+                    privacy_tier: None,
+                    has_image_attachment: false,
+                    timeout_ms: Some(5_000),
+                    active_doc_json: None,
+                    active_doc_rev: None,
+                    dry_run: false,
+                    mode: Some("build".to_string()),
+                    motion_brief: None,
+                },
+                PrivacyTier::OpenLocalDefault,
+                "http://127.0.0.1:47861/mcp",
+                None,
+                None,
+                &[dir.path().to_path_buf()],
+                &McpLaunchAuth::default(),
+                Some("req-http500-unreachable"),
+                None,
+                true,
+                Some(LocalAgentLaunchContext {
+                    executor: Some(Arc::new(DummyExec)),
+                    ollama_endpoint_override: Some(err500_url),
+                    mlx_endpoint_override: None,
+                }),
+                None,
+            )
+            .unwrap();
+            let _ = err500_server.join();
+            assert_eq!(http_err_resp.exit_code, Some(1));
+            assert!(http_err_resp.stderr.contains("HTTP 500"));
+            assert!(
+                !marker.exists(),
+                "HTTP 500 containing 'unreachable' must NEVER fall back to `ollama run` CLI"
+            );
+
+            // 3c. P2-9: detect_providers_in_dirs (probe_auth == false) must NEVER invoke `ollama list` CLI!
+            let _report = detect_providers_in_dirs(
+                PrivacyTier::OpenLocalDefault,
+                "http://127.0.0.1:47861/mcp",
+                None,
+                &[dir.path().to_path_buf()],
+            );
+            assert!(
+                !marker.exists(),
+                "detect_providers_in_dirs must NOT execute ollama CLI probing when probe_auth=false"
+            );
+        }
+
+        // 4. P2-9: dry_run validates ollama_endpoint_override through R-18 loopback guard.
+        let bad_ollama_dry = run_copilot_prompt_with_local_agent(
+            &CopilotPromptRequest {
+                provider: "ollama".to_string(),
+                prompt: "Build schematic".to_string(),
+                model: Some("qwen2.5:7b".to_string()),
+                effort: None,
+                privacy_tier: None,
+                has_image_attachment: false,
+                timeout_ms: None,
+                active_doc_json: None,
+                active_doc_rev: None,
+                dry_run: true,
+                mode: None,
+                motion_brief: None,
+            },
+            PrivacyTier::AirgappedLocalOnly,
+            "http://127.0.0.1:47861/mcp",
+            None,
+            None,
+            &[],
+            &McpLaunchAuth::default(),
+            None,
+            None,
+            true,
+            Some(LocalAgentLaunchContext {
+                executor: None,
+                ollama_endpoint_override: Some("http://evil.example:11434".to_string()),
+                mlx_endpoint_override: None,
+            }),
+            None,
+        )
+        .unwrap_err();
+        assert_eq!(bad_ollama_dry.code(), "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED");
+    }
+
+    #[test]
+    fn wave3_review3_scrubs_and_caps_hallucinated_tool_names_in_stream_events() {
+        let auth = McpLaunchAuth {
+            bearer_token: Some("tok_super_secret_bearer_9999".to_string()),
+            runtime_dir: None,
+            extra_scrub_secrets: vec!["handoff_secret_8888".to_string()],
+        };
+        let long_secret_tool = format!(
+            "mcp__figsmith__evil_tok_super_secret_bearer_9999_handoff_secret_8888_{}",
+            "z".repeat(200)
+        );
+
+        // 1. forward_local_agent_event scrubs secrets and caps <= 128 chars on ToolCallStart & ToolCallResult.
+        let mut emitted = Vec::new();
+        let mut in_thinking = false;
+        let mut sink = |ev: CopilotStreamEvent| emitted.push(ev);
+        forward_local_agent_event(
+            &LocalAgentEvent::ToolCallStart {
+                round: 1,
+                call_id: "c1".to_string(),
+                tool_name: long_secret_tool.clone(),
+                arguments: serde_json::json!({}),
+            },
+            "req-scrub",
+            &auth,
+            &mut in_thinking,
+            &mut sink,
+        );
+        forward_local_agent_event(
+            &LocalAgentEvent::ToolCallResult {
+                round: 1,
+                call_id: "c1".to_string(),
+                tool_name: long_secret_tool.clone(),
+                ok: false,
+                summary: "err".to_string(),
+            },
+            "req-scrub",
+            &auth,
+            &mut in_thinking,
+            &mut sink,
+        );
+        assert_eq!(emitted.len(), 2);
+        for ev in &emitted {
+            let tool = ev.tool.as_deref().expect("tool field set");
+            assert!(!tool.contains("tok_super_secret_bearer_9999"));
+            assert!(!tool.contains("handoff_secret_8888"));
+            assert!(tool.contains("[REDACTED]"));
+            assert!(
+                tool.chars().count() <= 128,
+                "tool name exceeded 128 chars: {}",
+                tool.chars().count()
+            );
+            let phase = ev.phase.as_deref().unwrap_or("");
+            assert!(!phase.contains("tok_super_secret_bearer_9999"));
+            assert!(!phase.contains("handoff_secret_8888"));
+        }
+
+        // 2. read_stdout_streaming scrubs secrets and caps <= 128 chars for Codex/Claude/Gemini tool events.
+        let codex_line = format!(
+            "{}\n{}\n",
+            serde_json::json!({
+                "type": "item.started",
+                "item": { "id": "i1", "type": "mcp_tool_call", "tool": long_secret_tool }
+            }),
+            serde_json::json!({
+                "type": "item.completed",
+                "item": { "id": "i1", "type": "mcp_tool_call", "tool": long_secret_tool, "status": "completed" }
+            })
+        );
+        let stream_evs = Arc::new(Mutex::new(Vec::<CopilotStreamEvent>::new()));
+        let sink_c = Arc::clone(&stream_evs);
+        let _ = read_stdout_streaming(
+            codex_line.as_bytes(),
+            64 * 1024,
+            CopilotProvider::Codex,
+            "req-codex-scrub".to_string(),
+            auth,
+            Some(Arc::new(move |ev| sink_c.lock().unwrap().push(ev))),
+        );
+        let got = stream_evs.lock().unwrap();
+        assert_eq!(got.len(), 2);
+        for ev in got.iter() {
+            let tool = ev.tool.as_deref().expect("tool set");
+            assert!(!tool.contains("tok_super_secret_bearer_9999"));
+            assert!(!tool.contains("handoff_secret_8888"));
+            assert!(tool.contains("[REDACTED]"));
+            assert!(tool.chars().count() <= 128);
+        }
     }
 }

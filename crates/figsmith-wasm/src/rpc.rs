@@ -226,3 +226,224 @@ pub struct Frame {
     pub ports: Vec<PortOut>,
     pub baselines: Vec<BaselineOut>,
 }
+
+/// V4 WASM obstacle rectangle DTO (camelCase wire format with snake_case aliases).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ObstacleRectDto {
+    pub id: String,
+    #[serde(alias = "min_x")]
+    pub min_x: f64,
+    #[serde(alias = "min_y")]
+    pub min_y: f64,
+    #[serde(alias = "max_x")]
+    pub max_x: f64,
+    #[serde(alias = "max_y")]
+    pub max_y: f64,
+    #[serde(default, alias = "clearance_mm")]
+    pub clearance_mm: f64,
+}
+
+impl From<ObstacleRectDto> for figsmith_geom::ObstacleRect {
+    fn from(d: ObstacleRectDto) -> Self {
+        figsmith_geom::ObstacleRect::new(
+            d.id,
+            d.min_x,
+            d.min_y,
+            d.max_x,
+            d.max_y,
+            d.clearance_mm,
+        )
+    }
+}
+
+fn default_grid_clearance_mm() -> f64 {
+    figsmith_geom::RouteOptions::default().grid_clearance_mm
+}
+fn default_bend_penalty() -> f64 {
+    figsmith_geom::RouteOptions::default().bend_penalty
+}
+fn default_bus_spacing_mm() -> f64 {
+    figsmith_geom::RouteOptions::default().bus_spacing_mm
+}
+fn default_crossing_jump_radius_mm() -> f64 {
+    figsmith_geom::RouteOptions::default().crossing_jump_radius_mm
+}
+
+/// V4 WASM routing options DTO (camelCase wire format with snake_case aliases).
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RouteOptionsDto {
+    #[serde(default = "default_grid_clearance_mm", alias = "grid_clearance_mm")]
+    pub grid_clearance_mm: f64,
+    #[serde(default = "default_bend_penalty", alias = "bend_penalty")]
+    pub bend_penalty: f64,
+    #[serde(default = "default_bus_spacing_mm", alias = "bus_spacing_mm")]
+    pub bus_spacing_mm: f64,
+    #[serde(default = "default_crossing_jump_radius_mm", alias = "crossing_jump_radius_mm")]
+    pub crossing_jump_radius_mm: f64,
+}
+
+impl From<RouteOptionsDto> for figsmith_geom::RouteOptions {
+    fn from(d: RouteOptionsDto) -> Self {
+        figsmith_geom::RouteOptions {
+            grid_clearance_mm: d.grid_clearance_mm,
+            bend_penalty: d.bend_penalty,
+            bus_spacing_mm: d.bus_spacing_mm,
+            crossing_jump_radius_mm: d.crossing_jump_radius_mm,
+        }
+    }
+}
+
+/// V4 WASM crossing-jump DTO (camelCase wire format).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CrossingJumpDto {
+    pub x: f64,
+    pub y: f64,
+    pub over_connector: String,
+    pub under_connector: String,
+    pub radius_mm: f64,
+}
+
+impl From<figsmith_geom::CrossingJump> for CrossingJumpDto {
+    fn from(j: figsmith_geom::CrossingJump) -> Self {
+        Self {
+            x: j.x,
+            y: j.y,
+            over_connector: j.over_connector,
+            under_connector: j.under_connector,
+            radius_mm: j.radius_mm,
+        }
+    }
+}
+
+/// V4 WASM request DTO for `route_connectors_json`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RouteConnectorsRequest {
+    #[serde(default)]
+    pub connectors: Vec<figsmith_geom::ConnectorSpec>,
+    #[serde(default)]
+    pub source: Option<figsmith_geom::PortAnchor>,
+    #[serde(default)]
+    pub target: Option<figsmith_geom::PortAnchor>,
+    #[serde(default)]
+    pub style: Option<figsmith_geom::RouteStyle>,
+    #[serde(default)]
+    pub obstacles: Vec<ObstacleRectDto>,
+    #[serde(default)]
+    pub options: Option<RouteOptionsDto>,
+}
+
+/// V4 WASM response DTO for one routed connector.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RoutedConnectorDto {
+    pub id: String,
+    pub svg_d: String,
+    pub waypoints: Vec<[f64; 2]>,
+    pub jumps: Vec<CrossingJumpDto>,
+    pub bend_count: usize,
+    pub length_mm: f64,
+}
+
+/// V4 WASM projected protein vector shape DTO (camelCase wire format).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProteinVectorShapeDto {
+    pub d: String,
+    pub fill: Option<String>,
+    pub fill_opacity: f64,
+    pub stroke: Option<String>,
+    pub stroke_width_mm: f64,
+    pub z_depth: f64,
+    pub token: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chain_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub residue_seq: Option<i32>,
+}
+
+/// V4 WASM projected protein residue anchor port DTO (camelCase wire format).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResidueAnchorPortDto {
+    pub id: String,
+    pub query: String,
+    pub chain_id: String,
+    pub residue_name: String,
+    pub residue_seq: i32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub insertion_code: Option<char>,
+    pub x_mm: f64,
+    pub y_mm: f64,
+    pub z_depth: f64,
+    pub occluded: bool,
+    #[serde(rename = "normal2d")]
+    pub normal_2d: [f64; 2],
+    pub b_factor: f64,
+    pub secondary_structure: figsmith_bio::protein::SecondaryStructure,
+}
+
+/// V4 WASM projected protein statistics DTO (camelCase wire format).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProteinStatsDto {
+    pub format: figsmith_bio::protein::StructureFormat,
+    pub atom_count: usize,
+    pub residue_count: usize,
+    pub chain_count: usize,
+    pub helix_residues: usize,
+    pub strand_residues: usize,
+    pub coil_residues: usize,
+    pub dssp_computed: bool,
+    pub shape_count: usize,
+    pub crossing_splits: usize,
+    pub bounding_radius_angstrom: f64,
+    pub mean_bfactor: f64,
+    pub plddt_band_counts: [usize; 4],
+}
+
+/// V4 WASM response DTO for `project_protein_json`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectProteinResponse {
+    pub paths: Vec<ProteinVectorShapeDto>,
+    pub ports: Vec<ResidueAnchorPortDto>,
+    pub stats: ProteinStatsDto,
+    pub svg: String,
+}
+
+/// WASM response DTO for one icon credit entry returned by `get_icon_credits_json`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IconCreditDto {
+    pub id: String,
+    pub title: String,
+    pub source: String,
+    pub author: String,
+    pub spdx: figsmith_core::schema::License,
+    pub source_url: String,
+    pub sha256_raw: String,
+    pub sha256_norm: String,
+    pub sha256_verbatim: String,
+    pub ports: Vec<figsmith_core::pack::PackPort>,
+    pub modifications_history: Vec<String>,
+}
+
+/// V4 WASM response DTO for `boolean_op_svg_paths`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BooleanPathsResponse {
+    pub svg_d: String,
+    pub area_mm2: f64,
+}
+
+/// V4 WASM response DTO for `bio_typeset_json`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BioTypesetResponse {
+    pub runs: Vec<figsmith_core::schema::Run>,
+    pub unicode_text: String,
+}

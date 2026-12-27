@@ -20,6 +20,8 @@ export = ["dep:figsmith-export", "dep:usvg", "dep:skrifa", "dep:png"]
 
 [dependencies]
 figsmith-core.workspace = true
+figsmith-geom.workspace = true
+figsmith-bio.workspace = true
 figsmith-export = { workspace = true, optional = true }
 # Same versions/features the export stack already resolves (no new crates in the graph).
 usvg = { workspace = true, features = ["text"], optional = true }

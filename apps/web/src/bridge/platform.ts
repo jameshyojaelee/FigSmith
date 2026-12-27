@@ -55,7 +55,7 @@ export type VerifiedBioSuitePeer = {
   protocols: string[];
 };
 
-export type CopilotProviderId = "claude" | "codex" | "gemini" | "ollama";
+export type CopilotProviderId = "claude" | "codex" | "gemini" | "ollama" | "mlx_local";
 export type CopilotEffort = "low" | "medium" | "high" | "xhigh" | "max";
 export type CopilotAuthStatus =
   | "signed_in"

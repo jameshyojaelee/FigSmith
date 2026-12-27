@@ -13,8 +13,9 @@ use figsmith_svg::normalizer::{
     process_icon, AnchorPort, IconInputMeta, NormalizeOptions, NormalizedIcon,
 };
 use pack::{
-    build_fspack, sha256_hex, verify_fspack, PackBuildSummary, PackIconRecord, PackSpec,
-    SemanticsMeta, CORE_HERO_MAX_BYTES,
+    build_fspack, build_v4_search_index, read_pack_manifest_ruzstd, sha256_hex, verify_fspack,
+    PackBuildSummary, PackIconRecord, PackSpec, SemanticsMeta, WebPackManifestEntry,
+    WebPacksManifest, CORE_HERO_MAX_BYTES,
 };
 
 const HERO_ICON_MAX_NORM_BYTES: usize = 275_000;
@@ -1725,19 +1726,531 @@ fn run_build_curated_hero(
     Ok(())
 }
 
+/// Match `figsmith-core`'s canonical icon ID syntax so `FsPack::load` accepts 100% of records.
+fn is_valid_pack_id(s: &str) -> bool {
+    let b = s.as_bytes();
+    !b.is_empty()
+        && b.len() <= 128
+        && b[0].is_ascii_alphanumeric()
+        && b[1..]
+            .iter()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b':' | b'-'))
+}
+
+#[derive(Debug, Deserialize)]
+struct ExpansionV3ShardRow {
+    id: String,
+    title: String,
+    category: String,
+    #[serde(default)]
+    collection: String,
+    #[serde(default)]
+    license: String,
+    #[serde(default)]
+    tags: Vec<String>,
+    #[serde(default)]
+    ontology: Vec<String>,
+    #[serde(default)]
+    formula: Option<String>,
+    svg: String,
+}
+
+/// Load and OWASP-sanitize all net-new V3 CC0-1.0 editorial icons from
+/// `corpus/editorial_scientific/expansion_v3/shard_v3_*.jsonl.zst` using pure-Rust `ruzstd` (R-02).
+/// Enforces exact `CC0-1.0` licensing, valid visual categories, unique IDs, non-collision against
+/// `forbidden_ids` (`pack-core-hero`), and `figsmith-svg` (`roxmltree`) SVG firewall validation.
+fn load_editorial_v3_records(
+    corpus_dir: &Path,
+    forbidden_ids: &BTreeSet<String>,
+) -> Result<BespokeStudioLoad, Box<dyn std::error::Error>> {
+    use std::io::Read;
+
+    let corpus_abs = fs::canonicalize(corpus_dir).unwrap_or_else(|_| corpus_dir.to_path_buf());
+    let exp_dir = corpus_abs.join("editorial_scientific").join("expansion_v3");
+    if !exp_dir.is_dir() {
+        return Err(format!(
+            "V3 expansion directory not found: {}",
+            exp_dir.display()
+        )
+        .into());
+    }
+
+    let mut shard_files: Vec<PathBuf> = fs::read_dir(&exp_dir)?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| {
+            p.file_name()
+                .and_then(|s| s.to_str())
+                .is_some_and(|n| n.starts_with("shard_v3_") && n.ends_with(".jsonl.zst"))
+        })
+        .collect();
+    shard_files.sort();
+    if shard_files.is_empty() {
+        return Err(format!(
+            "no shard_v3_*.jsonl.zst files found in {}",
+            exp_dir.display()
+        )
+        .into());
+    }
+
+    let mut raw_rows: Vec<ExpansionV3ShardRow> = Vec::with_capacity(20_000);
+    let mut seen_ids: BTreeSet<String> = BTreeSet::new();
+
+    for sf in &shard_files {
+        let compressed = fs::read(sf)?;
+        let mut dec = ruzstd::decoding::StreamingDecoder::new(std::io::Cursor::new(&compressed))
+            .map_err(|e| format!("ruzstd header error in '{}': {e:?}", sf.display()))?;
+        let mut raw_jsonl = String::new();
+        dec.read_to_string(&mut raw_jsonl)
+            .map_err(|e| format!("ruzstd decode error in '{}': {e}", sf.display()))?;
+
+        for (lineno, line) in raw_jsonl.lines().enumerate() {
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            let row: ExpansionV3ShardRow = serde_json::from_str(trimmed).map_err(|e| {
+                format!(
+                    "JSON parse error in '{}' line {}: {e}",
+                    sf.display(),
+                    lineno + 1
+                )
+            })?;
+            if row.license.trim() != "CC0-1.0" {
+                return Err(format!(
+                    "V3 icon '{}' in '{}' has non-CC0-1.0 license '{}'",
+                    row.id,
+                    sf.display(),
+                    row.license
+                )
+                .into());
+            }
+            if !is_valid_pack_id(&row.id) {
+                return Err(format!(
+                    "V3 icon '{}' in '{}' violates canonical pack ID syntax",
+                    row.id,
+                    sf.display()
+                )
+                .into());
+            }
+            if !VALID_VISUAL_CATEGORIES.contains(&row.category.as_str()) {
+                return Err(format!(
+                    "V3 icon '{}' in '{}' has invalid category '{}'",
+                    row.id,
+                    sf.display(),
+                    row.category
+                )
+                .into());
+            }
+            if forbidden_ids.contains(&row.id) {
+                return Err(format!(
+                    "V3 icon ID '{}' collides with existing pack-core-hero icon",
+                    row.id
+                )
+                .into());
+            }
+            if !seen_ids.insert(row.id.clone()) {
+                return Err(format!(
+                    "duplicate V3 icon ID '{}' across shards in '{}'",
+                    row.id,
+                    sf.display()
+                )
+                .into());
+            }
+            raw_rows.push(row);
+        }
+    }
+
+    eprintln!(
+        "  [build-v3-pack] decoded {} V3 records across {} ruzstd shards; running OWASP/roxmltree SVG firewall...",
+        raw_rows.len(),
+        shard_files.len()
+    );
+
+    let fw_cfg = FirewallConfig::default();
+    let total_rows = raw_rows.len();
+    let next_idx = AtomicUsize::new(0);
+    let done_count = AtomicUsize::new(0);
+    let results_mu: Mutex<Vec<(usize, PackIconRecord, String)>> =
+        Mutex::new(Vec::with_capacity(total_rows));
+    let first_err: Mutex<Option<String>> = Mutex::new(None);
+    let worker_count = std::thread::available_parallelism()
+        .map(|n| n.get().clamp(2, 8))
+        .unwrap_or(4);
+
+    let default_ports = vec![
+        AnchorPort {
+            name: "north".to_string(),
+            x: 64.0,
+            y: 14.0,
+        },
+        AnchorPort {
+            name: "east".to_string(),
+            x: 114.0,
+            y: 64.0,
+        },
+        AnchorPort {
+            name: "south".to_string(),
+            x: 64.0,
+            y: 114.0,
+        },
+        AnchorPort {
+            name: "west".to_string(),
+            x: 14.0,
+            y: 64.0,
+        },
+    ];
+    let default_mods = vec![
+        "Authored verbatim by FigSmith Editorial V3 (CC0-1.0)".to_string(),
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)".to_string(),
+    ];
+
+    std::thread::scope(|scope| {
+        for _ in 0..worker_count {
+            scope.spawn(|| {
+                let mut local: Vec<(usize, PackIconRecord, String)> = Vec::new();
+                loop {
+                    if first_err.lock().unwrap().is_some() {
+                        break;
+                    }
+                    let idx = next_idx.fetch_add(1, Ordering::Relaxed);
+                    if idx >= total_rows {
+                        break;
+                    }
+                    let row = &raw_rows[idx];
+                    let prepass = match sanitize_and_validate(&row.svg, &fw_cfg) {
+                        Ok(p) => p,
+                        Err(e) => {
+                            let mut fe = first_err.lock().unwrap();
+                            if fe.is_none() {
+                                *fe = Some(format!(
+                                    "V3 SVG '{}' failed OWASP/roxmltree firewall validation: {e}",
+                                    row.id
+                                ));
+                            }
+                            break;
+                        }
+                    };
+
+                    let sha256_raw = sha256_hex(row.svg.as_bytes());
+                    let sha256_norm = sha256_hex(prepass.clean_xml.as_bytes());
+                    let raw_bytes = row.svg.len();
+                    let norm_bytes = prepass.clean_xml.len();
+                    let mut syns = row.tags.clone();
+                    if let Some(ref f) = row.formula {
+                        if !f.is_empty() && !syns.contains(f) {
+                            syns.push(f.clone());
+                        }
+                    }
+                    let col_label = if row.collection.is_empty() {
+                        "FigSmith Editorial V3 Expansion".to_string()
+                    } else {
+                        row.collection.clone()
+                    };
+
+                    let record = PackIconRecord {
+                        id: row.id.clone(),
+                        title: row.title.clone(),
+                        source: "figsmith_editorial".to_string(),
+                        source_url: "https://figsmith.bioforhumanity.org/editorial-icons"
+                            .to_string(),
+                        author: "FigSmith Editorial".to_string(),
+                        collection: Some(col_label),
+                        doi: None,
+                        spdx: "CC0-1.0".to_string(),
+                        zero_attribution_eligible: true,
+                        cc_by_3_strict_warning: false,
+                        category: row.category.clone(),
+                        tier: "PreserveVerbatimSanitized".to_string(),
+                        viewbox_width: 128.0,
+                        viewbox_height: 128.0,
+                        sha256_raw,
+                        sha256_norm,
+                        raw_bytes,
+                        norm_bytes,
+                        silhouette_iou: 1.0,
+                        kill_switch_triggered: false,
+                        modifications_history: default_mods.clone(),
+                        anchor_ports: default_ports.clone(),
+                        semantics: SemanticsMeta {
+                            ontology_ids: row.ontology.clone(),
+                            synonyms: syns,
+                            hidden_search_aliases: Vec::new(),
+                        },
+                        svg_path: format!("svgs/{}.svg", row.id),
+                    };
+
+                    local.push((idx, record, prepass.clean_xml));
+                    let done = done_count.fetch_add(1, Ordering::Relaxed) + 1;
+                    if done.is_multiple_of(5000) || done == total_rows {
+                        eprintln!("  [build-v3-pack] validated {done}/{total_rows} SVGs...");
+                    }
+                }
+                results_mu.lock().unwrap().extend(local);
+            });
+        }
+    });
+
+    if let Some(err) = first_err.into_inner().unwrap() {
+        return Err(err.into());
+    }
+
+    let mut validated = results_mu.into_inner().unwrap();
+    validated.sort_by_key(|(idx, _, _)| *idx);
+
+    let mut records = Vec::with_capacity(validated.len());
+    let mut svgs = BTreeMap::new();
+    for (_, rec, clean_svg) in validated {
+        svgs.insert(rec.id.clone(), clean_svg);
+        records.push(rec);
+    }
+
+    records.sort_by(|a, b| a.id.cmp(&b.id));
+    Ok((records, svgs))
+}
+
+/// Build `corpus/packs/pack-editorial-v3.fspack`, mirror it to `apps/web/public/packs/`,
+/// update `corpus/packs/packs-index.json` (leaving all existing 7 packs untouched),
+/// and emit `apps/web/public/packs/v4-search-index.json` + `packs-manifest.json`.
+fn run_build_v3_pack(
+    corpus_dir: &Path,
+    web_packs_dir: &Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let packs_dir = corpus_dir.join("packs");
+    fs::create_dir_all(&packs_dir)?;
+    fs::create_dir_all(web_packs_dir)?;
+
+    // 1. Read existing pack-core-hero.fspack via pure-Rust ruzstd (100% read-only; untouched!)
+    let core_pack_path = packs_dir.join("pack-core-hero.fspack");
+    if !core_pack_path.exists() {
+        return Err(format!(
+            "required pack-core-hero.fspack not found at {}",
+            core_pack_path.display()
+        )
+        .into());
+    }
+    eprintln!(
+        "  [build-v3-pack] reading {} via pure-Rust ruzstd...",
+        core_pack_path.display()
+    );
+    let core_loaded = read_pack_manifest_ruzstd(&core_pack_path)?;
+    let core_ids: BTreeSet<String> = core_loaded
+        .manifest
+        .icons
+        .iter()
+        .map(|ic| ic.id.clone())
+        .collect();
+    eprintln!(
+        "  [build-v3-pack] loaded pack-core-hero: {} icons, sha256={}",
+        core_loaded.manifest.icon_count,
+        &core_loaded.sha256[..16]
+    );
+
+    // 2. Decode, firewall-validate, license-validate & de-collide all V3 shards via pure-Rust ruzstd
+    let (v3_records, v3_svgs) = load_editorial_v3_records(corpus_dir, &core_ids)?;
+
+    // 3. Build & ruzstd-verify corpus/packs/pack-editorial-v3.fspack
+    let v3_pack_path = packs_dir.join("pack-editorial-v3.fspack");
+    let mut v3_summary = build_fspack(
+        &PackSpec {
+            pack_id: "pack-editorial-v3",
+            title: "FigSmith Editorial Scientific V3 Expansion Pack (CC0-1.0)",
+            description: "20,000 net-new CC0-1.0 matte editorial scientific vectors spanning 20 frontier domains (single-cell & spatial multi-omics, foundation models, genome-editor delivery, structural RNA, neurocircuits, precision oncology, cardiology, neuroendocrinology, plant/climate bio, viral capsids, clinical trials, mechanobiology, 3D chromatin, structural MS, organ-on-chip, targeted degraders, electrochemistry, synthetic microbiology, scientific data viz, and model organisms).",
+            zero_attribution_only: true,
+            max_bytes: None,
+        },
+        &v3_records,
+        &v3_svgs,
+        &v3_pack_path,
+    )?;
+    v3_summary.path = repo_relative_display(&v3_pack_path, corpus_dir.parent());
+    eprintln!(
+        "  [pack] {} -> {} icons, {:.3} MB, ruzstd=OK, sha256={}",
+        v3_summary.filename,
+        v3_summary.icon_count,
+        v3_summary.compressed_mb,
+        &v3_summary.sha256[..16]
+    );
+
+    // 4. Mirror pack-editorial-v3.fspack to apps/web/public/packs/pack-editorial-v3.fspack and verify SHA-256 parity
+    let web_v3_pack_path = web_packs_dir.join("pack-editorial-v3.fspack");
+    fs::copy(&v3_pack_path, &web_v3_pack_path)?;
+    let web_v3_verify = verify_fspack(&web_v3_pack_path, None)?;
+    if web_v3_verify.pack_sha256 != v3_summary.sha256 {
+        return Err(format!(
+            "SHA-256 parity mismatch between corpus and web mirror: {} vs {}",
+            v3_summary.sha256, web_v3_verify.pack_sha256
+        )
+        .into());
+    }
+
+    // 5. Update corpus/packs/packs-index.json in place (preserve all existing packs 100% untouched)
+    let idx_path = packs_dir.join("packs-index.json");
+    let total_packs = if idx_path.exists() {
+        let mut idx_val: serde_json::Value = serde_json::from_str(&fs::read_to_string(&idx_path)?)?;
+        let mut new_total: Option<usize> = None;
+        if let Some(arr) = idx_val.get_mut("packs").and_then(|v| v.as_array_mut()) {
+            let new_entry = serde_json::to_value(&v3_summary)?;
+            let mut replaced = false;
+            for ent in arr.iter_mut() {
+                if ent.get("pack_id").and_then(|v| v.as_str()) == Some("pack-editorial-v3") {
+                    *ent = new_entry.clone();
+                    replaced = true;
+                    break;
+                }
+            }
+            if !replaced {
+                arr.push(new_entry);
+            }
+            new_total = Some(arr.len());
+        }
+        if let Some(total) = new_total {
+            if let Some(obj) = idx_val.as_object_mut() {
+                obj.insert("total_packs".into(), serde_json::json!(total));
+            }
+            fs::write(&idx_path, serde_json::to_string_pretty(&idx_val)?)?;
+            total
+        } else {
+            return Err("packs-index.json is missing a 'packs' array".into());
+        }
+    } else {
+        let packs_index = PacksIndexFile {
+            schema_version: "figsmith.packs_index.v1".to_string(),
+            total_packs: 1,
+            packs: vec![v3_summary.clone()],
+        };
+        fs::write(&idx_path, serde_json::to_string_pretty(&packs_index)?)?;
+        1
+    };
+
+    // 6. Emit compact V4 progressive-boot search index covering pack-core-hero + pack-editorial-v3
+    let v4_index = build_v4_search_index(&[
+        ("pack-core-hero", &core_loaded.manifest.icons),
+        ("pack-editorial-v3", &v3_records),
+    ]);
+    let v4_index_path = web_packs_dir.join("v4-search-index.json");
+    let v4_index_bytes = serde_json::to_vec(&v4_index)?;
+    fs::write(&v4_index_path, &v4_index_bytes)?;
+
+    // 7. Emit apps/web/public/packs/packs-manifest.json listing pack-core-hero + pack-editorial-v3
+    let core_entry = WebPackManifestEntry {
+        id: core_loaded.manifest.pack_id.clone(),
+        pack_id: core_loaded.manifest.pack_id.clone(),
+        file: "pack-core-hero.fspack".to_string(),
+        filename: "pack-core-hero.fspack".to_string(),
+        url: "packs/pack-core-hero.fspack".to_string(),
+        title: core_loaded.manifest.title.clone(),
+        icon_count_camel: core_loaded.manifest.icon_count,
+        icon_count: core_loaded.manifest.icon_count,
+        bytes: core_loaded.compressed_bytes,
+        compressed_bytes: core_loaded.compressed_bytes,
+        compressed_mb: (core_loaded.compressed_bytes as f64 / (1024.0 * 1024.0) * 1000.0).round()
+            / 1000.0,
+        uncompressed_tar_bytes: core_loaded.uncompressed_tar_bytes,
+        sha256: core_loaded.sha256.clone(),
+        priority: "eager".to_string(),
+        zero_attribution_only_camel: core_loaded.manifest.zero_attribution_only,
+        zero_attribution_only: core_loaded.manifest.zero_attribution_only,
+        zero_attribution_count: core_loaded.manifest.zero_attribution_count,
+        cc_by_3_count: core_loaded.manifest.cc_by_3_count,
+        license_counts: core_loaded.manifest.license_counts.clone(),
+        category_counts: core_loaded.manifest.category_counts.clone(),
+        ruzstd_verified: true,
+        lazy: false,
+    };
+    let v3_entry = WebPackManifestEntry {
+        id: v3_summary.pack_id.clone(),
+        pack_id: v3_summary.pack_id.clone(),
+        file: v3_summary.filename.clone(),
+        filename: v3_summary.filename.clone(),
+        url: "packs/pack-editorial-v3.fspack".to_string(),
+        title: "FigSmith Editorial Scientific V3 Expansion Pack (CC0-1.0)".to_string(),
+        icon_count_camel: v3_summary.icon_count,
+        icon_count: v3_summary.icon_count,
+        bytes: v3_summary.compressed_bytes,
+        compressed_bytes: v3_summary.compressed_bytes,
+        compressed_mb: v3_summary.compressed_mb,
+        uncompressed_tar_bytes: v3_summary.uncompressed_tar_bytes,
+        sha256: v3_summary.sha256.clone(),
+        priority: "lazy".to_string(),
+        zero_attribution_only_camel: v3_summary.zero_attribution_only,
+        zero_attribution_only: v3_summary.zero_attribution_only,
+        zero_attribution_count: v3_summary.zero_attribution_count,
+        cc_by_3_count: v3_summary.cc_by_3_count,
+        license_counts: v3_summary.license_counts.clone(),
+        category_counts: v3_summary.category_counts.clone(),
+        ruzstd_verified: v3_summary.ruzstd_verified,
+        lazy: true,
+    };
+
+    let web_manifest = WebPacksManifest {
+        schema_version: "figsmith.web_packs_manifest.v1".to_string(),
+        version: 4,
+        total_packs: 2,
+        total_icons: v4_index.total_icons,
+        total_icons_camel: v4_index.total_icons,
+        search_index: "packs/v4-search-index.json".to_string(),
+        packs: vec![core_entry, v3_entry],
+    };
+    let web_manifest_path = web_packs_dir.join("packs-manifest.json");
+    fs::write(&web_manifest_path, serde_json::to_string_pretty(&web_manifest)?)?;
+
+    let summary_out = serde_json::json!({
+        "pack_v3": v3_summary,
+        "total_packs": total_packs,
+        "v4_search_index": {
+            "path": web_packs_dir.join("v4-search-index.json").display().to_string(),
+            "version": v4_index.version,
+            "total_icons": v4_index.total_icons,
+            "packs": v4_index.packs,
+            "categories": v4_index.categories.len(),
+            "licenses": v4_index.licenses,
+            "raw_bytes": v4_index_bytes.len(),
+        },
+        "packs_manifest_path": web_manifest_path.display().to_string(),
+        "mirror_sha256_match": web_v3_verify.pack_sha256 == v3_summary.sha256,
+        "ruzstd_verified": v3_summary.ruzstd_verified && web_v3_verify.ruzstd_roundtrip_ok,
+    });
+    println!("{}", serde_json::to_string_pretty(&summary_out)?);
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
-    if args.len() < 3 {
+    if args.len() < 2 {
         eprintln!("Usage:");
         eprintln!("  figsmith-ingest build-corpus <manifest.json> <output_dir> [--hero-count 2020] [--no-sheets] [--report-path <file>]");
         eprintln!("  figsmith-ingest build-curated-hero <corpus_dir> [--hero-count 2020]");
+        eprintln!("  figsmith-ingest build-v3-pack [--corpus-dir corpus] [--web-packs-dir apps/web/public/packs]");
         eprintln!("  figsmith-ingest verify-pack <path.fspack> [--max-mb 22.0]");
         eprintln!("  figsmith-ingest <manifest.json> <output_dir>   (legacy mode)");
         std::process::exit(2);
     }
 
     match args[1].as_str() {
+        "build-v3-pack" | "--pack-v3" => {
+            let mut corpus_dir = PathBuf::from("corpus");
+            let mut web_packs_dir = PathBuf::from("apps/web/public/packs");
+            let mut i = 2;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--corpus-dir" if i + 1 < args.len() => {
+                        corpus_dir = PathBuf::from(&args[i + 1]);
+                        i += 2;
+                    }
+                    "--web-packs-dir" if i + 1 < args.len() => {
+                        web_packs_dir = PathBuf::from(&args[i + 1]);
+                        i += 2;
+                    }
+                    _ => i += 1,
+                }
+            }
+            run_build_v3_pack(&corpus_dir, &web_packs_dir)
+        }
         "build-curated-hero" => {
+            if args.len() < 3 {
+                eprintln!("Usage: figsmith-ingest build-curated-hero <corpus_dir> [--hero-count 2020]");
+                std::process::exit(2);
+            }
             let corpus_dir = PathBuf::from(&args[2]);
             let mut hero_count = DEFAULT_HERO_COUNT;
             let mut i = 3;
@@ -1788,6 +2301,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             )
         }
         "verify-pack" => {
+            if args.len() < 3 {
+                eprintln!("Usage: figsmith-ingest verify-pack <path.fspack> [--max-mb 22.0]");
+                std::process::exit(2);
+            }
             let pack_path = PathBuf::from(&args[2]);
             let mut max_bytes: Option<usize> = None;
             let mut i = 3;
@@ -1805,6 +2322,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         _ => {
+            if args.len() < 3 {
+                eprintln!("Usage: figsmith-ingest <manifest.json> <output_dir>");
+                std::process::exit(2);
+            }
             // Backwards-compatible 2-arg invocation
             let manifest_path = PathBuf::from(&args[1]);
             let out_dir = PathBuf::from(&args[2]);
@@ -1890,5 +2411,168 @@ mod curation_tests {
             repo_relative_display(rel_pack, Some(Path::new(""))),
             "corpus/packs/pack-core-hero.fspack"
         );
+    }
+
+    #[test]
+    fn build_v3_pack_validates_cc0_non_collision_and_emits_v4_artifacts() {
+        use std::io::Write;
+        use std::process::{Command, Stdio};
+
+        let uniq = format!(
+            "figsmith_v3_pack_test_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        );
+        let root = std::env::temp_dir().join(uniq);
+        let corpus_dir = root.join("corpus");
+        let packs_dir = corpus_dir.join("packs");
+        let exp_dir = corpus_dir.join("editorial_scientific").join("expansion_v3");
+        let web_packs_dir = root.join("apps/web/public/packs");
+        fs::create_dir_all(&packs_dir).unwrap();
+        fs::create_dir_all(&exp_dir).unwrap();
+        fs::create_dir_all(&web_packs_dir).unwrap();
+
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><circle cx="64" cy="64" r="40" fill="#5B84B1" stroke="#2B4663" stroke-width="1.2"/></svg>"##;
+        let svg_sha = sha256_hex(svg.as_bytes());
+        let mut core_rec = mk_rec("niaid_10", "niaid_bioart", "Core T Cell");
+        core_rec.sha256_raw = svg_sha.clone();
+        core_rec.sha256_norm = svg_sha;
+        core_rec.raw_bytes = svg.len();
+        core_rec.norm_bytes = svg.len();
+        let mut core_svgs = BTreeMap::new();
+        core_svgs.insert(core_rec.id.clone(), svg.to_string());
+
+        let core_pack_path = packs_dir.join("pack-core-hero.fspack");
+        let core_summary = build_fspack(
+            &PackSpec {
+                pack_id: "pack-core-hero",
+                title: "Core Hero",
+                description: "Core test pack",
+                zero_attribution_only: false,
+                max_bytes: None,
+            },
+            &[core_rec],
+            &core_svgs,
+            &core_pack_path,
+        )
+        .unwrap();
+
+        let initial_index = PacksIndexFile {
+            schema_version: "figsmith.packs_index.v1".to_string(),
+            total_packs: 1,
+            packs: vec![core_summary.clone()],
+        };
+        fs::write(
+            packs_dir.join("packs-index.json"),
+            serde_json::to_string_pretty(&initial_index).unwrap(),
+        )
+        .unwrap();
+
+        let write_zst_shard = |path: &Path, jsonl: &str| {
+            let mut child = Command::new("zstd")
+                .args(["-3", "--no-progress", "-c"])
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .spawn()
+                .expect("spawn zstd");
+            child
+                .stdin
+                .as_mut()
+                .unwrap()
+                .write_all(jsonl.as_bytes())
+                .unwrap();
+            let out = child.wait_with_output().unwrap();
+            assert!(out.status.success());
+            fs::write(path, out.stdout).unwrap();
+        };
+
+        // 1. Valid CC0-1.0 shard
+        let good_row = serde_json::json!({
+            "id": "fs_ed_sc3_test_spatial",
+            "title": "Spatial Capture Array",
+            "category": "labware-assays",
+            "collection": "Single-Cell & Spatial Multi-Omics",
+            "license": "CC0-1.0",
+            "tags": ["spatial-transcriptomics", "capture-array"],
+            "ontology": ["EFO:0030005"],
+            "svg": svg,
+        });
+        let shard_path = exp_dir.join("shard_v3_01.jsonl.zst");
+        write_zst_shard(&shard_path, &format!("{good_row}\n"));
+
+        run_build_v3_pack(&corpus_dir, &web_packs_dir).expect("build_v3_pack succeeds");
+
+        // Verify packs-index.json updated to 2 packs without altering core entry
+        let idx_val: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(packs_dir.join("packs-index.json")).unwrap())
+                .unwrap();
+        assert_eq!(idx_val["total_packs"], 2);
+        assert_eq!(idx_val["packs"][0]["pack_id"], "pack-core-hero");
+        assert_eq!(idx_val["packs"][0]["sha256"], core_summary.sha256);
+        assert_eq!(idx_val["packs"][1]["pack_id"], "pack-editorial-v3");
+        assert_eq!(idx_val["packs"][1]["zero_attribution_only"], true);
+
+        // Verify mirror parity
+        let corpus_v3 = fs::read(packs_dir.join("pack-editorial-v3.fspack")).unwrap();
+        let web_v3 = fs::read(web_packs_dir.join("pack-editorial-v3.fspack")).unwrap();
+        assert_eq!(sha256_hex(&corpus_v3), sha256_hex(&web_v3));
+
+        // Verify v4-search-index.json
+        let v4_val: serde_json::Value = serde_json::from_str(
+            &fs::read_to_string(web_packs_dir.join("v4-search-index.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(v4_val["version"], 4);
+        assert_eq!(v4_val["totalIcons"], 2);
+        assert_eq!(v4_val["items"].as_array().unwrap().len(), 2);
+
+        // Verify packs-manifest.json
+        let pm_val: serde_json::Value = serde_json::from_str(
+            &fs::read_to_string(web_packs_dir.join("packs-manifest.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(pm_val["total_packs"], 2);
+        assert_eq!(pm_val["total_icons"], 2);
+        assert_eq!(pm_val["packs"][0]["pack_id"], "pack-core-hero");
+        assert_eq!(pm_val["packs"][1]["pack_id"], "pack-editorial-v3");
+        assert_eq!(pm_val["packs"][1]["zero_attribution_only"], true);
+
+        // 2. Non-CC0 license must fail closed
+        let bad_lic = serde_json::json!({
+            "id": "fs_ed_sc3_bad_lic",
+            "title": "Bad License",
+            "category": "labware-assays",
+            "license": "CC-BY-4.0",
+            "svg": svg,
+        });
+        write_zst_shard(&shard_path, &format!("{bad_lic}\n"));
+        assert!(run_build_v3_pack(&corpus_dir, &web_packs_dir).is_err());
+
+        // 3. Collision with pack-core-hero ID must fail closed
+        let colliding = serde_json::json!({
+            "id": "niaid_10",
+            "title": "Colliding Icon",
+            "category": "labware-assays",
+            "license": "CC0-1.0",
+            "svg": svg,
+        });
+        write_zst_shard(&shard_path, &format!("{colliding}\n"));
+        assert!(run_build_v3_pack(&corpus_dir, &web_packs_dir).is_err());
+
+        // 4. Forbidden <script> SVG must fail OWASP firewall
+        let bad_svg = serde_json::json!({
+            "id": "fs_ed_sc3_xss",
+            "title": "Unsafe Icon",
+            "category": "labware-assays",
+            "license": "CC0-1.0",
+            "svg": r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><script>alert(1)</script></svg>"#,
+        });
+        write_zst_shard(&shard_path, &format!("{bad_svg}\n"));
+        assert!(run_build_v3_pack(&corpus_dir, &web_packs_dir).is_err());
+
+        let _ = fs::remove_dir_all(&root);
     }
 }

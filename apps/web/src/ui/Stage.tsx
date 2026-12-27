@@ -58,6 +58,9 @@ import {
   SmartGuidesOverlay,
 } from "./Overlays";
 import { RulersOverlay, RULER_SIZE_PX } from "./RulersOverlay";
+import { GhostDiffOverlay, GhostDiffSvgLayer, useProposalBranch } from "./GhostDiffOverlay";
+import { createProteinNodeFromText, ProteinTrackballOverlay } from "./ProteinTrackballOverlay";
+import { SpatialPromptOverlay, SpatialPromptSvgLayer, spatialScopeStore, useSpatialScope } from "./SpatialPromptOverlay";
 import { computeSmartSnap, measureAltHoverDistances } from "./smartGuides";
 import { TextEditor } from "./TextEditor";
 import {
@@ -107,6 +110,7 @@ type Drag =
   | { kind: "move"; start: Point; ids: Id[]; moved: boolean; clickedHit?: Id; wasAlreadyMultiSelected?: boolean }
   | { kind: "pan"; last: [number, number] }
   | { kind: "marquee"; start: Point; now: Point; additive: boolean }
+  | { kind: "lasso"; start: Point; now: Point; points: Point[] }
   | { kind: "resize"; id: Id; start: Point; box: Box; corner: number }
   | { kind: "rotate"; id: Id; center: Point; startAngle: number; startDeg: number }
   | { kind: "connect"; from: Id; fromPort: Id; start: Point; now: Point }
@@ -180,6 +184,8 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const focusBox = useStudio((s) => s.focusBox);
   const motionDockOpen = useStudio((s) => s.motionDockOpen);
   const motionShowFramingGuide = useStudio((s) => s.motionShowFramingGuide);
+  const proposalBranchState = useProposalBranch();
+  const spatialScopeState = useSpatialScope();
   const camera = useViewport((v) => v.camera);
   const cssW = useViewport((v) => v.cssW);
   const cssH = useViewport((v) => v.cssH);
@@ -649,11 +655,14 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       ) {
         return;
       }
-      if (e.key === "Escape" && dragRef.current !== null) {
+      if (e.key === "Escape" && (dragRef.current !== null || spatialScopeStore.get().lassoDrawMode)) {
         e.preventDefault();
         e.stopPropagation();
         setDrag(null);
         docStore.preview(null);
+        if (spatialScopeStore.get().lassoDrawMode) {
+          spatialScopeStore.setLassoDrawMode(false);
+        }
         if (st.activeSmartGuides.length > 0 || st.activeEqualSpacingGuides.length > 0) {
           studio.set({ activeSmartGuides: [], activeEqualSpacingGuides: [] });
         }
@@ -943,6 +952,9 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     host.current?.focus({ preventScroll: true });
     const p = toWorld(e);
     if (tool === "hand" || space || e.button === 1) return setDrag({ kind: "pan", last: [e.clientX, e.clientY] });
+    if (spatialScopeStore.get().lassoDrawMode) {
+      return setDrag({ kind: "lasso", start: p, now: p, points: [p] });
+    }
     const d = docStore.doc;
     if (vectorToolId && vectorEngineRef.current) {
       const ve = vectorEngineRef.current;
@@ -1167,6 +1179,16 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       case "marquee":
         setDrag({ ...drag, now: p });
         return;
+      case "lasso": {
+        const prevPt = drag.points[drag.points.length - 1];
+        const minStepMm = 1.2 / Math.max(0.25, effectiveCam.zoom);
+        const nextPoints =
+          !prevPt || Math.hypot(p[0] - prevPt[0], p[1] - prevPt[1]) >= minStepMm
+            ? [...drag.points, p]
+            : drag.points;
+        setDrag({ ...drag, now: p, points: nextPoints });
+        return;
+      }
       case "draw": {
         let nextPoints = drag.points;
         if (drag.tool === "membrane" || drag.tool === "dna") {
@@ -1322,6 +1344,30 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         }
         break;
       }
+      case "lasso": {
+        const b = normBox(drag.start, drag.now);
+        if (b.w * k > 4 || b.h * k > 4) {
+          const region =
+            !e.shiftKey && drag.points.length >= 8
+              ? {
+                  kind: "polygon" as const,
+                  points: drag.points.map(([x, y]) => ({ x: mm3(x), y: mm3(y) })),
+                  label: "Lasso Scope",
+                }
+              : {
+                  kind: "rect" as const,
+                  rect: { x: mm3(b.x), y: mm3(b.y), w: mm3(b.w), h: mm3(b.h) },
+                  label: "Lasso Scope",
+                };
+          const policy = spatialScopeStore.setRegion(d, region);
+          toast(
+            `Scoped Copilot region: ${policy.editableNodeIds.length} editable, ${policy.lockedNodeIds.length} locked.`,
+          );
+        } else {
+          spatialScopeStore.setLassoDrawMode(false);
+        }
+        break;
+      }
       case "connect": {
         const pm = parentMap(d);
         const isoId = studio.get().isolatedGroupId;
@@ -1415,7 +1461,34 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     if (droppedFiles.length > 0) {
       e.preventDefault();
       droppedFiles.forEach((file, idx) => {
-        if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name)) {
+        if (/\.(?:pdb|ent|cif|mmcif)$/i.test(file.name)) {
+          if (file.size > 16_000_000) {
+            toast("Structure file exceeds the 16 MB limit.", "error");
+            return;
+          }
+          void file.text().then((txt) => {
+            if (!txt.trim()) {
+              toast("Structure file is empty.", "warn");
+              return;
+            }
+            if (txt.length > 16_000_000) {
+              toast("Structure file exceeds the 16 MB limit.", "error");
+              return;
+            }
+            const curDoc = docStore.doc;
+            const size = 48;
+            const origin = toLocal(curDoc, parent, [p[0] - size / 2 + idx * 4, p[1] - size / 2 + idx * 4]);
+            const proteinNode = createProteinNodeFromText(curDoc, txt, {
+              fileName: file.name,
+              originMm: origin,
+              widthMm: size,
+            });
+            if (commit(insertEdits(curDoc, proteinNode, parent), `Drop protein ${file.name}`)) {
+              studio.set({ selection: [proteinNode.id], tool: "select" });
+              toast(`Loaded 3D protein “${proteinNode.name}”.`);
+            }
+          });
+        } else if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name)) {
           void file.text().then((txt) => pasteIllustratorSvg(txt).then((ok) => {
             if (!ok) {
               void importExternalSvg(txt, file.name, {
@@ -1437,7 +1510,7 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
   const singleBox = single && hasPose(single) ? worldBounds(doc, single.id, pm) : null;
   const resizable =
     single &&
-    ["icon", "shape", "vector_path", "labware", "microplate", "linked_panel", "group"].includes(single.type) &&
+    ["icon", "shape", "vector_path", "labware", "microplate", "linked_panel", "parametric_protein", "group"].includes(single.type) &&
     !single.locked &&
     !(single.type === "group" && !single.panel);
   const rotatable = single && hasPose(single) && !single.locked && !(single.type === "group" && single.panel);
@@ -1450,13 +1523,15 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
       ? drag?.kind === "pan"
         ? "grabbing"
         : "grab"
-      : tool === "text"
-        ? "text"
-        : tool === "select"
-          ? hover
-            ? "move"
-            : "default"
-          : "crosshair";
+      : spatialScopeState.lassoDrawMode
+        ? "crosshair"
+        : tool === "text"
+          ? "text"
+          : tool === "select"
+            ? hover
+              ? "move"
+              : "default"
+            : "crosshair";
   const editing = editingText ? doc.nodes[editingText] : undefined;
 
   const ab = doc.artboard;
@@ -1972,6 +2047,64 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
               );
             })()}
 
+          {/* Live Lasso-to-Prompt drag preview */}
+          {!hideCanvasOverlays && drag?.kind === "lasso" && (
+            drag.points.length >= 8 ? (
+              <polygon
+                data-testid="spatial-lasso-draft"
+                points={poly(drag.points)}
+                fill="#10B981"
+                fillOpacity={0.12}
+                stroke="#10B981"
+                strokeWidth={1.75}
+                strokeDasharray="6 3"
+              />
+            ) : (() => {
+              const b = normBox(drag.start, drag.now);
+              const [lx, ly] = toScreen([b.x, b.y]);
+              return (
+                <rect
+                  data-testid="spatial-lasso-draft"
+                  x={lx}
+                  y={ly}
+                  width={Math.max(2, b.w * k)}
+                  height={Math.max(2, b.h * k)}
+                  rx={4}
+                  fill="#10B981"
+                  fillOpacity={0.12}
+                  stroke="#10B981"
+                  strokeWidth={1.75}
+                  strokeDasharray="6 3"
+                />
+              );
+            })()
+          )}
+
+          {/* V4 Track B: Spatial Lasso-to-Prompt region, locked-node dimming & @copilot pins */}
+          {!hideCanvasOverlays && (spatialScopeState.region || spatialScopeState.pins.length > 0) && (
+            <SpatialPromptSvgLayer
+              doc={doc}
+              region={spatialScopeState.region}
+              policy={spatialScopeState.policy}
+              pins={spatialScopeState.pins}
+              activePinId={spatialScopeState.activePinId}
+              toScreen={toScreen}
+              onSelectPin={(pinId) => spatialScopeStore.setActivePin(pinId)}
+            />
+          )}
+
+          {/* V4 Track B: Shadow ProposalBranch Ghost Visual Diff halos, dashed removals, displacement arrows & curtain */}
+          {!hideCanvasOverlays && proposalBranchState.branch && (
+            <GhostDiffSvgLayer
+              branch={proposalBranchState.branch}
+              toScreen={toScreen}
+              cssW={cssW}
+              cssH={cssH}
+              curtainPct={proposalBranchState.curtainPct}
+              showCurtain={proposalBranchState.showCurtain}
+            />
+          )}
+
           {/* Broadcast Aspect-Ratio Framing Guide (matte + terracotta L-brackets + title-safe inner hairline) */}
           {framingRect && (
             <g className="motion-framing-guide" data-testid="motion-framing-guide">
@@ -2218,6 +2351,13 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
             onRemoveGuide={removeArtboardGuide}
           />
         )}
+
+        {/* V4 Track A & B Interactive Overlays */}
+        {!hideCanvasOverlays && <SpatialPromptOverlay doc={doc} />}
+        {!hideCanvasOverlays && <GhostDiffOverlay />}
+        {!hideCanvasOverlays && single?.type === "parametric_protein" && (
+          <ProteinTrackballOverlay node={single} />
+        )}
       </div>
 
       {isolatedGroup?.type === "group" && (
@@ -2288,6 +2428,12 @@ function resized(n: SceneNode, w: number, h: number, box: Box): SceneNode {
     case "linked_panel": {
       const s = Math.max(sx, sy);
       return { ...n, widthMm: mm3(n.widthMm * s), heightMm: mm3(n.heightMm * s) };
+    }
+    case "parametric_protein": {
+      const baseW = n.widthMm ?? 48;
+      const baseH = n.heightMm ?? baseW;
+      const s = Math.max(sx, sy);
+      return { ...n, widthMm: mm3(Math.max(10, baseW * s)), heightMm: mm3(Math.max(10, baseH * s)) };
     }
     case "group":
       return n.panel

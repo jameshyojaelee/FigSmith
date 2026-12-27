@@ -30,6 +30,7 @@ import {
   type CuratedTemplateEntry,
   type StudioMode,
 } from "../templates/templates";
+import { buildFlawedReviewer2DemoDoc, shouldLaunchReviewer2Demo } from "../ui/Reviewer2DemoTour";
 import type { DistanceReadout, EqualSpacingGuide, SmartGuideLine } from "../ui/smartGuides";
 import { viewport } from "./viewport";
 
@@ -183,10 +184,21 @@ function savePref(key: string, v: unknown) {
   }
 }
 
-function initialBootView(): { view: "home" | "studio"; hasActiveDoc: boolean } {
-  if (typeof window === "undefined") return { view: "studio", hasActiveDoc: true };
+export function initialBootView(search?: string): { view: "home" | "studio"; hasActiveDoc: boolean } {
+  if (search === undefined && typeof window === "undefined") {
+    return { view: "studio", hasActiveDoc: true };
+  }
   try {
-    const params = new URLSearchParams(window.location.search);
+    const rawSearch = search ?? window.location.search;
+    if (shouldLaunchReviewer2Demo(rawSearch)) {
+      return { view: "studio", hasActiveDoc: true };
+    }
+    let query = rawSearch.trim();
+    const qIdx = query.indexOf("?");
+    if (qIdx >= 0) query = query.slice(qIdx + 1);
+    const hashIdx = query.indexOf("#");
+    if (hashIdx >= 0) query = query.slice(0, hashIdx);
+    const params = new URLSearchParams(query);
     const v = params.get("view");
     if (v === "home" || params.get("start") === "1") return { view: "home", hasActiveDoc: false };
     if (v === "studio" || params.has("template") || params.get("start") === "0") {
@@ -204,14 +216,20 @@ function nextTabId(): string {
 }
 
 const boot = initialBootView();
+const bootReviewer2Demo = typeof window !== "undefined" && shouldLaunchReviewer2Demo(window.location.search);
 
 // One active DocStore proxy per window; switching tabs swaps its full snapshot + undo history in <1 ms.
-export const docStore = new DocStore(TEMPLATES[0].build(), creditFor);
+export const docStore = new DocStore(
+  bootReviewer2Demo ? buildFlawedReviewer2DemoDoc() : TEMPLATES[0].build(),
+  creditFor,
+);
 export function useDoc() {
   return useSyncExternalStore(docStore.subscribe, docStore.getSnapshot);
 }
 
-const initialRenderStyle = loadPref<RenderStyle>("renderStyle", "studio");
+const initialRenderStyle: RenderStyle = bootReviewer2Demo
+  ? "editorial"
+  : loadPref<RenderStyle>("renderStyle", "studio");
 const initialTabs: OpenTab[] = boot.hasActiveDoc
   ? [
       {

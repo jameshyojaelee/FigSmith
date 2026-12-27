@@ -5,8 +5,40 @@
 // Legacy document icon lookups (`iconById`, `creditFor`, `ensureIconSvg`) and user-imported
 // SVGs stay independently resolvable so old .figsmith files never break.
 import { useSyncExternalStore } from "react";
+import {
+  CORE_HERO_PACK_ID,
+  EDITORIAL_V3_PACK_ID,
+  opfsPackStream,
+  type InvertedIconSearchIndex,
+  type PacksManifestPayload,
+  type V4IndexedIcon,
+  type V4SearchIndexPayload,
+} from "../bridge/opfsPackStream";
 import raw from "./catalog.json";
-import type { Credit, Hit, License, Tier } from "../scene/types";
+import type { Credit, FigSmithDocV1, Hit, License, Tier } from "../scene/types";
+
+export const PLACEHOLDER_SHA256 = "0".repeat(64);
+export const DEFAULT_EDITORIAL_MODIFICATION_HISTORY =
+  "Canonicalized to 128x128 Editorial Flat-Scientific vector pack";
+const SHA256_HEX_RE = /^[0-9a-f]{64}$/i;
+
+export function isPlaceholderSha256(digest: string | null | undefined): boolean {
+  return !digest || digest === PLACEHOLDER_SHA256 || !SHA256_HEX_RE.test(digest);
+}
+
+export type HydratedIconCredit = {
+  id: string;
+  title?: string;
+  source?: string;
+  author?: string;
+  spdx?: License;
+  sourceUrl?: string;
+  sha256Raw: string;
+  sha256Norm: string;
+  sha256Verbatim: string;
+  ports: { name: string; x: number; y: number }[];
+  modificationsHistory: string[];
+};
 
 export const APPROVED_SOURCES = new Set<string>([
   "niaid_bioart",
@@ -61,7 +93,9 @@ export type CatalogIcon = {
   spdx: License;
   zero_attribution_eligible: boolean;
   normalization_tier: Tier;
+  sha256_raw?: string;
   sha256_norm: string;
+  sha256_verbatim?: string;
   bytes: number;
   viewBox: [number, number];
   ports: { name: string; x: number; y: number }[];
@@ -75,6 +109,10 @@ export type CatalogIcon = {
   hasLocalSvgFile?: boolean;
   featuredHero?: boolean;
   reviewedShaded?: boolean;
+  /** Owning `.fspack` archive identifier (e.g. `pack-core-hero` or lazy `pack-editorial-v3`). */
+  packId?: string;
+  /** Shorthand zero-attribution flag (`CC0-1.0` / `PDM-1.0` / `US-Gov-PD`). */
+  zeroAttribution?: boolean;
 };
 
 type WebCatalogEntry = {
@@ -185,20 +223,32 @@ export function isAdmittedCatalogIcon(icon: CatalogIcon): boolean {
   return true;
 }
 
+const EDITORIAL_V3_ICON_RE = /^fs_ed_[a-z]+3_/i;
+
+export function isEditorialV3IconId(id: string): boolean {
+  return EDITORIAL_V3_ICON_RE.test(id);
+}
+
 const BASE_ITEMS: CatalogIcon[] = (raw as unknown as { items: (CatalogIcon & { publicTags?: string[] })[] }).items
   .filter((item) => !NON_PACK_LEGACY_IDS.has(item.id))
-  .map((item) => ({
-    ...item,
-    source: SOURCE_LABELS[item.sourceKey] ?? item.source,
-    zero_attribution_eligible: item.spdx === "CC0-1.0" || item.spdx === "PDM-1.0" || item.spdx === "US-Gov-PD",
-    publicTags:
-      item.publicTags ??
-      cleanPublicTags(
-        item.aliases?.filter((a) => a.length <= 28 && !/\b(biorender|brand)\b/i.test(a)).slice(0, 6),
-        item.category,
-      ),
-    hasLocalSvgFile: false,
-  }));
+  .map((item) => {
+    const zeroAttr = item.spdx === "CC0-1.0" || item.spdx === "PDM-1.0" || item.spdx === "US-Gov-PD";
+    const packId = item.packId ?? (isEditorialV3IconId(item.id) ? EDITORIAL_V3_PACK_ID : CORE_HERO_PACK_ID);
+    return {
+      ...item,
+      source: SOURCE_LABELS[item.sourceKey] ?? item.source,
+      zero_attribution_eligible: zeroAttr,
+      zeroAttribution: zeroAttr,
+      packId,
+      publicTags:
+        item.publicTags ??
+        cleanPublicTags(
+          item.aliases?.filter((a) => a.length <= 28 && !/\b(biorender|brand)\b/i.test(a)).slice(0, 6),
+          item.category,
+        ),
+      hasLocalSvgFile: false,
+    };
+  });
 
 /** All resolvable icons (including legacy IDs for old documents & custom imported SVGs). */
 const BY_ID = new Map<string, CatalogIcon>(BASE_ITEMS.map((i) => [i.id, i]));
@@ -219,6 +269,12 @@ const PLACED_SVGS = new Map<string, string>();
 const DATA_URL_CACHE = new Map<string, string>();
 const DARK_ART_CACHE = new Map<string, boolean>();
 const FACET_CACHE = new Map<string, IconCategoryId[]>();
+const V4_ICON_CACHE = new Map<string, CatalogIcon>();
+
+let activeV4Index: InvertedIconSearchIndex | null = null;
+let v4HydratePromise: Promise<number> | null = null;
+let categoryCountsCacheKey = "";
+let categoryCountsCacheVal: Record<IconCategoryId, number> | null = null;
 
 let catalogVersion = 0;
 let svgHydrationVersion = 0;
@@ -231,6 +287,8 @@ function notifyCatalog() {
   catalogVersion++;
   INDEX = null;
   FACET_CACHE.clear();
+  categoryCountsCacheKey = "";
+  categoryCountsCacheVal = null;
   catalogListeners.forEach((l) => l());
 }
 
@@ -241,6 +299,8 @@ function notifySvgHydration() {
 
 function notifyFailedChange() {
   failedVersion++;
+  categoryCountsCacheKey = "";
+  categoryCountsCacheVal = null;
   failedListeners.forEach((l) => l());
 }
 
@@ -276,11 +336,145 @@ export function useSvgHydrationVersion(): number {
 }
 
 export function isFullCatalogHydrated(): boolean {
-  return hydratedWebCatalog;
+  return hydratedWebCatalog || activeV4Index !== null;
+}
+
+export function getV4SearchIndex(): InvertedIconSearchIndex | null {
+  return activeV4Index;
+}
+
+/** Convert a Stage-1 `V4IndexedIcon` record into a full `CatalogIcon` with `packId` & `zeroAttribution` tags. */
+function v4RecordToCatalogIcon(rec: V4IndexedIcon): CatalogIcon {
+  const existing = BY_ID.get(rec.id);
+  if (existing) {
+    existing.packId = rec.packId;
+    existing.zeroAttribution = rec.zeroAttributionEligible;
+    existing.zero_attribution_eligible = rec.zeroAttributionEligible;
+    if (!existing.reviewedShaded && APPROVED_SOURCES.has(existing.sourceKey)) {
+      existing.reviewedShaded = true;
+    }
+    return existing;
+  }
+  const cached = V4_ICON_CACHE.get(rec.id);
+  if (cached) return cached;
+
+  const spdx = (rec.license as License) || "CC0-1.0";
+  const licUrl = LICENSE_URLS[spdx] ?? "";
+  const sourceKey = APPROVED_SOURCES.has(rec.sourceKey)
+    ? rec.sourceKey
+    : rec.packId === EDITORIAL_V3_PACK_ID || rec.id.startsWith("fs_ed_")
+      ? "figsmith_editorial"
+      : rec.id.startsWith("niaid_")
+        ? "niaid_bioart"
+        : rec.id.startsWith("bioicons_servier_")
+          ? "bioicons_servier"
+          : "figsmith_studio";
+  const sourceLabel = SOURCE_LABELS[sourceKey] ?? "FigSmith Editorial";
+  const zeroAttr = rec.zeroAttributionEligible && ZERO_ATTRIBUTION.has(spdx);
+  const category = rec.category && rec.category !== "all" ? rec.category : null;
+  const pubTags = cleanPublicTags([...rec.tags], category);
+
+  const icon: CatalogIcon = {
+    id: rec.id,
+    title: rec.title,
+    source: sourceLabel,
+    sourceKey,
+    source_url: SOURCE_FALLBACK_URLS[sourceKey] ?? "",
+    author: sourceLabel,
+    spdx,
+    zero_attribution_eligible: zeroAttr,
+    zeroAttribution: zeroAttr,
+    packId: rec.packId,
+    normalization_tier: "PreserveVerbatimSanitized",
+    sha256_raw: PLACEHOLDER_SHA256,
+    sha256_norm: PLACEHOLDER_SHA256,
+    sha256_verbatim: PLACEHOLDER_SHA256,
+    bytes: INLINE_SVGS.get(rec.id)?.length ?? 0,
+    viewBox: [128, 128],
+    ports: [],
+    category,
+    ontology: rec.tags.filter((t) => t.includes(":")),
+    aliases: [...rec.tags],
+    publicTags: pubTags,
+    modifications_history: [DEFAULT_EDITORIAL_MODIFICATION_HISTORY],
+    notice: licUrl ? `${spdx} (${licUrl})` : spdx,
+    hasLocalSvgFile: false,
+    reviewedShaded: APPROVED_SOURCES.has(sourceKey),
+  };
+  V4_ICON_CACHE.set(rec.id, icon);
+  return icon;
+}
+
+/** Resolve the owning `.fspack` archive ID for any icon (`pack-editorial-v3` for V3 icons, else `pack-core-hero`). */
+export function packIdForIcon(id: string): string {
+  const fromV4 = activeV4Index?.packIdForIcon(id);
+  if (fromV4) return fromV4;
+  const fromLocal = BY_ID.get(id)?.packId;
+  if (fromLocal) return fromLocal;
+  return isEditorialV3IconId(id) ? EDITORIAL_V3_PACK_ID : CORE_HERO_PACK_ID;
+}
+
+/** Directly install a pre-built Stage-1 `InvertedIconSearchIndex` (or `null` to reset in tests). */
+export function setV4SearchIndex(index: InvertedIconSearchIndex | null): void {
+  activeV4Index = index;
+  v4HydratePromise = null;
+  hydratePromise = null;
+  V4_ICON_CACHE.clear();
+  notifyCatalog();
+}
+
+/** Load Stage-1 `v4-search-index.json` + `packs-manifest.json` payloads directly into `opfsPackStream` + catalog search. */
+export function registerV4SearchIndexPayloads(
+  searchPayload: V4SearchIndexPayload,
+  manifestPayload: PacksManifestPayload,
+): number {
+  opfsPackStream.loadStage1Payloads(searchPayload, manifestPayload);
+  activeV4Index = opfsPackStream.getIndex();
+  V4_ICON_CACHE.clear();
+  notifyCatalog();
+  return activeV4Index?.size ?? 0;
+}
+
+/**
+ * Hydrate the Stage-1 77,020-icon inverted search index (`v4-search-index.json` + `packs-manifest.json`)
+ * via `opfsPackStream`. Falls back gracefully to the existing bundled catalog when running offline or
+ * in unit tests where `fetch` is absent.
+ */
+export function hydrateV4SearchIndex(baseUrl?: string): Promise<number> {
+  if (activeV4Index) return Promise.resolve(activeV4Index.size);
+  if (v4HydratePromise) return v4HydratePromise;
+  if (typeof window === "undefined" || typeof fetch === "undefined") {
+    return Promise.resolve(CATALOG.length);
+  }
+  v4HydratePromise = (async () => {
+    try {
+      const resolvedBase = baseUrl ?? (import.meta.env?.BASE_URL ?? "./");
+      await opfsPackStream.bootStage1(resolvedBase);
+      const idx = opfsPackStream.getIndex();
+      if (idx && idx.size > 0) {
+        activeV4Index = idx;
+        V4_ICON_CACHE.clear();
+        notifyCatalog();
+        return idx.size;
+      }
+      return CATALOG.length;
+    } catch {
+      v4HydratePromise = null;
+      return CATALOG.length;
+    }
+  })();
+  return v4HydratePromise;
 }
 
 /** Actual count of distinct approved, available medical illustrations (never exaggerated). */
 export function getApprovedCatalogCount(): number {
+  if (activeV4Index) {
+    let failedInV4 = 0;
+    for (const id of FAILED_IDS) {
+      if (activeV4Index.getById(id)) failedInV4++;
+    }
+    return Math.max(0, activeV4Index.size - failedInV4);
+  }
   let count = 0;
   for (const icon of CATALOG) {
     if (!FAILED_IDS.has(icon.id)) count++;
@@ -321,13 +515,27 @@ export function registerCustomSvgIcon(icon: CatalogIcon, sanitizedSvg: string): 
 export const ZERO_ATTRIBUTION = new Set<License>(["CC0-1.0", "PDM-1.0", "US-Gov-PD"]);
 
 export function iconById(id: string): CatalogIcon | undefined {
-  return BY_ID.get(id);
+  const local = BY_ID.get(id);
+  if (local) return local;
+  const v4 = activeV4Index?.getById(id);
+  if (v4) {
+    const converted = v4RecordToCatalogIcon(v4);
+    BY_ID.set(id, converted);
+    return converted;
+  }
+  return undefined;
 }
 
 /** Register an icon discovered via WASM search if not yet in the local lookup map. */
 export function upsertPackIcon(hit: Hit): CatalogIcon {
   const existing = BY_ID.get(hit.iconId);
   if (existing) return existing;
+  const v4 = activeV4Index?.getById(hit.iconId);
+  if (v4) {
+    const converted = v4RecordToCatalogIcon(v4);
+    BY_ID.set(converted.id, converted);
+    return converted;
+  }
   const inferredSourceKey = hit.iconId.startsWith("niaid_")
     ? "niaid_bioart"
     : hit.iconId.startsWith("bioicons_servier_")
@@ -339,6 +547,7 @@ export function upsertPackIcon(hit: Hit): CatalogIcon {
           : "unknown";
   const licUrl = LICENSE_URLS[hit.spdx] ?? "";
   const fallbackSourceUrl = SOURCE_FALLBACK_URLS[inferredSourceKey] ?? "";
+  const zeroAttr = ZERO_ATTRIBUTION.has(hit.spdx);
   const icon: CatalogIcon = {
     id: hit.iconId,
     title: hit.title,
@@ -347,9 +556,13 @@ export function upsertPackIcon(hit: Hit): CatalogIcon {
     source_url: fallbackSourceUrl,
     author: SOURCE_LABELS[inferredSourceKey] ?? "FigSmith Core Pack",
     spdx: hit.spdx,
-    zero_attribution_eligible: ZERO_ATTRIBUTION.has(hit.spdx),
+    zero_attribution_eligible: zeroAttr,
+    zeroAttribution: zeroAttr,
+    packId: isEditorialV3IconId(hit.iconId) ? EDITORIAL_V3_PACK_ID : CORE_HERO_PACK_ID,
     normalization_tier: hit.tier,
-    sha256_norm: "0".repeat(64),
+    sha256_raw: PLACEHOLDER_SHA256,
+    sha256_norm: PLACEHOLDER_SHA256,
+    sha256_verbatim: PLACEHOLDER_SHA256,
     bytes: 0,
     viewBox: hit.viewBox,
     ports: hit.ports.map((name) => ({ name, x: hit.viewBox[0] / 2, y: hit.viewBox[1] / 2 })),
@@ -357,7 +570,7 @@ export function upsertPackIcon(hit: Hit): CatalogIcon {
     ontology: [],
     aliases: [],
     publicTags: [],
-    modifications_history: [],
+    modifications_history: [DEFAULT_EDITORIAL_MODIFICATION_HISTORY],
     notice: licUrl ? `${hit.spdx} (${licUrl})` : hit.spdx,
     hasLocalSvgFile: false,
     reviewedShaded: APPROVED_SOURCES.has(inferredSourceKey),
@@ -366,14 +579,74 @@ export function upsertPackIcon(hit: Hit): CatalogIcon {
   return icon;
 }
 
-// ---------------- On-Demand Batched WASM SVG Hydration ----------------
+/** Patch `CatalogIcon` metadata (real SHA-256 digests, ports, modifications_history) from WASM `.fspack` credits. */
+export function applyIconCredits(credits: Record<string, HydratedIconCredit>): number {
+  let applied = 0;
+  for (const [key, cr] of Object.entries(credits)) {
+    if (!cr) continue;
+    const id = cr.id || key;
+    const target = iconById(id);
+    if (!target) continue;
+
+    if (!isPlaceholderSha256(cr.sha256Norm)) {
+      target.sha256_norm = cr.sha256Norm.toLowerCase();
+      target.sha256_raw = !isPlaceholderSha256(cr.sha256Raw) ? cr.sha256Raw.toLowerCase() : target.sha256_norm;
+      target.sha256_verbatim = !isPlaceholderSha256(cr.sha256Verbatim)
+        ? cr.sha256Verbatim.toLowerCase()
+        : target.sha256_norm;
+    }
+    if (Array.isArray(cr.ports) && cr.ports.length > 0) {
+      target.ports = cr.ports.map((p) => ({ name: p.name, x: p.x, y: p.y }));
+    }
+    if (Array.isArray(cr.modificationsHistory) && cr.modificationsHistory.length > 0) {
+      target.modifications_history = [...cr.modificationsHistory];
+    } else if (target.modifications_history.length === 0) {
+      target.modifications_history = [DEFAULT_EDITORIAL_MODIFICATION_HISTORY];
+    }
+    if (cr.title?.trim()) target.title = cr.title.trim();
+    if (cr.source?.trim()) {
+      const rawSrc = cr.source.trim();
+      if (APPROVED_SOURCES.has(rawSrc)) {
+        target.sourceKey = rawSrc;
+      }
+      target.source = SOURCE_LABELS[rawSrc] ?? rawSrc;
+    }
+    if (cr.author?.trim()) target.author = cr.author.trim();
+    if (cr.sourceUrl?.trim()) target.source_url = cr.sourceUrl.trim();
+    if (cr.spdx) {
+      target.spdx = cr.spdx;
+      const zeroAttr = ZERO_ATTRIBUTION.has(cr.spdx);
+      target.zero_attribution_eligible = zeroAttr;
+      target.zeroAttribution = zeroAttr;
+      const licUrl = LICENSE_URLS[cr.spdx] ?? "";
+      target.notice = licUrl ? `${cr.spdx} (${licUrl})` : cr.spdx;
+    }
+    BY_ID.set(id, target);
+    if (V4_ICON_CACHE.has(id)) V4_ICON_CACHE.set(id, target);
+    applied++;
+  }
+  return applied;
+}
+
+// ---------------- On-Demand Batched WASM SVG & Credit Hydration ----------------
 const BATCH_SIZE = 24;
-type PackSvgFetcher = (ids: string[]) => Promise<Record<string, string>>;
-type PackMetaGetter = () => { status: "idle" | "loading" | "ready" | "fallback"; packHash: string | null };
+export type PackSvgFetchResult =
+  | Record<string, string>
+  | { svgs: Record<string, string>; packErrors?: Record<string, string> };
+type PackSvgFetcher = (ids: string[]) => Promise<PackSvgFetchResult>;
+type PackCreditFetcher = (ids: string[]) => Promise<Record<string, HydratedIconCredit>>;
+type PackMetaGetter = () => {
+  status: "idle" | "loading" | "ready" | "fallback";
+  packHash: string | null;
+  packHashes?: Record<string, string>;
+};
 
 let packFetcher: PackSvgFetcher | null = null;
+let packCreditFetcher: PackCreditFetcher | null = null;
 let packMetaGetter: PackMetaGetter | null = null;
 let activePackHash: string | null = null;
+const activePackHashes = new Map<string, string>();
+/** Cache keyed per `${packId}:${packSha}:${iconId}` so mounting pack-editorial-v3 NEVER evicts pack-core-hero. */
 const PACK_CACHE = new Map<string, string>();
 const IN_FLIGHT = new Set<string>();
 const FAILED_IDS = new Set<string>();
@@ -381,26 +654,210 @@ const QUEUE = new Set<string>();
 const PENDING_WAITERS = new Map<string, ((svg: string | null) => void)[]>();
 let flushScheduled = false;
 
-export function registerPackSvgFetcher(fetcher: PackSvgFetcher, metaGetter: PackMetaGetter): void {
+export function registerPackSvgFetcher(fetcher: PackSvgFetcher | null, metaGetter: PackMetaGetter | null): void {
   packFetcher = fetcher;
   packMetaGetter = metaGetter;
 }
 
-export function onPackReady(packHash: string | null): void {
-  if (activePackHash && packHash && activePackHash !== packHash) {
-    for (const key of PACK_CACHE.keys()) {
-      const id = key.slice(key.indexOf(":") + 1);
-      if (!PLACED_SVGS.has(id)) {
-        INLINE_SVGS.delete(id);
-        DATA_URL_CACHE.delete(id);
+export function registerPackCreditFetcher(fetcher: PackCreditFetcher | null): void {
+  packCreditFetcher = fetcher;
+}
+
+function evictCachedPackSvgs(packId: string): void {
+  const prefix = `${packId}:`;
+  for (const key of [...PACK_CACHE.keys()]) {
+    if (!key.startsWith(prefix)) continue;
+    const secondColon = key.indexOf(":", prefix.length);
+    const id = secondColon >= 0 ? key.slice(secondColon + 1) : "";
+    PACK_CACHE.delete(key);
+    if (id && !PLACED_SVGS.has(id)) {
+      INLINE_SVGS.delete(id);
+      DATA_URL_CACHE.delete(id);
+      DARK_ART_CACHE.delete(id);
+    }
+  }
+}
+
+export function onPackReady(
+  packHash: string | null,
+  packHashes?: Record<string, string>,
+): void {
+  let clearedAnyFailed = false;
+  if (packHashes && Object.keys(packHashes).length > 0) {
+    // Track invalidation strictly per (packId, sha256): mounting an additional pack
+    // (e.g. `pack-editorial-v3`) NEVER wipes cached thumbnails from `pack-core-hero`!
+    const updatedPacks = new Set<string>();
+    for (const [packId, rawSha] of Object.entries(packHashes)) {
+      const sha = rawSha.toLowerCase();
+      const prevSha = activePackHashes.get(packId);
+      if (prevSha && prevSha !== sha) {
+        evictCachedPackSvgs(packId);
+        updatedPacks.add(packId);
+      } else if (!prevSha) {
+        updatedPacks.add(packId);
+      }
+      activePackHashes.set(packId, sha);
+    }
+    if (updatedPacks.size > 0) {
+      for (const id of [...FAILED_IDS]) {
+        if (updatedPacks.has(packIdForIcon(id))) {
+          FAILED_IDS.delete(id);
+          clearedAnyFailed = true;
+        }
       }
     }
-    PACK_CACHE.clear();
+    activePackHash = packHash ?? activePackHash ?? "pack-v3";
+  } else {
+    // Legacy single-hash caller: avoid clearing cache when hash merely grew additively (`a` -> `a+b`)
+    const prevParts = new Set((activePackHash ?? "").split("+").filter(Boolean));
+    const nextParts = new Set((packHash ?? "").split("+").filter(Boolean));
+    const isAdditiveOnly =
+      prevParts.size > 0 && [...prevParts].every((part) => nextParts.has(part));
+    if (activePackHash && packHash && activePackHash !== packHash && !isAdditiveOnly) {
+      for (const key of [...PACK_CACHE.keys()]) {
+        const lastColon = key.lastIndexOf(":");
+        const id = lastColon >= 0 ? key.slice(lastColon + 1) : key;
+        if (!PLACED_SVGS.has(id)) {
+          INLINE_SVGS.delete(id);
+          DATA_URL_CACHE.delete(id);
+          DARK_ART_CACHE.delete(id);
+        }
+      }
+      PACK_CACHE.clear();
+    }
+    activePackHash = packHash ?? "pack-v3";
+    if (FAILED_IDS.size > 0) {
+      FAILED_IDS.clear();
+      clearedAnyFailed = true;
+    }
   }
-  activePackHash = packHash ?? "pack-v3";
-  FAILED_IDS.clear();
+  if (clearedAnyFailed) notifyFailedChange();
   if (QUEUE.size > 0) scheduleFlush();
   notifySvgHydration();
+}
+
+/** Test-only helper to reset per-pack SVG caches cleanly between unit tests. */
+export function resetPackSvgCacheForTest(): void {
+  PACK_CACHE.clear();
+  INLINE_SVGS.clear();
+  PLACED_SVGS.clear();
+  DATA_URL_CACHE.clear();
+  DARK_ART_CACHE.clear();
+  IN_FLIGHT.clear();
+  FAILED_IDS.clear();
+  QUEUE.clear();
+  PENDING_WAITERS.clear();
+  activePackHash = null;
+  activePackHashes.clear();
+}
+
+function needsCreditHydration(id: string): boolean {
+  const icon = BY_ID.get(id) ?? V4_ICON_CACHE.get(id);
+  if (!icon) return Boolean(activeV4Index?.getById(id) || isEditorialV3IconId(id));
+  return (
+    isPlaceholderSha256(icon.sha256_norm) ||
+    isPlaceholderSha256(icon.sha256_raw ?? icon.sha256_norm) ||
+    isPlaceholderSha256(icon.sha256_verbatim ?? icon.sha256_norm) ||
+    icon.modifications_history.length === 0
+  );
+}
+
+/** Hydrate real SHA-256 digests, anchor ports, and modifications_history for catalog icons via WASM packs. */
+export async function ensureIconCredits(ids: readonly string[]): Promise<Record<string, HydratedIconCredit>> {
+  const targets = [...new Set(ids.filter((id) => Boolean(id) && needsCreditHydration(id)))];
+  if (targets.length === 0 || !packCreditFetcher) return {};
+  try {
+    const credits = await packCreditFetcher(targets);
+    if (credits && Object.keys(credits).length > 0) {
+      applyIconCredits(credits);
+    }
+    return credits ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Reconcile all placeholder SHA-256 digests, anchor ports, and `modifications_history` inside
+ * `doc.attribution` before WASM audit, PDF/TIFF export, or `.figsmithz` portable save (P0-2).
+ */
+export async function reconcileDocumentAttribution(doc: FigSmithDocV1): Promise<FigSmithDocV1> {
+  const entries = Object.entries(doc.attribution);
+  if (entries.length === 0) return doc;
+
+  const staleEntries: [string, Credit][] = [];
+  for (const [key, credit] of entries) {
+    const needsDigest =
+      isPlaceholderSha256(credit.sha256_raw) ||
+      isPlaceholderSha256(credit.sha256_norm) ||
+      isPlaceholderSha256(credit.sha256_verbatim);
+    const needsHistory = credit.modifications_history.length === 0;
+    if (needsDigest || needsHistory) {
+      staleEntries.push([key, credit]);
+    }
+  }
+  if (staleEntries.length === 0) return doc;
+
+  const idsToFetch: string[] = [];
+  for (const [, credit] of staleEntries) {
+    const local = iconById(credit.id);
+    if (!local || needsCreditHydration(credit.id)) {
+      idsToFetch.push(credit.id);
+    }
+  }
+  if (idsToFetch.length > 0 && packCreditFetcher) {
+    await ensureIconCredits(idsToFetch);
+  }
+
+  let changed = false;
+  const nextAttribution: Record<string, Credit> = { ...doc.attribution };
+  for (const [key, credit] of staleEntries) {
+    const hydrated = iconById(credit.id);
+    let next = credit;
+
+    if (hydrated && !isPlaceholderSha256(hydrated.sha256_norm)) {
+      const nextRaw = !isPlaceholderSha256(hydrated.sha256_raw) ? hydrated.sha256_raw! : hydrated.sha256_norm;
+      const nextVerb = !isPlaceholderSha256(hydrated.sha256_verbatim)
+        ? hydrated.sha256_verbatim!
+        : hydrated.sha256_norm;
+      next = {
+        ...next,
+        title: hydrated.title || next.title,
+        source: hydrated.source || next.source,
+        source_url: hydrated.source_url || next.source_url,
+        author: hydrated.author || next.author,
+        spdx: hydrated.spdx || next.spdx,
+        zero_attribution_eligible: hydrated.zero_attribution_eligible,
+        sha256_raw: nextRaw,
+        sha256_norm: hydrated.sha256_norm,
+        sha256_verbatim: nextVerb,
+        ports:
+          hydrated.ports.length > 0
+            ? hydrated.ports.map((p) => ({ name: p.name, x: p.x, y: p.y }))
+            : next.ports,
+        modifications_history:
+          hydrated.modifications_history.length > 0
+            ? [...hydrated.modifications_history]
+            : next.modifications_history.length > 0
+              ? next.modifications_history
+              : [DEFAULT_EDITORIAL_MODIFICATION_HISTORY],
+        notice: hydrated.notice || next.notice,
+      };
+      changed = true;
+    } else if (next.modifications_history.length === 0) {
+      next = {
+        ...next,
+        modifications_history: [DEFAULT_EDITORIAL_MODIFICATION_HISTORY],
+      };
+      changed = true;
+    }
+
+    if (next !== credit) {
+      nextAttribution[key] = next;
+    }
+  }
+
+  return changed ? { ...doc, attribution: nextAttribution } : doc;
 }
 
 export function hasRealSvg(icon: CatalogIcon): boolean {
@@ -462,14 +919,46 @@ function scheduleFlush() {
   });
 }
 
+function packCacheKeyForIcon(id: string, meta?: { packHash: string | null; packHashes?: Record<string, string> }): string {
+  const packId = packIdForIcon(id);
+  const sha =
+    meta?.packHashes?.[packId]?.toLowerCase() ??
+    activePackHashes.get(packId) ??
+    meta?.packHash ??
+    activePackHash ??
+    "pack-v3";
+  return `${packId}:${sha}:${id}`;
+}
+
+function normalizeSvgFetchResult(raw: PackSvgFetchResult | null | undefined): {
+  svgs: Record<string, string>;
+  packErrors: Record<string, string>;
+} {
+  if (!raw || typeof raw !== "object") return { svgs: {}, packErrors: {} };
+  if ("svgs" in raw && raw.svgs && typeof raw.svgs === "object") {
+    return {
+      svgs: raw.svgs as Record<string, string>,
+      packErrors:
+        "packErrors" in raw && raw.packErrors && typeof raw.packErrors === "object"
+          ? (raw.packErrors as Record<string, string>)
+          : {},
+    };
+  }
+  return { svgs: raw as Record<string, string>, packErrors: {} };
+}
+
 async function flushQueue(): Promise<void> {
   if (!packFetcher || !packMetaGetter) return;
   const meta = packMetaGetter();
   if (meta.status === "idle" || meta.status === "loading") return;
   if (QUEUE.size === 0) return;
 
-  const hash = meta.packHash ?? activePackHash ?? "pack-v3";
-  activePackHash = hash;
+  if (meta.packHashes) {
+    for (const [p, sha] of Object.entries(meta.packHashes)) {
+      if (!activePackHashes.has(p)) activePackHashes.set(p, sha.toLowerCase());
+    }
+  }
+  activePackHash = meta.packHash ?? activePackHash ?? "pack-v3";
 
   const batch: string[] = [];
   for (const id of QUEUE) {
@@ -478,7 +967,7 @@ async function flushQueue(): Promise<void> {
       resolveWaiters(id, PLACED_SVGS.get(id) ?? INLINE_SVGS.get(id) ?? null);
       continue;
     }
-    const cached = PACK_CACHE.get(`${hash}:${id}`);
+    const cached = PACK_CACHE.get(packCacheKeyForIcon(id, meta));
     if (cached) {
       INLINE_SVGS.set(id, cached);
       DATA_URL_CACHE.delete(id);
@@ -516,19 +1005,25 @@ async function flushQueue(): Promise<void> {
 
   let changedFailed = false;
   try {
-    const svgs = await packFetcher(batch);
+    const { svgs, packErrors } = normalizeSvgFetchResult(await packFetcher(batch));
+    const latestMeta = packMetaGetter ? packMetaGetter() : meta;
+    const hasGlobalError = Boolean(packErrors._transport || packErrors["*"]);
     for (const id of batch) {
       IN_FLIGHT.delete(id);
       const markup = svgs[id];
       if (markup && /<svg\b/i.test(markup)) {
-        PACK_CACHE.set(`${hash}:${id}`, markup);
+        PACK_CACHE.set(packCacheKeyForIcon(id, latestMeta), markup);
         INLINE_SVGS.set(id, markup);
         DATA_URL_CACHE.delete(id);
         DARK_ART_CACHE.delete(id);
         if (FAILED_IDS.delete(id)) changedFailed = true;
         resolveWaiters(id, markup);
       } else {
-        if (!FAILED_IDS.has(id)) {
+        const ownerPack = packIdForIcon(id);
+        const transientPackError = hasGlobalError || Boolean(packErrors[ownerPack]);
+        // Only permanently mark an icon failed when its owning pack mounted cleanly without
+        // transient network/hydration errors (P1-3).
+        if (!transientPackError && !FAILED_IDS.has(id)) {
           FAILED_IDS.add(id);
           changedFailed = true;
         }
@@ -536,12 +1031,9 @@ async function flushQueue(): Promise<void> {
       }
     }
   } catch {
+    // Transient transport/network failure: release in-flight slots without poisoning FAILED_IDS (P1-3).
     for (const id of batch) {
       IN_FLIGHT.delete(id);
-      if (!FAILED_IDS.has(id)) {
-        FAILED_IDS.add(id);
-        changedFailed = true;
-      }
       resolveWaiters(id, null);
     }
   }
@@ -580,7 +1072,12 @@ export function retryFailedIconSvgs(ids?: readonly string[]): void {
 
 export async function ensureIconSvg(id: string): Promise<string | null> {
   const existing = PLACED_SVGS.get(id) ?? INLINE_SVGS.get(id);
-  if (existing) return existing;
+  if (existing) {
+    if (needsCreditHydration(id) && packCreditFetcher) {
+      await ensureIconCredits([id]);
+    }
+    return existing;
+  }
 
   const icon = BY_ID.get(id);
   if (icon?.hasLocalSvgFile && typeof fetch !== "undefined") {
@@ -602,7 +1099,7 @@ export async function ensureIconSvg(id: string): Promise<string | null> {
 
   if (!packFetcher) return null;
 
-  return new Promise<string | null>((resolve) => {
+  const svgPromise = new Promise<string | null>((resolve) => {
     const existingWaiters = PENDING_WAITERS.get(id) ?? [];
     existingWaiters.push(resolve);
     PENDING_WAITERS.set(id, existingWaiters);
@@ -610,6 +1107,12 @@ export async function ensureIconSvg(id: string): Promise<string | null> {
     QUEUE.add(id);
     scheduleFlush();
   });
+
+  const [svg] = await Promise.all([
+    svgPromise,
+    needsCreditHydration(id) && packCreditFetcher ? ensureIconCredits([id]) : Promise.resolve({}),
+  ]);
+  return svg;
 }
 
 // ---------------- Neutral Tile Stage Policy (§5: NO white sticker backplates for shaded art!) ----------------
@@ -811,15 +1314,27 @@ export function facetsForIcon(icon: CatalogIcon): IconCategoryId[] {
   return out;
 }
 
-/** Merge curated shaded icons from `public/packs/core-web-catalog.json` once in browser. */
+/**
+ * Offline/error fallback catalog hydration from `public/packs/core-web-catalog.json` (16.17 MiB).
+ * Strictly skipped on cold boot whenever Stage-1 `v4-search-index.json` succeeds (P1-1).
+ */
 let hydratePromise: Promise<number> | null = null;
-export function hydrateWebCatalog(): Promise<number> {
+export function hydrateWebCatalog(opts?: { force?: boolean }): Promise<number> {
+  if (!opts?.force && activeV4Index) {
+    return Promise.resolve(activeV4Index.size);
+  }
   if (hydratePromise) return hydratePromise;
   if (typeof window === "undefined" || typeof fetch === "undefined") {
     hydratePromise = Promise.resolve(CATALOG.length);
     return hydratePromise;
   }
   hydratePromise = (async () => {
+    if (!opts?.force) {
+      await hydrateV4SearchIndex();
+      if (activeV4Index) {
+        return activeV4Index.size;
+      }
+    }
     try {
       const base = import.meta.env?.BASE_URL ?? "./";
       const resp = await fetch(`${base}packs/core-web-catalog.json`);
@@ -858,6 +1373,8 @@ export function hydrateWebCatalog(): Promise<number> {
             existing.modifications_history = [...entry.modifications_history];
           }
           existing.zero_attribution_eligible = ZERO_ATTRIBUTION.has(resolvedSpdx);
+          existing.zeroAttribution = existing.zero_attribution_eligible;
+          existing.packId = existing.packId ?? (isEditorialV3IconId(entry.id) ? EDITORIAL_V3_PACK_ID : CORE_HERO_PACK_ID);
           if (entry.category) existing.category = entry.category;
           if (entry.has_inline_svg) existing.featuredHero = true;
           if (pubTags.length > 0) existing.publicTags = pubTags;
@@ -868,6 +1385,7 @@ export function hydrateWebCatalog(): Promise<number> {
         }
         const licUrl = LICENSE_URLS[resolvedSpdx] ?? "";
         const sourceUrl = entry.source_url?.trim() || SOURCE_FALLBACK_URLS[entry.source] || "";
+        const zeroAttr = ZERO_ATTRIBUTION.has(resolvedSpdx);
         const icon: CatalogIcon = {
           id: entry.id,
           title: entry.title,
@@ -876,9 +1394,13 @@ export function hydrateWebCatalog(): Promise<number> {
           source_url: sourceUrl,
           author: entry.author || SOURCE_LABELS[entry.source] || entry.source,
           spdx: resolvedSpdx,
-          zero_attribution_eligible: ZERO_ATTRIBUTION.has(resolvedSpdx),
+          zero_attribution_eligible: zeroAttr,
+          zeroAttribution: zeroAttr,
+          packId: isEditorialV3IconId(entry.id) ? EDITORIAL_V3_PACK_ID : CORE_HERO_PACK_ID,
           normalization_tier: resolvedTier,
-          sha256_norm: "0".repeat(64),
+          sha256_raw: PLACEHOLDER_SHA256,
+          sha256_norm: PLACEHOLDER_SHA256,
+          sha256_verbatim: PLACEHOLDER_SHA256,
           bytes: INLINE_SVGS.get(entry.id)?.length ?? 0,
           viewBox: entry.viewbox ?? [128, 128],
           ports: entry.anchor_ports ?? [],
@@ -886,7 +1408,9 @@ export function hydrateWebCatalog(): Promise<number> {
           ontology: (entry.tags ?? []).filter((t) => t.includes(":")),
           aliases: mergedAliases,
           publicTags: pubTags,
-          modifications_history: entry.modifications_history ?? [],
+          modifications_history: entry.modifications_history?.length
+            ? [...entry.modifications_history]
+            : [DEFAULT_EDITORIAL_MODIFICATION_HISTORY],
           notice: licUrl ? `${resolvedSpdx} (${licUrl})` : resolvedSpdx,
           hasLocalSvgFile: false,
           featuredHero: Boolean(entry.has_inline_svg),
@@ -1016,21 +1540,137 @@ export function matchesStyle(icon: CatalogIcon, style?: IconStyleMode): boolean 
 
 export function searchIconsWithTotal(
   query: string,
-  opts: { zeroOnly: boolean; limit?: number; category?: IconCategoryId; style?: IconStyleMode; excludeFailed?: boolean },
+  opts: {
+    zeroOnly: boolean;
+    limit?: number;
+    category?: IconCategoryId;
+    style?: IconStyleMode;
+    packId?: string;
+    excludeFailed?: boolean;
+  },
 ): { items: ScoredIcon[]; total: number } {
   const q = normalizeQuery(query);
   const effectiveCategory: IconCategoryId = opts.category ?? "all";
   const effectiveStyle: IconStyleMode = opts.style ?? "all";
+  const effectivePack = opts.packId && opts.packId !== "all" ? opts.packId : null;
   const limit = opts.limit ?? Number.POSITIVE_INFINITY;
 
-  const pool = index().filter((x) => {
-    if (!isAdmittedCatalogIcon(x.icon)) return false;
-    if (opts.zeroOnly && !(x.icon.zero_attribution_eligible && ZERO_ATTRIBUTION.has(x.icon.spdx))) return false;
-    if (opts.excludeFailed && FAILED_IDS.has(x.icon.id)) return false;
-    if (!matchesStyle(x.icon, effectiveStyle)) return false;
-    if (!matchesCategory(x.icon, effectiveCategory)) return false;
+  const passesIconFilters = (icon: CatalogIcon): boolean => {
+    if (!isAdmittedCatalogIcon(icon)) return false;
+    if (opts.zeroOnly && !(icon.zero_attribution_eligible && ZERO_ATTRIBUTION.has(icon.spdx))) return false;
+    if (opts.excludeFailed && FAILED_IDS.has(icon.id)) return false;
+    if (effectivePack !== null && (icon.packId ?? packIdForIcon(icon.id)) !== effectivePack) return false;
+    if (!matchesStyle(icon, effectiveStyle)) return false;
+    if (!matchesCategory(icon, effectiveCategory)) return false;
     return true;
-  });
+  };
+
+  // Stage-1 77,020-icon Inverted Search Index path (`pack-core-hero` + `pack-editorial-v3`)
+  if (activeV4Index) {
+    if (q) {
+      const v4Res = activeV4Index.search(query, {
+        zeroOnly: opts.zeroOnly,
+        packId: effectivePack ?? undefined,
+        limit: Number.MAX_SAFE_INTEGER,
+      });
+      const seen = new Set<string>();
+      const out: ScoredIcon[] = [];
+
+      for (const hit of v4Res.items) {
+        const icon = v4RecordToCatalogIcon(hit.icon);
+        if (!passesIconFilters(icon)) continue;
+        seen.add(icon.id);
+        const tier = icon.id === query ? 0 : hit.score >= 40 ? 1 : hit.score >= 18 ? 2 : 3;
+        out.push({ icon, tier, score: hit.score });
+      }
+
+      // Also include any local-only matches (e.g. custom imported SVGs or local aliases) not present in V4
+      for (const x of index()) {
+        if (seen.has(x.icon.id) || !passesIconFilters(x.icon)) continue;
+        let tier = -1;
+        let score = 0;
+        if (x.icon.id === query) tier = 0;
+        else if (x.title === q) tier = 1;
+        else if (x.aliases.has(q)) tier = 2;
+        else if (x.title.startsWith(q) || x.title.split(" ").some((w) => w.startsWith(q))) tier = 3;
+        else {
+          score = jaccard(q, x.title);
+          if (score > 0) tier = 4;
+          else {
+            for (const a of x.aliases)
+              if (a.startsWith(q) && q.length >= 2) {
+                tier = 5;
+                break;
+              }
+          }
+        }
+        if (tier >= 0) {
+          seen.add(x.icon.id);
+          out.push({ icon: x.icon, tier, score });
+        }
+      }
+
+      return {
+        total: out.length,
+        items: Number.isFinite(limit) ? out.slice(0, limit) : out,
+      };
+    }
+
+    // Empty query with Stage-1 active: show pinned flagship art first, then stream Stage-1 hits cleanly
+    const orderMap = effectiveStyle === "editorial" ? PINNED_EDITORIAL_ORDER : PINNED_ORDER;
+    const localOrdered = CATALOG.filter(passesIconFilters).sort((a, b) => {
+      const pa = orderMap.get(a.id);
+      const pb = orderMap.get(b.id);
+      if (pa !== undefined && pb !== undefined) return pa - pb;
+      if (pa !== undefined) return -1;
+      if (pb !== undefined) return 1;
+      const ha = a.featuredHero ? 0 : 1;
+      const hb = b.featuredHero ? 0 : 1;
+      if (ha !== hb) return ha - hb;
+      return cmpById(a, b);
+    });
+
+    const maxBrowseItems = Number.isFinite(limit) ? limit : Math.max(2000, localOrdered.length);
+    const seen = new Set<string>();
+    const items: ScoredIcon[] = [];
+    for (const icon of localOrdered) {
+      seen.add(icon.id);
+      if (items.length < maxBrowseItems) items.push({ icon, tier: 9, score: 0 });
+    }
+
+    let extraTotal = 0;
+    const v4Scan = activeV4Index.search("", {
+      zeroOnly: opts.zeroOnly,
+      packId: effectivePack ?? undefined,
+      limit: Number.MAX_SAFE_INTEGER,
+    });
+    for (const hit of v4Scan.items) {
+      if (seen.has(hit.icon.id)) continue;
+      if (opts.excludeFailed && FAILED_IDS.has(hit.icon.id)) continue;
+      const sourceKey = hit.icon.sourceKey;
+      if (!APPROVED_SOURCES.has(sourceKey)) continue;
+      if (effectiveStyle === "editorial" && sourceKey !== "figsmith_editorial") continue;
+      if (effectiveStyle === "studio" && sourceKey === "figsmith_editorial") continue;
+      if (effectiveCategory !== "all") {
+        const icon = v4RecordToCatalogIcon(hit.icon);
+        if (!matchesCategory(icon, effectiveCategory)) continue;
+        extraTotal++;
+        if (items.length < maxBrowseItems) items.push({ icon, tier: 9, score: 0 });
+      } else {
+        extraTotal++;
+        if (items.length < maxBrowseItems) {
+          items.push({ icon: v4RecordToCatalogIcon(hit.icon), tier: 9, score: 0 });
+        }
+      }
+    }
+
+    return {
+      total: localOrdered.length + extraTotal,
+      items,
+    };
+  }
+
+  const pool = index().filter((x) => passesIconFilters(x.icon));
 
   if (!q) {
     const orderMap = effectiveStyle === "editorial" ? PINNED_EDITORIAL_ORDER : PINNED_ORDER;
@@ -1133,7 +1773,36 @@ export function computeCategoryCounts(
   excludeFailed = false,
   style: IconStyleMode = "all",
 ): Record<IconCategoryId, number> {
+  const cacheKey = `${catalogVersion}:${failedVersion}:${zeroOnly}:${excludeFailed}:${style}`;
+  if (categoryCountsCacheVal && categoryCountsCacheKey === cacheKey) {
+    return { ...categoryCountsCacheVal };
+  }
+
   const counts = Object.fromEntries(ICON_CATEGORIES.map((c) => [c.id, 0])) as Record<IconCategoryId, number>;
+  if (activeV4Index) {
+    const scan = activeV4Index.search("", { zeroOnly, limit: Number.MAX_SAFE_INTEGER });
+    for (const { icon: rec } of scan.items) {
+      if (!APPROVED_SOURCES.has(rec.sourceKey)) continue;
+      if (excludeFailed && FAILED_IDS.has(rec.id)) continue;
+      if (style === "editorial" && rec.sourceKey !== "figsmith_editorial") continue;
+      if (style === "studio" && rec.sourceKey === "figsmith_editorial") continue;
+      counts.all++;
+      const rawCat = (rec.category ?? "").trim().toLowerCase();
+      if (rawCat === "cells-immune") {
+        const hay = `${rec.title} ${rec.tags.join(" ")}`;
+        const isImm = IMMUNITY_RE.test(hay);
+        const isCell = CELLS_RE.test(hay);
+        if (isImm) counts.immunity++;
+        if (isCell || !isImm) counts.cells++;
+      } else if (rawCat && DIRECT_CATEGORY_MAP[rawCat]) {
+        for (const f of DIRECT_CATEGORY_MAP[rawCat]) counts[f]++;
+      }
+    }
+    categoryCountsCacheKey = cacheKey;
+    categoryCountsCacheVal = { ...counts };
+    return counts;
+  }
+
   for (const icon of CATALOG) {
     if (!isAdmittedCatalogIcon(icon)) continue;
     if (zeroOnly && !(icon.zero_attribution_eligible && ZERO_ATTRIBUTION.has(icon.spdx))) continue;
@@ -1144,10 +1813,15 @@ export function computeCategoryCounts(
       counts[facet]++;
     }
   }
+  categoryCountsCacheKey = cacheKey;
+  categoryCountsCacheVal = { ...counts };
   return counts;
 }
 
-export function searchIcons(query: string, opts: { zeroOnly: boolean; limit?: number; category?: IconCategoryId }): ScoredIcon[] {
+export function searchIcons(
+  query: string,
+  opts: { zeroOnly: boolean; limit?: number; category?: IconCategoryId; style?: IconStyleMode; packId?: string },
+): ScoredIcon[] {
   return searchIconsWithTotal(query, opts).items;
 }
 
@@ -1162,9 +1836,9 @@ export function toHit(i: CatalogIcon): Hit {
   };
 }
 
-/** Credit ledger record copied from vetted catalog fields (§4). Resolves legacy IDs too. */
+/** Credit ledger record copied from vetted catalog fields (§4). Resolves legacy & V4 Stage-1 IDs too. */
 export function creditFor(id: string): Credit | undefined {
-  const i = BY_ID.get(id);
+  const i = iconById(id);
   if (!i) return undefined;
   return {
     id: i.id,
@@ -1175,10 +1849,13 @@ export function creditFor(id: string): Credit | undefined {
     spdx: i.spdx,
     zero_attribution_eligible: i.zero_attribution_eligible,
     normalization_tier: i.normalization_tier,
-    sha256_raw: i.sha256_norm,
+    sha256_raw: i.sha256_raw ?? i.sha256_norm,
     sha256_norm: i.sha256_norm,
-    sha256_verbatim: i.sha256_norm,
-    modifications_history: [...i.modifications_history],
+    sha256_verbatim: i.sha256_verbatim ?? i.sha256_norm,
+    modifications_history:
+      i.modifications_history.length > 0
+        ? [...i.modifications_history]
+        : [DEFAULT_EDITORIAL_MODIFICATION_HISTORY],
     tags: [...new Set(i.ontology)].sort(),
     viewBox: i.viewBox,
     ports: i.ports.map((p) => ({ name: p.name, x: p.x, y: p.y })),
@@ -1207,5 +1884,9 @@ export function findIcon(...patterns: RegExp[]): CatalogIcon | undefined {
 }
 
 if (typeof window !== "undefined") {
-  void hydrateWebCatalog();
+  void hydrateV4SearchIndex().then(() => {
+    if (!activeV4Index) {
+      void hydrateWebCatalog();
+    }
+  });
 }

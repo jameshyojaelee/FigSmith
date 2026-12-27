@@ -163,6 +163,41 @@ export const PROVIDER_MODELS: Record<CopilotProviderId, ProviderModelPreset[]> =
     { value: "deepseek-r1:14b", label: "deepseek-r1:14b", badge: "Reason", subtitle: "Local reasoning model" },
     { value: CUSTOM_MODEL, label: "Custom model ID…", subtitle: "Enter any installed `ollama list` tag" },
   ],
+  mlx_local: [
+    {
+      value: "mlx-community/Qwen2.5-14B-Instruct-4bit",
+      label: "Qwen 2.5 14B (MLX 4-bit)",
+      badge: "MLX Local",
+      subtitle: "Recommended Apple Silicon loopback model (127.0.0.1:8080)",
+      searchText: "mlx apple silicon qwen 2.5 14b local loopback",
+    },
+    {
+      value: "mlx-community/Qwen2.5-32B-Instruct-4bit",
+      label: "Qwen 2.5 32B (MLX 4-bit)",
+      badge: "MLX Pro",
+      subtitle: "High-accuracy local figure & pathway synthesis on 32GB+ Mac",
+      searchText: "mlx apple silicon qwen 2.5 32b pro local",
+    },
+    {
+      value: "mlx-community/Llama-3.3-70B-Instruct-4bit",
+      label: "Llama 3.3 70B (MLX 4-bit)",
+      badge: "MLX 70B",
+      subtitle: "Flagship local Apple Silicon model (64GB+ unified memory)",
+      searchText: "mlx apple silicon llama 3.3 70b flagship local",
+    },
+    {
+      value: "mlx-community/DeepSeek-R1-Distill-Qwen-14B-4bit",
+      label: "DeepSeek-R1 14B (MLX 4-bit)",
+      badge: "MLX Reason",
+      subtitle: "Air-gapped chain-of-thought scientific layout planning",
+      searchText: "mlx apple silicon deepseek r1 14b reason local",
+    },
+    {
+      value: CUSTOM_MODEL,
+      label: "Custom MLX model ID…",
+      subtitle: "Served by http://127.0.0.1:8080/v1/models",
+    },
+  ],
 };
 
 export const PROVIDER_EFFORTS: Partial<Record<CopilotProviderId, { id: CopilotEffort; label: string }[]>> = {
@@ -195,6 +230,7 @@ export const DEFAULT_PREFS: CopilotPrefs = {
     codex: "gpt-6.3-astra",
     gemini: "gemini-4-neon",
     ollama: "qwen2.5:14b",
+    mlx_local: "mlx-community/Qwen2.5-14B-Instruct-4bit",
   },
   customModels: {},
   efforts: {

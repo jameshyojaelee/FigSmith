@@ -234,8 +234,40 @@
       "uncompressed_tar_bytes": 109105664,
       "zero_attribution_count": 1763,
       "zero_attribution_only": true
+    },
+    {
+      "category_counts": {
+        "animals-anatomy": 1416,
+        "cells-immune": 1283,
+        "clinical-medical": 2225,
+        "dna-rna-crispr": 2992,
+        "labware-assays": 3399,
+        "organelles": 1034,
+        "proteins-molecules": 2226,
+        "receptors-membranes": 1501,
+        "signaling-arrows": 3241,
+        "viruses-microbes": 683
+      },
+      "cc_by_3_count": 0,
+      "compressed_bytes": 10084218,
+      "compressed_mb": 9.617,
+      "filename": "pack-editorial-v3.fspack",
+      "icon_count": 20000,
+      "license_counts": {
+        "CC0-1.0": 20000
+      },
+      "pack_id": "pack-editorial-v3",
+      "path": "corpus/packs/pack-editorial-v3.fspack",
+      "ruzstd_verified": true,
+      "sha256": "8214ae58e96bea1de0071e33e2a4d67e9bb3303728be46c1806135f67e54311c",
+      "source_counts": {
+        "figsmith_editorial": 20000
+      },
+      "uncompressed_tar_bytes": 120351232,
+      "zero_attribution_count": 20000,
+      "zero_attribution_only": true
     }
   ],
   "schema_version": "figsmith.packs_index.v1",
-  "total_packs": 7
+  "total_packs": 8
 }

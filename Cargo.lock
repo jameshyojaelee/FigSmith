@@ -391,6 +391,7 @@ dependencies = [
  "figsmith-bio",
  "figsmith-core",
  "figsmith-export",
+ "figsmith-geom",
  "figsmith-pdf",
  "getrandom",
  "http-body-util",
@@ -420,8 +421,10 @@ version = "0.3.2"
 dependencies = [
  "crc32fast",
  "figsmith-bio",
+ "figsmith-geom",
  "figsmith-svg",
  "flate2",
+ "kurbo",
  "rstar",
  "ruzstd",
  "serde",
@@ -449,6 +452,16 @@ dependencies = [
  "tiny-skia",
  "usvg",
  "zune-jpeg",
+]
+
+[[package]]
+name = "figsmith-geom"
+version = "0.3.2"
+dependencies = [
+ "kurbo",
+ "rstar",
+ "serde",
+ "thiserror",
 ]
 
 [[package]]
@@ -506,8 +519,10 @@ dependencies = [
 name = "figsmith-wasm"
 version = "0.3.2"
 dependencies = [
+ "figsmith-bio",
  "figsmith-core",
  "figsmith-export",
+ "figsmith-geom",
  "kurbo",
  "png",
  "serde",

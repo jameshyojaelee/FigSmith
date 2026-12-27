@@ -6,8 +6,9 @@
 
 use std::fmt::Write as _;
 
+use figsmith_core::bio_typeset::sub_sup_metrics;
 use figsmith_core::figsmith_svg::firewall::{sanitize_and_validate, FirewallConfig};
-use figsmith_core::schema::{Baseline, HashHex, Mime, TextAlign};
+use figsmith_core::schema::{Baseline, HashHex, Mime, TextAlign, MM_PER_PT};
 
 use crate::display::{Clip, DisplayList, Ink, Item, PathPrim, TextPrim};
 use crate::geom::{base64, esc, num, svg_d, svg_matrix};
@@ -347,20 +348,19 @@ pub fn text_element(t: &TextPrim, path_id: &str) -> String {
             if r.italic {
                 s.push_str(" font-style=\"italic\"");
             }
-            let shift = match r.baseline {
-                Baseline::Normal => None,
-                Baseline::Sub => Some(-0.2),
-                Baseline::Super => Some(0.35),
-            };
-            if let Some(dy) = shift {
+            if r.baseline != Baseline::Normal {
+                let metrics = sub_sup_metrics(r.baseline, t.size / MM_PER_PT);
+                let sub_size_mm = metrics.font_size_pt * MM_PER_PT;
+                let shift_svg_mm = -metrics.baseline_shift_mm;
                 let _ = write!(
                     s,
                     " font-size=\"{}\" baseline-shift=\"{}\"",
-                    num(0.7 * t.size),
-                    num(dy * t.size)
+                    num(sub_size_mm),
+                    num(shift_svg_mm)
                 );
-                if style.spacing != 0.0 {
-                    let _ = write!(s, " letter-spacing=\"{}\"", num(style.spacing * 0.7 * t.size));
+                let ls_total = style.spacing + metrics.letter_spacing_em;
+                if ls_total.abs() > 1e-9 {
+                    let _ = write!(s, " letter-spacing=\"{}\"", num(ls_total * sub_size_mm));
                 }
             }
             let _ = write!(s, " fill=\"{}\">{}</tspan>", r.fill, esc(&r.text));

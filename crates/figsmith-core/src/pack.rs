@@ -406,6 +406,7 @@ impl FsPack {
         }
         let tar = decompress_zstd(bytes, max_tar)?;
         let mut members = parse_tar(&tar)?;
+        drop(tar);
         let manifest_bytes = members
             .remove(MANIFEST_ENTRY)
             .ok_or_else(|| pe("missing manifest"))?;
@@ -434,11 +435,11 @@ impl FsPack {
                 pack.rejected.push(reject("license not in V1 allowlist"));
                 continue;
             };
-            let Some(svg) = members.get(&rec.svg_path) else {
+            let Some(svg) = members.remove(&rec.svg_path) else {
                 pack.rejected.push(reject("missing svg"));
                 continue;
             };
-            if HashHex::new(rec.sha256_norm.clone()).is_err() || sha256_hex(svg) != rec.sha256_norm
+            if HashHex::new(rec.sha256_norm.clone()).is_err() || sha256_hex(&svg) != rec.sha256_norm
             {
                 pack.rejected.push(reject("sha256_norm mismatch"));
                 continue;
@@ -460,7 +461,7 @@ impl FsPack {
                     id,
                     license,
                     tier,
-                    svg: svg.clone(),
+                    svg,
                     norm_title,
                 },
             );

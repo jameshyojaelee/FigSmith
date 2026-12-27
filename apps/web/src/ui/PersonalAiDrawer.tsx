@@ -10,6 +10,8 @@ import {
   Clapperboard,
   ClipboardCopy,
   ExternalLink,
+  GitCompare,
+  Lasso,
   LogIn,
   Minimize2,
   RefreshCw,
@@ -38,7 +40,6 @@ import {
   type CopilotAuthEvent,
   type CopilotEffort,
   type CopilotMotionBrief,
-  type CopilotProviderId,
   type CopilotProviderInfo,
   type CopilotStreamEvent,
   type DesktopRuntimeInfo,
@@ -54,8 +55,10 @@ import {
   type MotionPreset,
   type MotionRecipeId,
 } from "../motion/types";
-import { encodeCanonical } from "../scene/canonical";
+import { encodeCanonical, parseStrict } from "../scene/canonical";
+import { validateDoc } from "../scene/validate";
 import * as A from "../state/actions";
+import { enforceScopedRunPolicy } from "../state/spatialScope";
 import {
   applyMcpDocSync,
   docStore,
@@ -65,14 +68,21 @@ import {
   useDoc,
   useStudio,
 } from "../state/studio";
+import { proposalBranchStore, useProposalBranch } from "./GhostDiffOverlay";
 import { Picker, type PickerOption } from "./Picker";
+import { spatialScopeStore, useSpatialScope } from "./SpatialPromptOverlay";
 import {
+  MLX_LOCAL_DEFAULT_ENDPOINT,
+  MLX_LOCAL_MODEL_PRESETS,
+  MLX_LOCAL_PROVIDER_ID,
   PROVIDER_INSTALL_HINTS,
+  SLASH_DOMAIN_RECIPES,
   buildMultiTurnPrompt,
   compactThreadDeterministic,
   createEmptyThread,
   estimateThreadTokens,
   isModelTransition,
+  isProviderAllowedUnderPrivacy,
   loadCopilotThread,
   parseSlashCommand,
   safeHttpsUrl,
@@ -81,6 +91,7 @@ import {
   stripSensitiveHistoryPayloads,
   type CopilotChatTurn,
   type CopilotThreadState,
+  type ExtendedCopilotProviderId,
 } from "./copilotChat";
 import {
   CLI_DEFAULT_MODEL,
@@ -95,6 +106,75 @@ import {
   type CopilotPrefs,
 } from "./copilotModels";
 
+type DrawerProviderInfo = Omit<CopilotProviderInfo, "provider"> & {
+  provider: ExtendedCopilotProviderId;
+};
+
+type ExtendedCopilotPrefs = {
+  provider: ExtendedCopilotProviderId;
+  models: Partial<Record<ExtendedCopilotProviderId, string>>;
+  customModels: Partial<Record<ExtendedCopilotProviderId, string>>;
+  efforts: Partial<Record<ExtendedCopilotProviderId, CopilotEffort>>;
+};
+
+function loadExtendedCopilotPrefs(): ExtendedCopilotPrefs {
+  const base = loadCopilotPrefs() as unknown as ExtendedCopilotPrefs;
+  return {
+    provider: base.provider ?? DEFAULT_PREFS.provider,
+    models: {
+      ...DEFAULT_PREFS.models,
+      [MLX_LOCAL_PROVIDER_ID]: MLX_LOCAL_MODEL_PRESETS[0].value,
+      ...(base.models ?? {}),
+    },
+    customModels: { ...(base.customModels ?? {}) },
+    efforts: { ...DEFAULT_PREFS.efforts, ...(base.efforts ?? {}) },
+  };
+}
+
+function saveExtendedCopilotPrefs(prefs: ExtendedCopilotPrefs): void {
+  saveCopilotPrefs(prefs as unknown as CopilotPrefs);
+}
+
+function buildExtendedModelOptions(
+  provider: ExtendedCopilotProviderId,
+  detectedModels?: readonly string[],
+): PickerOption<string>[] {
+  if (provider === MLX_LOCAL_PROVIDER_ID) {
+    const base: PickerOption<string>[] = [
+      ...MLX_LOCAL_MODEL_PRESETS,
+      { value: CUSTOM_MODEL, label: "Custom MLX model ID…", subtitle: `Served by ${MLX_LOCAL_DEFAULT_ENDPOINT}/v1/models` },
+    ];
+    if (!detectedModels || detectedModels.length === 0) return base;
+    const seen = new Set<string>();
+    const merged: PickerOption<string>[] = [];
+    for (const m of detectedModels) {
+      if (seen.has(m)) continue;
+      seen.add(m);
+      merged.push({ value: m, label: m, badge: "Loaded", subtitle: `Detected on ${MLX_LOCAL_DEFAULT_ENDPOINT}` });
+    }
+    for (const p of base) {
+      if (seen.has(p.value)) continue;
+      seen.add(p.value);
+      merged.push(p);
+    }
+    return merged;
+  }
+  return buildModelOptions(provider, detectedModels);
+}
+
+const DEFAULT_MLX_PROVIDER: DrawerProviderInfo = {
+  provider: MLX_LOCAL_PROVIDER_ID,
+  displayName: "Apple Silicon MLX (Local)",
+  localOnly: true,
+  available: true,
+  binaryPath: MLX_LOCAL_DEFAULT_ENDPOINT,
+  allowedUnderPrivacy: true,
+  blockedReason: null,
+  authStatus: "local_running",
+  authLabel: `Loopback ${MLX_LOCAL_DEFAULT_ENDPOINT}`,
+  canSignIn: false,
+};
+
 const INSTALL_CMD = "npx @figsmith/cli install-agent --host all";
 
 const CHAT_PLUGINS: { id: string; name: string; path: string; snippet: string }[] = [
@@ -104,13 +184,15 @@ const CHAT_PLUGINS: { id: string; name: string; path: string; snippet: string }[
   { id: "cursor", name: "Cursor", path: "plugins/cursor/mcp.json", snippet: "npx @figsmith/cli install-agent --host cursor" },
   { id: "gemini-cli", name: "Gemini CLI", path: "plugins/gemini-cli/gemini-extension.json", snippet: "npx @figsmith/cli install-agent --host gemini-cli" },
   { id: "ollama", name: "Ollama (Air-Gap)", path: "plugins/ollama/mcp-bridge.json", snippet: "FIGSMITH_PRIVACY_TIER=airgapped_local_only figsmith mcp stdio" },
+  { id: "mlx_local", name: "Apple Silicon MLX", path: "127.0.0.1:8080/v1", snippet: "mlx_lm.server --model mlx-community/Qwen2.5-14B-Instruct-4bit --port 8080" },
 ];
 
-const DEFAULT_PROVIDERS: CopilotProviderInfo[] = [
+const DEFAULT_PROVIDERS: DrawerProviderInfo[] = [
   { provider: "claude", displayName: "Claude Code", localOnly: false, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null, authStatus: "unknown", authLabel: null, canSignIn: false },
   { provider: "codex", displayName: "Codex CLI", localOnly: false, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null, authStatus: "unknown", authLabel: null, canSignIn: false },
   { provider: "gemini", displayName: "Gemini CLI", localOnly: false, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null, authStatus: "unknown", authLabel: null, canSignIn: false },
   { provider: "ollama", displayName: "Ollama (Local)", localOnly: true, available: false, binaryPath: null, allowedUnderPrivacy: true, blockedReason: null, authStatus: "unknown", authLabel: null, canSignIn: false },
+  DEFAULT_MLX_PROVIDER,
 ];
 
 const ANIMATE_PROMPT_CHIPS: { id: string; label: string; recipe: MotionRecipeId; prompt: string }[] = [
@@ -137,7 +219,7 @@ const ANIMATE_PROMPT_CHIPS: { id: string; label: string; recipe: MotionRecipeId;
   },
 ];
 
-function providerOptionBadge(p: CopilotProviderInfo): string | undefined {
+function providerOptionBadge(p: DrawerProviderInfo): string | undefined {
   if (!p.allowedUnderPrivacy) return "Blocked";
   if (p.authStatus === "signed_in") return p.authLabel || "Signed in";
   if (p.authStatus === "local_running") return "Running";
@@ -148,12 +230,12 @@ function providerOptionBadge(p: CopilotProviderInfo): string | undefined {
   return undefined;
 }
 
-function providerOptionSubtitle(p: CopilotProviderInfo): string | undefined {
+function providerOptionSubtitle(p: DrawerProviderInfo): string | undefined {
   if (!p.allowedUnderPrivacy) return "Blocked in Air-Gapped mode";
   if (p.authStatus === "signed_in" && p.authLabel) return `Connected (${p.authLabel})`;
   if (p.authStatus === "local_running" && p.authLabel) return p.authLabel;
   if (p.authStatus === "signed_out") return "Installed · click Sign in below";
-  if (p.authStatus === "local_stopped") return "Installed · start Ollama daemon";
+  if (p.authStatus === "local_stopped") return p.provider === MLX_LOCAL_PROVIDER_ID ? "Start mlx_lm.server on :8080" : "Installed · start Ollama daemon";
   if (p.authStatus === "not_installed") return "CLI not found on PATH";
   return undefined;
 }
@@ -209,14 +291,17 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const privacyTier = useStudio((s) => s.privacyTier);
   const snap = useDoc();
   const threadDocKey = hasActiveDoc ? snap.doc.documentId : "__home__";
+  const spatialScope = useSpatialScope();
+  const proposalBranchUi = useProposalBranch();
 
   const [runtime, setRuntime] = useState<DesktopRuntimeInfo | null>(null);
   const [mcpConnected, setMcpConnected] = useState(false);
-  const [providers, setProviders] = useState<CopilotProviderInfo[]>(DEFAULT_PROVIDERS);
+  const [providers, setProviders] = useState<DrawerProviderInfo[]>(DEFAULT_PROVIDERS);
   const [refreshingProviders, setRefreshingProviders] = useState(false);
-  const [signingInMap, setSigningInMap] = useState<Partial<Record<CopilotProviderId, boolean>>>({});
-  const [authBanners, setAuthBanners] = useState<Partial<Record<CopilotProviderId, AuthBannerInfo>>>({});
-  const [prefs, setPrefs] = useState<CopilotPrefs>(() => loadCopilotPrefs());
+  const [signingInMap, setSigningInMap] = useState<Partial<Record<ExtendedCopilotProviderId, boolean>>>({});
+  const [authBanners, setAuthBanners] = useState<Partial<Record<ExtendedCopilotProviderId, AuthBannerInfo>>>({});
+  const [prefs, setPrefs] = useState<ExtendedCopilotPrefs>(() => loadExtendedCopilotPrefs());
+  const [reviewViaGhostDiff, setReviewViaGhostDiff] = useState<boolean>(true);
   const [prompt, setPrompt] = useState("");
   const [running, setRunning] = useState(false);
   const [streamPhase, setStreamPhase] = useState<string>("Thinking…");
@@ -396,10 +481,10 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     [],
   );
 
-  const updatePrefs = useCallback((updater: (cur: CopilotPrefs) => CopilotPrefs) => {
+  const updatePrefs = useCallback((updater: (cur: ExtendedCopilotPrefs) => ExtendedCopilotPrefs) => {
     setPrefs((cur) => {
       const next = updater(cur);
-      saveCopilotPrefs(next);
+      saveExtendedCopilotPrefs(next);
       return next;
     });
   }, []);
@@ -420,11 +505,19 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         const verified = env.isTauri && rt !== null && Boolean(rt.mcpHttpUrl) && rt.port > 0 && report !== null;
         setMcpConnected(verified);
         if (report && report.providers.length > 0) {
-          setProviders(report.providers);
+          const reportedList: DrawerProviderInfo[] = [...report.providers];
+          if (!reportedList.some((p) => (p.provider as string) === MLX_LOCAL_PROVIDER_ID)) {
+            reportedList.push({
+              ...DEFAULT_MLX_PROVIDER,
+              allowedUnderPrivacy: true,
+              blockedReason: null,
+            });
+          }
+          setProviders(reportedList);
           if (autoPickPreferred) {
             setPrefs((cur) => {
-              const curInfo = report.providers.find((p) => p.provider === cur.provider);
-              const isSignedIn = (p: CopilotProviderInfo) =>
+              const curInfo = reportedList.find((p) => p.provider === cur.provider);
+              const isSignedIn = (p: DrawerProviderInfo) =>
                 p.authStatus === "signed_in" || p.authStatus === "local_running";
               if (curInfo && curInfo.available && curInfo.allowedUnderPrivacy && isSignedIn(curInfo)) {
                 return cur;
@@ -438,13 +531,13 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
                 return cur;
               }
               const best =
-                report.providers.find((p) => p.allowedUnderPrivacy && isSignedIn(p)) ??
-                report.providers.find((p) => p.available && p.allowedUnderPrivacy) ??
-                report.providers.find((p) => p.allowedUnderPrivacy) ??
-                report.providers[0];
+                reportedList.find((p) => p.allowedUnderPrivacy && isSignedIn(p)) ??
+                reportedList.find((p) => p.available && p.allowedUnderPrivacy) ??
+                reportedList.find((p) => p.allowedUnderPrivacy) ??
+                reportedList[0];
               if (!best || best.provider === cur.provider) return cur;
               const next = { ...cur, provider: best.provider };
-              saveCopilotPrefs(next);
+              saveExtendedCopilotPrefs(next);
               return next;
             });
           }
@@ -452,9 +545,9 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           setProviders(
             DEFAULT_PROVIDERS.map((p) => ({
               ...p,
-              allowedUnderPrivacy: privacyTier !== "airgapped_local_only" || p.localOnly,
+              allowedUnderPrivacy: isProviderAllowedUnderPrivacy(p.provider, privacyTier),
               blockedReason:
-                privacyTier === "airgapped_local_only" && !p.localOnly ? "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED" : null,
+                !isProviderAllowedUnderPrivacy(p.provider, privacyTier) ? "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED" : null,
             })),
           );
         }
@@ -709,7 +802,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     }
   }, [thread.turns, running]);
 
-  const providerOptions = useMemo<PickerOption<CopilotProviderId>[]>(
+  const providerOptions = useMemo<PickerOption<ExtendedCopilotProviderId>[]>(
     () =>
       providers.map((p) => ({
         value: p.provider,
@@ -723,24 +816,25 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const activeProvider = providers.find((p) => p.provider === selectedProvider) ?? providers[0];
 
   const modelOptions = useMemo<PickerOption<string>[]>(
-    () => buildModelOptions(selectedProvider, activeProvider?.detectedModels),
+    () => buildExtendedModelOptions(selectedProvider, activeProvider?.detectedModels),
     [selectedProvider, activeProvider],
   );
 
   const selectedModelChoice =
     prefs.models[selectedProvider] ??
     modelOptions[0]?.value ??
-    DEFAULT_PREFS.models[selectedProvider] ??
+    (selectedProvider === MLX_LOCAL_PROVIDER_ID
+      ? MLX_LOCAL_MODEL_PRESETS[0].value
+      : DEFAULT_PREFS.models[selectedProvider]) ??
     CLI_DEFAULT_MODEL;
   const customModelValue = prefs.customModels[selectedProvider] ?? "";
   const effectiveModel = resolveEffectiveModel(selectedModelChoice, customModelValue);
-  const showClaude56Hint = isClaude56OrRollingSelection(
-    selectedProvider,
-    selectedModelChoice,
-    customModelValue,
-  );
+  const showClaude56Hint =
+    selectedProvider !== MLX_LOCAL_PROVIDER_ID &&
+    isClaude56OrRollingSelection(selectedProvider, selectedModelChoice, customModelValue);
 
-  const effortChoices = PROVIDER_EFFORTS[selectedProvider] ?? null;
+  const effortChoices =
+    selectedProvider === MLX_LOCAL_PROVIDER_ID ? null : (PROVIDER_EFFORTS[selectedProvider] ?? null);
   const selectedEffort: CopilotEffort | null = effortChoices
     ? (prefs.efforts[selectedProvider] ?? effortChoices[Math.min(2, effortChoices.length - 1)].id)
     : null;
@@ -772,7 +866,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     }
   };
 
-  const cloudBlockedByAirgap = privacyTier === "airgapped_local_only" && !activeProvider?.localOnly;
+  const cloudBlockedByAirgap = !isProviderAllowedUnderPrivacy(selectedProvider, privacyTier);
   const customMissing = selectedModelChoice === CUSTOM_MODEL && !customModelValue.trim();
 
   const buildSceneSummaryLine = () => {
@@ -825,8 +919,13 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     }
   };
 
-  const handleSignIn = async (providerId: CopilotProviderId) => {
-    if (privacyTier === "airgapped_local_only" && providerId !== "ollama") {
+  const handleSignIn = async (providerId: ExtendedCopilotProviderId) => {
+    if (providerId === MLX_LOCAL_PROVIDER_ID) {
+      await refreshProviders(false);
+      toast(`Checked Apple Silicon MLX loopback endpoint (${MLX_LOCAL_DEFAULT_ENDPOINT}).`);
+      return;
+    }
+    if (!isProviderAllowedUnderPrivacy(providerId, privacyTier)) {
       toast("Blocked by airgapped_local_only (PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED).", "error");
       return;
     }
@@ -868,8 +967,10 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     }
   };
 
-  const handleCancelSignIn = async (providerId: CopilotProviderId) => {
-    await cancelCopilotSignIn(providerId);
+  const handleCancelSignIn = async (providerId: ExtendedCopilotProviderId) => {
+    if (providerId !== MLX_LOCAL_PROVIDER_ID) {
+      await cancelCopilotSignIn(providerId);
+    }
     setSigningInMap((cur) => ({ ...cur, [providerId]: false }));
     setAuthBanners((cur) => {
       const next = { ...cur };
@@ -878,37 +979,35 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     });
   };
 
-  const handleRunPrompt = async (overrideText?: string, overrideProvider?: CopilotProviderId) => {
+  const handleRunPrompt = async (overrideText?: string, overrideProvider?: ExtendedCopilotProviderId) => {
     if (running || activeRequestIdRef.current) return;
-    const rawText = (overrideText ?? prompt).trim();
+    let rawText = (overrideText ?? prompt).trim();
     if (!rawText) return;
 
-    // Intercept T3-Code-style slash commands (`/compact`, `/clear`, `/handoff <provider>`)
+    // Intercept T3-Code-style slash commands & Slash Domain Recipes
     const slash = parseSlashCommand(rawText);
     if (slash) {
-      if (slash.kind === "compact") {
+      if (slash.kind === "recipe") {
+        rawText = slash.extraText
+          ? `${slash.recipe.prompt}\n\nAdditional user details: ${slash.extraText}`
+          : slash.recipe.prompt;
+      } else if (slash.kind === "compact") {
         setPrompt("");
         handleCompactThread();
         return;
-      }
-      if (slash.kind === "clear") {
+      } else if (slash.kind === "clear") {
         setPrompt("");
         handleClearThread();
         return;
-      }
-      if (slash.kind === "handoff") {
+      } else if (slash.kind === "handoff") {
         if (slash.unknownTarget) {
           toast(
-            `Unknown provider "${slash.unknownTarget}". Try: /handoff claude, codex, gemini, or ollama.`,
+            `Unknown provider "${slash.unknownTarget}". Try: /handoff claude, codex, gemini, ollama, or mlx.`,
             "warn",
           );
           return;
         }
-        if (
-          slash.targetProvider &&
-          privacyTier === "airgapped_local_only" &&
-          slash.targetProvider !== "ollama"
-        ) {
+        if (slash.targetProvider && !isProviderAllowedUnderPrivacy(slash.targetProvider, privacyTier)) {
           toast("Blocked by airgapped_local_only (PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED).", "error");
           return;
         }
@@ -936,13 +1035,16 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     const runProviderInfo = providers.find((p) => p.provider === runProviderId) ?? activeProvider;
     const runModelChoice =
       prefs.models[runProviderId] ??
-      buildModelOptions(runProviderId, runProviderInfo?.detectedModels)[0]?.value ??
-      DEFAULT_PREFS.models[runProviderId] ??
+      buildExtendedModelOptions(runProviderId, runProviderInfo?.detectedModels)[0]?.value ??
+      (runProviderId === MLX_LOCAL_PROVIDER_ID
+        ? MLX_LOCAL_MODEL_PRESETS[0].value
+        : DEFAULT_PREFS.models[runProviderId]) ??
       CLI_DEFAULT_MODEL;
     const runCustomModel = prefs.customModels[runProviderId] ?? "";
     const runEffectiveModel = resolveEffectiveModel(runModelChoice, runCustomModel);
     const runModelSummary = runEffectiveModel ?? "CLI default";
-    const runEfforts = PROVIDER_EFFORTS[runProviderId] ?? null;
+    const runEfforts =
+      runProviderId === MLX_LOCAL_PROVIDER_ID ? null : (PROVIDER_EFFORTS[runProviderId] ?? null);
     const runEffort: CopilotEffort | null = runEfforts
       ? (prefs.efforts[runProviderId] ?? runEfforts[Math.min(2, runEfforts.length - 1)].id)
       : null;
@@ -953,9 +1055,9 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
     }
     const originDocKey = threadDocKeyRef.current;
 
-    if (privacyTier === "airgapped_local_only" && !runProviderInfo?.localOnly) {
+    if (!isProviderAllowedUnderPrivacy(runProviderId, privacyTier)) {
       const errText =
-        "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED: Switch provider to local Ollama or relax Privacy Shield in Desktop.";
+        "PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED: Switch provider to local Ollama or Apple Silicon MLX, or relax Privacy Shield in Desktop.";
       updateDocThread(
         originDocKey,
         (cur) => ({
@@ -982,6 +1084,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
 
     const st = studio.get();
     const d = docStore.doc;
+    const baseRevSnapshot = docStore.rev;
     const isAnimateMode = drawerMode === "animate";
     if (isAnimateMode && (!st.hasActiveDoc || Object.keys(d.nodes).length === 0)) {
       toast("Open or build a non-empty figure before animating.", "warn");
@@ -1013,6 +1116,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         }
       : null;
 
+    const activeScopedPolicy = st.hasActiveDoc ? spatialScopeStore.get().policy : null;
     const { enrichedPrompt, handedOff, fromLabel } = buildMultiTurnPrompt({
       thread: threadRef.current,
       contextHeader,
@@ -1020,6 +1124,8 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
       nextProvider: runProviderId,
       nextModelLabel: runModelSummary,
       privacyTier,
+      scopedPolicy: activeScopedPolicy,
+      docForScope: st.hasActiveDoc ? d : null,
     });
 
     const now = Date.now();
@@ -1098,7 +1204,40 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           runKey,
         );
         const modified = res.modifiedDocs ?? [];
+        const baseDocSnapshot = st.hasActiveDoc ? d : null;
+        let openedGhostDiff = false;
         for (const ev of modified) {
+          if (
+            reviewViaGhostDiff &&
+            baseDocSnapshot &&
+            !ev.created &&
+            ev.documentId === baseDocSnapshot.documentId
+          ) {
+            try {
+              let proposed = validateDoc(parseStrict(ev.docJson));
+              if (activeScopedPolicy) {
+                const enforced = enforceScopedRunPolicy(baseDocSnapshot, proposed, activeScopedPolicy);
+                proposed = enforced.doc;
+                if (!enforced.clean) {
+                  toast(
+                    `Spatial Scope Lock filtered ${enforced.violations.length} out-of-scope edit(s).`,
+                    "warn",
+                  );
+                }
+              }
+              const branch = proposalBranchStore.openProposal(baseDocSnapshot, proposed, {
+                id: runKey,
+                label: `${runProviderInfo?.displayName ?? runProviderId} Proposal`,
+                baseRev: baseRevSnapshot,
+              });
+              if (branch.report.hunks.length > 0) {
+                openedGhostDiff = true;
+                continue;
+              }
+            } catch {
+              // Fall back to direct sync if proposed JSON fails strict parse
+            }
+          }
           applyMcpDocSync(ev, runKey);
         }
 
@@ -1183,6 +1322,8 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           } else if (res.timedOut || (res.exitCode !== null && res.exitCode !== 0)) {
             toast("Copilot Animate run did not produce a valid animation.", "warn");
           }
+        } else if (openedGhostDiff) {
+          toast("Copilot proposal staged in Ghost Diff Review — inspect and commit in 1 Undo step.");
         } else if (modified.length > 0) {
           const last = modified[modified.length - 1];
           toast(
@@ -1235,6 +1376,17 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         ? stripSensitiveHistoryPayloads(threadRef.current.compactedSummary)
         : null;
 
+    const redactCopyBriefImages = privacyTier === "metrics_only_redaction";
+    const safeRequestForBrief = redactCopyBriefImages
+      ? stripSensitiveHistoryPayloads(rawText).replace(
+          /\[image data redacted\]/gi,
+          "[PRIVACY_PIXEL_REDACTED]",
+        )
+      : rawText;
+    if (redactCopyBriefImages && hasImageAttachment) {
+      toast("Image data URI redacted in Copy Brief under metrics_only_redaction (PRIVACY_PIXEL_REDACTED).", "warn");
+    }
+
     const brief = isAnimateMode
       ? [
           `# FigSmith Scientific Animation Brief (Motion MCP)`,
@@ -1243,7 +1395,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           ...(motionBrief?.paperTitle ? [`Paper Title: ${motionBrief.paperTitle}`] : []),
           ...(motionBrief?.doi ? [`DOI: ${motionBrief.doi}`] : []),
           ...(motionBrief?.keyFinding ? [`Key Finding: ${motionBrief.keyFinding}`] : []),
-          `Direction: ${rawText}`,
+          `Direction: ${safeRequestForBrief}`,
           `Instructions: Call get_scene_summary and list_motion_presets, then configure_motion, add_motion_beat, animate_nodes, and validate_motion without altering the base figure.`,
         ].join("\n")
       : [
@@ -1252,7 +1404,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           `Target: ${runProviderInfo?.displayName ?? runProviderId} · model=${runModelSummary}${runEffort ? ` · effort=${runEffort}` : ""}`,
           `Nodes currently on canvas: ${Object.keys(d.nodes).length}`,
           ...(safeCompactedForBrief ? [safeCompactedForBrief] : []),
-          `Request: ${rawText}`,
+          `Request: ${safeRequestForBrief}`,
           `Instructions: Use FigSmith's 34 vetted-vector MCP tools and run_reviewer_audit before export.`,
         ].join("\n");
 
@@ -1319,7 +1471,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
   const tiers: { id: PrivacyTier; label: string; desc: string }[] = [
     { id: "open_local_default", label: "Open Local", desc: "Localhost + approved host; zero telemetry" },
     { id: "metrics_only_redaction", label: "Metrics Only", desc: "Blocks previews with PRIVACY_PIXEL_REDACTED" },
-    { id: "airgapped_local_only", label: "Air-Gapped", desc: "Local Ollama only; blocks cloud CLIs" },
+    { id: "airgapped_local_only", label: "Air-Gapped", desc: "Local Ollama & Apple Silicon MLX only; blocks cloud CLIs" },
   ];
 
   const badgeLabel = !env.isTauri ? "Copy brief only" : mcpConnected ? "MCP connected" : "MCP disconnected";
@@ -1417,7 +1569,9 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
                     : authStatus === "signed_out"
                       ? `Not signed in to ${activeProvider?.displayName}`
                       : authStatus === "local_stopped"
-                        ? "Ollama installed · daemon stopped"
+                        ? selectedProvider === MLX_LOCAL_PROVIDER_ID
+                          ? "MLX server stopped (127.0.0.1:8080)"
+                          : "Ollama installed · daemon stopped"
                         : authStatus === "not_installed"
                           ? `${activeProvider?.displayName} CLI not installed`
                           : activeProvider?.available
@@ -1633,8 +1787,67 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
 
           {cloudBlockedByAirgap && (
             <small className="danger" style={{ marginTop: 8 }}>
-              <code>PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED</code>: Air-Gapped mode allows local Ollama only.
+              <code>PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED</code>: Air-Gapped mode allows local Ollama &amp; Apple Silicon MLX only.
             </small>
+          )}
+
+          {/* V4 Track B: Shadow ProposalBranch Review toggle + active Spatial Scope Lock pill */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              marginTop: 10,
+              flexWrap: "wrap",
+            }}
+          >
+            <button
+              type="button"
+              className={`secondary xs ${reviewViaGhostDiff ? "active" : ""}`}
+              aria-pressed={reviewViaGhostDiff}
+              data-testid="ai-ghost-diff-toggle"
+              title="Stage Copilot modifications into a Shadow ProposalBranch Ghost Diff review before committing"
+              onClick={() => setReviewViaGhostDiff((v) => !v)}
+            >
+              <GitCompare size={11} />
+              Ghost Diff Review: {reviewViaGhostDiff ? "On" : "Off"}
+            </button>
+            {proposalBranchUi.branch && (
+              <span className="tag" data-testid="ai-active-branch-badge" style={{ fontSize: 10.5 }}>
+                {proposalBranchUi.branch.acceptedHunkIds.length}/{proposalBranchUi.branch.report.hunks.length} hunks staged
+              </span>
+            )}
+          </div>
+
+          {spatialScope.policy && spatialScope.region && (
+            <div
+              data-testid="ai-spatial-scope-banner"
+              style={{
+                marginTop: 8,
+                padding: "6px 8px",
+                borderRadius: 6,
+                border: "1px solid rgba(16, 185, 129, 0.4)",
+                background: "rgba(16, 185, 129, 0.08)",
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: 11,
+              }}
+            >
+              <Lasso size={12} style={{ color: "#10B981", flexShrink: 0 }} />
+              <span className="grow truncate">
+                Scoped: <strong>{spatialScope.policy.editableNodeIds.length}</strong> editable ·{" "}
+                {spatialScope.policy.lockedNodeIds.length} locked
+              </span>
+              <button
+                type="button"
+                className="icon xs"
+                aria-label="Clear spatial scope lock"
+                onClick={() => spatialScopeStore.clearRegion()}
+              >
+                <X size={11} />
+              </button>
+            </div>
           )}
 
           {drawerMode === "animate" && (
@@ -1874,6 +2087,31 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
               <span className="truncate">
                 Next send hands off context → <strong>{activeProvider?.displayName}</strong> ({modelSummary})
               </span>
+            </div>
+          )}
+
+          {drawerMode === "build" && (
+            <div style={{ marginTop: 12 }} data-testid="ai-slash-recipe-shelf">
+              <div style={{ fontSize: 10.5, color: "var(--muted)", marginBottom: 5 }}>
+                Slash Domain Recipes (1-click insert)
+              </div>
+              <div className="ai-motion-chips" style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+                {SLASH_DOMAIN_RECIPES.map((recipe) => (
+                  <button
+                    key={recipe.command}
+                    type="button"
+                    className="filter-pill"
+                    data-testid={`ai-recipe-${recipe.command.slice(1)}`}
+                    title={recipe.summary}
+                    onClick={() => {
+                      setPrompt((cur) => (cur.trim() ? `${cur.trim()}\n\n${recipe.prompt}` : recipe.prompt));
+                      requestAnimationFrame(() => promptRef.current?.focus());
+                    }}
+                  >
+                    <span className="mono">{recipe.command}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 

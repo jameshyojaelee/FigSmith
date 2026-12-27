@@ -1384,6 +1384,8 @@ mod tests {
                 fill_gradient: None,
                 fill_pattern: None,
                 extra_strokes: None,
+                visual_role: None,
+                editorial_shader: None,
             }),
         );
         doc.layers[0].roots.push(id("box-1"));
@@ -1644,6 +1646,8 @@ mod tests {
                 scale_y: None,
                 skew_x_deg: None,
                 skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
             }),
         );
         doc.nodes.insert(
@@ -1673,6 +1677,8 @@ mod tests {
                 scale_y: None,
                 skew_x_deg: None,
                 skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
             }),
         );
         doc.layers[0].roots.push(id("mem-1"));

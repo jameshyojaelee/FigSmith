@@ -775,6 +775,15 @@ function classifySingleNode(
         description: "Smart connectors track docked ports automatically.",
         reason: "Smart connectors cannot be broken apart.",
       };
+    case "parametric_protein":
+      return {
+        eligible: false,
+        kind: "none",
+        label: "Break Apart",
+        shortLabel: "Break Apart",
+        description: "3D parametric protein structures are projected dynamically from PDB/mmCIF coordinates.",
+        reason: "3D parametric protein structures cannot be broken apart; adjust view/style in the 3D trackball overlay.",
+      };
     case "scale_bar":
       return {
         eligible: false,
@@ -2578,6 +2587,10 @@ export async function breakApartSelection(
         }
         break;
       }
+
+      case "parametric_protein":
+        warnings.push(`“${node.name}” (parametric_protein) cannot be broken apart.`);
+        break;
 
       default:
         warnings.push(`“${node.name}” (${node.type}) cannot be broken apart.`);

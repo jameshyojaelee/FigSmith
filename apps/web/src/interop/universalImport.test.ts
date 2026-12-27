@@ -329,6 +329,25 @@ describe("parseTabularData & buildEditablePlotNodes", () => {
     expect(table.columns[3].missingCount).toBe(2);
   });
 
+  it("keeps heatmap columns aligned when the TSV row label header is blank", () => {
+    const tsv = "\uFEFF\tControl\tTreated\r\nA\t1\t2\r\nB\t3\t4\r\n";
+    for (const format of ["auto", "tsv"] as const) {
+      const table = parseTabularData(tsv, { format });
+      expect(table.headers).toEqual(["col_1", "Control", "Treated"]);
+      expect(table.rows[0]).toMatchObject({ col_1: "A", Control: 1, Treated: 2 });
+      expect(table.columns[2].numericValues).toEqual([2, 4]);
+      const plot = buildEditablePlotNodes(table, "heatmap", [0, 0], [60, 40]);
+      const cells = plot.nodes.filter((n) => n.type === "shape" && n.name.startsWith("Cell "));
+      expect(cells).toHaveLength(4);
+      expect(cells.some((n) => n.name.includes("B×Treated"))).toBe(true);
+    }
+  });
+
+  it("counts a leading tab when detecting TSV and still trims whitespace before quotes", () => {
+    expect(parseTabularData("\tSignal, mean\nA\t1\n").headers).toEqual(["col_1", "Signal, mean"]);
+    expect(parseTabularData('  "Region"\tValue\nA\t1').headers).toEqual(["Region", "Value"]);
+  });
+
   it("parses TSV and JSON datasets", () => {
     const tsv = "Condition\tReplicate\tSignal\nCtrl\tA\t10.2\nCtrl\tB\t11.4\nDrug\tA\t25.8\nDrug\tB\t24.1\n";
     const t = parseTabularData(tsv);

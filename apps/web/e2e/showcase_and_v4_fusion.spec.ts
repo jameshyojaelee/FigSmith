@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Editorial Showcase Portal (/showcase/) renders interactive hero, Before/After slider, CNS tabs & 9 skills with zero errors", async ({
+test("Dark-First Scientific Drafting Bench Showcase (/showcase/) renders interactive 3D protein, live Reviewer #2 rules, Upgrade Draft, CNS plates & 9 skills with zero errors", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -12,18 +12,35 @@ test("Editorial Showcase Portal (/showcase/) renders interactive hero, Before/Af
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/showcase/");
 
-  await expect(page.locator("h1")).toContainText("publication figures");
-  await expect(page.locator("svg.anatomy")).toBeVisible();
-  await expect(page.locator("#scatter")).toBeVisible();
+  // Dark-first native FigSmith bench + asymmetric hero
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("h1")).toContainText("Precision vector studio for publication biology");
+
+  // Interactive 3D Protein Projector + Empirical Volcano + Live Reviewer #2 Rule Inspector
+  await expect(page.locator("#protein-stage")).toBeVisible();
+  await expect(page.locator("#volcano-stage")).toBeVisible();
+  await expect(page.locator("#r2-badge")).toContainText("100 / 100 PASS");
+
+  // Toggle FIG-004 violation -> score drops; Fix all -> returns to 100/100 PASS
+  await page.locator(".rule-chip[data-rule='fig004']").click();
+  await expect(page.locator("#r2-badge")).toContainText("78 / 100 REVIEW");
+  await page.locator("#r2-fix-all").click();
+  await expect(page.locator("#r2-badge")).toContainText("100 / 100 PASS");
+
+  // Switch 3D protein render style to Goodsell
+  await page.locator("#protein-style button[data-style='goodsell']").click();
+  await expect(page.locator("#protein-mode-label")).toContainText("GoodsellSilhouette");
+
+  // Upgrade My Draft split comparator
   await expect(page.locator("#before")).toBeVisible();
   await expect(page.locator("#after")).toBeVisible();
-  await expect(page.locator("input[type='range']")).toBeVisible();
+  await expect(page.locator("#compare-slider")).toBeVisible();
 
   // All 9 agent skills listed in the skill gallery
   const skillCount = await page.locator("#skills li").count();
   expect(skillCount).toBe(9);
 
-  // CNS Proof Gallery tabs switch and point to real V4 fusion templates
+  // CNS Fusion Plate Deck tabs switch and point to real V4 fusion templates
   await expect(page.locator("#open")).toHaveAttribute("href", "../?template=v4_fusion_simpson_cell_subtypes");
   await page.locator("#journals [role='tab']").nth(1).click();
   await expect(page.locator("#open")).toHaveAttribute("href", "../?template=v4_fusion_crispr_screen_volcano");

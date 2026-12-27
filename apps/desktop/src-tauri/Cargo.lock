@@ -1229,6 +1229,7 @@ dependencies = [
  "figsmith-bio",
  "figsmith-core",
  "figsmith-export",
+ "figsmith-geom",
  "figsmith-pdf",
  "getrandom 0.4.4",
  "http-body-util",
@@ -1257,8 +1258,10 @@ version = "0.3.2"
 dependencies = [
  "crc32fast",
  "figsmith-bio",
+ "figsmith-geom",
  "figsmith-svg",
  "flate2",
+ "kurbo",
  "rstar",
  "ruzstd",
  "serde",
@@ -1311,6 +1314,16 @@ dependencies = [
  "tiny-skia",
  "usvg",
  "zune-jpeg",
+]
+
+[[package]]
+name = "figsmith-geom"
+version = "0.3.2"
+dependencies = [
+ "kurbo",
+ "rstar",
+ "serde",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

@@ -1,7 +1,7 @@
 {
   "name": "figsmith",
   "version": "0.3.2",
-  "description": "Local-first MIT scientific figure, multi-panel manuscript plate & Motion Studio harness for FigSmith: bundles the figsmith-figure-harness skill, 34 vetted-vector MCP tools (28 static + 6 Motion), and 7 prompts with Reviewer #2 preflight and 3-tier Privacy Shield.",
+  "description": "Nine FigSmith skills for composing scientific figures, upgrading drafts, assembling plates, checking accessibility and credits, running Reviewer #2, and building reproducible manuscripts with the CLI and MCP server.",
   "author": {
     "name": "Bio for Humanity",
     "url": "https://github.com/jameshyojaelee/FigSmith"
@@ -18,7 +18,15 @@
     "bio-for-humanity"
   ],
   "skills": [
-    "./skills/figsmith-figure-harness"
+    "./skills/figsmith",
+    "./skills/figsmith-figure-harness",
+    "./skills/figsmith-reviewer2",
+    "./skills/figsmith-upgrade-draft",
+    "./skills/figsmith-plate",
+    "./skills/figsmith-data-schematic",
+    "./skills/figsmith-graphical-abstract",
+    "./skills/figsmith-colorblind-cmyk",
+    "./skills/figsmith-attribution-repro"
   ],
   "mcpServers": {
     "figsmith-mcp": {

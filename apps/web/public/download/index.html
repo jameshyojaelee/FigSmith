@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,20 +9,26 @@
       content="Download FigSmith Desktop for macOS (Apple Silicon &amp; Intel), Windows (x64 &amp; ARM64), Linux (.deb, .AppImage, .rpm), or Static HPC CLI — or launch the zero-install Web Studio."
     />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <script>
+      try {
+        if (localStorage.getItem('figsmith:theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
     <style>
       :root {
         color-scheme: light;
+        --font-serif: 'Iowan Old Style', Charter, Georgia, serif;
         --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
         --font-mono: 'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
-        --bg: #f8f6f1;
-        --panel: #f1ede5;
+        --bg: #faf9f5;
+        --panel: #f2efe7;
         --surface: #ffffff;
         --line: rgba(26, 25, 23, 0.08);
-        --edge: #e2ddd4;
+        --edge: #d5d1c7;
         --soft: #cdc5b8;
-        --ink: #1a1917;
+        --ink: #191816;
         --text: #34312d;
-        --mute: #656058;
+        --mute: #5e5a52;
         --inverse: #ffffff;
         --accent: #c85a3a;
         --accent-hover: #b24c2e;
@@ -31,45 +37,20 @@
         --secondary: #3e6b8e;
         --ok: #2d7a5f;
         --code-bg: #1c1a17;
-        --code-ink: #f4f1ea;
-        --shadow: 0 1px 2px rgba(26, 25, 23, 0.05), 0 14px 36px -18px rgba(26, 25, 23, 0.14);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme='light']) {
-          color-scheme: dark;
-          --bg: #161513;
-          --panel: #1b1917;
-          --surface: #201e1b;
-          --line: rgba(244, 241, 234, 0.08);
-          --edge: #302d28;
-          --soft: #433f38;
-          --ink: #f4f1ea;
-          --text: #d7d2c8;
-          --mute: #9b958b;
-          --inverse: #161513;
-          --accent: #de7454;
-          --accent-hover: #e78669;
-          --accent-soft: rgba(222, 116, 84, 0.14);
-          --accent-line: rgba(222, 116, 84, 0.34);
-          --secondary: #6794b8;
-          --ok: #4fa082;
-          --code-bg: #12110f;
-          --code-ink: #f4f1ea;
-          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 44px -20px rgba(0, 0, 0, 0.72);
-        }
+        --code-ink: #faf9f5;
       }
       :root[data-theme='dark'] {
         color-scheme: dark;
-        --bg: #161513;
-        --panel: #1b1917;
+        --bg: #191816;
+        --panel: #242321;
         --surface: #201e1b;
         --line: rgba(244, 241, 234, 0.08);
-        --edge: #302d28;
+        --edge: #4d4a43;
         --soft: #433f38;
-        --ink: #f4f1ea;
+        --ink: #faf9f5;
         --text: #d7d2c8;
-        --mute: #9b958b;
-        --inverse: #161513;
+        --mute: #c1bcb2;
+        --inverse: #191816;
         --accent: #de7454;
         --accent-hover: #e78669;
         --accent-soft: rgba(222, 116, 84, 0.14);
@@ -77,8 +58,7 @@
         --secondary: #6794b8;
         --ok: #4fa082;
         --code-bg: #12110f;
-        --code-ink: #f4f1ea;
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 44px -20px rgba(0, 0, 0, 0.72);
+        --code-ink: #faf9f5;
       }
       *,
       *::before,
@@ -113,7 +93,9 @@
         max-width: 900px;
         width: 100%;
         margin: 0 auto;
-        padding: 20px 24px 8px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--edge);
+        flex-wrap: wrap;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -123,9 +105,8 @@
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        font-weight: 700;
-        font-size: 16px;
-        letter-spacing: -0.02em;
+        font: bold 25px/1 var(--font-serif);
+        letter-spacing: -0.045em;
         color: var(--ink);
       }
       .brand svg {
@@ -141,28 +122,21 @@
         flex-wrap: wrap;
       }
       .nav-btn {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text);
-        padding: 7px 12px;
-        border-radius: 6px;
-        border: 1px solid var(--edge);
-        background: var(--surface);
+        font-size: 14px;
+        font-weight: 500;
+        padding: 6px;
+        border: none;
+        background: transparent;
+        color: var(--ink);
         cursor: pointer;
-        transition: border-color 0.14s, color 0.14s;
       }
       .nav-btn:hover {
-        color: var(--ink);
-        border-color: var(--soft);
+        color: var(--accent-hover);
       }
       .nav-btn-accent {
-        border-color: var(--accent-line);
-        color: var(--accent);
-        background: var(--accent-soft);
-      }
-      .nav-btn-accent:hover {
-        border-color: var(--accent);
-        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-color: var(--accent);
+        text-underline-offset: 5px;
       }
       main {
         max-width: 860px;
@@ -172,10 +146,7 @@
         flex: 1;
       }
       .card {
-        background: var(--surface);
-        border: 1px solid var(--edge);
-        border-radius: 10px;
-        box-shadow: var(--shadow);
+        background: var(--bg);
         padding: 34px 36px 32px;
       }
       .hero-head {
@@ -206,9 +177,8 @@
         display: inline-block;
       }
       h1 {
-        font-size: clamp(26px, 4vw, 34px);
-        font-weight: 700;
-        letter-spacing: -0.03em;
+        font: normal clamp(40px, 6vw, 68px)/1.1 var(--font-serif);
+        letter-spacing: -0.045em;
         color: var(--ink);
         line-height: 1.12;
         margin-bottom: 10px;
@@ -227,7 +197,7 @@
         flex-wrap: wrap;
         justify-content: center;
         padding: 4px;
-        border-radius: 8px;
+        border-radius: 4px;
         background: var(--panel);
         border: 1px solid var(--edge);
         gap: 4px;
@@ -258,7 +228,7 @@
         width: 100%;
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 4px;
         padding: 26px 24px;
         display: flex;
         flex-direction: column;
@@ -271,13 +241,13 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        background: var(--accent);
-        color: var(--inverse);
+        background: var(--ink);
+        color: var(--bg);
         font-weight: 700;
         font-size: 15.5px;
         letter-spacing: -0.01em;
         padding: 13px 28px;
-        border-radius: 8px;
+        border-radius: 4px;
         border: 1px solid rgba(255, 255, 255, 0.14);
         transition: background 0.14s, transform 0.12s;
       }
@@ -363,7 +333,7 @@
       .step {
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 4px;
         padding: 15px 15px 14px;
         display: flex;
         flex-direction: column;
@@ -408,7 +378,7 @@
         background: var(--panel);
         border: 1px solid var(--edge);
         border-left: 3px solid var(--accent);
-        border-radius: 8px;
+        border-radius: 4px;
         padding: 14px 16px;
         margin-bottom: 18px;
       }
@@ -451,7 +421,7 @@
         font-family: var(--font-mono);
         font-size: 11px;
         font-weight: 600;
-        color: #f4f1ea;
+        color: #faf9f5;
         background: #282521;
         border: 1px solid #3c3831;
         border-radius: 4px;
@@ -469,7 +439,7 @@
       .all-files {
         margin-bottom: 18px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 4px;
         background: var(--panel);
         padding: 12px 15px;
       }
@@ -535,7 +505,7 @@
         padding: 12px 15px;
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 4px;
       }
       .privacy svg {
         flex-shrink: 0;
@@ -593,14 +563,15 @@
         </svg>
         <span>FigSmith</span>
       </a>
-      <div class="top-actions">
+      <nav class="top-actions" aria-label="Primary">
+        <a class="nav-btn" href="../showcase/">Showcase</a>
         <a class="nav-btn nav-btn-accent" href="../">Launch Web Studio</a>
         <a class="nav-btn" href="../guide/">Guide Book</a>
         <button type="button" class="nav-btn" id="theme-toggle" aria-label="Toggle Warm Paper and Dark Studio theme">
           Theme
         </button>
         <a class="nav-btn" href="https://github.com/jameshyojaelee/FigSmith">GitHub →</a>
-      </div>
+      </nav>
     </header>
 
     <main>
@@ -613,7 +584,7 @@
           <h1>Download FigSmith<span class="dot">.</span></h1>
           <p class="lead">
             Local-first, MIT-licensed biological schematic, manuscript plate, and scientific animation studio.
-            2,020 license-audited illustrations, 52 templates, Reviewer #2 preflight, and 34 local MCP tools — zero accounts, zero telemetry.
+            Explore 77,020 indexed illustrations, journal templates and Reviewer #2 preflight.
           </p>
 
           <div class="os-tabs" role="tablist" aria-label="Operating system and architecture">
@@ -1224,27 +1195,12 @@
 
       const themeBtn = document.getElementById('theme-toggle');
       const rootEl = document.documentElement;
-      function getEffectiveTheme() {
-        const explicit = rootEl.getAttribute('data-theme');
-        if (explicit === 'light' || explicit === 'dark') return explicit;
-        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light';
-      }
       function updateThemeButton() {
-        themeBtn.textContent = getEffectiveTheme() === 'dark' ? 'Warm Paper' : 'Dark Studio';
-      }
-      try {
-        const saved = localStorage.getItem('figsmith:theme');
-        if (saved === 'light' || saved === 'dark') {
-          rootEl.setAttribute('data-theme', saved);
-        }
-      } catch {
-        // ignore storage errors
+        themeBtn.textContent = rootEl.dataset.theme === 'dark' ? 'Warm Paper' : 'Dark Studio';
       }
       updateThemeButton();
       themeBtn.addEventListener('click', () => {
-        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        const next = rootEl.dataset.theme === 'dark' ? 'light' : 'dark';
         rootEl.setAttribute('data-theme', next);
         try {
           localStorage.setItem('figsmith:theme', next);

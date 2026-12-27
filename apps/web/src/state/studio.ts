@@ -24,6 +24,7 @@ import { validateDoc } from "../scene/validate";
 import {
   curatedModeToStudioMode,
   fetchCuratedTemplateDoc,
+  loadCuratedTemplatesIndex,
   resolveTemplateById,
   SHOWCASE_STARTERS,
   TEMPLATES,
@@ -922,12 +923,36 @@ export function openRecentDoc(entry: RecentDocEntry) {
 
 export function openTemplate(id: string) {
   const t = resolveTemplateById(id) ?? TEMPLATES.find((x) => x.id === id);
-  if (!t) return;
-  const nextDoc = t.build();
-  openDocInNewTab(nextDoc, {
-    fileName: `${t.title}.figsmith`,
-    saveState: "new",
-    mode: t.mode,
+  if (t) {
+    const nextDoc = t.build();
+    openDocInNewTab(nextDoc, {
+      fileName: `${t.title}.figsmith`,
+      saveState: "new",
+      mode: t.mode,
+    });
+    return;
+  }
+  if (!/^[a-zA-Z0-9_-]{1,96}$/.test(id)) return;
+  void loadCuratedTemplatesIndex().then(async (idx) => {
+    if (!idx) return;
+    const entry = idx.templates.find(
+      (e) =>
+        e.id === id ||
+        e.documentId === id ||
+        e.file.replace(/^.*\//, "").replace(/\.figsmith$/i, "") === id,
+    );
+    if (!entry) return;
+    try {
+      const nextDoc = await fetchCuratedTemplateDoc(entry);
+      openDocInNewTab(nextDoc, {
+        fileName: `${entry.title || id}.figsmith`,
+        saveState: "new",
+        mode: curatedModeToStudioMode(entry.mode),
+        renderStyle: entry.style ?? (entry.file.includes("editorial_v2") || entry.category === "v3_figures" || entry.category === "v4_fusion" ? "editorial" : undefined),
+      });
+    } catch {
+      // Ignore network/parse errors on invalid deep link
+    }
   });
 }
 

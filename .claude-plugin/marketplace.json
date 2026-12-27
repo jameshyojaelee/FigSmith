@@ -5,14 +5,14 @@
     "url": "https://github.com/jameshyojaelee/FigSmith"
   },
   "metadata": {
-    "description": "Official Claude Code marketplace catalog for FigSmith — local-first MIT biological schematic and multi-panel manuscript figure studio.",
+    "description": "Official FigSmith skills for scientific illustration, manuscript figures and journal preflight.",
     "version": "0.3.2"
   },
   "plugins": [
     {
       "name": "figsmith",
       "source": "./",
-      "description": "Compose, animate, revise, audit, and export publication-grade scientific figures via FigSmith's 34 vetted-vector MCP tools (28 static + 6 Motion Studio), 7 prompts, Reviewer #2 preflight (FIG-001..FIG-015), and 3-tier Air-Gapped Privacy Shield.",
+      "description": "Nine FigSmith skills for composing scientific figures, upgrading drafts, assembling plates, checking accessibility and credits, running Reviewer #2, and building reproducible manuscripts with the CLI and MCP server.",
       "version": "0.3.2",
       "license": "MIT",
       "category": "science",
@@ -22,6 +22,17 @@
         "manuscript-plates",
         "mcp",
         "vector-graphics"
+      ],
+      "skills": [
+        "./skills/figsmith",
+        "./skills/figsmith-figure-harness",
+        "./skills/figsmith-reviewer2",
+        "./skills/figsmith-upgrade-draft",
+        "./skills/figsmith-plate",
+        "./skills/figsmith-data-schematic",
+        "./skills/figsmith-graphical-abstract",
+        "./skills/figsmith-colorblind-cmyk",
+        "./skills/figsmith-attribution-repro"
       ]
     }
   ]

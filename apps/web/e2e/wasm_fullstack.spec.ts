@@ -1,11 +1,16 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-// Compare the UI and the loaded WASM pack to the shipped catalog, including new batches.
+// Compare the UI and the loaded WASM pack to the shipped V4 search index & core pack.
 const catalog = JSON.parse(readFileSync("public/packs/core-web-catalog.json", "utf8"));
-const total = catalog.total_icons.toLocaleString("en-US");
-const editorial = catalog.source_counts.figsmith_editorial.toLocaleString("en-US");
-const shaded = (catalog.total_icons - catalog.source_counts.figsmith_editorial).toLocaleString("en-US");
+const v4Index = JSON.parse(readFileSync("public/packs/v4-search-index.json", "utf8")) as {
+  totalIcons: number;
+  items: [string, ...unknown[]][];
+};
+const v4EditorialCount = v4Index.items.filter((it) => String(it[0]).startsWith("fs_ed_")).length;
+const total = v4Index.totalIcons.toLocaleString("en-US");
+const editorial = v4EditorialCount.toLocaleString("en-US");
+const shaded = (v4Index.totalIcons - v4EditorialCount).toLocaleString("en-US");
 
 const SCRATCH_DIR = process.env.FIGSMITH_E2E_SCREENSHOTS_DIR ?? "";
 
@@ -46,10 +51,19 @@ test("Rust WASM hydrates the shipped illustration pack, splits Cells/Immunity, d
   page,
 }) => {
   await bootWithSaveStub(page, "/?view=studio");
-  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
+  await page.waitForFunction(
+    () => {
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return st?.status === "ready" && st.loadedPacks >= 1 && st.loadedIcons >= 2000;
+    },
+    null,
+    { timeout: 45_000 },
+  );
 
   const state = await page.evaluate(() => (window as any).__figsmith.wasm.getState());
   expect(state.status).toBe("ready");
+  expect(state.stage1Ready).toBe(true);
+  expect(state.totalIcons).toBe(v4Index.totalIcons);
   expect(state.loadedIcons).toBeGreaterThanOrEqual(2000);
   expect(state.loadedIcons).toBe(catalog.total_icons);
   expect(state.loadedPacks).toBe(1);
@@ -115,7 +129,14 @@ test("Rust WASM hydrates the shipped illustration pack, splits Cells/Immunity, d
 
 test("Expanded 6-column LibraryDialog shares state, places once on click, and restores focus on Escape", async ({ page }) => {
   await bootWithSaveStub(page, "/?view=studio");
-  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
+  await page.waitForFunction(
+    () => {
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return st?.status === "ready" && st.loadedPacks >= 1;
+    },
+    null,
+    { timeout: 45_000 },
+  );
 
   const expandBtn = page.getByTestId("expand-library-btn");
   await expandBtn.click();

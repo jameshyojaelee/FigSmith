@@ -33,14 +33,14 @@ async function bootMotion(page: Page, chrome: "dark" | "light") {
   await page.getByTestId("showcase-card-cart-synapse").click();
   await page.waitForSelector('[data-testid="stage"]');
   await page.waitForFunction(() => (window as any).__figsmith?.renderer?.stats.frames > 0);
-  // Wait for WASM hydration to settle so async onPackReady repaints cannot flake 0 Hz idle checks
+  // Wait for WASM Stage-2a pack hydration to settle so async onPackReady repaints cannot flake 0 Hz idle checks
   await page.waitForFunction(
     () => {
-      const st = (window as any).__figsmith?.wasm?.getState()?.status;
-      return st === "ready" || st === "fallback";
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return (st?.status === "ready" && st.loadedPacks >= 1) || st?.status === "fallback";
     },
     null,
-    { timeout: 30_000 },
+    { timeout: 45_000 },
   );
   await expect(page.locator("html")).toHaveAttribute("data-chrome", chrome);
 }

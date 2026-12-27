@@ -58,7 +58,14 @@ async function bootDesktop(page: Page, replies: Record<string, { value?: unknown
 async function drawRectangles(page: Page) {
   await page.goto("/?view=studio");
   await page.waitForFunction(() => (window as any).__figsmith?.renderer?.stats.frames > 0);
-  await page.waitForFunction(() => (window as any).__figsmith?.wasm?.getState()?.status === "ready", null, { timeout: 45_000 });
+  await page.waitForFunction(
+    () => {
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return st?.status === "ready" && st.loadedPacks >= 1;
+    },
+    null,
+    { timeout: 45_000 },
+  );
   await page.getByTestId("header-new-tab-btn").click();
   const rects = () =>
     page.evaluate(
@@ -90,7 +97,7 @@ async function openTab(page: Page, tab: "archive" | "illustrator") {
 async function run(page: Page, testId: string) {
   const btn = hub(page).getByTestId(testId);
   await btn.click();
-  await expect(btn).toBeEnabled();
+  await expect(btn).toBeEnabled({ timeout: 20_000 });
   await expect(btn.locator(".spin")).toHaveCount(0);
 }
 

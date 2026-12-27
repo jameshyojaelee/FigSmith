@@ -104,10 +104,35 @@ test("canvas paints pure #FFFFFF paper, cache stays bounded, idle at 0 Hz", asyn
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?view=studio");
   await page.waitForFunction(() => (window as any).__figsmith?.renderer?.stats.frames > 0);
-  await page.waitForTimeout(1200);
+  await page.waitForFunction(
+    () => {
+      const st = (window as any).__figsmith?.wasm?.getState();
+      return (st?.status === "ready" && st.loadedPacks >= 1) || st?.status === "fallback";
+    },
+    null,
+    { timeout: 45_000 },
+  );
+  await expect
+    .poll(async () => {
+      const stats = await page.evaluate(() => (window as any).__figsmith.cache());
+      return stats.entries > 0 && stats.inFlight === 0 && stats.queued === 0;
+    }, { timeout: 15_000 })
+    .toBe(true);
   const stats = await page.evaluate(() => (window as any).__figsmith.cache());
   expect(stats.entries).toBeGreaterThan(0);
   expect(stats.usedBytes).toBeLessThanOrEqual(128 * 1024 * 1024);
+  let prevFrames = -1;
+  await expect
+    .poll(
+      async () => {
+        const frames = await page.evaluate(() => (window as any).__figsmith.renderer.stats.frames);
+        const settled = frames === prevFrames;
+        prevFrames = frames;
+        return settled;
+      },
+      { intervals: [150, 150, 150, 150], timeout: 5_000 },
+    )
+    .toBe(true);
   const f0 = await page.evaluate(() => (window as any).__figsmith.renderer.stats.frames);
   await page.waitForTimeout(600);
   const f1 = await page.evaluate(() => (window as any).__figsmith.renderer.stats.frames);

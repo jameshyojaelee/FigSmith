@@ -90,13 +90,14 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
     };
   }, [dq, zeroOnly, wasm.status, wasm.loadedIcons, searchKey]);
 
-  const localItems = useMemo(
-    () => searchIconsWithTotal(dq, { zeroOnly, category, style: iconStyle, excludeFailed: true }).items.map((r) => r.icon),
+  const localSearch = useMemo(
+    () => searchIconsWithTotal(dq, { zeroOnly, category, style: iconStyle, excludeFailed: true }),
     [dq, zeroOnly, category, iconStyle, catalogVer, failedVer],
   );
+  const localItems = useMemo(() => localSearch.items.map((r) => r.icon), [localSearch]);
 
+  const activeWasm = wasmHits && wasmHits.key === searchKey ? wasmHits.hits : null;
   const results = useMemo(() => {
-    const activeWasm = wasmHits && wasmHits.key === searchKey ? wasmHits.hits : null;
     return mergeLocalAndWasmHits(localItems, activeWasm, {
       zeroOnly,
       category,
@@ -104,7 +105,9 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
       query: dq,
       excludeFailed: true,
     });
-  }, [localItems, wasmHits, searchKey, zeroOnly, category, iconStyle, dq, failedVer]);
+  }, [localItems, activeWasm, zeroOnly, category, iconStyle, dq, failedVer]);
+
+  const displayTotal = activeWasm && activeWasm.length > 0 ? results.length : localSearch.total;
 
   const counts = useMemo(
     () => computeCategoryCounts(zeroOnly, true, iconStyle),
@@ -209,7 +212,7 @@ export function LeftDock({ floating = false }: { floating?: boolean }) {
 
         <div className="lib-meta-bar">
           <span className="mono muted" data-testid="icon-catalog-count">
-            {results.length.toLocaleString()}{" "}
+            {displayTotal.toLocaleString()}{" "}
             {category === "all" && !q.trim()
               ? iconStyle === "editorial"
                 ? "editorial"

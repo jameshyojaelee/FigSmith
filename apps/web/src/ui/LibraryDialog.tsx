@@ -143,13 +143,14 @@ export function LibraryDialog() {
     };
   }, [open, dq, zeroOnly, wasm.status, wasm.loadedIcons, searchKey]);
 
-  const localItems = useMemo(
-    () => searchIconsWithTotal(dq, { zeroOnly, category, style: iconStyle, excludeFailed: true }).items.map((r) => r.icon),
+  const localSearch = useMemo(
+    () => searchIconsWithTotal(dq, { zeroOnly, category, style: iconStyle, excludeFailed: true }),
     [dq, zeroOnly, category, iconStyle, catalogVer, failedVer],
   );
+  const localItems = useMemo(() => localSearch.items.map((r) => r.icon), [localSearch]);
 
+  const activeWasm = wasmHits && wasmHits.key === searchKey ? wasmHits.hits : null;
   const results = useMemo(() => {
-    const activeWasm = wasmHits && wasmHits.key === searchKey ? wasmHits.hits : null;
     return mergeLocalAndWasmHits(localItems, activeWasm, {
       zeroOnly,
       category,
@@ -157,7 +158,9 @@ export function LibraryDialog() {
       query: dq,
       excludeFailed: true,
     });
-  }, [localItems, wasmHits, searchKey, zeroOnly, category, iconStyle, dq, failedVer]);
+  }, [localItems, activeWasm, zeroOnly, category, iconStyle, dq, failedVer]);
+
+  const displayTotal = activeWasm && activeWasm.length > 0 ? results.length : localSearch.total;
 
   const counts = useMemo(
     () => computeCategoryCounts(zeroOnly, true, iconStyle),
@@ -223,7 +226,7 @@ export function LibraryDialog() {
           </label>
 
           <span className="mono muted lib-count" data-testid="library-dialog-count">
-            Showing <strong style={{ color: "var(--text)" }}>{results.length.toLocaleString()}</strong> illustrations
+            Showing <strong style={{ color: "var(--text)" }}>{displayTotal.toLocaleString()}</strong> illustrations
             {pendingCount > 0 ? " · Loading…" : ""}
           </span>
 

@@ -561,6 +561,102 @@ fn estimate_column_width_mm(groups: &[ColumnGroup<'_>], mapper: &Mapper) -> f64 
     raw.clamp(2.2, (mapper.pw * 0.28).clamp(2.2, 14.0))
 }
 
+/// Unkerned ASCII advances from assets/fonts/arimo/Arimo-{Regular,Bold}.ttf
+/// (hmtx, 2048 units/em). Budget a full em for fallback glyphs.
+fn text_width_em(text: &str, bold: bool) -> f64 {
+    const REGULAR: [u16; 95] = [
+        569, 569, 727, 1139, 1139, 1821, 1366, 391, 682, 682, 797, 1196, 569, 682, 569, 569, 1139,
+        1139, 1139, 1139, 1139, 1139, 1139, 1139, 1139, 1139, 569, 569, 1196, 1196, 1196, 1139,
+        2079, 1366, 1366, 1479, 1479, 1366, 1251, 1593, 1479, 569, 1024, 1366, 1139, 1706, 1479,
+        1593, 1366, 1593, 1479, 1366, 1251, 1479, 1366, 1933, 1366, 1366, 1251, 569, 569, 569, 961,
+        1139, 682, 1139, 1139, 1024, 1139, 1139, 569, 1139, 1139, 455, 455, 1024, 455, 1706, 1139,
+        1139, 1139, 1139, 682, 1024, 569, 1139, 1024, 1479, 1024, 1024, 1024, 684, 532, 684, 1196,
+    ];
+    const BOLD: [u16; 95] = [
+        569, 682, 971, 1139, 1139, 1821, 1479, 487, 682, 682, 797, 1196, 569, 682, 569, 569, 1139,
+        1139, 1139, 1139, 1139, 1139, 1139, 1139, 1139, 1139, 682, 682, 1196, 1196, 1196, 1251,
+        1997, 1479, 1479, 1479, 1479, 1366, 1251, 1593, 1479, 569, 1139, 1479, 1251, 1706, 1479,
+        1593, 1366, 1593, 1479, 1366, 1251, 1479, 1366, 1933, 1366, 1366, 1251, 682, 569, 682,
+        1196, 1139, 682, 1139, 1251, 1139, 1251, 1139, 682, 1251, 1251, 569, 569, 1139, 569, 1821,
+        1251, 1251, 1251, 1251, 797, 1139, 682, 1251, 1139, 1593, 1139, 1139, 1024, 797, 573, 797,
+        1196,
+    ];
+    let advances = if bold { &BOLD } else { &REGULAR };
+    text.chars()
+        .map(|c| match c {
+            ' '..='~' => f64::from(advances[c as usize - 32]) / 2048.0,
+            _ => 1.0,
+        })
+        .sum()
+}
+
+struct LegendItem<'a> {
+    series: &'a DataPlotSeries,
+    label: &'a str,
+    width_em: f64,
+    x: f64,
+    row: usize,
+}
+
+fn layout_legend(
+    node: &DataBoundPlotNode,
+    pw: f64,
+    mut pt: f64,
+) -> (Vec<LegendItem<'_>>, usize, f64) {
+    if !node.effective_show_legend() || node.series.is_empty() {
+        return (Vec::new(), 0, pt);
+    }
+    let mut items: Vec<_> = node
+        .series
+        .iter()
+        .map(|series| {
+            let label = if series.label.trim().is_empty() {
+                &series.id
+            } else {
+                &series.label
+            };
+            LegendItem {
+                series,
+                label,
+                width_em: 1.25 + text_width_em(label, false),
+                x: 0.0,
+                row: 0,
+            }
+        })
+        .collect();
+
+    // Include the entire label in each fit test. Compact only oversized legends.
+    loop {
+        let em = pt * MM_PER_PT;
+        let mut row = 0;
+        let mut x = 0.0;
+        for item in &mut items {
+            let width = (item.width_em * em).min(pw);
+            if x > 0.0 && x + width > pw {
+                row += 1;
+                x = 0.0;
+            }
+            item.row = row;
+            item.x = x;
+            x += width + 0.9 * em;
+        }
+        if row < 3 {
+            return (items, row + 1, pt);
+        }
+        pt *= 0.95;
+    }
+}
+
+fn categorical_columns(series: &[DataPlotSeries], groups: &[ColumnGroup<'_>]) -> bool {
+    if groups.is_empty() || groups.len() != series.len() {
+        return false;
+    }
+    let mut seen = vec![false; series.len()];
+    groups.iter().all(|(idx, _, _)| {
+        !series[*idx].label.trim().is_empty() && !std::mem::replace(&mut seen[*idx], true)
+    }) && groups.windows(2).all(|pair| pair[0].1 < pair[1].1)
+}
+
 struct PendingLabel {
     text: String,
     anchor_x: f64,
@@ -582,73 +678,123 @@ fn place_point_labels(
             .then_with(|| a.anchor_x.total_cmp(&b.anchor_x))
     });
     let font_mm = annot_pt * MM_PER_PT;
-    let mut occupied: Vec<[f64; 4]> = Vec::new();
-    let max_labels = 40usize;
-    let mut placed = 0usize;
-
-    for lbl in pending.iter() {
-        if placed >= max_labels {
+    // Include reference-line labels already in the scene. Coordinates are baselines.
+    let bounds = |x: f64, y: f64, width: f64, align: TextAlign| {
+        let left = match align {
+            TextAlign::Left => x,
+            TextAlign::Right => x - width,
+            TextAlign::Center => x - width / 2.0,
+        };
+        [
+            left - 0.35,
+            y - font_mm,
+            left + width + 0.35,
+            y + 0.3 * font_mm,
+        ]
+    };
+    let mut occupied: Vec<_> = texts
+        .iter()
+        .map(|t| {
+            bounds(
+                t.x_mm,
+                t.y_mm,
+                text_width_em(&t.text, t.bold) * font_mm,
+                t.align,
+            )
+        })
+        .collect();
+    let y_min = mapper.py + font_mm;
+    let y_max = mapper.py + mapper.ph - 0.3 * font_mm;
+    if y_min > y_max {
+        return;
+    }
+    let mut placed = 0;
+    'labels: for (lbl_idx, lbl) in pending.iter().enumerate() {
+        if placed >= 40 {
             break;
         }
-        let w_est = (lbl.text.chars().count() as f64) * font_mm * 0.56 + 0.8;
-        let h_est = font_mm * 1.15;
-        let prefer_left = lbl.anchor_x + w_est + 1.5 > mapper.px + mapper.pw;
-        let base_dx = if prefer_left { -1.3 } else { 1.3 };
-        let align = if prefer_left {
-            TextAlign::Right
+        let bold = lbl.priority > 0;
+        let width = text_width_em(&lbl.text, bold) * font_mm;
+        let left_space = lbl.anchor_x - mapper.px;
+        let prefer_left = if left_space > mapper.pw * 0.62 {
+            true
+        } else if left_space < mapper.pw * 0.38 {
+            false
         } else {
-            TextAlign::Left
+            left_space + width + 1.75 > mapper.pw
         };
-
-        let mut chosen: Option<(f64, f64)> = None;
-        for step in 0..7 {
-            let dy = match step {
-                0 => -1.1,
-                1 => 1.5,
-                2 => -2.6,
-                3 => 3.0,
-                4 => -4.2,
-                5 => 4.6,
-                _ => -5.8,
-            };
-            let tx = (lbl.anchor_x + base_dx).clamp(mapper.px + 0.5, mapper.px + mapper.pw - 0.5);
-            let ty = (lbl.anchor_y + dy).clamp(mapper.py + h_est, mapper.py + mapper.ph - 0.5);
-            let bx0 = if prefer_left { tx - w_est } else { tx };
-            let by0 = ty - h_est;
-            let bx1 = bx0 + w_est;
-            let by1 = ty + 0.2;
-            let collides = occupied
-                .iter()
-                .any(|b| bx0 < b[2] && b[0] < bx1 && by0 < b[3] && b[1] < by1);
-            if !collides {
-                occupied.push([bx0, by0, bx1, by1]);
-                chosen = Some((tx, ty));
-                break;
-            }
+        if width + 0.7 > mapper.pw {
+            continue;
         }
-
-        if let Some((tx, ty)) = chosen {
-            let dist = (tx - lbl.anchor_x).hypot(ty - lbl.anchor_y);
-            if dist > 2.2 {
-                let lx = if prefer_left { tx + 0.3 } else { tx - 0.3 };
-                let ly = ty - font_mm * 0.35;
-                paths.push(PlotPath::stroke_only(
-                    line([lbl.anchor_x, lbl.anchor_y], [lx, ly]),
-                    LEADER_COLOR,
-                    0.35 * MM_PER_PT,
-                ));
+        let sides = if prefer_left {
+            [TextAlign::Right, TextAlign::Left]
+        } else {
+            [TextAlign::Left, TextAlign::Right]
+        };
+        for align in [sides[0], sides[1], TextAlign::Center] {
+            let tx = match align {
+                TextAlign::Right => lbl.anchor_x - 1.4,
+                TextAlign::Left => lbl.anchor_x + 1.4,
+                TextAlign::Center => {
+                    let margin = width / 2.0 + 0.35;
+                    mapper.px + left_space.max(margin).min(mapper.pw - margin)
+                }
+            };
+            for offset in [-0.5, 1.4, -2.0, 2.9, -3.5, 4.4, -5.0] {
+                let ty = (lbl.anchor_y + offset * font_mm).clamp(y_min, y_max);
+                let b = bounds(tx, ty, width, align);
+                if b[0] < mapper.px || b[2] > mapper.px + mapper.pw {
+                    break;
+                }
+                if align == TextAlign::Center
+                    && b[1] < lbl.anchor_y + 1.3
+                    && b[3] > lbl.anchor_y - 1.3
+                {
+                    continue;
+                }
+                if pending.iter().enumerate().any(|(oi, o)| {
+                    if oi == lbl_idx {
+                        return false;
+                    }
+                    let pad = if o.priority > 0 { 0.95 } else { 0.75 };
+                    b[0] < o.anchor_x + pad
+                        && o.anchor_x - pad < b[2]
+                        && b[1] < o.anchor_y + pad
+                        && o.anchor_y - pad < b[3]
+                }) {
+                    continue;
+                }
+                if occupied
+                    .iter()
+                    .any(|o| b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3])
+                {
+                    continue;
+                }
+                occupied.push(b);
+                let end = [
+                    lbl.anchor_x.clamp(b[0], b[2]),
+                    lbl.anchor_y.clamp(b[1], b[3]),
+                ];
+                if (end[0] - lbl.anchor_x).hypot(end[1] - lbl.anchor_y) > 2.2 {
+                    paths.push(PlotPath::stroke_only(
+                        line([lbl.anchor_x, lbl.anchor_y], end),
+                        LEADER_COLOR,
+                        0.3 * MM_PER_PT,
+                    ));
+                }
+                texts.push(PlotText {
+                    text: lbl.text.clone(),
+                    x_mm: tx,
+                    y_mm: ty,
+                    font_pt: annot_pt,
+                    bold,
+                    align,
+                    fill: LABEL_TEXT_COLOR.to_owned(),
+                    rotate_deg: 0.0,
+                });
+                placed += 1;
+                continue 'labels;
             }
-            texts.push(PlotText {
-                text: lbl.text.clone(),
-                x_mm: tx,
-                y_mm: ty,
-                font_pt: annot_pt,
-                bold: lbl.priority > 0,
-                align,
-                fill: LABEL_TEXT_COLOR.to_owned(),
-                rotate_deg: 0.0,
-            });
-            placed += 1;
         }
     }
 }
@@ -664,11 +810,24 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
     let tick_pt = (font_pt * 0.88).max(font_pt.min(5.2));
     let tick_mm = tick_pt * MM_PER_PT;
     let annot_pt = (font_pt * 0.85).max(font_pt.min(5.2));
-    let legend_pt = (font_pt * 0.88).max(font_pt.min(5.2));
-    let legend_mm = legend_pt * MM_PER_PT;
-
     let (x_domain, y_domain) = compute_domains(node);
-    let x_ticks = nice_ticks(x_domain[0], x_domain[1], if w >= 75.0 { 5 } else { 4 });
+    let groups = match node.plot_kind {
+        DataPlotKind::BarPoints | DataPlotKind::ViolinBox => group_by_column(&node.series),
+        _ => Vec::new(),
+    };
+    let categorical = categorical_columns(&node.series, &groups);
+    let x_ticks: Vec<_> = if categorical {
+        groups
+            .iter()
+            .filter(|(_, x, _)| (x_domain[0]..=x_domain[1]).contains(x))
+            .map(|(idx, x, _)| (*x, node.series[*idx].label.clone()))
+            .collect()
+    } else {
+        nice_ticks(x_domain[0], x_domain[1], if w >= 75.0 { 5 } else { 4 })
+            .into_iter()
+            .map(|x| (x, format_tick(x)))
+            .collect()
+    };
     let y_ticks = nice_ticks(y_domain[0], y_domain[1], if h >= 55.0 { 5 } else { 4 });
 
     let max_y_tick_chars = y_ticks
@@ -678,11 +837,7 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
         .unwrap_or(2)
         .min(10);
 
-    let show_legend = node.effective_show_legend() && !node.series.is_empty();
-    let has_title = node
-        .title
-        .as_deref()
-        .is_some_and(|s| !s.trim().is_empty());
+    let has_title = node.title.as_deref().is_some_and(|s| !s.trim().is_empty());
     let has_x_label = node
         .x_label
         .as_deref()
@@ -694,25 +849,6 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
 
     let tick_len = 1.1_f64.min(w * 0.03).min(h * 0.03).max(0.5);
 
-    let raw_top = 2.0
-        + if has_title {
-            title_pt * MM_PER_PT * 1.55 + 1.0
-        } else {
-            0.0
-        }
-        + if show_legend {
-            legend_mm * 1.55 + 1.0
-        } else {
-            0.0
-        };
-    let raw_bottom = 1.6
-        + tick_len
-        + tick_mm * 1.45
-        + if has_x_label {
-            font_mm * 1.55 + 1.0
-        } else {
-            0.0
-        };
     let raw_left = 1.6
         + tick_len
         + (max_y_tick_chars as f64) * tick_mm * 0.58
@@ -722,18 +858,60 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
         } else {
             0.0
         };
-    let raw_right = 2.8_f64;
+    let px = raw_left.min(w * 0.42);
+    let pw = w - px - 2.8_f64.min(w * 0.15);
+    let (legend, legend_rows, legend_pt) = layout_legend(node, pw, (font_pt * 0.82).max(5.0));
+    let legend_mm = legend_pt * MM_PER_PT;
+    let title_height = if has_title {
+        title_pt * MM_PER_PT * 1.55 + 1.0
+    } else {
+        0.0
+    };
+    let row_height = legend_mm * 1.4;
+    let raw_top = 2.0 + title_height + legend_rows as f64 * row_height;
+    let py = raw_top.min(h * 0.42);
+    let header_scale = py / raw_top;
 
-    // Guarantee inner plot frame always occupies at least 25% of outer width/height.
-    let top = raw_top.min(h * 0.42);
-    let bottom = raw_bottom.min(h * 0.35);
-    let left = raw_left.min(w * 0.42);
-    let right = raw_right.min(w * 0.15);
-
-    let px = left;
-    let py = top;
-    let pw = (w - left - right).max(w * 0.25);
-    let ph = (h - top - bottom).max(h * 0.25);
+    let x_scale = pw / (x_domain[1] - x_domain[0]).max(1e-12);
+    let min_spacing = x_ticks
+        .windows(2)
+        .map(|pair| (pair[1].0 - pair[0].0) * x_scale)
+        .fold(f64::INFINITY, f64::min);
+    let widest = x_ticks
+        .iter()
+        .map(|(_, label)| text_width_em(label, false) * tick_mm)
+        .fold(0.0, f64::max);
+    let rotate = categorical && widest > 0.86 * min_spacing;
+    let angle = 35.0_f64.to_radians();
+    // Fit long category names on the outermost ticks before reserving their depth.
+    let mut tick_scale = 1.0_f64;
+    if categorical {
+        for (x, label) in &x_ticks {
+            let sx = px + (x - x_domain[0]) * x_scale;
+            let width = text_width_em(label, false) * tick_mm;
+            let fit = if rotate {
+                (sx - 0.4) / (width * angle.cos() + tick_mm * angle.sin())
+            } else {
+                2.0 * (sx.min(w - sx) - 0.4) / width
+            };
+            tick_scale = tick_scale.min(fit);
+        }
+    }
+    let tick_depth =
+        (tick_mm * 1.45 + if rotate { widest * angle.sin() } else { 0.0 }) * tick_scale;
+    let raw_bottom = 1.6
+        + tick_len
+        + tick_depth
+        + if has_x_label {
+            font_mm * 1.55 + 1.0
+        } else {
+            0.0
+        };
+    let bottom = raw_bottom.min(h * 0.75 - py);
+    let ph = h - py - bottom;
+    let bottom_scale = bottom / raw_bottom;
+    tick_scale *= bottom_scale;
+    let x_tick_len = tick_len * bottom_scale;
 
     let mapper = Mapper {
         px,
@@ -840,7 +1018,7 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
             render_dot_plot(node, &mapper, &mut paths, &mut pending_labels);
         }
         DataPlotKind::ViolinBox => {
-            render_violin_box(node, &mapper, &mut paths, &mut pending_labels);
+            render_violin_box(node, &groups, &mapper, &mut paths, &mut pending_labels);
         }
         DataPlotKind::KaplanMeier => {
             render_kaplan_meier(node, &mapper, &mut paths, &mut pending_labels);
@@ -849,7 +1027,7 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
             render_dose_response(node, &mapper, &mut paths, &mut pending_labels);
         }
         DataPlotKind::BarPoints => {
-            render_bar_points(node, &mapper, &mut paths, &mut pending_labels);
+            render_bar_points(node, &groups, &mapper, &mut paths, &mut pending_labels);
         }
     }
 
@@ -877,24 +1055,28 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
     bottom_spine.line_cap = Some(PathLineCap::Square);
     paths.push(bottom_spine);
 
-    for &xv in &x_ticks {
+    for (xv, label) in x_ticks {
         let sx = mapper.map_x(xv);
         let mut t = PlotPath::stroke_only(
-            line([sx, py + ph], [sx, py + ph + tick_len]),
+            line([sx, py + ph], [sx, py + ph + x_tick_len]),
             SPINE_COLOR,
             tick_w,
         );
         t.line_cap = Some(PathLineCap::Butt);
         paths.push(t);
         texts.push(PlotText {
-            text: format_tick(xv),
+            text: label,
             x_mm: sx,
-            y_mm: py + ph + tick_len + tick_mm * 1.05,
-            font_pt: tick_pt,
+            y_mm: py + ph + x_tick_len + tick_mm * tick_scale * 1.05,
+            font_pt: tick_pt * tick_scale,
             bold: false,
-            align: TextAlign::Center,
+            align: if rotate {
+                TextAlign::Right
+            } else {
+                TextAlign::Center
+            },
             fill: TICK_TEXT_COLOR.to_owned(),
-            rotate_deg: 0.0,
+            rotate_deg: if rotate { -35.0 } else { 0.0 },
         });
     }
 
@@ -921,8 +1103,8 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
         texts.push(PlotText {
             text: xl.to_owned(),
             x_mm: px + pw / 2.0,
-            y_mm: (h - 1.2).min(py + ph + tick_len + tick_mm * 1.4 + font_mm * 1.15),
-            font_pt,
+            y_mm: py + ph + (tick_len + tick_depth + font_mm * 1.15) * bottom_scale,
+            font_pt: font_pt * bottom_scale,
             bold: false,
             align: TextAlign::Center,
             fill: LABEL_TEXT_COLOR.to_owned(),
@@ -942,59 +1124,50 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
         });
     }
     if let Some(title) = node.title.as_deref().filter(|s| !s.trim().is_empty()) {
+        let base_title_pt = title_pt * header_scale;
+        let est_w = text_width_em(title, true) * base_title_pt * MM_PER_PT;
+        let max_title_w = (w - 3.2).max(8.0);
+        let fitted_pt = if est_w > max_title_w && est_w > 0.0 {
+            (base_title_pt * (max_title_w / est_w)).max(5.0)
+        } else {
+            base_title_pt
+        };
+        let cx = (px + pw / 2.0).clamp(max_title_w / 2.0 + 1.6, w - max_title_w / 2.0 - 1.6);
         texts.push(PlotText {
             text: title.to_owned(),
-            x_mm: px,
-            y_mm: (title_pt * MM_PER_PT * 1.1 + 1.0).min(py - 0.8).max(1.8),
-            font_pt: title_pt,
+            x_mm: cx,
+            y_mm: (title_pt * MM_PER_PT * 1.1 + 1.0) * header_scale,
+            font_pt: fitted_pt,
             bold: true,
-            align: TextAlign::Left,
+            align: TextAlign::Center,
             fill: LABEL_TEXT_COLOR.to_owned(),
             rotate_deg: 0.0,
         });
     }
 
-    // 7. Compact top-aligned legend strip (when show_legend is true).
-    if show_legend {
-        let ly = if has_title {
-            (title_pt * MM_PER_PT * 1.55 + legend_mm * 1.1 + 1.2).min(py - 1.0)
-        } else {
-            (legend_mm * 1.1 + 1.2).min(py - 1.0)
-        };
-        let mut cursor_x = px;
-        let max_x = px + pw;
-        let swatch_r = (legend_mm * 0.34).clamp(0.55, 1.05);
-        for s in &node.series {
-            let lbl = if s.label.trim().is_empty() {
-                s.id.as_str()
-            } else {
-                s.label.as_str()
-            };
-            let item_w = swatch_r * 2.4 + (lbl.chars().count() as f64) * legend_mm * 0.54 + 2.6;
-            if cursor_x + swatch_r * 2.0 > max_x {
-                break;
-            }
-            let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
-            let shape = s.shape.unwrap_or(DataPlotShape::Circle);
-            let scx = cursor_x + swatch_r;
-            let scy = ly - legend_mm * 0.32;
-            paths.push(PlotPath::fill_only(
-                marker_segs(shape, scx, scy, swatch_r),
-                &color,
-                0.92,
-            ));
-            texts.push(PlotText {
-                text: lbl.to_owned(),
-                x_mm: cursor_x + swatch_r * 2.4 + 0.5,
-                y_mm: ly,
-                font_pt: legend_pt,
-                bold: false,
-                align: TextAlign::Left,
-                fill: LABEL_TEXT_COLOR.to_owned(),
-                rotate_deg: 0.0,
-            });
-            cursor_x += item_w;
-        }
+    // 7. Draw the same rows reserved above, including every series.
+    for item in legend {
+        // Fit an individually oversized entry on its own row without truncation.
+        let em = (legend_mm * header_scale).min(pw / item.width_em);
+        let x = px + item.x;
+        let y = (1.0 + title_height + item.row as f64 * row_height + legend_mm) * header_scale;
+        let color = sanitize_hex(&item.series.color, FALLBACK_SERIES_COLOR);
+        let shape = item.series.shape.unwrap_or(DataPlotShape::Circle);
+        paths.push(PlotPath::fill_only(
+            marker_segs(shape, x + 0.4 * em, y - 0.32 * em, 0.34 * em),
+            &color,
+            0.92,
+        ));
+        texts.push(PlotText {
+            text: item.label.to_owned(),
+            x_mm: x + 1.1 * em,
+            y_mm: y,
+            font_pt: em / MM_PER_PT,
+            bold: false,
+            align: TextAlign::Left,
+            fill: LABEL_TEXT_COLOR.to_owned(),
+            rotate_deg: 0.0,
+        });
     }
 
     PlotScene {
@@ -1006,63 +1179,190 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
     }
 }
 
+/// Two-sided 95% Student-t critical value. Small df use qt(0.975, 1:30).
+/// Above 30, use the third-order Cornish-Fisher expansion at z = 1.95996398454.
+fn t_critical_95(df: usize) -> f64 {
+    const SMALL: [f64; 30] = [
+        12.70620474,
+        4.30265273,
+        3.18244631,
+        2.77644511,
+        2.57058184,
+        2.44691185,
+        2.36462425,
+        2.30600414,
+        2.26215716,
+        2.22813885,
+        2.20098516,
+        2.17881283,
+        2.16036866,
+        2.14478669,
+        2.13144955,
+        2.11990530,
+        2.10981558,
+        2.10092204,
+        2.09302405,
+        2.08596345,
+        2.07961384,
+        2.07387307,
+        2.06865761,
+        2.06389856,
+        2.05953855,
+        2.05552944,
+        2.05183052,
+        2.04840714,
+        2.04522964,
+        2.04227246,
+    ];
+    if df <= SMALL.len() {
+        return SMALL[df - 1];
+    }
+    let d = df as f64;
+    1.95996398454 + (2.3722712303 + (2.82249861574 + 2.55584967951 / d) / d) / d
+}
+
+/// Close the upper edge forward and lower edge backward. Clip each edge at
+/// actual frame intersections so an off-screen dose cannot move the boundary.
+fn draw_ribbon(
+    samples: &[[f64; 3]],
+    mapper: &Mapper,
+    color: &str,
+    opacity: f64,
+    paths: &mut Vec<PlotPath>,
+) {
+    if samples.len() < 2 {
+        return;
+    }
+    let mut poly: Vec<P> = samples
+        .iter()
+        .map(|&[x, _, hi]| [x, hi])
+        .chain(samples.iter().rev().map(|&[x, lo, _]| [x, lo]))
+        .collect();
+    for (axis, edge, lower) in [
+        (0, mapper.x_min, true),
+        (0, mapper.x_max, false),
+        (1, mapper.y_min, true),
+        (1, mapper.y_max, false),
+    ] {
+        let inside = |p: &P| {
+            if lower {
+                p[axis] >= edge
+            } else {
+                p[axis] <= edge
+            }
+        };
+        if poly.iter().all(inside) {
+            continue;
+        }
+        let mut prev = poly[poly.len() - 1];
+        let mut clipped = Vec::with_capacity(poly.len());
+        for point in poly {
+            if inside(&prev) != inside(&point) {
+                let t = (edge - prev[axis]) / (point[axis] - prev[axis]);
+                let other = 1 - axis;
+                let mut crossing = [edge; 2];
+                crossing[other] = prev[other] + t * (point[other] - prev[other]);
+                clipped.push(crossing);
+            }
+            if inside(&point) {
+                clipped.push(point);
+            }
+            prev = point;
+        }
+        poly = clipped;
+    }
+    if poly.len() >= 3 {
+        for [x, y] in &mut poly {
+            *x = mapper.map_x(*x);
+            *y = mapper.map_y(*y);
+        }
+        paths.push(PlotPath::fill_only(polyline(&poly, true), color, opacity));
+    }
+}
+
+fn scatter_trend(series: &DataPlotSeries, mapper: &Mapper, paths: &mut Vec<PlotPath>) {
+    let finite: Vec<_> = series
+        .points
+        .iter()
+        .filter(|p| p.x.is_finite() && p.y.is_finite())
+        .collect();
+    if finite.len() < 2 {
+        return;
+    }
+    let n = finite.len() as f64;
+    let mx = finite.iter().map(|p| p.x).sum::<f64>() / n;
+    let my = finite.iter().map(|p| p.y).sum::<f64>() / n;
+    let mut sxx = 0.0;
+    let mut sxy = 0.0;
+    let mut x0 = f64::INFINITY;
+    let mut x1 = f64::NEG_INFINITY;
+    for p in &finite {
+        let dx = p.x - mx;
+        sxx += dx * dx;
+        sxy += dx * (p.y - my);
+        x0 = x0.min(p.x);
+        x1 = x1.max(p.x);
+    }
+    x0 = x0.max(mapper.x_min);
+    x1 = x1.min(mapper.x_max);
+    if sxx <= 0.0 || !sxx.is_finite() || !sxy.is_finite() || x0 >= x1 {
+        return;
+    }
+
+    let color = sanitize_hex(&series.color, FALLBACK_SERIES_COLOR);
+    let slope = sxy / sxx;
+    let fit = |x: f64| my + slope * (x - mx);
+    if finite.len() >= 3 {
+        let df = finite.len() - 2;
+        let rss: f64 = finite.iter().map(|p| (p.y - fit(p.x)).powi(2)).sum();
+        let scale = t_critical_95(df) * (rss / df as f64).sqrt();
+        if scale.is_finite() {
+            // Pointwise confidence interval for the fitted mean, not a prediction interval.
+            let samples: Vec<_> = (0..=64)
+                .map(|i| {
+                    let x = x0 + (x1 - x0) * (i as f64 / 64.0);
+                    let half = scale * (1.0 / n + (x - mx).powi(2) / sxx).sqrt();
+                    [x, fit(x) - half, fit(x) + half]
+                })
+                .collect();
+            draw_ribbon(&samples, mapper, &color, 0.16, paths);
+        }
+    }
+
+    if let Some((a, b)) = clip_segment(
+        [x0, fit(x0)],
+        [x1, fit(x1)],
+        [mapper.x_min, mapper.x_max],
+        [mapper.y_min, mapper.y_max],
+    ) {
+        let mut trend = PlotPath::stroke_only(
+            line(
+                [mapper.map_x(a[0]), mapper.map_y(a[1])],
+                [mapper.map_x(b[0]), mapper.map_y(b[1])],
+            ),
+            &color,
+            0.85 * MM_PER_PT,
+        );
+        trend.stroke_opacity = 0.9;
+        trend.line_cap = Some(PathLineCap::Butt);
+        paths.push(trend);
+    }
+}
+
 fn render_scatter(
     node: &DataBoundPlotNode,
     mapper: &Mapper,
     paths: &mut Vec<PlotPath>,
     labels: &mut Vec<PendingLabel>,
 ) {
-    let show_trend = node.effective_show_trend();
+    if node.effective_show_trend() {
+        for series in &node.series {
+            scatter_trend(series, mapper, paths);
+        }
+    }
     for s in &node.series {
         let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
         let shape = s.shape.unwrap_or(DataPlotShape::Circle);
-
-        if show_trend {
-            let finite: Vec<(f64, f64)> = s
-                .points
-                .iter()
-                .filter(|p| p.x.is_finite() && p.y.is_finite())
-                .map(|p| (p.x, p.y))
-                .collect();
-            if finite.len() >= 2 {
-                let n = finite.len() as f64;
-                let mx = finite.iter().map(|(x, _)| *x).sum::<f64>() / n;
-                let my = finite.iter().map(|(_, y)| *y).sum::<f64>() / n;
-                let mut sxx = 0.0;
-                let mut sxy = 0.0;
-                for (x, y) in &finite {
-                    let dx = *x - mx;
-                    sxx += dx * dx;
-                    sxy += dx * (*y - my);
-                }
-                if sxx > 1e-12 {
-                    let slope = sxy / sxx;
-                    let intercept = my - slope * mx;
-                    let x0 = mapper.x_min;
-                    let x1 = mapper.x_max;
-                    let y0 = slope * x0 + intercept;
-                    let y1 = slope * x1 + intercept;
-                    if let Some((a, b)) = clip_segment(
-                        [x0, y0],
-                        [x1, y1],
-                        [mapper.x_min, mapper.x_max],
-                        [mapper.y_min, mapper.y_max],
-                    ) {
-                        let mut tp = PlotPath::stroke_only(
-                            line(
-                                [mapper.map_x(a[0]), mapper.map_y(a[1])],
-                                [mapper.map_x(b[0]), mapper.map_y(b[1])],
-                            ),
-                            &color,
-                            0.85 * MM_PER_PT,
-                        );
-                        tp.stroke_opacity = 0.9;
-                        paths.push(tp);
-                    }
-                }
-            }
-        }
-
         for p in &s.points {
             if !p.x.is_finite() || !p.y.is_finite() || !mapper.in_plot(p.x, p.y) {
                 continue;
@@ -1071,22 +1371,14 @@ fn render_scatter(
             let cy = mapper.map_y(p.y);
             let hi = p.highlight.unwrap_or(false);
             let r = if hi { 1.25 } else { 0.92 };
-            if hi {
-                paths.push(PlotPath::fill_stroke(
-                    marker_segs(shape, cx, cy, r),
-                    &color,
-                    0.96,
-                    "#FFFFFF",
-                    1.0,
-                    0.35 * MM_PER_PT,
-                ));
-            } else {
-                paths.push(PlotPath::fill_only(
-                    marker_segs(shape, cx, cy, r),
-                    &color,
-                    0.82,
-                ));
-            }
+            paths.push(PlotPath::fill_stroke(
+                marker_segs(shape, cx, cy, r),
+                &color,
+                if hi { 0.96 } else { 0.82 },
+                "#FFFFFF",
+                1.0,
+                (if hi { 0.35 } else { 0.22 }) * MM_PER_PT,
+            ));
             if let Some(lbl) = p.label.as_deref().filter(|s| !s.trim().is_empty()) {
                 labels.push(PendingLabel {
                     text: lbl.to_owned(),
@@ -1226,15 +1518,15 @@ fn render_dot_plot(
 
 fn render_violin_box(
     node: &DataBoundPlotNode,
+    groups: &[ColumnGroup<'_>],
     mapper: &Mapper,
     paths: &mut Vec<PlotPath>,
     labels: &mut Vec<PendingLabel>,
 ) {
-    let groups = group_by_column(&node.series);
-    let col_w = estimate_column_width_mm(&groups, mapper);
+    let col_w = estimate_column_width_mm(groups, mapper);
     let show_individuals = node.effective_show_individuals();
 
-    for (s_idx, x_val, pts) in &groups {
+    for (s_idx, x_val, pts) in groups {
         let s = &node.series[*s_idx];
         let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
         let shape = s.shape.unwrap_or(DataPlotShape::Circle);
@@ -1506,6 +1798,21 @@ fn render_dose_response(
             continue;
         }
 
+        // A missing or one-sided interval breaks the ribbon at that dose.
+        let mut intervals = Vec::new();
+        for p in &pts {
+            match (p.y_low, p.y_high) {
+                (Some(lo), Some(hi)) if lo.is_finite() && hi.is_finite() && lo <= hi => {
+                    intervals.push([p.x, lo, hi]);
+                }
+                _ => {
+                    draw_ribbon(&intervals, mapper, &color, 0.15, paths);
+                    intervals.clear();
+                }
+            }
+        }
+        draw_ribbon(&intervals, mapper, &color, 0.15, paths);
+
         // Smooth curve connecting sorted dose-response points.
         let screen_pts: Vec<P> = pts
             .iter()
@@ -1571,17 +1878,17 @@ fn render_dose_response(
 
 fn render_bar_points(
     node: &DataBoundPlotNode,
+    groups: &[ColumnGroup<'_>],
     mapper: &Mapper,
     paths: &mut Vec<PlotPath>,
     labels: &mut Vec<PendingLabel>,
 ) {
-    let groups = group_by_column(&node.series);
-    let col_w = estimate_column_width_mm(&groups, mapper);
+    let col_w = estimate_column_width_mm(groups, mapper);
     let show_individuals = node.effective_show_individuals();
     let baseline_y = 0.0_f64.clamp(mapper.y_min, mapper.y_max);
     let sy_base = mapper.map_y(baseline_y);
 
-    for (s_idx, x_val, pts) in &groups {
+    for (s_idx, x_val, pts) in groups {
         let s = &node.series[*s_idx];
         let color = sanitize_hex(&s.color, FALLBACK_SERIES_COLOR);
         let shape = s.shape.unwrap_or(DataPlotShape::Circle);
@@ -1849,6 +2156,252 @@ mod tests {
         doc.layers[0].roots.push(nid.clone());
         doc.nodes.insert(nid, SceneNode::DataPlot(plot));
         doc
+    }
+
+    fn series(label: &str, points: Vec<DataPlotPoint>) -> DataPlotSeries {
+        DataPlotSeries {
+            id: label.into(),
+            label: label.into(),
+            color: "#0072B2".into(),
+            shape: None,
+            points,
+        }
+    }
+
+    #[test]
+    fn narrow_legend_wraps_whole_entries_above_frame() {
+        let mut plot = base_plot(
+            DataPlotKind::Scatter,
+            (1..=6)
+                .map(|i| series(&format!("Treatment arm {i}"), vec![pt(i as f64, 2.0)]))
+                .collect(),
+        );
+        plot.width_mm = 80.0;
+        let scene = build_plot_scene(&plot);
+        let [px, py, pw, _] = scene.plot_rect;
+        let entries: Vec<_> = scene
+            .texts
+            .iter()
+            .filter(|t| t.text.starts_with("Treatment"))
+            .collect();
+        assert_eq!(entries.len(), plot.series.len());
+        let mut rows = 0;
+        let mut last_y = 0.0;
+        let mut end = px;
+        for (t, s) in entries.iter().zip(&plot.series) {
+            assert_eq!(t.text, s.label);
+            if t.y_mm > last_y {
+                rows += 1;
+                last_y = t.y_mm;
+                end = px;
+            }
+            assert!(t.x_mm >= end && t.y_mm + 0.3 * t.font_pt * MM_PER_PT < py);
+            end = t.x_mm + text_width_em(&t.text, false) * t.font_pt * MM_PER_PT;
+            assert!(end <= px + pw);
+        }
+        assert!((2..=3).contains(&rows));
+        plot.series.truncate(1);
+        plot.series[0].label.clear();
+        plot.series[0].id = "W".repeat(64);
+        let single = build_plot_scene(&plot);
+        assert!(single.plot_rect[1] < py);
+        let fallback = single
+            .texts
+            .iter()
+            .find(|t| t.text == plot.series[0].id)
+            .unwrap();
+        assert!(
+            fallback.x_mm + text_width_em(&fallback.text, false) * fallback.font_pt * MM_PER_PT
+                <= px + pw
+        );
+    }
+
+    #[test]
+    fn categorical_ticks_rotate_only_when_crowded_and_clear_the_axis_title() {
+        let names = ["sgNTC", "sgTP53", "sgCDKN2A", "sgIFNGR1", "sgJAK1"];
+        for kind in [DataPlotKind::BarPoints, DataPlotKind::ViolinBox] {
+            let mut plot = base_plot(
+                kind,
+                names
+                    .iter()
+                    .enumerate()
+                    .rev()
+                    .map(|(i, name)| series(name, vec![pt(i as f64, 1.0), pt(i as f64, 2.0)]))
+                    .collect(),
+            );
+            plot.show_legend = Some(false);
+            let scene = build_plot_scene(&plot);
+            let [px, py, _, ph] = scene.plot_rect;
+            let ticks: Vec<_> = scene
+                .texts
+                .iter()
+                .filter(|t| t.fill == TICK_TEXT_COLOR && t.x_mm >= px && t.y_mm > py + ph)
+                .collect();
+            assert_eq!(
+                ticks.iter().map(|t| t.text.as_str()).collect::<Vec<_>>(),
+                names
+            );
+            let axis = scene.texts.iter().find(|t| t.text == "X axis").unwrap();
+            for t in ticks {
+                assert_eq!((t.align, t.rotate_deg), (TextAlign::Right, -35.0));
+                let descent = 0.3 + text_width_em(&t.text, false) * 35.0_f64.to_radians().sin();
+                assert!(
+                    t.y_mm + descent * t.font_pt * MM_PER_PT < axis.y_mm - axis.font_pt * MM_PER_PT
+                );
+            }
+            plot.width_mm = 150.0;
+            let wide = build_plot_scene(&plot);
+            assert!(wide.plot_rect[3] > ph);
+            assert_eq!(
+                wide.texts
+                    .iter()
+                    .filter(|t| names.contains(&t.text.as_str()) && t.rotate_deg == 0.0)
+                    .count(),
+                5
+            );
+            plot.series[0].points[0].x = 3.0;
+            assert!(!build_plot_scene(&plot)
+                .texts
+                .iter()
+                .any(|t| names.contains(&t.text.as_str())));
+        }
+    }
+
+    #[test]
+    fn scatter_trend_and_pointwise_mean_interval_stop_at_observations() {
+        let mut plot = base_plot(
+            DataPlotKind::Scatter,
+            vec![series(
+                "group",
+                vec![pt(4.0, 1.0), pt(2.0, 1.0), pt(3.0, 4.0)],
+            )],
+        );
+        plot.show_trend = Some(true);
+        plot.x_range = Some([0.0, 10.0]);
+        plot.y_range = Some([-30.0, 34.0]);
+        let scene = build_plot_scene(&plot);
+        let [px, py, pw, ph] = scene.plot_rect;
+        let left = px + 0.2 * pw;
+        let right = px + 0.4 * pw;
+        let mid = py + 0.5 * ph;
+        let band = &scene.paths[1];
+        assert_eq!(band.fill_opacity, 0.16);
+        assert_eq!(band.segs.last(), Some(&Seg::Z));
+        let mut upper_mid = f64::INFINITY;
+        for seg in &band.segs {
+            if let Seg::M([x, y]) | Seg::L([x, y]) = *seg {
+                assert!((left..=right).contains(&x));
+                assert!((py..=py + ph).contains(&y));
+                if (x - px - 0.3 * pw).abs() < 1e-8 {
+                    upper_mid = upper_mid.min(y);
+                }
+            }
+        }
+        // Mean = 2, residual sum of squares = 6, df = 1, leverage at x=3 is 1/3.
+        assert!(((mid - upper_mid) * 64.0 / ph - 12.70620474 * 2.0_f64.sqrt()).abs() < 1e-6);
+        assert_eq!(scene.paths[2].segs, line([left, mid], [right, mid]));
+        assert_eq!(scene.paths[3].stroke.as_deref(), Some("#FFFFFF"));
+        assert_eq!(scene.paths[3].stroke_width_mm, 0.22 * MM_PER_PT);
+        assert!((t_critical_95(31) - 2.0395134464).abs() < 2e-6);
+
+        plot.x_range = Some([2.5, 5.5]);
+        plot.y_range = Some([0.0, 4.0]);
+        let clipped = build_plot_scene(&plot);
+        let [px, py, pw, ph] = clipped.plot_rect;
+        let mid = py + ph / 2.0;
+        assert_eq!(clipped.paths[2].segs, line([px, mid], [px + pw / 2.0, mid]));
+        for seg in &clipped.paths[1].segs {
+            if let Seg::M([x, y]) | Seg::L([x, y]) = *seg {
+                assert!((px..=px + pw / 2.0).contains(&x));
+                assert!((py..=py + ph).contains(&y));
+            }
+        }
+        plot.series[0].points.pop();
+        let pair = build_plot_scene(&plot);
+        assert!(!pair.paths.iter().any(|p| p.fill_opacity == 0.16));
+        assert_eq!(pair.paths[1].stroke_opacity, 0.9);
+    }
+
+    #[test]
+    fn dose_ribbon_connects_sorted_intervals_and_breaks_at_missing_bounds() {
+        let dose = |x: f64| DataPlotPoint {
+            y_low: Some(x),
+            y_high: Some(x + 2.0),
+            ..pt(x, x + 1.0)
+        };
+        let mut plot = base_plot(
+            DataPlotKind::DoseResponse,
+            vec![series("dose", vec![dose(3.0), dose(1.0), dose(2.0)])],
+        );
+        plot.x_range = Some([1.5, 2.5]);
+        plot.y_range = Some([0.0, 6.0]);
+        let scene = build_plot_scene(&plot);
+        let [px, py, pw, ph] = scene.plot_rect;
+        let band = &scene.paths[1];
+        assert_eq!(band.fill_opacity, 0.15);
+        assert_eq!(band.segs.last(), Some(&Seg::Z));
+        assert_eq!(band.segs.len(), 7);
+        assert!(band
+            .segs
+            .iter()
+            .any(|seg| matches!(seg, Seg::M([x,y]) | Seg::L([x,y])
+            if (*x - px).abs() < 1e-8 && (*y - py - ph * 2.5 / 6.0).abs() < 1e-8)));
+        assert!(band.segs.iter().any(|seg| matches!(seg, Seg::L([x,y])
+            if (*x - px - pw).abs() < 1e-8 && (*y - py - ph * 3.5 / 6.0).abs() < 1e-8)));
+        plot.series[0].points[2].y_high = None;
+        assert!(!build_plot_scene(&plot)
+            .paths
+            .iter()
+            .any(|p| p.fill_opacity == 0.15));
+    }
+
+    #[test]
+    fn volcano_annotations_face_inward_without_overlapping_or_leaving_frame() {
+        let hit = |x, label: &str| DataPlotPoint {
+            label: Some(label.to_owned()),
+            highlight: Some(true),
+            ..pt(x, 10.0)
+        };
+        let mut plot = base_plot(
+            DataPlotKind::Volcano,
+            vec![series(
+                "hits",
+                vec![
+                    hit(3.0, "LEFT"),
+                    hit(7.0, "RIGHT"),
+                    hit(7.0, "NEXT"),
+                    hit(3.0, &"W".repeat(100)),
+                ],
+            )],
+        );
+        plot.x_range = Some([0.0, 10.0]);
+        plot.y_range = Some([0.0, 10.0]);
+        let scene = build_plot_scene(&plot);
+        let [px, py, pw, ph] = scene.plot_rect;
+        let labels: Vec<_> = scene
+            .texts
+            .iter()
+            .filter(|t| t.bold && t.y_mm >= py)
+            .collect();
+        assert_eq!(labels.len(), 3);
+        for t in &labels {
+            let em = t.font_pt * MM_PER_PT;
+            let width = text_width_em(&t.text, true) * em;
+            let left = if t.text == "LEFT" {
+                assert_eq!(t.align, TextAlign::Left);
+                t.x_mm
+            } else {
+                assert_eq!(t.align, TextAlign::Right);
+                t.x_mm - width
+            };
+            assert!(left >= px && left + width <= px + pw);
+            assert!(t.y_mm - em >= py && t.y_mm + 0.3 * em <= py + ph);
+        }
+        assert!(labels[2].y_mm - labels[1].y_mm >= 1.3 * labels[1].font_pt * MM_PER_PT);
+        assert!(scene
+            .paths
+            .iter()
+            .any(|p| p.stroke.as_deref() == Some(LEADER_COLOR)));
     }
 
     #[test]

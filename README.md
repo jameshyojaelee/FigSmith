@@ -34,20 +34,9 @@
 Turn on the CC0/public domain filter if you only want illustrations that need no attribution. FigSmith also takes linked panels from [pStash](https://github.com/jameshyojaelee/pStash), [FlowCyto](https://github.com/jameshyojaelee/FlowCyto), [SigCurve](https://github.com/jameshyojaelee/SigCurve) and [Pixelogy](https://github.com/jameshyojaelee/Pixelogy). It is part of [Open Science Infra](https://openscienceinfra.com).
 
 <a id="quick-start"></a>
-## Quick start
+## Command line and AI assistants
 
-Open the [web studio](https://jameshyojaelee.github.io/FigSmith/) with no install (your figures are not uploaded), or download the desktop app:
-
-- macOS: [Apple Silicon](https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-macOS-arm64.dmg) or [Intel](https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-macOS-x64.dmg)
-- Windows: [x64 installer](https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Windows-x64-Setup.exe)
-- Linux: [.deb](https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Linux-x64.deb) or [.AppImage](https://github.com/jameshyojaelee/FigSmith/releases/latest/download/FigSmith-Linux-x64.AppImage)
-- Linux clusters: [static command-line build](https://github.com/jameshyojaelee/FigSmith/releases/latest/download/figsmith-hpc-linux-x64.tar.gz)
-
-If macOS blocks an unsigned build, allow it in Privacy & Security or run `xattr -cr /Applications/FigSmith.app`. ARM64 and other installers are on the [releases page](https://github.com/jameshyojaelee/FigSmith/releases).
-
-### Command line and AI assistants
-
-Use the cluster build above, or run `cargo build --release -p figsmith-cli` in a clone and add `target/release` to your `PATH`.
+Grab the [static Linux cluster build](https://github.com/jameshyojaelee/FigSmith/releases/latest/download/figsmith-hpc-linux-x64.tar.gz), or run `cargo build --release -p figsmith-cli` in a clone and add `target/release` to your `PATH`.
 
 ```bash
 figsmith audit figure1.figsmith --json      # exits with code 4 on blocking problems

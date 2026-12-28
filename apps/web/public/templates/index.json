@@ -9,7 +9,7 @@
   "schemaVersion": "figsmith.templates_index.v1",
   "templates": [
     {
-      "bytes": 40448,
+      "bytes": 40441,
       "caption": "Logic-gated AND/NOT CAR-T immune synapse mechanism, preclinical survival, and ex vivo cytotoxicity. (a) Schematic of the AND/NOT CAR-T lipid bilayer displaying docked priming (Ag A) and activating (Ag B) receptors paired with a PD-1 ITIM inhibitory NOT-gate receptor (iCAR) that vetoes cytolysis on healthy self-antigen tissues while driving selective lysis of Ag A+ B+ tumor cells. (b) Kaplan-Meier overall survival in tumor xenograft mice (n = 12 per arm) comparing Vehicle (median 24 days), Conventional CAR-T (median 46 days), and Logic-Gated CAR-T (median not reached at day 90; 83% survival) with right-continuous step curves, Greenwood 95% confidence bands, and 50% median survival reference line. (c) Ex vivo specific tumor lysis across effector-to-target (E:T) ratios from 0.1:1 to 10:1 (n = 4 human donors, mean +/- SD error bars) showing potent Ag A+ B+ killing (EC50 = 0.48:1) alongside sparing of healthy Self+ targets (<11% lysis).",
       "category": "v4_fusion",
       "documentId": "v4_fusion_cart_survival_km",
@@ -25,14 +25,14 @@
       "path": "v4_fusion/v4_fusion_cart_survival_km.figsmith",
       "plotCount": 2,
       "preset": "nature-2col",
-      "sha256": "61b8cc685c800dd13e589103293595958123aca51662b97b9472e4553386d334",
+      "sha256": "dd856010d2ac193e43cfbca68b78bed6397004f6eddba06469e2e96319b25a05",
       "style": "editorial",
       "title": "Logic-gated AND/NOT CAR-T immune synapse, survival, and cytotoxicity",
       "uniqueCredits": 6,
       "zeroAttributionEligible": true
     },
     {
-      "bytes": 46227,
+      "bytes": 46220,
       "caption": "Genome-wide CRISPR-Cas9 pooled perturbation screen and orthogonal hit validation. (A) End-to-end pooled screening pipeline from 76,000-guide sgRNA plasmid library through lentiviral transduction (MOI 0.3, 500x representation), 14-day CTL/IFN-gamma phenotypic selection, and NGS sgRNA readout analyzed by MAGeCK. (B) Publication volcano plot displaying log2 fold change versus -log10(BH-adjusted FDR) with FDR = 0.05 (y = 1.301) and |log2FC| = 1.0 reference thresholds, highlighting resistance hits (IFNGR1, JAK1, B2M; Okabe-Ito vermilion) and sensitizer hits (TP53, CDKN2A; Okabe-Ito blue) over muted background genes. (C) Orthogonal single-guide validation across n = 6 biological replicates per sgRNA showing individual replicate points and mean +/- SD error bars confirming sensitizer depletion (sgTP53, sgCDKN2A) and resistance enrichment (sgIFNGR1, sgJAK1) relative to non-targeting control (sgNTC).",
       "category": "v4_fusion",
       "documentId": "v4_fusion_crispr_screen_volcano",
@@ -48,7 +48,7 @@
       "path": "v4_fusion/v4_fusion_crispr_screen_volcano.figsmith",
       "plotCount": 2,
       "preset": "cell-2col",
-      "sha256": "f1c34b43972eef0d805d3e6765cfdee1568a7b4fe5235020e2740c19ed7b5b6d",
+      "sha256": "7ad1defcd202081f588195bbaf7a6d4117eeccfa080d082d06b4097419cff20f",
       "style": "editorial",
       "title": "Genome-wide CRISPR-Cas9 pooled perturbation screen and hit validation",
       "uniqueCredits": 4,

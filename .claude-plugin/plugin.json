@@ -1,6 +1,6 @@
 {
   "name": "figsmith",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Nine FigSmith skills for composing scientific figures, upgrading drafts, assembling plates, checking accessibility and credits, running Reviewer #2, and building reproducible manuscripts with the CLI and MCP server.",
   "author": {
     "name": "Bio for Humanity",

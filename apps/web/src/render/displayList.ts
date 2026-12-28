@@ -1086,9 +1086,31 @@ function quantileSorted(sorted: readonly number[], q: number): number {
   return sorted[lo] + (sorted[hi] - sorted[lo]) * frac;
 }
 
+interface DataPlotRotatedText {
+  at: Point;
+  text: string;
+  fontPt: number;
+  align: "left" | "center" | "right";
+  ink: Hex;
+  rotationDeg: number;
+  bold?: boolean;
+  italic?: boolean;
+}
+
 interface DataPlotBuildBundle {
   ops: LocalOp[];
   yLabelOp?: { at: Point; text: string; fontPt: number; ink: Hex };
+  rotatedTexts?: DataPlotRotatedText[];
+}
+
+function studentT95(df: number): number {
+  if (df <= 1) return 12.706;
+  if (df === 2) return 4.303;
+  if (df === 3) return 3.182;
+  if (df === 4) return 2.776;
+  if (df === 5) return 2.571;
+  if (df <= 10) return 2.228 + (10 - df) * 0.055;
+  return 1.96 + 2.37 / df + 3.2 / (df * df);
 }
 
 function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildBundle {
@@ -1096,22 +1118,85 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
   const h = n.heightMm ?? DEFAULT_DATA_PLOT_HEIGHT_MM;
   const fontPt = Math.max(4.5, Math.min(18, n.fontSizePt ?? 7));
   const em = fontPt * PT_TO_MM;
+  const tickFont = Math.max(4.5, fontPt * 0.85);
+  const tickEm = tickFont * PT_TO_MM;
+  const legFont = Math.max(4.5, fontPt * 0.78);
+  const legEm = legFont * PT_TO_MM;
   const ink: Hex = theme.stroke || "#1E293B";
   const mutedInk: Hex = "#475569";
   const gridInk: Hex = "#CBD5E1";
 
+  const categoricalKind = n.plotKind === "violin_box" || n.plotKind === "bar_points";
   const showLegend = n.showLegend !== false && n.series.length > 0;
-  const padTop = (n.title ? em * 2.0 : em * 0.7) + 1.8;
-  const padBottom = (n.xLabel ? em * 2.9 : em * 1.75) + 1.6;
-  const padLeft = (n.yLabel ? em * 3.8 : em * 2.55) + 2.2;
-  const padRight = showLegend ? Math.min(w * 0.3, Math.max(15, em * 7.2)) : 2.8;
+
+  // Compute real category x positions for bar_points / violin_box (honoring 1-based pt.x when present)
+  const catXs: number[] = [];
+  if (categoricalKind && n.series.length > 0) {
+    const rawMeans = n.series.map((s, si) => {
+      const finiteXs = s.points.map((p) => p.x).filter((x) => Number.isFinite(x));
+      if (finiteXs.length === 0) return si;
+      return finiteXs.reduce((acc, v) => acc + v, 0) / finiteXs.length;
+    });
+    const uniqueCount = new Set(rawMeans.map((v) => Number(v.toFixed(4)))).size;
+    for (let si = 0; si < n.series.length; si++) {
+      catXs.push(uniqueCount === n.series.length ? rawMeans[si] : si);
+    }
+  }
+
+  // Pre-compute horizontal top-strip legend rows so legends never clip off the right edge
+  const padLeft = (n.yLabel ? em * 3.7 : em * 2.55) + 2.2;
+  const padRight = 2.6;
+  const approxPlotW = Math.max(12, w - padLeft - padRight);
+  const swatchR = Math.max(0.55, Math.min(0.95, legEm * 0.34));
+  const legendRows: Array<Array<{ label: string; color: Hex; shape: DataPlotShape; widthMm: number }>> = [];
+  if (showLegend) {
+    let curRow: Array<{ label: string; color: Hex; shape: DataPlotShape; widthMm: number }> = [];
+    let curW = 0;
+    const itemGap = 2.2;
+    for (let si = 0; si < Math.min(12, n.series.length); si++) {
+      const s = n.series[si];
+      const lbl = (s.label || s.id).trim().slice(0, 28);
+      const shape: DataPlotShape = s.shape ?? DATA_PLOT_SHAPES[si % DATA_PLOT_SHAPES.length];
+      const itemW = swatchR * 2.4 + 0.6 + lbl.length * legEm * 0.54;
+      if (curRow.length > 0 && curW + itemGap + itemW > approxPlotW + 0.5) {
+        legendRows.push(curRow);
+        curRow = [{ label: lbl, color: s.color.toUpperCase(), shape, widthMm: itemW }];
+        curW = itemW;
+      } else {
+        curW = curRow.length > 0 ? curW + itemGap + itemW : itemW;
+        curRow.push({ label: lbl, color: s.color.toUpperCase(), shape, widthMm: itemW });
+      }
+    }
+    if (curRow.length > 0) legendRows.push(curRow);
+  }
+  const legendRowH = Math.max(2.3, legEm * 1.42);
+  const legendBandH = legendRows.length > 0 ? legendRows.length * legendRowH + 1.2 : 0;
+
+  // Detect whether categorical x-axis labels need -35 deg rotation to avoid overlapping
+  let rotateCatTicks = false;
+  let maxCatLabelLen = 0;
+  if (categoricalKind && n.series.length > 1) {
+    const slotW = approxPlotW / Math.max(1, n.series.length);
+    for (const s of n.series) {
+      const lblLen = Math.min(18, (s.label || s.id).length);
+      if (lblLen > maxCatLabelLen) maxCatLabelLen = lblLen;
+      if (lblLen * tickEm * 0.56 > slotW * 0.86) {
+        rotateCatTicks = true;
+      }
+    }
+  }
+  const catTickExtraBottom = rotateCatTicks ? Math.min(7.5, maxCatLabelLen * tickEm * 0.32) : 0;
+
+  const titleBandH = n.title ? em * 1.85 : em * 0.55;
+  const padTop = Math.min(h * 0.42, titleBandH + legendBandH + 1.4);
+  const padBottom = Math.min(h * 0.38, (n.xLabel ? em * 2.85 : em * 1.7) + catTickExtraBottom + 1.5);
   const plotX = Math.min(w - 8, padLeft);
   const plotY = Math.min(h - 8, padTop);
   const plotW = Math.max(8, w - plotX - padRight);
   const plotH = Math.max(8, h - plotY - padBottom);
 
   const ops: LocalOp[] = [];
-  const categoricalKind = n.plotKind === "violin_box" || n.plotKind === "bar_points";
+  const rotatedTexts: DataPlotRotatedText[] = [];
 
   // Gather finite data bounds
   let rawXMin = Infinity;
@@ -1119,9 +1204,12 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
   let rawYMin = Infinity;
   let rawYMax = -Infinity;
 
-  if (categoricalKind && n.series.length > 0) {
-    rawXMin = -0.6;
-    rawXMax = Math.max(0.6, n.series.length - 0.4);
+  if (categoricalKind && catXs.length > 0) {
+    const minCat = Math.min(...catXs);
+    const maxCat = Math.max(...catXs);
+    const minStep = catXs.length > 1 ? Math.max(0.5, (maxCat - minCat) / (catXs.length - 1)) : 1.0;
+    rawXMin = minCat - minStep * 0.6;
+    rawXMax = maxCat + minStep * 0.6;
   }
 
   for (const s of n.series) {
@@ -1206,7 +1294,6 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
   });
 
   const tickLen = 1.05;
-  const tickFont = Math.max(4.5, fontPt * 0.86);
   const yTicks = nicePlotTicks(yMin, yMax, 4);
   for (const tv of yTicks) {
     const py = sy(tv);
@@ -1224,7 +1311,7 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
     ops.push({
       kind: "text",
       text: {
-        at: [plotX - tickLen - 0.8, py + tickFont * PT_TO_MM * 0.34],
+        at: [plotX - tickLen - 0.8, py + tickEm * 0.34],
         text: formatTickValue(tv),
         fontPt: tickFont,
         align: "right",
@@ -1235,7 +1322,8 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
 
   if (categoricalKind && n.series.length > 0) {
     n.series.forEach((s, si) => {
-      const px = sx(si);
+      const px = sx(catXs[si]);
+      if (px < plotX - 0.5 || px > plotX + plotW + 0.5) return;
       ops.push({
         kind: "path",
         path: {
@@ -1246,16 +1334,28 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
           role: "tick_x",
         },
       });
-      ops.push({
-        kind: "text",
-        text: {
-          at: [px, plotY + plotH + tickLen + tickFont * PT_TO_MM * 1.1],
-          text: s.label.slice(0, 18),
+      const lbl = (s.label || s.id).slice(0, 18);
+      if (rotateCatTicks) {
+        rotatedTexts.push({
+          at: [px + 0.4, plotY + plotH + tickLen + tickEm * 0.85],
+          text: lbl,
           fontPt: tickFont,
-          align: "center",
+          align: "right",
           ink: mutedInk,
-        },
-      });
+          rotationDeg: -35,
+        });
+      } else {
+        ops.push({
+          kind: "text",
+          text: {
+            at: [px, plotY + plotH + tickLen + tickEm * 1.1],
+            text: lbl,
+            fontPt: tickFont,
+            align: "center",
+            ink: mutedInk,
+          },
+        });
+      }
     });
   } else {
     const xTicks = nicePlotTicks(xMin, xMax, 4);
@@ -1275,7 +1375,7 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
       ops.push({
         kind: "text",
         text: {
-          at: [px, plotY + plotH + tickLen + tickFont * PT_TO_MM * 1.1],
+          at: [px, plotY + plotH + tickLen + tickEm * 1.1],
           text: formatTickValue(tv),
           fontPt: tickFont,
           align: "center",
@@ -1285,14 +1385,18 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
     }
   }
 
-  // 2. Reference lines (clipped cleanly to plot region)
+  // 2. Reference lines (clipped cleanly to plot region; track label boxes for collision avoidance)
   const plotClipCmds = rect(plotX - 0.2, plotY - 0.2, plotW + 0.4, plotH + 0.4);
   const clippedPaths: LocalPath[] = [];
+  const occupiedBoxes: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
+  const refTextOps: LocalOp[] = [];
+  const refFont = Math.max(4.5, tickFont * 0.88);
+  const refEm = refFont * PT_TO_MM;
 
   if (n.referenceLines) {
     for (const rl of n.referenceLines) {
       const rColor = (rl.color ?? "#64748B").toUpperCase();
-      const dash = rl.dashed !== false ? [2.2, 1.5] : undefined;
+      const dash = rl.dashed !== false ? [2.0, 1.4] : undefined;
       if (rl.axis === "x") {
         const px = sx(rl.value);
         if (px >= plotX && px <= plotX + plotW) {
@@ -1300,18 +1404,31 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
             path: polyline([[px, plotY], [px, plotY + plotH]]),
             fill: null,
             stroke: rColor,
-            strokePt: 0.55,
+            strokePt: 0.5,
             dash,
             role: "ref_line",
           });
           if (rl.label) {
-            ops.push({
+            const alignRight = rl.value < 0 || px > plotX + plotW * 0.65;
+            const lx = alignRight ? px - 0.8 : px + 0.8;
+            const ly = plotY + refEm * 1.05;
+            const tw = rl.label.length * refEm * 0.54;
+            const bx0 = alignRight ? lx - tw - 0.5 : lx - 0.5;
+            const bx1 = bx0 + tw + 1.0;
+            const by0 = ly - refEm * 0.92;
+            const by1 = ly + refEm * 0.28;
+            occupiedBoxes.push({ x0: bx0, y0: by0, x1: bx1, y1: by1 });
+            refTextOps.push({
+              kind: "path",
+              path: { path: rect(bx0, by0, bx1 - bx0, by1 - by0), fill: "#FFFFFF", fillOpacity: 0.84, stroke: null, strokePt: 0, role: "ref_label_bg" },
+            });
+            refTextOps.push({
               kind: "text",
               text: {
-                at: [px + 0.8, plotY + tickFont * PT_TO_MM * 1.0],
+                at: [lx, ly],
                 text: rl.label,
-                fontPt: tickFont * 0.92,
-                align: "left",
+                fontPt: refFont,
+                align: alignRight ? "right" : "left",
                 ink: rColor,
               },
             });
@@ -1324,18 +1441,35 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
             path: polyline([[plotX, py], [plotX + plotW, py]]),
             fill: null,
             stroke: rColor,
-            strokePt: 0.55,
+            strokePt: 0.5,
             dash,
             role: "ref_line",
           });
           if (rl.label) {
-            ops.push({
+            // Place horizontal reference label cleanly on the left below threshold for volcano FDR,
+            // or neatly right-aligned above the line elsewhere with a white pill backing.
+            const putLeftBelow = n.plotKind === "volcano" && py > plotY + plotH * 0.55;
+            const lx = putLeftBelow ? plotX + 0.8 : plotX + plotW - 0.8;
+            const ly = putLeftBelow
+              ? Math.min(plotY + plotH - 0.6, py + refEm * 1.15)
+              : Math.max(plotY + refEm * 1.05, py - 0.85);
+            const tw = rl.label.length * refEm * 0.54;
+            const bx0 = putLeftBelow ? lx - 0.4 : lx - tw - 0.6;
+            const bx1 = bx0 + tw + 1.0;
+            const by0 = ly - refEm * 0.92;
+            const by1 = ly + refEm * 0.28;
+            occupiedBoxes.push({ x0: bx0, y0: by0, x1: bx1, y1: by1 });
+            refTextOps.push({
+              kind: "path",
+              path: { path: rect(bx0, by0, bx1 - bx0, by1 - by0), fill: "#FFFFFF", fillOpacity: 0.84, stroke: null, strokePt: 0, role: "ref_label_bg" },
+            });
+            refTextOps.push({
               kind: "text",
               text: {
-                at: [plotX + plotW - 0.6, py - 0.7],
+                at: [lx, ly],
                 text: rl.label,
-                fontPt: tickFont * 0.92,
-                align: "right",
+                fontPt: refFont,
+                align: putLeftBelow ? "left" : "right",
                 ink: rColor,
               },
             });
@@ -1346,7 +1480,7 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
   }
 
   // 3. Plot-kind geometry
-  const directLabels: Array<{ x: number; y: number; text: string; color: Hex; bold: boolean }> = [];
+  const directLabels: Array<{ px: number; py: number; r: number; text: string; color: Hex; bold: boolean; italic: boolean }> = [];
 
   if (n.plotKind === "dot_plot") {
     const uniqueYs = Array.from(new Set(n.series.flatMap((s) => s.points.map((p) => p.y)))).sort((a, b) => a - b);
@@ -1371,28 +1505,61 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
     if (pts.length === 0) return;
 
     if (n.plotKind === "scatter" || n.plotKind === "volcano" || n.plotKind === "dot_plot") {
-      // Optional OLS trend line for scatter
+      // Optional OLS trend line + 95% pointwise confidence ribbon for scatter
       if (n.plotKind === "scatter" && n.showTrend && pts.length >= 2) {
-        let sumX = 0, sumY = 0, sumXX = 0, sumXY = 0;
+        let sumX = 0, sumY = 0;
         let minPx = Infinity, maxPx = -Infinity;
         for (const pt of pts) {
           sumX += pt.x;
           sumY += pt.y;
-          sumXX += pt.x * pt.x;
-          sumXY += pt.x * pt.y;
           if (pt.x < minPx) minPx = pt.x;
           if (pt.x > maxPx) maxPx = pt.x;
         }
-        const denom = pts.length * sumXX - sumX * sumX;
-        if (Math.abs(denom) > 1e-12 && maxPx > minPx) {
-          const slope = (pts.length * sumXY - sumX * sumY) / denom;
-          const intercept = (sumY - slope * sumX) / pts.length;
+        const mX = sumX / pts.length;
+        const mY = sumY / pts.length;
+        let sxx = 0, sxy = 0;
+        for (const pt of pts) {
+          const dx = pt.x - mX;
+          sxx += dx * dx;
+          sxy += dx * (pt.y - mY);
+        }
+        if (sxx > 1e-12 && maxPx > minPx) {
+          const slope = sxy / sxx;
+          const intercept = mY - slope * mX;
+          if (pts.length >= 3) {
+            let sse = 0;
+            for (const pt of pts) {
+              const resid = pt.y - (intercept + slope * pt.x);
+              sse += resid * resid;
+            }
+            const df = pts.length - 2;
+            const s2 = sse / df;
+            const tCrit = studentT95(df);
+            const steps = 20;
+            const upper: Point[] = [];
+            const lower: Point[] = [];
+            for (let k = 0; k <= steps; k++) {
+              const xv = minPx + ((maxPx - minPx) * k) / steps;
+              const yHat = intercept + slope * xv;
+              const se = Math.sqrt(Math.max(0, s2 * (1 / pts.length + ((xv - mX) * (xv - mX)) / sxx)));
+              const margin = tCrit * se;
+              upper.push([sx(xv), sy(yHat + margin)]);
+              lower.push([sx(xv), sy(yHat - margin)]);
+            }
+            clippedPaths.push({
+              path: polyline([...upper, ...lower.reverse()], true),
+              fill: color,
+              fillOpacity: 0.16,
+              stroke: null,
+              strokePt: 0,
+              role: "trend_ci_band",
+            });
+          }
           clippedPaths.push({
             path: polyline([[sx(minPx), sy(intercept + slope * minPx)], [sx(maxPx), sy(intercept + slope * maxPx)]]),
             fill: null,
             stroke: color,
-            strokePt: 0.9,
-            dash: [2.6, 1.4],
+            strokePt: 0.95,
             role: "trend_line",
           });
         }
@@ -1404,24 +1571,34 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
         const isVolcano = n.plotKind === "volcano";
         const isDot = n.plotKind === "dot_plot";
         const baseR = isDot
-          ? Math.max(0.65, Math.min(3.1, Math.sqrt(Math.max(0.15, pt.size ?? 1.0)) * 1.15))
-          : Math.max(0.55, Math.min(2.3, (pt.size ?? 1.0) * (pt.highlight ? 1.15 : isVolcano ? 0.78 : 0.95)));
-        const fillOpacity = isVolcano ? (pt.highlight ? 0.94 : 0.44) : isDot ? 0.88 : 0.85;
+          ? Math.max(0.65, Math.min(2.8, Math.sqrt(Math.max(0.15, pt.size ?? 1.0)) * 1.1))
+          : isVolcano
+            ? pt.highlight ? 1.15 : 0.72
+            : pt.highlight ? 1.2 : 0.92;
+        const fillOpacity = isVolcano ? (pt.highlight ? 0.95 : 0.58) : isDot ? 0.88 : 0.86;
         clippedPaths.push({
           path: plotMarkerCmds(shape, px, py, baseR),
           fill: color,
           fillOpacity,
-          stroke: pt.highlight || isDot ? "#FFFFFF" : null,
-          strokePt: pt.highlight || isDot ? 0.3 : 0,
+          stroke: "#FFFFFF",
+          strokePt: pt.highlight || isDot ? 0.3 : 0.22,
           role: "data_point",
         });
         if (pt.label && (pt.highlight || !isVolcano || directLabels.length < 18)) {
-          directLabels.push({ x: px + baseR + 0.65, y: py - baseR * 0.4, text: pt.label, color: pt.highlight ? color : ink, bold: Boolean(pt.highlight) });
+          directLabels.push({
+            px,
+            py,
+            r: baseR,
+            text: pt.label,
+            color: pt.highlight ? ink : mutedInk,
+            bold: Boolean(pt.highlight),
+            italic: isVolcano,
+          });
         }
       }
     } else if (n.plotKind === "violin_box") {
       const ys = pts.map((p) => p.y).sort((a, b) => a - b);
-      const cx = sx(si);
+      const cx = sx(catXs[si]);
       const slotW = Math.min(plotW / Math.max(1, n.series.length), 16);
       const halfViolin = slotW * 0.34;
       const q1 = quantileSorted(ys, 0.25);
@@ -1561,12 +1738,26 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
             role: "km_censor",
           });
           if (pt.label) {
-            directLabels.push({ x: px + 0.8, y: py - 1.0, text: pt.label, color, bold: Boolean(pt.highlight) });
+            directLabels.push({ px, py, r: 1.1, text: pt.label, color, bold: Boolean(pt.highlight), italic: false });
           }
         }
       }
     } else if (n.plotKind === "dose_response") {
       const sorted = [...pts].sort((a, b) => a.x - b.x);
+      // Subtle shaded uncertainty band when yLow/yHigh are present
+      const hasBand = sorted.length >= 2 && sorted.some((p) => p.yLow !== undefined && p.yHigh !== undefined);
+      if (hasBand) {
+        const upper: Point[] = sorted.map((p) => [sx(p.x), sy(p.yHigh ?? p.y)]);
+        const lower: Point[] = [...sorted].reverse().map((p) => [sx(p.x), sy(p.yLow ?? p.y)]);
+        clippedPaths.push({
+          path: polyline([...upper, ...lower], true),
+          fill: color,
+          fillOpacity: 0.14,
+          stroke: null,
+          strokePt: 0,
+          role: "dose_ci_band",
+        });
+      }
       // Connecting smooth dose-response curve
       if (sorted.length >= 2) {
         clippedPaths.push({
@@ -1607,7 +1798,7 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
             role: "error_cap",
           });
         }
-        const r = Math.max(0.75, Math.min(2.0, (pt.size ?? 1.0) * 1.05));
+        const r = pt.highlight ? 1.25 : 0.9;
         clippedPaths.push({
           path: plotMarkerCmds(shape, px, py, r),
           fill: color,
@@ -1616,11 +1807,11 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
           role: "data_point",
         });
         if (pt.label) {
-          directLabels.push({ x: px + r + 0.7, y: py - r * 0.4, text: pt.label, color: pt.highlight ? color : ink, bold: Boolean(pt.highlight) });
+          directLabels.push({ px, py, r, text: pt.label, color: pt.highlight ? color : ink, bold: Boolean(pt.highlight), italic: false });
         }
       }
     } else if (n.plotKind === "bar_points") {
-      const cx = sx(si);
+      const cx = sx(catXs[si]);
       const slotW = Math.min(plotW / Math.max(1, n.series.length), 16);
       const barW = slotW * 0.56;
       const ys = pts.map((p) => p.y);
@@ -1637,13 +1828,13 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
       clippedPaths.push({
         path: rect(cx - barW * 0.5, yTop, barW, Math.max(0.3, yBot - yTop)),
         fill: color,
-        fillOpacity: 0.32,
+        fillOpacity: 0.28,
         stroke: color,
         strokePt: 0.7,
         role: "bar",
       });
       if (errHigh > errLow) {
-        const capHalf = Math.min(1.8, barW * 0.25);
+        const capHalf = Math.min(1.6, barW * 0.24);
         const pyLo = sy(errLow);
         const pyHi = sy(errHigh);
         clippedPaths.push({
@@ -1670,13 +1861,13 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
       }
       if (n.showIndividuals !== false) {
         pts.forEach((pt, pi) => {
-          const jx = cx + deterministicJitter(si, pi) * barW * 0.3;
+          const jx = cx + deterministicJitter(si, pi) * barW * 0.28;
           const py = sy(pt.y);
           clippedPaths.push({
-            path: plotMarkerCmds(shape, jx, py, 0.8),
+            path: plotMarkerCmds(shape, jx, py, 0.74),
             fill: color,
             stroke: "#FFFFFF",
-            strokePt: 0.3,
+            strokePt: 0.28,
             role: "data_point",
           });
         });
@@ -1687,29 +1878,94 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
   if (clippedPaths.length > 0) {
     ops.push({ kind: "clip", clipCmds: plotClipCmds, paths: clippedPaths });
   }
+  for (const rOp of refTextOps) {
+    ops.push(rOp);
+  }
 
-  for (const dl of directLabels.slice(0, 24)) {
+  // 4. Collision-avoiding direct point labels with crisp leader lines
+  const dlFont = Math.max(4.5, fontPt * 0.78);
+  const dlEm = dlFont * PT_TO_MM;
+  const sortedLabels = [...directLabels].sort((a, b) => Number(b.bold) - Number(a.bold) || a.py - b.py);
+  const boxesOverlap = (a: { x0: number; y0: number; x1: number; y1: number }, b: { x0: number; y0: number; x1: number; y1: number }) =>
+    a.x0 < b.x1 + 0.5 && a.x1 + 0.5 > b.x0 && a.y0 < b.y1 + 0.4 && a.y1 + 0.4 > b.y0;
+
+  for (const dl of sortedLabels.slice(0, 24)) {
+    const tw = dl.text.length * dlEm * 0.56;
+    const th = dlEm * 1.15;
+    const preferLeft = dl.px > plotX + plotW * 0.56;
+    const preferUp = dl.py > plotY + plotH * 0.42;
+    const candidates: Array<{ align: "left" | "right"; lx: number; ly: number }> = [];
+    const dirs = preferLeft ? [-1, 1] : [1, -1];
+    const yShifts = preferUp ? [-2.4, -0.4, 2.2, -4.6, 4.4] : [-0.4, -2.4, 2.4, 4.4, -4.6];
+    for (const dir of dirs) {
+      for (const dy of yShifts) {
+        candidates.push({
+          align: dir < 0 ? "right" : "left",
+          lx: dl.px + dir * (dl.r + 2.4),
+          ly: dl.py + dy,
+        });
+      }
+    }
+    let chosen: { align: "left" | "right"; lx: number; ly: number; box: { x0: number; y0: number; x1: number; y1: number } } | null = null;
+    for (const c of candidates) {
+      const bx0 = c.align === "right" ? c.lx - tw - 0.4 : c.lx - 0.4;
+      const bx1 = bx0 + tw + 0.8;
+      const by0 = c.ly - th * 0.78;
+      const by1 = c.ly + th * 0.28;
+      if (bx0 < plotX + 0.4 || bx1 > plotX + plotW - 0.4 || by0 < plotY + 0.4 || by1 > plotY + plotH - 0.4) continue;
+      const box = { x0: bx0, y0: by0, x1: bx1, y1: by1 };
+      if (!occupiedBoxes.some((ob) => boxesOverlap(ob, box))) {
+        chosen = { ...c, box };
+        break;
+      }
+    }
+    if (!chosen) continue;
+    occupiedBoxes.push(chosen.box);
+    const dir = chosen.align === "right" ? -1 : 1;
+    ops.push({
+      kind: "path",
+      path: {
+        path: polyline([[dl.px + dir * (dl.r + 0.35), dl.py], [chosen.lx - dir * 0.45, chosen.ly - th * 0.25]]),
+        fill: null,
+        stroke: "#94A3B8",
+        strokePt: 0.4,
+        role: "label_leader",
+      },
+    });
+    ops.push({
+      kind: "path",
+      path: {
+        path: rect(chosen.box.x0, chosen.box.y0, chosen.box.x1 - chosen.box.x0, chosen.box.y1 - chosen.box.y0),
+        fill: "#FFFFFF",
+        fillOpacity: 0.82,
+        stroke: null,
+        strokePt: 0,
+        role: "label_bg",
+      },
+    });
     ops.push({
       kind: "text",
       text: {
-        at: [Math.min(plotX + plotW - 1, dl.x), Math.max(plotY + 1.5, Math.min(plotY + plotH - 0.5, dl.y))],
+        at: [chosen.lx, chosen.ly],
         text: dl.text,
-        fontPt: Math.max(4.5, fontPt * 0.82),
+        fontPt: dlFont,
         bold: dl.bold,
-        align: "left",
+        italic: dl.italic,
+        align: chosen.align,
         ink: dl.color,
       },
     });
   }
 
-  // 4. Title & Axis labels
+  // 5. Title & Axis labels
+  const titleY = Math.max(em * 1.15, 2.2);
   if (n.title) {
     ops.push({
       kind: "text",
       text: {
-        at: [plotX + plotW * 0.5, Math.max(em * 1.1, plotY - em * 0.85)],
+        at: [plotX + plotW * 0.5, titleY],
         text: n.title,
-        fontPt: fontPt * 1.08,
+        fontPt: fontPt * 1.05,
         bold: true,
         align: "center",
         ink,
@@ -1737,44 +1993,46 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
       }
     : undefined;
 
-  // 5. Compact right-side legend
-  if (showLegend) {
-    const legX = plotX + plotW + 2.4;
-    const legFont = Math.max(4.5, fontPt * 0.84);
-    const rowH = Math.max(2.6, legFont * PT_TO_MM * 1.55);
-    n.series.slice(0, 10).forEach((s, si) => {
-      const ly = plotY + 1.5 + si * rowH;
-      if (ly > plotY + plotH) return;
-      const shape: DataPlotShape = s.shape ?? DATA_PLOT_SHAPES[si % DATA_PLOT_SHAPES.length];
-      ops.push({
-        kind: "path",
-        path: {
-          path: plotMarkerCmds(shape, legX + 1.0, ly, 0.85),
-          fill: s.color.toUpperCase(),
-          stroke: null,
-          strokePt: 0,
-          role: "legend_swatch",
-        },
-      });
-      ops.push({
-        kind: "text",
-        text: {
-          at: [legX + 2.6, ly + legFont * PT_TO_MM * 0.34],
-          text: s.label.slice(0, 22),
-          fontPt: legFont,
-          align: "left",
-          ink,
-        },
-      });
+  // 6. Wrapped horizontal top-strip legend directly below title (never clips at right edge)
+  if (legendRows.length > 0) {
+    const legStartY = n.title ? titleY + em * 1.3 : Math.max(legEm * 1.15, 2.0);
+    const itemGap = 2.2;
+    legendRows.forEach((row, ri) => {
+      const rowTotalW = row.reduce((acc, it) => acc + it.widthMm, 0) + Math.max(0, row.length - 1) * itemGap;
+      let cursorX = plotX + Math.max(0, (plotW - rowTotalW) * 0.5);
+      const ly = legStartY + ri * legendRowH;
+      for (const item of row) {
+        ops.push({
+          kind: "path",
+          path: {
+            path: plotMarkerCmds(item.shape, cursorX + swatchR, ly - legEm * 0.28, swatchR),
+            fill: item.color,
+            stroke: null,
+            strokePt: 0,
+            role: "legend_swatch",
+          },
+        });
+        ops.push({
+          kind: "text",
+          text: {
+            at: [cursorX + swatchR * 2.4 + 0.4, ly],
+            text: item.label,
+            fontPt: legFont,
+            align: "left",
+            ink,
+          },
+        });
+        cursorX += item.widthMm + itemGap;
+      }
     });
   }
 
-  return { ops, yLabelOp };
+  return { ops, yLabelOp, rotatedTexts };
 }
 
 /** Build deterministic pure-vector LocalOp[] for a `DataBoundPlotNode` (shared by displayList & breakApart). */
 export function buildDataPlotOps(n: DataBoundPlotNode, theme: Theme): LocalOp[] {
-  const { ops, yLabelOp } = buildDataPlotBundle(n, theme);
+  const { ops, yLabelOp, rotatedTexts } = buildDataPlotBundle(n, theme);
   if (yLabelOp) {
     ops.push({
       kind: "text",
@@ -1786,6 +2044,22 @@ export function buildDataPlotOps(n: DataBoundPlotNode, theme: Theme): LocalOp[] 
         ink: yLabelOp.ink,
       },
     });
+  }
+  if (rotatedTexts) {
+    for (const rt of rotatedTexts) {
+      ops.push({
+        kind: "text",
+        text: {
+          at: rt.at,
+          text: rt.text,
+          fontPt: rt.fontPt,
+          align: rt.align,
+          ink: rt.ink,
+          bold: rt.bold,
+          italic: rt.italic,
+        },
+      });
+    }
   }
   return ops;
 }
@@ -2551,6 +2825,20 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
             align: "center",
             lines: [[{ text: yl.text, bold: false, italic: false, baseline: "normal", ink: yl.ink, math: MATH_RE.test(yl.text) }]],
           });
+        }
+        if (bundle.rotatedTexts) {
+          for (const rt of bundle.rotatedTexts) {
+            out.push({
+              op: "text",
+              id,
+              at: apply(m, rt.at),
+              rotationDeg: rotationOf(m) + rt.rotationDeg,
+              scale: s,
+              fontPt: rt.fontPt,
+              align: rt.align,
+              lines: [[{ text: rt.text, bold: Boolean(rt.bold), italic: Boolean(rt.italic), baseline: "normal", ink: rt.ink, math: MATH_RE.test(rt.text) }]],
+            });
+          }
         }
         out.push({ op: "pop" });
         break;

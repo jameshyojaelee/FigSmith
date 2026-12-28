@@ -1737,7 +1737,7 @@
           "axis": "y",
           "color": "#64748B",
           "dashed": true,
-          "label": "sgNTC baseline (50%)",
+          "label": "50% baseline",
           "value": 50
         }
       ],
@@ -1966,7 +1966,7 @@
         }
       ],
       "showIndividuals": true,
-      "showLegend": true,
+      "showLegend": false,
       "showTrend": false,
       "sourceFile": "crispr_orthogonal_validation_n6.csv",
       "sourceSha256": "0151eb02eea16c8a75062680fa9833ef72001dde8bcebc5e30255220f044a4b0",

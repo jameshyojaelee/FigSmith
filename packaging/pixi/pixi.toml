@@ -1,6 +1,6 @@
 [workspace]
 name = "figsmith-manuscript-workspace"
-version = "0.3.2"
+version = "0.4.0"
 description = "Reproducible scientific manuscript workspace combining FigSmith Figures-as-Code, Quarto, Typst, and Python bioinformatics tooling."
 channels = ["conda-forge", "bioconda"]
 platforms = ["osx-arm64", "osx-64", "linux-64", "linux-aarch64"]
@@ -10,7 +10,7 @@ platforms = ["osx-arm64", "osx-64", "linux-64", "linux-aarch64"]
 # NOTE: Until the `packaging/conda-forge/meta.yaml` feedstock is published on conda-forge,
 # install `figsmith` locally (`cargo install --locked --path crates/figsmith-cli`) or point
 # `channels` at a local conda build channel before uncommenting the `figsmith` conda dependency:
-# figsmith = ">=0.3.2"
+# figsmith = ">=0.4.0"
 quarto = ">=1.4.0"
 typst = ">=0.12.0"
 pandoc = ">=3.1"

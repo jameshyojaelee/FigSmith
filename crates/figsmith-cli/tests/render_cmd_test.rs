@@ -555,7 +555,7 @@ fn plugin_and_packaging_deliverables_exist_and_are_well_formed() {
 
     let typst_toml = fs::read_to_string(root.join("plugins/typst/typst.toml")).unwrap();
     assert!(typst_toml.contains("name = \"figsmith\""));
-    assert!(typst_toml.contains("version = \"0.3.2\""));
+    assert!(typst_toml.contains("version = \"0.4.0\""));
     assert!(typst_toml.contains("entrypoint = \"lib.typ\""));
 
     let typst_lib = fs::read_to_string(root.join("plugins/typst/lib.typ")).unwrap();
@@ -569,7 +569,7 @@ fn plugin_and_packaging_deliverables_exist_and_are_well_formed() {
     assert!(typst_readme.contains("out-dir: \"build/figures\""));
 
     let quarto_ext = fs::read_to_string(root.join("plugins/quarto/_extension.yml")).unwrap();
-    assert!(quarto_ext.contains("version: 0.3.2"));
+    assert!(quarto_ext.contains("version: 0.4.0"));
 
     let quarto_lua = fs::read_to_string(root.join("plugins/quarto/figsmith.lua")).unwrap();
     assert!(quarto_lua.contains(".figsmith-cache"));
@@ -592,13 +592,13 @@ fn plugin_and_packaging_deliverables_exist_and_are_well_formed() {
     assert!(conda_meta.contains("skip: true  # [win]"));
 
     let pixi = fs::read_to_string(root.join("packaging/pixi/pixi.toml")).unwrap();
-    assert!(pixi.contains("version = \"0.3.2\""));
+    assert!(pixi.contains("version = \"0.4.0\""));
     assert!(pixi.contains("quarto"));
     assert!(pixi.contains("figsmith"));
 
     // Preserve release.yml version regex contract on packaging/homebrew/figsmith.rb
     let brew = fs::read_to_string(root.join("packaging/homebrew/figsmith.rb")).unwrap();
-    assert!(brew.contains("version \"0.3.2\""));
+    assert!(brew.contains("version \"0.4.0\""));
     assert!(brew.contains("spctl --assess"));
     assert!(brew.contains("notarytool"));
     assert!(brew.contains("class Figsmith < Formula"));

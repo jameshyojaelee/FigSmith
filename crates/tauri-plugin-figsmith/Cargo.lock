@@ -713,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-bio"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "kurbo",
  "serde",
@@ -722,12 +722,14 @@ dependencies = [
 
 [[package]]
 name = "figsmith-core"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "crc32fast",
  "figsmith-bio",
+ "figsmith-geom",
  "figsmith-svg",
  "flate2",
+ "kurbo",
  "rstar",
  "ruzstd",
  "serde",
@@ -739,7 +741,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-export"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "figsmith-pdf",
  "fontdb",
@@ -757,8 +759,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "figsmith-geom"
+version = "0.4.0"
+dependencies = [
+ "kurbo",
+ "rstar",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "figsmith-pdf"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "fontdb",
  "krilla",
@@ -771,7 +783,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-svg"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "crc32fast",
@@ -3053,7 +3065,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-figsmith"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "figsmith-core",

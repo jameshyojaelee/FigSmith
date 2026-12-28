@@ -1,4 +1,4 @@
-// FigSmith Figures-as-Code Typst Package (`@preview/figsmith:0.3.2`)
+// FigSmith Figures-as-Code Typst Package (`@preview/figsmith:0.4.0`)
 //
 // Supports two zero-friction workflows:
 //   1. Pre-compiled sidecar mode (default): pairs with `figsmith render --format svg --strict-audit`

@@ -1427,7 +1427,7 @@
           "axis": "y",
           "color": "#64748B",
           "dashed": true,
-          "label": "EC50 (50% lysis)",
+          "label": "50% lysis",
           "value": 50
         }
       ],

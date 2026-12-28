@@ -1,6 +1,6 @@
 [package]
 name = "figsmith"
-version = "0.3.2"
+version = "0.4.0"
 entrypoint = "lib.typ"
 authors = ["FigSmith Contributors <https://github.com/jameshyojaelee/FigSmith>"]
 license = "MIT"

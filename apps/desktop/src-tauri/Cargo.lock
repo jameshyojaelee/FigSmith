@@ -1211,7 +1211,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-bio"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "kurbo",
  "serde",
@@ -1220,7 +1220,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-cli"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1254,7 +1254,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-core"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "crc32fast",
  "figsmith-bio",
@@ -1273,7 +1273,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-desktop"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "figsmith-cli",
@@ -1299,7 +1299,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-export"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "figsmith-pdf",
  "fontdb",
@@ -1318,7 +1318,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-geom"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "kurbo",
  "rstar",
@@ -1328,7 +1328,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-pdf"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "fontdb",
  "krilla",
@@ -1341,7 +1341,7 @@ dependencies = [
 
 [[package]]
 name = "figsmith-svg"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "crc32fast",

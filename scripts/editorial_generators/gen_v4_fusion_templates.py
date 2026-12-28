@@ -1012,7 +1012,7 @@ def build_plate_02(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
                     "axis": "y",
                     "color": REF_SLATE,
                     "dashed": True,
-                    "label": "sgNTC baseline (50%)",
+                    "label": "50% baseline",
                     "value": 50.0,
                 }
             ],
@@ -1021,7 +1021,7 @@ def build_plate_02(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             source_file="crispr_orthogonal_validation_n6.csv",
             source_sha256=val_sha,
             show_individuals=True,
-            show_legend=True,
+            show_legend=False,
             show_trend=False,
             font_size_pt=7.5,
             name="Orthogonal sgRNA Validation Bar-Points Plot",
@@ -1167,7 +1167,7 @@ def build_plate_03(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
                     "axis": "y",
                     "color": REF_SLATE,
                     "dashed": True,
-                    "label": "EC50 (50% lysis)",
+                    "label": "50% lysis",
                     "value": 50.0,
                 }
             ],

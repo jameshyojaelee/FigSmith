@@ -16,7 +16,7 @@
 cask "figsmith" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.3.2"
+  version "0.4.0"
 
   on_arm do
     # Stamp from SHA256SUMS.txt attached to GitHub Release v#{version} before submitting to homebrew/cask.
@@ -73,7 +73,7 @@ __END__
 # class Figsmith < Formula
 #   desc "Pure-Rust biological schematic compiler (`figsmith render`), Reviewer #2 auditor, and MCP server"
 #   homepage "https://github.com/jameshyojaelee/FigSmith"
-#   url "https://github.com/jameshyojaelee/FigSmith/archive/refs/tags/v0.3.2.tar.gz"
+#   url "https://github.com/jameshyojaelee/FigSmith/archive/refs/tags/v0.4.0.tar.gz"
 #   # Compute from the tagged GitHub source archive (`curl -sL <url> | shasum -a 256`;
 #   # release `SHA256SUMS.txt` covers prebuilt release artifacts such as the macOS DMGs).
 #   sha256 "REPLACE_WITH_RELEASE_TARBALL_SHA256"

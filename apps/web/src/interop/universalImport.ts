@@ -1888,9 +1888,11 @@ export function parseTabularData(
       ? { delimiter: "\t", format: "tsv" as const }
       : opts.format === "csv"
         ? { delimiter: ",", format: "csv" as const }
-        : detectDelimiter(trimmed);
+        : detectDelimiter(text);
 
-  const matrix = parseDelimitedMatrix(trimmed, detected.delimiter);
+  // Trim leading whitespace except tabs, which can be empty TSV header cells.
+  const source = detected.delimiter === "\t" ? text.replace(/^[^\S\t]+/, "") : trimmed;
+  const matrix = parseDelimitedMatrix(source, detected.delimiter);
   if (matrix.length === 0) {
     return { format: detected.format, headers: [], rows: [], columns: [], rowCount: 0, colCount: 0 };
   }

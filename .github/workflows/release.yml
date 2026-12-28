@@ -128,7 +128,7 @@ jobs:
 
       - name: Enforce two-tier license & dependency bans (R-02)
         run: |
-          cargo deny check -c .github/deny.toml licenses bans sources
+          cargo deny --config .github/deny.toml check licenses bans sources
           cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses bans sources
 
       - name: Verify zero forbidden crates & wasm32 build (R-01, R-02)

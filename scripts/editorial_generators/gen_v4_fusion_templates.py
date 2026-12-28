@@ -419,39 +419,57 @@ def _build_simpson_dataset() -> Tuple[Dict[str, List[Dict[str, Any]]], str, str]
 def _build_crispr_volcano_dataset() -> Tuple[
     List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], str, str
 ]:
-    """Construct realistic genome-wide CRISPR-Cas9 screen volcano dataset."""
+    """Construct realistic genome-wide CRISPR-Cas9 screen volcano dataset (212 genes)."""
     rng = random.Random(20260402)
     ns_pts: List[Dict[str, Any]] = []
     csv_lines = ["gene,category,log2fc,neg_log10_fdr,highlight"]
 
-    # 64 muted non-significant background points forming realistic volcano funnel
-    for i in range(64):
-        x = round(rng.gauss(0.0, 0.58), 3)
-        x = max(-1.35, min(1.35, x))
-        base_y = 0.15 + 0.52 * (abs(x) ** 1.35) + abs(rng.gauss(0.0, 0.24))
-        if abs(x) >= 1.0:
-            y = round(min(1.18, max(0.08, base_y)), 3)
-        else:
-            y = round(min(2.1, max(0.06, base_y)), 3)
+    # 126 sub-threshold neutral background genes forming a broad organic volcano base
+    for i in range(126):
+        x = rng.gauss(0.0, 0.82)
+        x = round(max(-2.55, min(2.55, x)), 3)
+        # Mild upward arch with realistic variance, strictly below BH FDR = 0.05 (y < 1.28)
+        base_y = 0.14 + 0.28 * (abs(x) ** 1.15) + rng.expovariate(3.6)
+        y = round(min(1.26, max(0.05, base_y)), 3)
         ns_pts.append({"x": x, "y": y})
         csv_lines.append(f"GENE_BG_{i+1:03d},not_significant,{x:.3f},{y:.3f},false")
 
-    # Enriched resistance hits (x > 1.0, y > 1.301) with highlighted canonical IFN-g pathway genes
+    # 34 low-effect central-chimney genes (|log2FC| < 0.96, BH FDR < 0.05 but below |log2FC| cutoff)
+    for i in range(34):
+        x = rng.gauss(0.0, 0.44)
+        x = round(max(-0.94, min(0.94, x)), 3)
+        y = round(min(3.15, max(1.33, 1.34 + rng.expovariate(1.9) + 0.35 * abs(x))), 3)
+        ns_pts.append({"x": x, "y": y})
+        csv_lines.append(f"GENE_BG_{126+i+1:03d},not_significant,{x:.3f},{y:.3f},false")
+
+    # Enriched resistance hits (x > 1.0, y > 1.301): organic 2D dispersion across top-right wing
     enriched_named = [
-        ("IFNGR1", 3.12, 7.15, True),
-        ("JAK1", 2.74, 6.42, True),
-        ("B2M", 2.38, 5.84, True),
-        ("STAT1", 2.15, 4.92, False),
-        ("IFNGR2", 1.98, 4.35, False),
-        ("JAK2", 1.84, 3.88, False),
-        ("TAP1", 1.72, 3.41, False),
-        ("TAP2", 1.56, 2.95, False),
-        ("HLA-A", 1.48, 2.64, False),
-        ("APLNR", 1.35, 2.32, False),
-        ("NLRC5", 1.28, 2.08, False),
-        ("IRF1", 1.19, 1.84, False),
-        ("PSMB8", 1.14, 1.62, False),
-        ("TAPBP", 1.08, 1.48, False),
+        ("IFNGR1", 3.18, 7.12, True),
+        ("JAK1", 2.34, 6.45, True),
+        ("B2M", 2.92, 5.28, True),
+        ("STAT1", 1.82, 4.95, False),
+        ("JAK2", 2.68, 4.18, False),
+        ("IFNGR2", 1.58, 3.92, False),
+        ("TAP1", 2.46, 3.58, False),
+        ("TAP2", 1.36, 3.18, False),
+        ("HLA-A", 2.14, 2.86, False),
+        ("IRF1", 1.28, 2.48, False),
+        ("APLNR", 1.72, 2.34, False),
+        ("NLRC5", 2.52, 2.12, False),
+        ("PSMB8", 1.88, 1.82, False),
+        ("TAPBP", 1.18, 1.66, False),
+        ("CALR", 2.24, 1.58, False),
+        ("ERAP1", 1.46, 2.02, False),
+        ("PSMB9", 1.98, 2.56, False),
+        ("PDIA3", 1.62, 1.52, False),
+        ("RFX5", 2.32, 3.14, False),
+        ("RFXAP", 1.44, 3.56, False),
+        ("RFXANK", 1.22, 2.84, False),
+        ("CIITA", 2.06, 1.44, False),
+        ("STUB1", 1.74, 3.24, False),
+        ("CMTM6", 2.78, 2.62, False),
+        ("MYD88", 1.34, 1.48, False),
+        ("STAT2", 1.12, 2.14, False),
     ]
     enriched_pts: List[Dict[str, Any]] = []
     for gene, x, y, hl in enriched_named:
@@ -463,22 +481,34 @@ def _build_crispr_volcano_dataset() -> Tuple[
         enriched_pts.append(pt)
         csv_lines.append(f"{gene},enriched,{x:.3f},{y:.3f},{str(hl).lower()}")
 
-    # Depleted sensitizer hits (x < -1.0, y > 1.301) with highlighted tumor suppressors
+    # Depleted sensitizer hits (x < -1.0, y > 1.301): organic 2D dispersion across top-left wing
     depleted_named = [
-        ("TP53", -2.95, 6.85, True),
-        ("CDKN2A", -2.42, 5.48, True),
-        ("PTPN2", -2.08, 4.62, False),
-        ("ADAR", -1.91, 4.05, False),
-        ("RNF31", -1.78, 3.58, False),
-        ("RBCK1", -1.64, 3.12, False),
-        ("TRAF2", -1.52, 2.74, False),
-        ("BIRC2", -1.41, 2.45, False),
-        ("OTULIN", -1.32, 2.16, False),
-        ("CASP8", -1.24, 1.92, False),
-        ("FADD", -1.17, 1.71, False),
-        ("SETDB1", -1.11, 1.54, False),
-        ("PRMT1", -1.06, 1.44, False),
-        ("KDM1A", -1.03, 1.38, False),
+        ("TP53", -2.98, 6.82, True),
+        ("CDKN2A", -2.12, 5.62, True),
+        ("PTPN2", -2.64, 4.58, False),
+        ("RBCK1", -1.42, 4.28, False),
+        ("RNF31", -1.68, 3.74, False),
+        ("ADAR", -2.28, 3.42, False),
+        ("BIRC2", -1.86, 2.88, False),
+        ("TRAF2", -2.44, 2.68, False),
+        ("OTULIN", -1.28, 2.64, False),
+        ("CASP8", -2.05, 2.12, False),
+        ("FADD", -1.54, 1.94, False),
+        ("PRMT1", -1.18, 1.82, False),
+        ("SETDB1", -2.36, 1.74, False),
+        ("KDM1A", -1.38, 1.54, False),
+        ("CFLAR", -2.74, 2.94, False),
+        ("SHARPIN", -1.64, 2.38, False),
+        ("TBK1", -1.94, 3.28, False),
+        ("IKBKG", -1.24, 3.16, False),
+        ("RELA", -1.48, 2.74, False),
+        ("NFKBIA", -2.18, 1.56, False),
+        ("SOCS1", -1.78, 1.62, False),
+        ("ARID2", -2.56, 2.04, False),
+        ("PBRM1", -1.82, 2.26, False),
+        ("BRD7", -1.14, 1.44, False),
+        ("MAP3K7", -1.62, 1.42, False),
+        ("RIPK1", -1.32, 2.18, False),
     ]
     depleted_pts: List[Dict[str, Any]] = []
     for gene, x, y, hl in depleted_named:

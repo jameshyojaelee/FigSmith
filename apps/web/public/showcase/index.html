@@ -144,7 +144,7 @@
                   <div class="plate-panel-head">
                     <span class="panel-letter">b</span>
                     <span class="panel-title"><code>data_plot</code> · CRISPR Volcano</span>
-                    <span class="mono panel-tag">n = 48 genes</span>
+                    <span class="mono panel-tag">n = 212 genes</span>
                   </div>
                   <svg
                     id="volcano-stage"
@@ -153,7 +153,7 @@
                     tabindex="0"
                     aria-label="Inspect CRISPR screen gene hit"
                     aria-valuemin="1"
-                    aria-valuemax="48"
+                    aria-valuemax="212"
                     aria-valuenow="1"
                   ></svg>
                   <output id="volcano-readout" class="panel-foot mono">Hover or tap any hit gene to inspect coordinates</output>
@@ -273,7 +273,7 @@
               <strong class="mono">Nature · 183 mm</strong>
               <span class="score-chip mono">100/100</span>
             </span>
-            <span class="tab-title">Single-cell T-cell subtypes &amp; synapse</span>
+            <span class="tab-title">CD8⁺ T-cell states &amp; Simpson’s paradox</span>
             <span class="tab-meta mono">34 nodes · 2 data plots · 3 CC0 icons</span>
           </button>
           <button role="tab" id="cell" class="plate-tab" aria-selected="false" aria-controls="proof">
@@ -281,16 +281,16 @@
               <strong class="mono">Cell · 174 mm</strong>
               <span class="score-chip mono">100/100</span>
             </span>
-            <span class="tab-title">CRISPR screen volcano &amp; Cas9 complex</span>
+            <span class="tab-title">CRISPR screen &amp; knockout validation</span>
             <span class="tab-meta mono">29 nodes · 2 data plots · 4 CC0 icons</span>
           </button>
           <button role="tab" id="science" class="plate-tab" aria-selected="false" aria-controls="proof">
             <span class="tab-top">
-              <strong class="mono">Science · 121 mm</strong>
+              <strong class="mono">Science · 183 mm</strong>
               <span class="score-chip mono">100/100</span>
             </span>
-            <span class="tab-title">CAR-T survival Kaplan-Meier &amp; mechanism</span>
-            <span class="tab-meta mono">28 nodes · 2 data plots · 4 CC0 icons</span>
+            <span class="tab-title">Logic-gated CAR-T survival &amp; lysis</span>
+            <span class="tab-meta mono">34 nodes · 2 data plots · 3 CC0 + 3 PD icons</span>
           </button>
         </div>
 
@@ -301,11 +301,13 @@
           </div>
           <div class="proof-stage" id="proof-stage">
             <div class="proof-spread" id="panels">
-              <svg viewBox="0 0 500 320" role="img" id="illustration"></svg>
-              <svg viewBox="0 0 510 320" role="img" id="chart"></svg>
+              <svg viewBox="0 0 380 430" role="img" id="illustration"></svg>
+              <svg viewBox="0 0 380 430" role="img" id="chart"></svg>
+              <svg viewBox="0 0 380 430" role="img" id="secondary-chart"></svg>
             </div>
           </div>
           <div class="card-foot">
+            <span class="muted-note">Synthetic template data · Redrawn preview</span>
             <a id="template-file" class="foot-link mono" download>Download editable .figsmith ↓</a>
             <a id="open" class="btn btn-primary" href="../?template=v4_fusion_simpson_cell_subtypes">
               <span>Open editable plate in Studio</span>

@@ -78,7 +78,7 @@ const OKABE = {
   ink: '#171614',
   muted: '#5A564F',
 };
-const RAW = ['#E60000', '#00AA00', '#CC00CC'];
+const RAW = ['#FF0000', '#00BB00', '#CC00CC'];
 
 const svgCircle = (x, y, r, fill, stroke = '', sw = 0) =>
   `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}"` : ''}/>`;
@@ -155,7 +155,7 @@ const heroState = {
   pitch: 0.31,
   style: 'ribbon',
   autoOrbit: false,
-  selectedHit: 4,
+  selectedHit: 160, // IFNGR1, first labeled hit
   rules: {
     fig001: false,
     fig004: false,
@@ -350,106 +350,238 @@ $('#orbit-toggle').onclick = () => {
 /* =========================================================================
    HERO PANEL B: Native DataBoundPlotNode (CRISPR Knockout Screen Volcano)
    ========================================================================= */
-const volcanoGenes = [
-  // Resistance / Enriched hits (positive log2FC)
-  { gene: 'TP53', fc: 3.15, fdr: 6.4, cls: 'up' },
-  { gene: 'B2M', fc: 2.78, fdr: 5.8, cls: 'up' },
-  { gene: 'JAK1', fc: 2.42, fdr: 5.1, cls: 'up' },
-  { gene: 'IFNAR1', fc: 2.08, fdr: 4.3, cls: 'up' },
-  { gene: 'CD19', fc: 3.42, fdr: 7.1, cls: 'up' },
-  { gene: 'PTEN', fc: 1.84, fdr: 3.7, cls: 'up' },
-  { gene: 'STAT1', fc: 1.56, fdr: 3.1, cls: 'up' },
-  { gene: 'TAP1', fc: 1.42, fdr: 2.6, cls: 'up' },
-  // Sensitizer / Depleted hits (negative log2FC)
-  { gene: 'BCL2', fc: -2.92, fdr: 6.1, cls: 'down' },
-  { gene: 'MCL1', fc: -2.54, fdr: 5.4, cls: 'down' },
-  { gene: 'CFLAR', fc: -2.18, fdr: 4.6, cls: 'down' },
-  { gene: 'TRAF2', fc: -1.86, fdr: 3.9, cls: 'down' },
-  { gene: 'BIRC2', fc: -1.62, fdr: 3.3, cls: 'down' },
-  { gene: 'XIAP', fc: -1.35, fdr: 2.5, cls: 'down' },
-  // Background genes (34 non-significant points)
-  ...Array.from({ length: 34 }, (_, i) => {
-    const fc = -2.2 + ((i * 73) % 100) / 100 * 4.4;
-    const fdr = 0.25 + ((i * 37) % 100) / 100 * (Math.abs(fc) > 1.2 ? 1.5 : 2.1);
-    return { gene: `CTRL${i + 1}`, fc: Number(fc.toFixed(2)), fdr: Number(fdr.toFixed(2)), cls: 'ns' };
-  }),
+// Compact snapshots from corpus/templates/v4_fusion. These teaching datasets
+// are also embedded in the downloadable documents. Never jitter the x/y pairs.
+// b_plot_volcano: log2 fold change, -log10 BH FDR, gene. Names beyond the
+// five highlighted labels are from the matching sourceSha256 CSV generated
+// by _build_crispr_volcano_dataset in scripts/editorial_generators/gen_v4_fusion_templates.py.
+const volcanoSeries = [
+  { cls: 'ns', points: [
+    [0.568,0.639], [-0.891,0.498], [-0.49,0.937], [0.322,0.292], [-0.81,0.456], [-1.588,1.053],
+    [0.539,0.439], [-0.018,0.927], [-0.769,0.437], [-1.134,0.775], [-1.676,0.906], [0.845,0.509],
+    [-1.519,0.617], [0.752,0.482], [0.209,0.275], [2.146,0.87], [0.939,0.853], [-0.517,1.084],
+    [-0.193,0.345], [0.072,1.235], [-0.981,0.557], [0.25,0.208], [-0.676,0.353], [-0.309,0.41],
+    [-0.24,0.608], [-1.905,1.26], [0.769,0.535], [0.813,0.361], [-0.596,0.548], [-1.067,0.614],
+    [-0.508,0.591], [-0.996,0.49], [-0.047,0.396], [1.622,0.786], [2.53,1.26], [-0.709,0.825],
+    [2.249,1.203], [-0.313,0.45], [-0.485,0.319], [0.461,0.505], [0.569,0.297], [-0.335,0.636],
+    [-0.074,0.85], [0.099,0.593], [-0.226,0.798], [-0.255,0.202], [0.666,0.686], [1.242,0.995],
+    [-0.605,0.664], [0.009,0.882], [-0.637,0.46], [0.263,0.218], [-1.181,0.677], [-0.581,0.773],
+    [-0.202,0.549], [-0.969,0.865], [0.179,0.207], [-0.478,0.3], [0.271,0.312], [-0.235,0.305],
+    [0.096,0.331], [-0.679,1.0], [0.447,0.919], [0.506,0.745], [0.077,0.926], [0.442,0.293],
+    [-1.145,0.586], [0.884,0.399], [-1.09,0.49], [-0.092,0.229], [-0.651,0.341], [-0.191,0.676],
+    [0.148,0.209], [-0.886,0.526], [-1.008,1.26], [-0.647,0.493], [-0.007,0.533], [0.399,1.26],
+    [-0.457,0.573], [-1.122,1.26], [-0.123,0.204], [-1.412,0.718], [1.247,1.26], [0.956,0.432],
+    [0.212,0.299], [1.321,1.26], [-0.644,0.396], [0.43,0.664], [-0.068,0.235], [1.462,0.746],
+    [-0.141,0.21], [-0.686,0.745], [-1.407,0.659], [0.673,0.431], [0.072,0.17], [0.025,0.277],
+    [-1.497,1.26], [0.793,1.253], [1.152,0.519], [0.528,0.278], [0.54,0.519], [-0.422,0.602],
+    [-1.358,0.714], [1.567,0.896], [-0.201,0.398], [-0.994,0.746], [-0.462,1.26], [-1.024,1.26],
+    [-0.308,0.468], [-1.005,0.774], [0.209,0.684], [-0.067,0.232], [0.227,0.275], [-0.141,0.475],
+    [1.015,1.119], [-0.433,0.338], [0.476,0.272], [-0.612,0.393], [0.351,0.59], [-0.341,0.231],
+    [-0.507,0.331], [-1.293,0.6], [-1.786,0.754], [-0.393,0.318], [1.189,0.533], [-2.034,0.79],
+    [0.609,1.895], [0.557,1.78], [-0.276,1.574], [-0.22,1.709], [0.453,2.041], [-0.352,1.914],
+    [0.302,1.918], [-0.202,1.653], [0.723,2.168], [-0.32,2.491], [-0.064,2.656], [0.595,2.662],
+    [-0.211,1.469], [0.325,1.803], [0.19,2.009], [-0.318,1.749], [-0.051,1.742], [0.353,1.571],
+    [0.014,1.558], [0.445,1.663], [-0.265,2.161], [0.351,2.222], [-0.039,1.511], [-0.187,1.771],
+    [0.245,1.486], [0.94,1.949], [0.384,3.15], [0.031,1.797], [-0.727,2.0], [-0.678,1.625],
+    [0.174,2.268], [-0.792,1.678], [-0.276,1.734], [-0.333,1.527],
+  ] },
+  { cls: 'up', points: [
+    [3.18,7.12,'IFNGR1'], [2.34,6.45,'JAK1'], [2.92,5.28,'B2M'], [1.82,4.95,'STAT1'], [2.68,4.18,'JAK2'],
+    [1.58,3.92,'IFNGR2'], [2.46,3.58,'TAP1'], [1.36,3.18,'TAP2'], [2.14,2.86,'HLA-A'], [1.28,2.48,'IRF1'],
+    [1.72,2.34,'APLNR'], [2.52,2.12,'NLRC5'], [1.88,1.82,'PSMB8'], [1.18,1.66,'TAPBP'], [2.24,1.58,'CALR'],
+    [1.46,2.02,'ERAP1'], [1.98,2.56,'PSMB9'], [1.62,1.52,'PDIA3'], [2.32,3.14,'RFX5'], [1.44,3.56,'RFXAP'],
+    [1.22,2.84,'RFXANK'], [2.06,1.44,'CIITA'], [1.74,3.24,'STUB1'], [2.78,2.62,'CMTM6'], [1.34,1.48,'MYD88'],
+    [1.12,2.14,'STAT2'],
+  ] },
+  { cls: 'down', points: [
+    [-2.98,6.82,'TP53'], [-2.12,5.62,'CDKN2A'], [-2.64,4.58,'PTPN2'], [-1.42,4.28,'RBCK1'], [-1.68,3.74,'RNF31'],
+    [-2.28,3.42,'ADAR'], [-1.86,2.88,'BIRC2'], [-2.44,2.68,'TRAF2'], [-1.28,2.64,'OTULIN'], [-2.05,2.12,'CASP8'],
+    [-1.54,1.94,'FADD'], [-1.18,1.82,'PRMT1'], [-2.36,1.74,'SETDB1'], [-1.38,1.54,'KDM1A'], [-2.74,2.94,'CFLAR'],
+    [-1.64,2.38,'SHARPIN'], [-1.94,3.28,'TBK1'], [-1.24,3.16,'IKBKG'], [-1.48,2.74,'RELA'], [-2.18,1.56,'NFKBIA'],
+    [-1.78,1.62,'SOCS1'], [-2.56,2.04,'ARID2'], [-1.82,2.26,'PBRM1'], [-1.14,1.44,'BRD7'], [-1.62,1.42,'MAP3K7'],
+    [-1.32,2.18,'RIPK1'],
+  ] },
 ];
 
-const VX = fc => 44 + ((fc + 4) / 8) * 278;
-const VY = fdr => 222 - (fdr / 8) * 194;
+// c_plot_stratified concatenates to b_plot_pooled in source order.
+const states = [
+  { name: 'Effector', color: '#009E73', points: [
+    [3.49,7.73], [1.305,5.471], [2.409,6.248], [2.615,6.869], [2.713,6.345], [1.235,5.582],
+    [1.944,6.112], [2.796,7.665], [1.492,4.806], [2.237,7.638], [1.548,5.506], [3.043,6.805],
+    [3.011,6.5], [2.23,6.141], [2.178,6.177], [2.587,7.14], [2.66,6.427], [2.808,6.551],
+  ] },
+  { name: 'Stem-like', color: '#0072B2', points: [
+    [5.02,6.095], [4.663,5.052], [4.82,4.573], [4.19,5.364], [4.351,4.446], [3.981,4.247],
+    [4.981,5.246], [4.911,5.456], [4.485,5.261], [4.522,4.964], [5.677,6.735], [3.791,4.269],
+    [4.284,4.4], [2.941,3.966], [5.566,6.037], [4.489,5.255], [4.108,3.549], [4.221,5.084],
+  ] },
+  { name: 'Exhausted', color: '#D55E00', points: [
+    [6.57,3.003], [5.754,2.754], [6.246,2.447], [7.858,4.647], [6.251,2.968], [7.595,4.431],
+    [6.918,4.487], [5.875,2.742], [6.295,2.707], [6.892,3.238], [6.639,3.277], [7.693,4.96],
+    [6.557,3.794], [5.927,4.259], [5.864,2.701], [7.107,3.731], [6.644,4.411], [7.014,3.729],
+  ] },
+];
+
+// c_plot_validation: individual survival percentages and supplied SD limits.
+const validation = [
+  { name: 'sgNTC', color: '#56B4E9', values: [47.2, 49.6, 51.4, 48.5, 52.8, 50.5], low: 47.985, high: 52.015 },
+  { name: 'sgTP53', color: '#0072B2', values: [19.4, 21.8, 24.1, 20.6, 25.3, 23.2], low: 20.185, high: 24.615 },
+  { name: 'sgCDKN2A', color: '#009E73', values: [25.2, 27.6, 30.4, 26.8, 29.5, 28.5], low: 26.119, high: 29.881 },
+  { name: 'sgIFNGR1', color: '#D55E00', values: [85.8, 88.4, 91.2, 87.6, 93.4, 90.6], low: 86.75, high: 92.25 },
+  { name: 'sgJAK1', color: '#E69F00', values: [78.4, 81.2, 84.6, 79.8, 85.2, 82.8], low: 79.314, high: 84.686 },
+];
+
+// b_plot_km: x, mean or survival %, lower, upper, censor flag.
+const survival = [
+  { name: 'Vehicle', color: '#D55E00', points: [
+    [0,100,100,100], [14,91.667,76.029,100], [17,83.333,62.247,100],
+    [19,75,50.5,99.5], [21,66.667,39.994,93.339], [23,58.333,30.439,86.228],
+    [24,50,21.71,78.29], [26,41.667,13.772,69.561], [28,33.333,6.661,60.006],
+    [31,25,0.5,49.5], [34,16.667,0,37.753], [37,8.333,0,23.971],
+    [41,0,0,0],
+  ] },
+  { name: 'Conv. CAR-T', color: '#E69F00', points: [
+    [0,100,100,100], [28,91.667,76.029,100], [33,83.333,62.247,100],
+    [38,75,50.5,99.5], [41,66.667,39.994,93.339], [44,58.333,30.439,86.228],
+    [46,50,21.71,78.29], [52,41.667,13.772,69.561], [58,33.333,6.661,60.006],
+    [66,25,0.5,49.5], [74,25,0.5,49.5,1], [82,25,0.5,49.5,1],
+    [90,25,0.5,49.5,1],
+  ] },
+  { name: 'Logic CAR-T', color: '#0072B2', points: [
+    [0,100,100,100], [48,91.667,76.029,100], [64,83.333,62.247,100],
+    [78,83.333,62.247,100,1], [84,83.333,62.247,100,1], [90,83.333,62.247,100,1],
+  ] },
+];
+
+// c_plot_dose_response: x, mean or survival %, lower, upper (± SD).
+const lysis = [
+  { name: 'Logic CAR-T · Ag A⁺B⁺', color: '#0072B2', points: [
+    [-1,12.08,8.48,15.68], [-0.602,29.234,25.634,32.834], [-0.301,50.861,47.261,54.461],
+    [0,71.902,68.302,75.502], [0.301,85.185,81.585,88.785], [0.699,92.523,88.923,96.123],
+    [1,94.387,90.787,97.987],
+  ] },
+  { name: 'Conv. CAR-T · Ag A⁺B⁺', color: '#009E73', points: [
+    [-1,6,1.9,10.1], [-0.602,12.118,8.018,16.218], [-0.301,22.343,18.243,26.443],
+    [0,38.523,34.423,42.623], [0.301,56.798,52.698,60.898], [0.699,74.248,70.148,78.348],
+    [1,80.789,76.689,84.889],
+  ] },
+  { name: 'Logic CAR-T · Self⁺', color: '#CC79A7', points: [
+    [-1,2.283,0.483,4.083], [-0.602,2.621,0.821,4.421], [-0.301,3.094,1.294,4.894],
+    [0,3.847,2.047,5.647], [0.301,4.927,3.127,6.727], [0.699,6.713,4.913,8.513],
+    [1,8.051,6.251,9.851],
+  ] },
+];
+
+const volcanoGenes = volcanoSeries.flatMap(({ cls, points }) =>
+  points.map(([fc, fdr, gene], i) => ({
+    fc, fdr, cls, gene: gene || `GENE_BG_${String(i + 1).padStart(3, '0')}`,
+  })));
+// Explicit [dx, dy] callout vectors keep every label collision-free in both hero and Cell plate.
+const volcanoLabels = {
+  IFNGR1: { main: true,  dx: -1, dy: -4 },
+  JAK1:   { main: true,  dx: -1, dy: -4 },
+  B2M:    { main: true,  dx: -1, dy: -6 },
+  STAT1:  { main: false, dx: -1, dy:  2 },
+  TAP1:   { main: false, dx:  1, dy: -4 },
+  TP53:   { main: true,  dx:  1, dy: -4 },
+  CDKN2A: { main: true,  dx:  1, dy: -3 },
+  PTPN2:  { main: false, dx:  1, dy: -3 },
+  RNF31:  { main: false, dx: -1, dy: -10 },
+};
+const ink = '#192933';
+const slate = '#485d6a';
+const blue = '#0072B2', orange = '#D55E00', teal = '#009E73';
+const label = (x, y, text, size = 13, color = ink, anchor = 'start', weight = 600) =>
+  svgText(x, y, text, size, anchor, color, weight);
+const groupAt = (x, y, content, scale = 1) =>
+  `<g transform="translate(${x} ${y}) scale(${scale})">${content}</g>`;
+const rect = (x, y, w, h, fill, r = 0, stroke = 'none', sw = 1) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const path = (d, fill, stroke = 'none', sw = 1) =>
+  `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+function point(x, y, color, shape = 0, r = 4.6) {
+  if (shape === 1) return rect(x - r, y - r, 2 * r, 2 * r, color, 0.6, 'white', 0.9);
+  if (shape === 2) return path(`M${x} ${y - r * 1.3}l${r * 1.16} ${r * 2.1}h${-r * 2.32}Z`, color, 'white', 0.9);
+  return svgCircle(x, y, r, color, 'white', 0.9);
+}
+
+// Share the plot geometry with pointer hit-testing and both gallery revisions.
+const linear = ([min, max], a, b) => v => a + (v - min) * (b - a) / (max - min);
+function axes({ left = 60, right = 356, top = 86, bottom = 362, xRange, yRange,
+  xt, yt, xTitle, yTitle, raw, size = 12, formatX = String, xOffset = 43 }) {
+  const x = linear(xRange, left, right), y = linear(yRange, bottom, top);
+  let out = raw ? rect(left, top, right - left, bottom - top, '#E5E5E5', 0, '#555', 2.5) +
+    repeat(11, i => svgLine(`M${left + (i + 1) * (right - left) / 12} ${top}V${bottom}M${left} ${top + (i + 1) * (bottom - top) / 12}H${right}`, 'white', 1.4)) : '';
+  out += svgLine(`M${left} ${top}V${bottom}H${right}`, ink, 1.25);
+  for (const t of xt) out += svgLine(`M${x(t)} ${bottom}v5`, ink) +
+    svgText(x(t), bottom + size + 6, formatX(t).replace('-', '−'), size);
+  for (const t of yt) out += svgLine(`M${left} ${y(t)}h-5`, ink) +
+    svgText(left - 9, y(t) + size / 3, t, size, 'end');
+  if (xTitle) out += label((left + right) / 2, bottom + xOffset, xTitle, size + 1, ink, 'middle');
+  out += `<g transform="translate(${left - size * 3.3} ${(bottom + top) / 2}) rotate(-90)">${label(0, 0, yTitle, size + 1, ink, 'middle')}</g>`;
+  return { x, y, out };
+}
+
+const heroBounds = { left: 46, right: 326, top: 29, bottom: 222 };
+const screenRange = { xRange: [-4, 4], yRange: [0, 8] };
+function volcano(raw, hero = false, small = false) {
+  const bounds = hero ? heroBounds : { left: 56, right: 358, top: 99, bottom: 352 };
+  const { left, right, top, bottom } = bounds;
+  const up = raw ? RAW[0] : orange, down = raw ? RAW[1] : blue;
+  const size = small ? 6 : hero ? 10 : raw ? 10.5 : 12.5;
+  const { x, y, out } = axes({ ...bounds, ...screenRange, raw, size,
+    xt: raw ? [-4,-3,-2,-1,0,1,2,3,4] : [-4,-2,0,2,4], yt: raw ? [0,1,2,3,4,5,6,7,8] : [0,2,4,6,8],
+    xTitle: 'log₂ fold change (selected / input)', yTitle: '−log₁₀(BH FDR)', xOffset: hero ? 35 : 43 });
+  const cutoff = y(1.301);
+  let s = out;
+  if (!raw) s += rect(left + 1, top, x(-1) - left - 1, cutoff - top, '#0072B20A') +
+    rect(x(1), top, right - x(1), cutoff - top, '#D55E000B');
+  s += svgLine(`M${left} ${cutoff}H${right}M${x(-1)} ${top}V${bottom}M${x(1)} ${top}V${bottom}`, '#8295a2', 1, '4 4');
+  s += label(left + 5, top - 9, 'Sensitizers', size + 0.5, raw ? down : '#005887') +
+    label(right - 5, top - 9, 'Resistance', size + 0.5, raw ? up : '#A04600', 'end') +
+    label(left + 5, cutoff + 12, 'FDR = 0.05', size - 0.5, slate);
+  const hit = volcanoGenes[heroState.selectedHit];
+  if (hero) s += svgLine(`M${left} ${y(hit.fdr)}H${x(hit.fc)}V${bottom}`, slate, 0.85, '2 3');
+  for (const { gene, fc, fdr, cls } of volcanoGenes) {
+    const px = x(fc), py = y(fdr), isUp = cls === 'up';
+    if (cls === 'ns') {
+      s += svgCircle(px, py, hero ? 2.5 : 3.0, '#7D91A5BB', 'white', 0.5);
+      continue;
+    }
+    const color = isUp ? up : down;
+    const spec = volcanoLabels[gene];
+    const main = Boolean(spec && spec.main);
+    const radius = main ? 5.2 : spec ? 4.4 : hero ? 2.9 : 3.3;
+    s += point(px, py, spec ? color : color + 'C8', raw ? 0 : isUp ? 2 : 1, radius);
+    if (!spec) continue;
+    const dx = spec.dx;
+    const ty = py + spec.dy;
+    s += svgLine(`M${px + dx * 7} ${py}L${px + dx * 14} ${ty}h${dx * 5}`, color, 1) +
+      `<g stroke="${raw ? '#E5E5E5' : '#fff'}" stroke-width="3" paint-order="stroke">${svgText(
+        px + dx * 22, ty + size / 3, gene, size, dx < 0 ? 'end' : 'start', ink, main ? 650 : 500, raw ? 'normal' : 'italic'
+      )}</g>`;
+  }
+  if (hero) s += svgCircle(x(hit.fc), y(hit.fdr), 8.4, 'none', ink, 1.3);
+  return s;
+}
 
 function renderVolcano() {
   const stage = $('#volcano-stage');
-  const brokenColor = heroState.rules.fig004;
-  const brokenType = heroState.rules.fig001;
-  const upCol = brokenColor ? '#E60000' : OKABE.orange;
-  const downCol = brokenColor ? '#00AA00' : OKABE.blue;
-  const nsCol = brokenColor ? '#D0D0D0' : '#B9B4AA';
-  const axisFont = brokenType ? 6 : 10;
-
-  let out = '';
-  if (brokenColor) {
-    // Raw noisy gray box when violation active
-    out += '<rect x="44" y="28" width="278" height="194" fill="#EAEAEA" stroke="#666" stroke-width="2"/>';
-    out += repeat(9, i => svgLine(`M${44 + i * 34.75} 28V222`, '#CCCCCC', 0.8));
-    out += repeat(6, i => svgLine(`M44 ${28 + i * 32.3}H322`, '#CCCCCC', 0.8));
-  }
-
-  // Significance thresholds (|log2FC| >= 1, -log10 FDR >= 2)
-  out += svgLine(`M44 ${VY(2).toFixed(1)}H322`, '#C9C4BA', 1, '4 3');
-  out += svgLine(`M${VX(-1).toFixed(1)} 28V222M${VX(1).toFixed(1)} 28V222`, '#C9C4BA', 1, '4 3');
-
-  // Axes
-  out += svgLine('M44 28V222H322', '#171614', 1.1);
-  [-4, -2, 0, 2, 4].forEach(t => {
-    const x = VX(t);
-    out += svgLine(`M${x.toFixed(1)} 222v4`, '#171614', 1);
-    out += svgText(x.toFixed(1), 236, String(t), axisFont, 'middle', brokenColor ? '#A6A6A6' : '#33302B');
-  });
-  [0, 2, 4, 6, 8].forEach(t => {
-    const y = VY(t);
-    out += svgLine(`M40 ${y.toFixed(1)}h4`, '#171614', 1);
-    out += svgText(35, (y + 3.5).toFixed(1), String(t), axisFont, 'end', brokenColor ? '#A6A6A6' : '#33302B');
-  });
-  out += svgText(183, 255, 'log₂ fold change (sgRNA enrichment)', brokenType ? 6.2 : 10.5, 'middle', '#171614', '600');
-  out += `<g transform="translate(13 125) rotate(-90)">${svgText(0, 0, '−log₁₀(FDR)', brokenType ? 6.2 : 10.5, 'middle', '#171614', '600')}</g>`;
-
-  // Points
-  volcanoGenes.forEach((g, idx) => {
-    const x = VX(g.fc), y = VY(g.fdr);
-    const fill = g.cls === 'up' ? upCol : g.cls === 'down' ? downCol : nsCol;
-    const r = g.cls === 'ns' ? 3.2 : 4.6;
-    if (g.cls === 'down' && !brokenColor) {
-      out += `<rect x="${(x - 4).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="8" height="8" fill="${fill}" stroke="#FFFFFF" stroke-width="0.9"/>`;
-    } else if (g.cls === 'up' && !brokenColor) {
-      out += `<path d="M${x.toFixed(1)} ${(y - 5.2).toFixed(1)}l5 9.2h-10Z" fill="${fill}" stroke="#FFFFFF" stroke-width="0.9"/>`;
-    } else {
-      out += svgCircle(x, y, r, fill, '#FFFFFF', 0.8);
-    }
-    if (['CD19', 'TP53', 'B2M', 'BCL2', 'MCL1'].includes(g.gene)) {
-      const dx = g.cls === 'up' ? -12 : 9;
-      const anchor = g.cls === 'up' ? 'end' : 'start';
-      out += svgText((x + dx).toFixed(1), (y + 3).toFixed(1), g.gene, brokenType ? 5.8 : 9.5, anchor, '#171614', '600', 'italic');
-    }
-    if (idx === heroState.selectedHit) {
-      out += svgLine(`M44 ${y.toFixed(1)}H${x.toFixed(1)}V222`, '#171614', 0.8, '2 3');
-      out += svgCircle(x, y, 8.5, 'none', '#171614', 1.4);
-    }
-  });
-
-  if (brokenType) {
-    out += '<rect x="132" y="244" width="102" height="15" fill="rgba(224,108,104,0.18)" stroke="#E06C68" stroke-width="1.1" stroke-dasharray="3 2"/>';
-  }
-
-  stage.innerHTML = out;
+  const { fig004, fig001 } = heroState.rules;
+  stage.innerHTML = volcano(fig004, true, fig001) +
+    (fig001 ? rect(127, 245, 118, 16, '#E06C6828', 1, '#E06C68') : '');
   const hit = volcanoGenes[heroState.selectedHit];
-  const label = `${hit.gene} · log2FC ${hit.fc > 0 ? '+' : ''}${hit.fc.toFixed(2)} · -log10(FDR) ${hit.fdr.toFixed(1)} · locked`;
-  $('#volcano-readout').textContent = label;
+  const description = `${hit.gene} · log₂FC ${hit.fc > 0 ? '+' : ''}${hit.fc} · −log₁₀ FDR ${hit.fdr}`;
+  $('#volcano-readout').textContent = description;
   stage.setAttribute('aria-valuenow', String(heroState.selectedHit + 1));
-  stage.setAttribute('aria-valuetext', label);
+  stage.setAttribute('aria-valuetext', description);
 }
 
 const volcanoStage = $('#volcano-stage');
+volcanoStage.setAttribute('aria-valuemax', String(volcanoGenes.length));
+const VX = linear(screenRange.xRange, heroBounds.left, heroBounds.right);
+const VY = linear(screenRange.yRange, heroBounds.bottom, heroBounds.top);
+
 function pickNearestHit(e) {
   const box = volcanoStage.getBoundingClientRect();
   const px = ((e.clientX - box.left) * 340) / box.width;
@@ -467,6 +599,8 @@ function pickNearestHit(e) {
 volcanoStage.onpointermove = volcanoStage.onpointerdown = pickNearestHit;
 volcanoStage.onkeydown = e => {
   const next = {
+    Home: 0,
+    End: volcanoGenes.length - 1,
     ArrowRight: heroState.selectedHit + 1,
     ArrowUp: heroState.selectedHit + 1,
     ArrowLeft: heroState.selectedHit - 1,
@@ -560,7 +694,7 @@ function drawUpgradePlot(xOff, gene, raw) {
     ${repeat(5, i => svgLine(`M${i * 61.5} 175v5M-5 ${i * 43.75}h5`, '#171614', 1) +
       svgText(i * 61.5, 195, String(i * 6), size) +
       svgText(-10, i * 43.75 + 4, String(100 - i * 25), size, 'end'))}
-    ${raw ? repeat(20, i => svgText(i * 12.3, 185, `${i}.0`, 8.5)) : ''}
+    ${raw ? repeat(13, i => svgText(i * 20.5, 185, `${i * 2}.0`, 8)) : ''}
     ${svgText(123, 219, 'Time (h)', size, 'middle', '#171614', '600')}
     <g transform="translate(-40 88) rotate(-90)">${svgText(0, 0, 'Expression (%)', size, 'middle', '#171614', '600')}</g>
     ${[0, 1].map(group => {
@@ -575,31 +709,59 @@ function drawUpgradePlot(xOff, gene, raw) {
   </g>`;
 }
 
+// Cell coordinates are local to the membrane centre. The nucleus is offset
+// away from the granule-rich face of the effector cell.
+function lymphocyte(color, kind) {
+  const tumor = kind === 'tumor';
+  const outline = tumor
+    ? 'M-35-19Q-30-35-17-32C-6-33 0-43 13-36S24-30 28-21Q43-9 36 7C40 26 26 25 20 34Q6 42-5 35C-15 38-21 31-28 29Q-42 23-36 10Z'
+    : 'M-36-6C-36-24-20-37-6-36S9-40 23-30C37-20 34-12 36-3S36 14 30 20C24 34 10 34 1 36S-20 34-26 26Q-38 15-36-6Z';
+  const nucleus = 'M-20-4C-22-14-11-24 0-23S21-14 17-4C13 4 24 10 13 19S-7 23-15 15Q-22 8-20-4Z';
+  let s = path(outline, '#fff', color, 2.2) +
+    `<g transform="scale(.935)">${path(outline, color + '26', color, 1)}</g>`;
+  s += groupAt(tumor ? 5 : -6, 0, path(nucleus, '#D2CFEB', '#655F92', 1.2) +
+    path('M-19-6Q-16-22 1-22Q-9-18-9-13Q-10-9-19-6M-17 11Q-6 13-4 18L6 21Q-10 24-17 11M12-16Q21-10 15-2L11-6Z', '#A29DC9') +
+    [[-6,-7,4],[8,8,3.2],[-9,6,2],[-2,12,1.7],[6,-11,2.4],[4,-2,1.6],[-14,-2,1.6]]
+      .map(([x,y,r]) => svgCircle(x,y,r,'#8078AEAA')).join(''), kind === 'memory' ? 1.18 : 1);
+  for (const [x,y,a] of [[-25,-16,-45],[1,28,-5],[4,-29,14],[-27,12,67]]) {
+    s += `<g transform="translate(${x} ${y}) rotate(${a})">${rect(-5,-2,10,4,'#FFF2CF',2,'#BC8237',0.8)}
+      ${svgLine('M-3 1l1-2 2 2 2-2 1 2','#BC8237',0.8)}</g>`;
+  }
+  if (kind === 'effector') {
+    s += [[15,-19,4],[23,-11,5],[17,-3,3],[26,3,4.5],[17,8,4],[20,18,4.6],[10,23,2.8]]
+      .map(([x,y,r]) => svgCircle(x,y,r,'#FCDFB7','#B96333',0.9) + svgCircle(x+0.6,y+0.4,r*0.54,'#BF5421')).join('');
+  } else {
+    s += repeat(kind === 'exhausted' ? 13 : 7, i =>
+      `<g transform="rotate(${i * (kind === 'exhausted' ? 27.7 : 51.4)})">${svgLine('M0-34v-7m-3-3 3 3 3-3', i % 2 ? color : '#845496', 1.9)}
+        ${i % 2 ? svgCircle(0,-43,2.5,color) : ''}</g>`);
+  }
+  return s;
+}
+
 function drawCellSchematic(x, y, scale, raw) {
-  const c1 = raw ? '#FFBBBB' : '#D4E9F4';
-  const s1 = raw ? '#CC0000' : '#0072B2';
-  const c2 = raw ? '#BBFFBB' : '#FBE2D0';
-  const s2 = raw ? '#008800' : '#C45100';
-  return `<g transform="translate(${x} ${y}) scale(${scale})">
-    <path d="M128 84C158 92 162 128 158 158S142 224 102 226S30 206 24 162S34 86 78 78Q106 74 128 84Z" fill="${c1}" stroke="${s1}" stroke-width="2.4"/>
-    <ellipse cx="86" cy="152" rx="34" ry="26" fill="${raw ? '#FF8888' : '#8FC2DE'}" stroke="${s1}" stroke-width="1.6"/>
-    <path d="M214 96C236 74 282 72 308 100S328 178 302 212S234 232 212 204S192 122 214 96Z" fill="${c2}" stroke="${s2}" stroke-width="2.4"/>
-    <ellipse cx="264" cy="152" rx="32" ry="24" fill="${raw ? '#77DD77' : '#EEB996'}" stroke="${s2}" stroke-width="1.6"/>
-    ${[124, 152, 180].map(yy =>
-      `<path d="M156 ${yy}h22l6-6m-6 6 6 6" stroke="${s1}" stroke-width="2.5" fill="none" stroke-linecap="round"/>` +
-      `<path d="M208 ${yy}h-18l-6-5v10l6-5" stroke="${s2}" stroke-width="2.2" fill="${s2}"/>`
-    ).join('')}
-    ${svgText(90, 56, 'Effector T cell', raw ? 11 : 14, 'middle', '#171614', '700')}
-    ${svgText(264, 56, 'Tumor target', raw ? 11 : 14, 'middle', '#171614', '700')}
-    ${svgText(183, 248, 'Immune synapse', raw ? 10 : 12.5, 'middle', '#4A4741', '600')}
-  </g>`;
+  const a = raw ? RAW[0] : blue, b = raw ? RAW[1] : orange;
+  const adhesion = repeat(2, i => groupAt(0, i ? 178 : 124,
+    svgLine('M143 0h69', slate, 2) +
+    path('M144-2L160-8Q169-8 172-2L162 5Z', a) +
+    rect(144,1,23,5,a,2) + repeat(4, j => rect(172 + j*9,-3,8,6,'#FFF0DA',3,b,1.3))));
+  const synapse = svgLine('M139 146h79M140 155h75', slate, 1.8) +
+    repeat(2, i => groupAt(0, 146 + i * 10,rect(143,-4,13,8,a,3) + rect(157,-4,13,8,a,3) +
+      rect(177,-4,14,8,b,3) + rect(192,-4,16,8,b,3))) +
+    rect(171,143,5,16,'#723E8E',2) + svgLine('M145 166Q170 170 186 160',teal,3.5) +
+    rect(162,162,16,6,teal,3);
+  return groupAt(x,y,groupAt(82,151,lymphocyte(a,'effector'),1.75) +
+    groupAt(271,151,lymphocyte(b,'tumor'),1.72) + adhesion + synapse +
+    svgLine('M174 119V84M173 170V218',slate,1,'2 2') +
+    label(82,43,'Effector T cell',15,ink,'middle') + label(268,43,'Tumor target',15,ink,'middle') +
+    label(174,77,'LFA-1 · ICAM-1',13,slate,'middle') +
+    label(174,230,'TCR · pMHC · CD8',13,slate,'middle'),scale);
 }
 
 function renderUpgradePlate(raw) {
   const badge = (letter, x) =>
     svgText(x, raw ? 30 + (x % 5) * 3 : 28, raw ? `(${letter.toUpperCase()})` : letter, raw ? 18 : 15, 'start', '#171614', '800');
   return badge('a', 18) + badge('b', 338) + badge('c', 666) +
-    (raw ? '<rect x="24" y="54" width="286" height="192" fill="#E0DFDA" stroke="#555" stroke-width="3.5"/>' : '') +
+    (raw ? '<rect x="24" y="54" width="292" height="197" fill="#E0DFDA" stroke="#555" stroke-width="3.5"/>' : '') +
     drawCellSchematic(18, 42, 0.86, raw) +
     svgCircle(54, 276, 4.6, raw ? RAW[0] : OKABE.blue) + svgText(66, 280, 'Control', raw ? 10.5 : 13, 'start', '#171614', '600') +
     markShape(158, 276, 1, raw) + svgText(170, 280, 'Perturbed', raw ? 10.5 : 13, 'start', '#171614', '600') +
@@ -634,117 +796,320 @@ slider.onpointerup = slider.onpointercancel = () => { draggingCompare = false; }
 /* =========================================================================
    SECTION 3: CNS Fusion Plate Deck (All 3 Real V4 Fusion Templates)
    ========================================================================= */
-function drawScatterPreview(raw) {
-  const pts = [
-    [[12, 68], [18, 74], [24, 81], [30, 86], [36, 90]],
-    [[40, 42], [47, 48], [53, 54], [60, 59], [66, 65]],
-    [[70, 14], [76, 20], [82, 24], [88, 30], [94, 35]],
+function arrow(x, y, length = 24, color = slate) {
+  return svgLine(`M${x} ${y}v${length - 6}`,color,1.5) +
+    path(`M${x-4} ${y+length-7}l4 7 4-7Z`,color);
+}
+
+function drawStates(raw) {
+  const details = [
+    ['Effector', 'GZMB⁺   PRF1⁺', 'High basal lysis', 'effector'],
+    ['Stem-like memory', 'TCF1⁺   CCR7⁺', 'Intermediate basal lysis', 'memory'],
+    ['Terminally exhausted', 'TOX⁺   PD-1ʰⁱ   TIM-3⁺', 'Low basal lysis', 'exhausted'],
   ];
-  const px = x => 58 + x * 4.1;
-  const py = y => 255 - y * 2.1;
-  let s = raw ? '<rect x="58" y="45" width="410" height="210" fill="#E0DFDA" stroke="#555" stroke-width="3"/>' : '';
-  s += svgLine('M58 45V255H468', '#171614', 1.2);
-  [0, 25, 50, 75, 100].forEach(t => {
-    s += svgText(px(t), 273, String(t), raw ? 10 : 12);
-    s += svgText(48, py(t) + 4, String(t), raw ? 10 : 12, 'end');
-  });
-  s += svgText(263, 298, 'Exhaustion score', raw ? 11 : 13, 'middle', '#171614', '600');
-  s += `<g transform="translate(16 150) rotate(-90)">${svgText(0, 0, 'Cytotoxicity (%)', raw ? 11 : 13, 'middle', '#171614', '600')}</g>`;
-  pts.forEach((grp, gIdx) => {
-    const col = raw ? RAW[gIdx] : [OKABE.blue, OKABE.teal, OKABE.orange][gIdx];
-    s += svgLine(`M${px(grp[0][0] - 3)} ${py(grp[0][1] - 3)}L${px(grp[4][0] + 3)} ${py(grp[4][1] + 3)}`, col, 2.2);
-    grp.forEach(([x, y]) => { s += markShape(px(x), py(y), gIdx, raw); });
-  });
-  return s;
+  return details.map(([name, markers, basal, type], i) => {
+    const c = raw ? RAW[i] : states[i].color;
+    return groupAt(0, 115 + i * 115,
+      groupAt(78, 0, lymphocyte(c, type), 1.03) +
+      label(149,-23,name,16) +
+      rect(148,-12,i === 2 ? 165 : 123,25,c+'14',4) +
+      label(157,5,markers,13.5,raw ? c : ['#006B51','#005788','#A04600'][i]) +
+      label(149,34,basal,13,slate,'start',500) +
+      (i < 2 ? svgLine('M149 57H353','#DFE5E9') +
+        svgLine('M72 47Q68 55 75 63',slate,1.2) + path('M70 64l8 3-1-8Z',slate) : ''));
+  }).join('');
 }
 
-function drawCas9Schematic(raw) {
-  const dna = raw ? '#CC0000' : OKABE.blue;
-  const rna = raw ? '#00AA00' : OKABE.orange;
-  const lobe = raw ? '#DDD' : '#EBF4F8';
-  const lobeStroke = raw ? '#555' : OKABE.blue;
-  return `<rect x="76" y="64" width="348" height="196" rx="44" fill="${lobe}" stroke="${lobeStroke}" stroke-width="2.2"/>
-    <path d="M24 148c44 0 58 28 106 28s66-28 118-28 66 28 116 28 62-28 112-28" fill="none" stroke="${dna}" stroke-width="4.2"/>
-    <path d="M24 172c44 0 58-28 106-28s66 28 118 28 66-28 116-28 62 28 112 28" fill="none" stroke="${dna}" stroke-width="4.2" opacity="0.55"/>
-    <path d="M138 148h154c18 0 28-14 28-30s-14-26-30-26-26 12-26 24" fill="none" stroke="${rna}" stroke-width="4" stroke-linecap="round"/>
-    <path d="M246 112v22m0 54v22" stroke="${rna}" stroke-width="2.6" stroke-dasharray="4 3"/>
-    ${svgText(250, 44, 'SpCas9 · sgRNA ribonucleoprotein', raw ? 12 : 15, 'middle', '#171614', '700')}
-    ${svgText(250, 286, 'Double-strand break at 3 bp upstream of PAM', raw ? 11 : 13, 'middle', '#4A4741', '500')}`;
+// Vector vignettes for the four icons credited in the screen document.
+function screenIcons(raw) {
+  const dna = raw ? RAW[0] : '#316D9C', guide = raw ? RAW[1] : '#B74D12';
+  const cas = path('M-40-4Q-53-18-33-26Q-28-39-9-34Q7-42 14-28Q37-33 38-16L32-4Q7 8-40-4Z','#B8DFE4','#347485',1.5) +
+    path('M-36 4Q-45 15-30 23Q-24 37-7 31Q5 39 15 27Q36 31 39 15L35 1Z','#D1D4F2','#60669D',1.5) +
+    svgLine('M-54 4H54M-54-5H-36C-23-5-25-17-9-17S15-5 26-5H54',dna,2.5) +
+    repeat(2,i => repeat(6,j => svgLine(`M${(i ? 31 : -52) + j*4} -5v9`,dna,1.3))) +
+    repeat(20,i => svgLine(`M${-25+i*2.5} -4v8`,'#925743',1)) +
+    svgLine('M-25-4H20Q30-4 25-16V-31C25-40 16-40 16-31V-21Q16-15 10-19V-27C10-34 3-34 3-27V-19',guide,2.6) +
+    svgLine('M16-23h9m-9-4h9m-9-4h9',guide,1.2) +
+    rect(26,-6,11,11,'#F2CC4DAA',1,'#896E1F') + rect(17,9,29,14,'#FFF4CB',3) + label(31.5,19.6,'NGG',10,'#74561C','middle') +
+    label(-15,22,'Cas9',11,'#474F82','middle');
+  const vector = svgCircle(0,0,29,'#E3F4F1','#357F80',1.8) +
+    svgCircle(0,0,25,'#F5FCFA','#357F80',1) +
+    repeat(15,i => `<g transform="rotate(${i*24})">${svgLine('M0-27v-8',dna,1.6)}${rect(-3,-37,6,4,dna,2)}</g>`) +
+    path('M-17-10L-5-20 14-14 19 5 6 19-13 14-18 3Z','#C8C9E7','#5E6091',1.4) +
+    svgLine('M-17-10L-1-13 14-14 12 7 6 19M-13 14L-10 6-17-10M12 7L-10 6','#8787B6') +
+    repeat(2,i => svgLine(`M-11 ${i*6-5}q3-6 7 0t7 0t7 0`,guide,1.9));
+  const flask = `<g transform="rotate(-12)">${path('M-42-16H13L28-6H42V9H28L15 24H-42Q-47 24-47 19V-10Q-47-16-42-16Z','#EFF9FA','#47788A',1.8)}
+    ${path('M-43-1Q-26 3-8 7T23 13L14 21H-43Z','#F6C4B0','#C3745B')}
+    ${rect(38,-10,15,22,dna,2)}${repeat(4,i => svgLine(`M${40+i*3} -8v18`,'#A3CEE3',1.2))}
+    ${repeat(8,i => groupAt(-37+i*7,15+(i%3)*1.3,svgCircle(0,0,3.2,'#fff','#966578')+svgCircle(0,0,1.7,'#966578')))}
+    ${svgLine('M-40-10H8M-40-6h8','#A4CAD5',2)}</g>`;
+  const reads = repeat(5,i => groupAt(-45 + [4,11,0,9,3][i],-31+i*7,
+    rect(0,0,77,4.5,'#C4D6E3',1) + rect(9,0,15,4.5,dna) + rect(36,0,9,4.5,guide) + rect(51,0,4,4.5,teal))) +
+    [4,8,16,25,20,14,8,11,17,9,6,4,2].map((h,i) => rect(-44+i*7,32-h,5,h,i===3||i===8?guide:dna)).join('') +
+    svgLine('M-46 34H47',ink);
+  return [cas, vector, flask, reads];
 }
 
-function drawVolcanoPreview(raw) {
-  const vx = x => 58 + ((x + 4) / 8) * 410;
-  const vy = y => 255 - (y / 8) * 210;
-  let s = raw ? '<rect x="58" y="45" width="410" height="210" fill="#E0DFDA" stroke="#555" stroke-width="3"/>' : '';
-  s += svgLine(`M58 ${vy(2)}H468M${vx(-1)} 45V255M${vx(1)} 45V255`, '#C9C4BA', 1, '4 3');
-  s += svgLine('M58 45V255H468', '#171614', 1.2);
-  [-4, -2, 0, 2, 4].forEach(t => { s += svgText(vx(t), 273, String(t), raw ? 10 : 12); });
-  [0, 2, 4, 6, 8].forEach(t => { s += svgText(48, vy(t) + 4, String(t), raw ? 10 : 12, 'end'); });
-  s += svgText(263, 298, 'log₂ fold change', raw ? 11 : 13, 'middle', '#171614', '600');
-  s += `<g transform="translate(16 150) rotate(-90)">${svgText(0, 0, '−log₁₀(FDR)', raw ? 11 : 13, 'middle', '#171614', '600')}</g>`;
-  volcanoGenes.forEach(g => {
-    const col = g.cls === 'up' ? (raw ? RAW[0] : OKABE.orange) : g.cls === 'down' ? (raw ? RAW[1] : OKABE.blue) : '#BDB8AE';
-    s += svgCircle(vx(g.fc), vy(g.fdr), g.cls === 'ns' ? 3.2 : 4.8, col, '#FFFFFF', 0.8);
-    if (['CD19', 'TP53', 'BCL2', 'MCL1'].includes(g.gene)) {
-      s += svgText(vx(g.fc) + (g.cls === 'up' ? -8 : 8), vy(g.fdr) + 3, g.gene, 11, g.cls === 'up' ? 'end' : 'start', '#171614', '700', raw ? 'normal' : 'italic');
+function drawScreen(raw) {
+  const steps = [
+    ['sgRNA library','76,000 guides · 4 per gene'],
+    ['Lentiviral transduction','MOI 0.3 · 500× coverage'],
+    ['Phenotypic selection','CTL / IFN-γ · 14 days'],
+    ['NGS readout','MAGeCK MLE · BH FDR'],
+  ];
+  return screenIcons(raw).map((icon, i) => groupAt(0,107 + 88*i,
+    groupAt(79,0,icon,0.94) + rect(145,-21,25,20,raw?'#555':'#263F54',3) +
+    `<text x="157.5" y="-7" font-family="monospace" font-size="12" text-anchor="middle" fill="white">0${i+1}</text>` +
+    label(179,-6,steps[i][0],15) + label(145,18,steps[i][1],13,slate,'start',500) +
+    (i < 3 ? arrow(157,27,30) + svgLine('M177 44H353','#DFE5E9') : ''))).join('');
+}
+
+function drawGates(raw) {
+  const colors = raw ? RAW : [blue,teal,'#A24E78'];
+  let s = label(190,87,'Tumor / tissue microenvironment',13,slate,'middle') +
+    rect(20,191,340,201,'#F1F7FA',6) +
+    repeat(34,i => groupAt(25+i*10,189,
+      svgLine('M-2-10q-2 3 0 5t0 4M2-10q-2 3 0 5t0 4M-2 10q2-3 0-5t0-4M2 10q2-3 0-5t0-4','#80A1AE',1.3) +
+      svgCircle(0,-13,4,'#B1D6DD','#557E8C') + svgCircle(0,13,4,'#B1D6DD','#557E8C'))) +
+    svgLine('M221 103V379','#B2C3CE',1,'3 4');
+  ['Ag A','Ag B','Self-Ag'].forEach((antigen,i) => {
+    const c = colors[i];
+    s += groupAt([69,168,289][i],0,label(0,112,antigen,13,ink,'middle') +
+      path(['M-10 125Q-10 116 0 119Q12 115 10 126L0 136Z','M-11 120H11V130L0 136-11 130Z','M-11 125L0 117 11 125 0 137Z'][i],c+'49',c,1.6) +
+      svgLine('M0 221V151L-13 134M0 151L13 134',c,4) +
+      repeat(2,j => `<g transform="translate(${j?11:-11} 136) rotate(${j?36:-36})">${rect(-4,-9,8,18,'white',4,c,2)}</g>`) +
+      rect(-5,170,10,38,c,4) + rect(-7,211,14,18,c,5) +
+      (i===1 ? svgLine('M0 227v13',c,3) + repeat(3,j=>svgCircle(0,231+j*5,2,c)) : ''));
+  });
+  const gate = (x, text, c) => rect(x-27,264,54,24,c,12) + label(x,281,text,13,'white','middle',700);
+  return s + label(25,164,'Prime',11.5,slate) + label(179,164,'CAR',11.5,slate) +
+    label(300,164,'iCAR',11.5,slate) + label(153,222,'CD3ζ',11.5,slate,'end') + label(153,238,'ITAM',11.5,slate,'end') +
+    label(303,223,'PD-1',11.5,slate) +
+    svgLine('M69 229V245Q69 251 76 251H161Q168 251 168 242M119 251V264M289 229V264',slate,1.7) +
+    label(300,249,'ITIM',11.5,slate) + gate(119,'AND','#006E63') + gate(289,'NOT','#903760') +
+    arrow(119,289,23) + svgLine('M289 288V308M280 308H298','#903760',2.4) +
+    label(119,330,'Ag A⁺ B⁺ tumor',14,ink,'middle') + label(289,330,'Self⁺ tissue',14,ink,'middle') +
+    label(119,354,'Selective lysis',15,'#006E63','middle') + label(289,354,'Spared',15,'#903760','middle') +
+    label(190,411,'Engineered T-cell cytoplasm',13,slate,'middle');
+}
+
+// Pointwise 95% confidence interval for the fitted OLS mean. The only
+// sample sizes here are 18 and 54 (Student t with 16 and 52 df).
+function regression(points, x, y, color, raw) {
+  const n = points.length;
+  const mean = j => points.reduce((s,p) => s + p[j], 0) / n;
+  const mx = mean(0), my = mean(1);
+  const ss = points.reduce((s,[u]) => s + (u-mx)**2, 0);
+  const slope = points.reduce((s,[u,v]) => s + (u-mx)*(v-my), 0) / ss;
+  const fit = u => my + slope*(u-mx);
+  const variance = points.reduce((s,[u,v]) => s + (v-fit(u))**2, 0) / (n-2);
+  const margin = u => (n === 18 ? 2.11991 : 2.00665) * Math.sqrt(variance*(1/n + (u-mx)**2/ss));
+  const xs = points.map(p => p[0]), lo = Math.min(...xs), hi = Math.max(...xs);
+  const grid = Array.from({ length: 41 }, (_,i) => lo + (hi-lo)*i/40);
+  const band = grid.map(u => [x(u),y(fit(u)+margin(u))])
+    .concat(grid.reverse().map(u => [x(u),y(fit(u)-margin(u))]));
+  return (raw ? '' : path('M'+band.join('L')+'Z',color+'28')) +
+    svgLine(`M${x(lo)} ${y(fit(lo))}L${x(hi)} ${y(fit(hi))}`,color,2.4);
+}
+
+function scatter(raw, stratified) {
+  const { x,y,out } = axes({ raw, xRange:[0,9], yRange:[0,10], top:82, bottom:348,
+    xt:raw ? [0,1,2,3,4,5,6,7,8,9] : [0,2,4,6,8], yt:[0,2,4,6,8,10], size:raw ? 10 : 12.5,
+    xTitle:'Activation stress score (a.u.)', yTitle:'Cytolytic potency index (a.u.)' });
+  const data = stratified ? states : [{ color:blue, points:states.flatMap(s => s.points) }];
+  let s = out;
+  data.forEach(({ color, points }, i) => {
+    const c = raw ? RAW[i] : color;
+    s += regression(points,x,y,c,raw) +
+      points.map(([u,v]) => point(x(u),y(v),c+'D0',raw ? 0 : i,4.8)).join('');
+  });
+  if (!stratified) {
+    // Two-sided Pearson test on the 54 source pairs as stored.
+    s += rect(212,95,140,54,'#EDF5FA',5) +
+      label(282,117,'r = −0.64',16,'#005587','middle') +
+      label(282,137,'p = 1.88 × 10⁻⁷',13,slate,'middle',500);
+  } else {
+    const positions = [[78,116],[199,159],[205,310]];
+    states.forEach(({name},i) => {
+      const [tx,ty] = positions[i];
+      s += label(tx,ty,`${name}  r = +${['0.78','0.81','0.74'][i]}`,13,
+        raw ? ink : ['#006B51','#005887','#A04600'][i]);
+    });
+  }
+  return s + label(204,416,stratified ? 'All three within-state slopes are positive' :
+    'The pooled slope is negative',13,slate,'middle');
+}
+
+function errorBar(x, top, bottom, c, cap = 5) {
+  return svgLine(`M${x} ${top}V${bottom}M${x-cap} ${top}h${cap*2}M${x-cap} ${bottom}h${cap*2}`, c, 1.45);
+}
+
+function validationChart(raw) {
+  const { x,y,out } = axes({ raw, left:55, right:361, top:78, bottom:332,
+    xRange:[0.4,5.6], yRange:[0,130], xt:[], yt:raw ? [0,10,20,30,40,50,60,70,80,90,100] : [0,25,50,75,100],
+    size:raw ? 10 : 12.5, yTitle:'Relative survival (%)' });
+  let s = out + svgLine(`M55 ${y(50)}H361`,'#738693',1.1,'4 3');
+  validation.forEach(({ name, values, color, low, high }, i) => {
+    const cx = x(i+1), c = raw ? RAW[i%2] : color;
+    const avg = values.reduce((a,b) => a+b,0)/values.length;
+    s += rect(cx-20,y(avg),40,y(0)-y(avg),c+(raw?'A0':'29'),0,c,1.5) +
+      values.map((v,j) => point(cx + [-18,10,-10,4,18,-4][j], y(v), c, 0, 3.6)).join('') +
+      errorBar(cx,y(high),y(low),ink,3.6);
+    const text = raw || i===0 ? name : `sg<tspan font-style="italic">${name.slice(2)}</tspan>`;
+    s += `<g transform="translate(${cx+7} 348) rotate(-41)">${label(0,0,text,12.5,ink,'end',500)}</g>`;
+    if (i && !raw) {
+      // Four two-sided Welch tests vs sgNTC, Bonferroni-adjusted p < 0.0001.
+      const level = y([0,63,76,105,119][i]);
+      s += svgLine(`M${x(1)} ${level+5}v-5H${cx}v5`,ink,1.1) +
+        label((cx+x(1))/2,level-2,'****',15,ink,'middle');
+    }
+  });
+  return s + (raw ? '' : label(195,413,'**** p < 0.0001 vs sgNTC · Welch, Bonferroni',12.5,slate,'middle'));
+}
+
+function kmChart(raw) {
+  const days = [0,20,40,60,80];
+  const { x,y,out } = axes({ raw, left:88, right:356, top:108, bottom:278, xOffset:39,
+    xRange:[0,90], yRange:[0,105], xt:raw ? [...days,90] : days, yt:[0,25,50,75,100],
+    size:raw ? 10 : 12, xTitle:'Days after CAR-T infusion', yTitle:'Survival (%)' });
+  // Keep the conventional arm distinct from vehicle in the color simulation.
+  const arms = survival.map((arm, i) => ({
+    ...arm,
+    color: raw ? RAW[i] : arm.color,
+    dash: !raw && i === 1 ? '6 2' : '',
+    median: arm.points.find(p => p[1] <= 50)?.[0],
+  })).reverse();
+  const step = (pts,j) => pts.map((p,i) => i ? `H${x(p[0])}V${y(p[j])}` : `M${x(p[0])} ${y(p[j])}`).join('');
+  let s = out + rect(16,61,348,39,raw?'#DDD':'white',3,'#CED8DE');
+  arms.forEach(({ name, color, points, dash, median }, i) => {
+    const start = [23, 155, 273][i];
+    s += svgLine(`M${start} 73h15`, color, 2.6, dash) + label(start+19, 77, name, 12);
+    s += label(start+19, 93, median ? `Median ${median} d` : 'Median not reached', 11, slate, 'start', 500);
+    if (!raw) {
+      const lower = points.slice().reverse().map(p => `V${y(p[2])}H${x(p[0])}`).join('');
+      s += path(step(points,3)+lower+'Z',color+'22');
+    }
+  });
+  s += svgLine(`M88 ${y(50)}H356`,'#768792',1,'4 4');
+  for (const { points, color, dash, median } of arms.slice().reverse()) {
+    if (median) s += svgLine(`M${x(median)} ${y(50)}V278`,color,1.2,'4 3');
+    s += svgLine(step(points,1), color, raw ? 3 : 2.3, dash);
+    for (const [day,pct,,,censored] of points) {
+      if (censored) s += svgLine(`M${x(day)} ${y(pct)-5}v10`,color,2.2);
+    }
+  }
+  if (raw) return s;
+  // _build_cart_km_dataset in gen_v4_fusion_templates.py gives one removal
+  // per time before day 90. Eight logic-arm censors coincide at day 90.
+  s += label(13,343,'No. at risk',12.5) + label(356,343,'Log-rank p < 0.0001',12.5,slate,'end') +
+    svgLine('M13 349H361','#D9E0E4');
+  arms.forEach(({name,color,points},i) => {
+    const row = 368+i*22;
+    s += svgLine(`M11 ${row-4}h9`,color,2.7) + label(25,row,name.split(' ')[0],11.5);
+    for (const day of days) {
+      const n = 12 - points.slice(1).filter(p => p[0]<day).length;
+      s += svgText(x(day),row,n,12.5);
     }
   });
   return s;
 }
 
-function drawKmPreview(raw) {
-  const arms = [
-    { name: 'Armored CAR-T', pts: [[0, 100], [6, 94], [12, 88], [18, 84], [24, 79], [30, 76], [36, 74]] },
-    { name: 'Standard CAR-T', pts: [[0, 100], [6, 84], [12, 68], [18, 54], [24, 44], [30, 38], [36, 32]] },
-    { name: 'Control', pts: [[0, 100], [6, 68], [12, 42], [18, 22], [24, 14], [30, 8], [36, 6]] },
-  ];
-  const kx = m => 58 + (m / 36) * 410;
-  const ky = p => 255 - (p / 100) * 210;
-  let s = raw ? '<rect x="58" y="45" width="410" height="210" fill="#E0DFDA" stroke="#555" stroke-width="3"/>' : '';
-  s += svgLine('M58 45V255H468', '#171614', 1.2);
-  [0, 12, 24, 36].forEach(t => { s += svgText(kx(t), 273, String(t), raw ? 10 : 12); });
-  [0, 50, 100].forEach(t => { s += svgText(48, ky(t) + 4, `${t}%`, raw ? 10 : 12, 'end'); });
-  s += svgText(263, 298, 'Months post-infusion', raw ? 11 : 13, 'middle', '#171614', '600');
-  s += `<g transform="translate(16 150) rotate(-90)">${svgText(0, 0, 'Overall survival', raw ? 11 : 13, 'middle', '#171614', '600')}</g>`;
-  arms.forEach((arm, i) => {
-    const col = raw ? RAW[i] : [OKABE.blue, OKABE.teal, OKABE.orange][i];
-    const stepD = arm.pts.map(([m, p], j) => (j === 0 ? `M${kx(m)} ${ky(p)}` : `H${kx(m)}V${ky(p)}`)).join('');
-    s += svgLine(stepD, col, raw ? 3.2 : 2.5);
-    const last = arm.pts[arm.pts.length - 1];
-    s += svgText(kx(last[0]) - 6, ky(last[1]) - 8, arm.name, raw ? 9.5 : 11.5, 'end', col, '700');
+// Cubic Hermite segments with harmonic-mean slopes preserve the direction
+// of the measured series without overshoot. The x coordinates are log10 E:T.
+function smooth(points) {
+  const slopes = points.slice(1).map(([x,y],i) => (y-points[i][1])/(x-points[i][0]));
+  const tangent = i => {
+    const a = slopes[i-1], b = slopes[i];
+    if (i===0) return b;
+    if (i===slopes.length) return a;
+    return a*b <= 0 ? 0 : 2*a*b/(a+b);
+  };
+  return points.map(([x,y],i) => {
+    if (!i) return `M${x} ${y}`;
+    const [u,v] = points[i-1], dx = (x-u)/3;
+    return `C${u+dx} ${v+dx*tangent(i-1)} ${x-dx} ${y-dx*tangent(i)} ${x} ${y}`;
+  }).join('');
+}
+
+function doseChart(raw) {
+  const { x,y,out } = axes({ raw, left:58, right:359, top:79, bottom:303,
+    xRange:[-1.2,1.2], yRange:[0,105], xt:lysis[0].points.map(p => p[0]), yt:[0,25,50,75,100],
+    formatX:v => String(+(10**v).toFixed(2)), xTitle:'Effector : target ratio (log scale)', yTitle:'Specific tumor lysis (%)', size:raw?10:12 });
+  let s = out + svgLine(`M58 ${y(50)}H359`,'#8295a2',1,'4 4');
+  lysis.forEach(({name,color,points},i) => {
+    const c = raw ? RAW[i] : color;
+    const coords = j => points.map(p => [x(p[0]),y(p[j])]);
+    if (!raw) s += path(smooth(coords(3)) + smooth(coords(2).reverse()).replace('M','L') + 'Z', c+'2B');
+    s += svgLine(smooth(coords(1)),c,raw?3:2.1);
+    for (const [u,v,low,high] of points) {
+      s += errorBar(x(u),y(high),y(low),c,4) + point(x(u),y(v),c,raw ? 0 : i,4.3);
+    }
+    const row = 370 + 21*i;
+    s += svgLine(`M70 ${row-4}h25`,c,1.8) + point(82,row-4,c,raw?0:i,4.3) + label(104,row,name,12.5);
   });
-  return s;
+  return s + label(74,122,'EC₅₀ = 0.48:1',13,'#005887') +
+    svgLine(`M125 130L${x(Math.log10(0.48))} ${y(49.5)-13}`,blue,1.2);
 }
 
 const studies = {
   nature: {
-    title: 'Single-cell cytotoxicity & immune synapse — Nature 183 mm (2-col)',
-    scoreAfter: 'RUST AUDIT: 100 / 100 PASS (0E · 0W)',
+    title: 'Simpson’s paradox in CD8⁺ T cells · Nature 183 × 118 mm',
     scoreBefore: 'RAW DRAFT: 42 / 100 BLOCKED (3E · 5W)',
     templateId: 'v4_fusion_simpson_cell_subtypes',
-    file: '../templates/v4_fusion/v4_fusion_simpson_cell_subtypes.figsmith',
-    art: raw => drawCellSchematic(48, 22, 1.18, raw),
-    chart: drawScatterPreview,
+    descriptions: [
+      'Effector, stem-like memory and exhausted cells have high, intermediate and low basal lysis.',
+      'Activation stress and cytolytic potency have a negative pooled correlation of −0.64.',
+      'Within states the correlations reverse to +0.78, +0.81 and +0.74, respectively.',
+    ],
+    panels: [
+      ['CD8⁺ T-cell states', 'Phenotype and basal cytolytic activity', drawStates],
+      ['Pooled CD8⁺ cohort', '54 samples · Linear fit and 95% CI', raw => scatter(raw,false)],
+      ['Stratified by subtype', '18 per state · Linear fits and 95% CIs', raw => scatter(raw,true)],
+    ],
   },
   cell: {
-    title: 'Genome-wide CRISPR knockout screen & SpCas9 complex — Cell 174 mm (2-col)',
-    scoreAfter: 'RUST AUDIT: 100 / 100 PASS (0E · 0W)',
+    title: 'Genome-wide CRISPR knockout screen · Cell 174 × 124 mm',
     scoreBefore: 'RAW DRAFT: 39 / 100 BLOCKED (4E · 6W)',
     templateId: 'v4_fusion_crispr_screen_volcano',
-    file: '../templates/v4_fusion/v4_fusion_crispr_screen_volcano.figsmith',
-    art: drawCas9Schematic,
-    chart: drawVolcanoPreview,
+    descriptions: [
+      'Guide library, transduction, phenotypic selection and sequencing.',
+      '14 sensitizer and 14 resistance hits. TP53 and CDKN2A are depleted. IFNGR1, JAK1 and B2M are enriched.',
+      'Mean survival is 50% for control, 22.4% for TP53, 28% for CDKN2A, 89.5% for IFNGR1 and 82% for JAK1.',
+    ],
+    panels: [
+      ['Pooled CRISPR screen', 'Cas9⁺ tumor cells · Guide abundance', drawScreen],
+      ['Genome-wide perturbation hits', '212 genes · BH FDR < 0.05 and |log₂FC| > 1', raw => volcano(raw)],
+      ['Targeted knockout survival', '6 replicates per sgRNA · Mean ± SD', validationChart],
+    ],
   },
   science: {
-    title: 'Armored CAR-T survival kinetics & target lysis — Science 121 mm (2-col)',
-    scoreAfter: 'RUST AUDIT: 100 / 100 PASS (0E · 0W)',
+    title: 'Logic-gated CAR-T survival and cytotoxicity · Science 183 × 122 mm',
     scoreBefore: 'RAW DRAFT: 44 / 100 BLOCKED (2E · 5W)',
     templateId: 'v4_fusion_cart_survival_km',
-    file: '../templates/v4_fusion/v4_fusion_cart_survival_km.figsmith',
-    art: raw => drawCellSchematic(48, 22, 1.18, raw),
-    chart: drawKmPreview,
+    descriptions: [
+      'Dual recognition activates lysis. The inhibitory receptor spares self-positive tissue.',
+      'Median survival was 24 days for vehicle, 46 days for conventional CAR-T and unreached at day 90 for logic CAR-T.',
+      'Logic CAR-T on dual-positive targets has an EC50 of 0.48 to 1. Lysis of self-positive targets stays below 9%.',
+    ],
+    panels: [
+      ['Logic-gated CAR-T cell', 'Dual recognition and self-antigen inhibition', drawGates],
+      ['Xenograft overall survival', '12 mice per arm · 95% CI · + censored', kmChart],
+      ['Specific tumor lysis', '4 donors · Mean ± SD', doseChart],
+    ],
   },
 };
+
+function renderPanel(svg, [title, subtitle, draw], i, raw) {
+  const letter = 'ABC'[i];
+  const badge = raw ? `(${letter})` : currentStudy === 'nature' ? letter.toLowerCase() : letter;
+  const caption = raw ? subtitle.split(' · ')[0] : subtitle;
+  const content = draw(raw);
+  svg.innerHTML = label(15,raw ? [26,35,30][i] : 30,badge,raw ? 17 : 23,ink,'start',800) +
+    label(51,30,title,raw ? 15 : 17,ink,'start',700) +
+    label(51,51,caption,raw ? 11 : 13,slate,'start',500) +
+    (raw && i===0 ? rect(7,61,366,362,'#E5E5E5',0,'#555',2.5) : '') + content;
+  svg.setAttribute('aria-label', `${badge}. ${title}. ${caption}. ${studies[currentStudy].descriptions[i]}`);
+}
 
 let currentStudy = 'nature';
 let showRawStudy = false;
@@ -753,14 +1118,13 @@ function renderStudy() {
   const s = studies[currentStudy];
   $('#study').textContent = s.title;
   $('#panels').classList.toggle('raw', showRawStudy);
-  $('#illustration').innerHTML = s.art(showRawStudy);
-  $('#chart').innerHTML = s.chart(showRawStudy);
+  document.querySelectorAll('#panels svg').forEach((svg, i) => renderPanel(svg, s.panels[i], i, showRawStudy));
   const scoreEl = $('#score');
-  scoreEl.textContent = showRawStudy ? s.scoreBefore : s.scoreAfter;
+  scoreEl.textContent = showRawStudy ? s.scoreBefore : 'RUST AUDIT: 100 / 100 PASS (0E · 0W)';
   scoreEl.classList.toggle('tag-bad', showRawStudy);
   scoreEl.classList.toggle('tag-ok', !showRawStudy);
   $('#open').href = `../?template=${s.templateId}`;
-  $('#template-file').href = s.file;
+  $('#template-file').href = `../templates/v4_fusion/${s.templateId}.figsmith`;
 }
 
 wireTabs('#journals', id => {

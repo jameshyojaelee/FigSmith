@@ -32,7 +32,7 @@
       "zeroAttributionEligible": true
     },
     {
-      "bytes": 36645,
+      "bytes": 46227,
       "caption": "Genome-wide CRISPR-Cas9 pooled perturbation screen and orthogonal hit validation. (A) End-to-end pooled screening pipeline from 76,000-guide sgRNA plasmid library through lentiviral transduction (MOI 0.3, 500x representation), 14-day CTL/IFN-gamma phenotypic selection, and NGS sgRNA readout analyzed by MAGeCK. (B) Publication volcano plot displaying log2 fold change versus -log10(BH-adjusted FDR) with FDR = 0.05 (y = 1.301) and |log2FC| = 1.0 reference thresholds, highlighting resistance hits (IFNGR1, JAK1, B2M; Okabe-Ito vermilion) and sensitizer hits (TP53, CDKN2A; Okabe-Ito blue) over muted background genes. (C) Orthogonal single-guide validation across n = 6 biological replicates per sgRNA showing individual replicate points and mean +/- SD error bars confirming sensitizer depletion (sgTP53, sgCDKN2A) and resistance enrichment (sgIFNGR1, sgJAK1) relative to non-targeting control (sgNTC).",
       "category": "v4_fusion",
       "documentId": "v4_fusion_crispr_screen_volcano",
@@ -48,7 +48,7 @@
       "path": "v4_fusion/v4_fusion_crispr_screen_volcano.figsmith",
       "plotCount": 2,
       "preset": "cell-2col",
-      "sha256": "9375123eea863aba573e1b4140370fe397a2b7db6e85518b0880980b3d53e862",
+      "sha256": "f1c34b43972eef0d805d3e6765cfdee1568a7b4fe5235020e2740c19ed7b5b6d",
       "style": "editorial",
       "title": "Genome-wide CRISPR-Cas9 pooled perturbation screen and hit validation",
       "uniqueCredits": 4,

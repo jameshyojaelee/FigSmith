@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="212" height="40" viewBox="0 0 212 40" role="img" aria-labelledby="fs-btn-showcase">
+  <title id="fs-btn-showcase">Interactive Showcase — live 3D protein, Reviewer #2, and CNS plates</title>
+  <rect x="0.5" y="0.5" width="211" height="39" rx="10" fill="#1B2834" stroke="#3E6B8E" stroke-width="1"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65">
+    <rect x="13" y="11" width="21" height="18" rx="3.2" fill="#141E27" stroke="#6794B8"/>
+    <path d="M16.5 24.5 20.5 19l3.2 2.4 4.3-6.4" stroke="#DE7454"/>
+    <circle cx="28" cy="15" r="1.5" fill="#DE7454" stroke="none"/>
+    <line x1="16.5" y1="14.5" x2="21.5" y2="14.5" stroke="#8CB2D1" stroke-width="1.4"/>
+  </g>
+  <text x="41.5" y="18.2" fill="#F4F1EA" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="-0.15">Interactive Showcase</text>
+  <text x="41.5" y="30.6" fill="#A9C4DC" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.6" font-weight="600">live bench · 3D · R#2</text>
+  <path d="m189.5 23.5 6.8-6.8m-5.2 0h5.2v5.2" fill="none" stroke="#DE7454" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

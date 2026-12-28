@@ -7,6 +7,7 @@
   <p>
     <a href="https://jameshyojaelee.github.io/FigSmith/download/"><img src="assets/btn-download.svg" alt="Download Desktop" height="40" /></a>&nbsp;&nbsp;
     <a href="https://jameshyojaelee.github.io/FigSmith/"><img src="assets/btn-web.svg" alt="Launch Web Studio" height="40" /></a>&nbsp;&nbsp;
+    <a href="https://jameshyojaelee.github.io/FigSmith/showcase/"><img src="assets/btn-showcase.svg" alt="Interactive Showcase" height="40" /></a>&nbsp;&nbsp;
     <a href="#quick-start"><img src="assets/btn-cli.svg" alt="CLI &amp; MCP Setup" height="40" /></a>
   </p>
   <p>
@@ -23,8 +24,8 @@
 
 ## What you can do
 
-- Draw with 57,020 license-checked illustrations: 55,128 flat and 1,892 shaded 3D-style. They cover biology, anatomy, lab equipment and 40,000 exact 2D chemical structures.
-- Start from one of 52 templates, or generate lipid bilayers, B-DNA and microplates.
+- Draw with 77,020 license-checked illustrations: 75,128 flat and 1,892 shaded 3D-style. They cover biology, anatomy, lab equipment and 40,000 exact 2D chemical structures.
+- Start from one of 95 templates, or generate lipid bilayers, B-DNA, 3D protein projections, data plots and microplates.
 - Lay out panels in millimeters with 16 journal presets, including *Nature*, *Science*, *Cell*, *PNAS*, *eLife*, PLOS and NIH R01.
 - Check a figure before you submit it. The "Reviewer #2" audit looks at printed font size, colorblind legibility, overlapping text, scale bars, image resolution and required credits.
 - Animate a figure for a talk or video abstract and export it as MP4, WebP, GIF or WebM.
@@ -61,7 +62,7 @@ The MCP server gives your existing assistant 34 tools for building, checking and
 
 ## Documentation
 
-- Guides: [guide book](https://jameshyojaelee.github.io/FigSmith/guide/), [user guide](docs/USER_GUIDE.md), [field guide](docs/FIELD_GUIDE.md)
+- Guides: [interactive showcase](https://jameshyojaelee.github.io/FigSmith/showcase/), [guide book](https://jameshyojaelee.github.io/FigSmith/guide/), [user guide](docs/USER_GUIDE.md), [field guide](docs/FIELD_GUIDE.md)
 - Connecting tools: [AI assistants](docs/AGENT_INTEGRATION.md), [AI figure harness](docs/AI_FIGURE_HARNESS.md), [companion apps](docs/BIOSUITE_INTEROP.md), [Illustrator, Artcraft and Inkscape](docs/INTEROP_ILLUSTRATOR_ARTCRAFT.md)
 - Reference: [file format](docs/SCENE_SCHEMA_V1.md), [SVG style](docs/SVG_STYLE_CONTRACT.md), [validation on public data](docs/PUBLIC_DATA_VALIDATION_REPORT.md), [`llms.txt`](llms.txt)
 

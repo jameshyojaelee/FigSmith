@@ -407,7 +407,7 @@
       },
       "strands": [
         "slot1",
-        "slot5"
+        "slot2"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -549,7 +549,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "slot3",
+          "ink": "#0F766E",
           "italic": false,
           "text": "NHEJ -> Indels / Gene KO"
         }

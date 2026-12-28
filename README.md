@@ -47,7 +47,7 @@ figsmith install-agent --host all           # connect all supported AI clients
 figsmith mcp stdio                          # or start the MCP server yourself
 ```
 
-The MCP server gives your existing assistant 34 tools for building, checking and animating figures. FigSmith adds no AI charge of its own.
+The MCP server gives your existing assistant 35 tools for building, checking and animating figures. FigSmith adds no AI charge of its own.
 
 ## Documentation
 

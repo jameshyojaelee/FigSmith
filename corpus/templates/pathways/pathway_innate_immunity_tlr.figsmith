@@ -517,7 +517,7 @@
       },
       "strands": [
         "slot1",
-        "slot2"
+        "slot4"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -539,7 +539,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "slot3",
+          "ink": "#B42318",
           "italic": false,
           "text": "+P IκBα"
         }

@@ -323,7 +323,7 @@
       },
       "strands": [
         "slot1",
-        "slot2"
+        "slot4"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -394,7 +394,7 @@
     "t1": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 7,
       "id": "t1",
       "locked": false,
       "name": "Label: Compound",
@@ -420,7 +420,7 @@
     "t2": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 7,
       "id": "t2",
       "locked": false,
       "name": "Label: OXPHOS Rescue",
@@ -446,7 +446,7 @@
     "t3": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 7,
       "id": "t3",
       "locked": false,
       "name": "Label: Cardiac Recovery",

@@ -347,61 +347,276 @@
       "visible": true,
       "widthMm": 18
     },
-    "b_bar": {
-      "corner": "br",
+    "b_fov": {
       "creditIds": [],
-      "fontPt": 6,
-      "id": "b_bar",
-      "ink": "#FFFFFF",
-      "insetMm": [
-        2.5,
-        2.5
-      ],
-      "lengthUm": 25,
+      "fill": "#0F172A",
+      "heightMm": 42,
+      "id": "b_fov",
+      "kind": "rect",
       "locked": false,
-      "name": "Scale Bar (25 µm)",
-      "opacity": 1,
-      "panelId": "b_img",
-      "strokePt": 1.25,
-      "type": "scale_bar",
-      "unit": "µm",
-      "visible": true
-    },
-    "b_img": {
-      "creditIds": [],
-      "heightMm": 44,
-      "id": "b_img",
-      "locked": false,
-      "name": "Pixelogy Confocal Max Projection",
+      "name": "Confocal Projection Frame",
       "opacity": 1,
       "originMm": [
         5,
         55
       ],
+      "radiusMm": 1.5,
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_img",
-      "type": "linked_panel",
+      "stroke": "stroke",
+      "strokePt": 0.6,
+      "type": "shape",
       "visible": true,
       "widthMm": 75
     },
+    "b_org1": {
+      "creditIds": [
+        "niaid_665"
+      ],
+      "iconId": "niaid_665",
+      "id": "b_org1",
+      "locked": false,
+      "name": "Vehicle Organoid",
+      "opacity": 1,
+      "originMm": [
+        15,
+        62
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
+    "b_org2": {
+      "creditIds": [
+        "niaid_665"
+      ],
+      "iconId": "niaid_665",
+      "id": "b_org2",
+      "locked": false,
+      "name": "Treated Organoid",
+      "opacity": 1,
+      "originMm": [
+        48,
+        65
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 14
+    },
+    "b_sbar": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_sbar",
+      "kind": "line",
+      "locked": false,
+      "name": "25 um Scale Bar",
+      "opacity": 1,
+      "originMm": [
+        58,
+        92
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#FFFFFF",
+      "strokePt": 1.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 16
+    },
+    "b_slbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_slbl",
+      "locked": false,
+      "name": "Label: 25 µm",
+      "opacity": 1,
+      "originMm": [
+        61,
+        90
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "#FFFFFF",
+          "italic": false,
+          "text": "25 µm"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
     "c_plot": {
       "creditIds": [],
+      "fontSizePt": 7,
       "heightMm": 40,
       "id": "c_plot",
       "locked": false,
-      "name": "SigCurve Viability Curve",
+      "name": "Organoid Viability 4PL Curve",
       "opacity": 1,
       "originMm": [
         5,
         111
       ],
+      "plotKind": "dose_response",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "c_plot",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "treated",
+          "label": "Patient Organoid",
+          "points": [
+            {
+              "x": -10,
+              "y": 99.74,
+              "yHigh": 105,
+              "yLow": 92.26
+            },
+            {
+              "x": -9.5,
+              "y": 99.04,
+              "yHigh": 105,
+              "yLow": 91.6
+            },
+            {
+              "x": -9,
+              "y": 96.48,
+              "yHigh": 103.77,
+              "yLow": 89.19
+            },
+            {
+              "x": -8.5,
+              "y": 87.93,
+              "yHigh": 94.71,
+              "yLow": 81.15
+            },
+            {
+              "x": -8,
+              "y": 65.97,
+              "yHigh": 71.43,
+              "yLow": 60.51
+            },
+            {
+              "x": -7.5,
+              "y": 34.03,
+              "yHigh": 37.57,
+              "yLow": 30.49
+            },
+            {
+              "x": -7,
+              "y": 12.07,
+              "yHigh": 14.29,
+              "yLow": 9.85
+            },
+            {
+              "x": -6.5,
+              "y": 3.52,
+              "yHigh": 5.32,
+              "yLow": 1.72
+            },
+            {
+              "x": -6,
+              "y": 0.96,
+              "yHigh": 2.76,
+              "yLow": 0
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "control",
+          "label": "DMSO Control",
+          "points": [
+            {
+              "x": -10,
+              "y": 97,
+              "yHigh": 99.5,
+              "yLow": 94.5
+            },
+            {
+              "x": -9.5,
+              "y": 96.6,
+              "yHigh": 99.1,
+              "yLow": 94.1
+            },
+            {
+              "x": -9,
+              "y": 96.2,
+              "yHigh": 98.7,
+              "yLow": 93.7
+            },
+            {
+              "x": -8.5,
+              "y": 95.8,
+              "yHigh": 98.3,
+              "yLow": 93.3
+            },
+            {
+              "x": -8,
+              "y": 95.4,
+              "yHigh": 97.9,
+              "yLow": 92.9
+            },
+            {
+              "x": -7.5,
+              "y": 95,
+              "yHigh": 97.5,
+              "yLow": 92.5
+            },
+            {
+              "x": -7,
+              "y": 94.6,
+              "yHigh": 97.1,
+              "yLow": 92.1
+            },
+            {
+              "x": -6.5,
+              "y": 94.2,
+              "yHigh": 96.7,
+              "yLow": 91.7
+            },
+            {
+              "x": -6,
+              "y": 93.8,
+              "yHigh": 96.3,
+              "yLow": 91.3
+            }
+          ],
+          "shape": "square"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "Organoid Viability 4PL Curve",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 75
+      "widthMm": 75,
+      "xLabel": "log10 [Compound] (M)",
+      "xRange": [
+        -10.2,
+        -5.8
+      ],
+      "yLabel": "Viability (%)",
+      "yRange": [
+        0,
+        110
+      ]
     },
     "panel_a": {
       "children": [
@@ -442,8 +657,11 @@
     },
     "panel_b": {
       "children": [
-        "b_img",
-        "b_bar"
+        "b_fov",
+        "b_org1",
+        "b_org2",
+        "b_sbar",
+        "b_slbl"
       ],
       "creditIds": [],
       "id": "panel_b",
@@ -506,81 +724,7 @@
       "visible": true
     }
   },
-  "provenance": {
-    "b_img": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 65536,
-            "embeddedBarVerified": false,
-            "mime": "image/png",
-            "nativePx": [
-              1500,
-              880
-            ],
-            "sha256": "7fc5c016b44b1e69fb6845ff77328b80fb800795e5cd73d303795c2e9c4b1a0b",
-            "umPerPx": 0.2
-          },
-          "modality": "fluorescence",
-          "rawInputSha256s": [
-            "c344501bf519ad386cf94fb9bb8f1e5714c5e6daf89fe7b049a0f18eabaa9355"
-          ],
-          "reproScriptSha256": "b27f148c620b921b25c66dbc2ba0963115afd3f6febe93aab3f7dfd62d95015d",
-          "sourceSha256": "f8d952e92f61a68987d83ac4ecd05fff41cb0c2db318a17a4b45672b1d5f6f28"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "png",
-        "heightMm": 44,
-        "preset": "cell-1col",
-        "widthMm": 75
-      },
-      "selector": {
-        "app": "pixelogy",
-        "file": "data/microscopy/organoid_zproj.tiff",
-        "key": "organoid_confocal",
-        "kind": "panel"
-      }
-    },
-    "c_plot": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "4272b2fe6deba279c042dd9a4c7ec547b14eade99d8acfed65edf8204ea6659c",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "0f113cceb8adb90e68e8c27ccd943ef1d772bb9ba301c6c5c87ce631185c89a6"
-          ],
-          "reproScriptSha256": "3a2575642678d313a7dbc36754389f913a4173f2de44b190542a3de17168175c",
-          "sourceSha256": "59bcf3358c323c8802c4dafe7a9d79d0e22fe7c218a9dbed4250519f1e08ccc1"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
-        "heightMm": 42,
-        "preset": "cell-1col",
-        "widthMm": 75
-      },
-      "selector": {
-        "app": "sigcurve",
-        "file": "data/assays/organoid_viability.csv",
-        "key": "viability_4pl",
-        "kind": "plot"
-      }
-    }
-  },
+  "provenance": {},
   "schemaVersion": "figsmith-v1.0.0",
   "theme": {
     "paletteId": "cell-vibrant",

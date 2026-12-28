@@ -1,0 +1,3151 @@
+{
+  "schema_version": "figsmith.paper_export_roundtrip_v4.v1",
+  "generated_utc": "2026-12-28T19:00:25Z",
+  "total_runtime_s": 997.13,
+  "environment": {
+    "figsmith_binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+    "figsmith_info": {
+      "name": "figsmith",
+      "version": "0.4.0",
+      "schema_version": "1.0.0",
+      "loopback_port": 47861,
+      "fallback_port": 47862,
+      "canonical_icon_viewbox": 128,
+      "bundled_fonts": [
+        "Arimo",
+        "STIX Two Math"
+      ]
+    },
+    "inkscape_cli_available": false,
+    "poppler_version": "pdfinfo version 26.05.0",
+    "ghostscript_bin": "/nfs/sw/easybuild/software/Ghostscript/10.01.2-GCCcore-12.3.0/bin/gs",
+    "ghostscript_version": "10.01.2",
+    "python_packages": {
+      "matplotlib": "3.11.2",
+      "PIL": "13.0.0",
+      "lxml": "6.2.1"
+    }
+  },
+  "export_roundtrip_16_presets": {
+    "presets_tested": 16,
+    "formats_per_preset": [
+      "pdf",
+      "svg",
+      "ai-svg",
+      "tiff",
+      "eps",
+      "cmyk-jpeg",
+      "pptx",
+      "png"
+    ],
+    "total_exports": 128,
+    "total_passed": 126,
+    "total_failed": 2,
+    "format_scorecard": {
+      "pdf": {
+        "pass": 16,
+        "fail": 0
+      },
+      "svg": {
+        "pass": 16,
+        "fail": 0
+      },
+      "ai-svg": {
+        "pass": 16,
+        "fail": 0
+      },
+      "tiff": {
+        "pass": 16,
+        "fail": 0
+      },
+      "eps": {
+        "pass": 16,
+        "fail": 0
+      },
+      "cmyk-jpeg": {
+        "pass": 15,
+        "fail": 1
+      },
+      "pptx": {
+        "pass": 16,
+        "fail": 0
+      },
+      "png": {
+        "pass": 15,
+        "fail": 1
+      }
+    },
+    "max_dimensional_errors": {
+      "pdf_mediabox_max_error_pt": 4e-05,
+      "svg_physical_max_error_mm": 0.0,
+      "ai_svg_72dpi_viewbox_max_error_pt": 5e-05,
+      "eps_hires_bbox_max_error_pt": 5e-05
+    },
+    "plos_pace_highres_dpi_stepdown_test": {
+      "pass": true,
+      "bytes": 7793714,
+      "mb": 7.7937,
+      "mode": "RGB",
+      "width_px": 1560,
+      "height_px": 2539,
+      "samples_per_pixel": 3,
+      "extra_samples": null,
+      "compression_tag": 5,
+      "is_lzw": true,
+      "icc_profile_bytes": 2580,
+      "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+      "has_srgb_icc": true,
+      "dpi_x": 300.0,
+      "dpi_y": 300.0,
+      "within_size_cap": true,
+      "pixel_std": 71.98,
+      "latency_ms": 76909.19,
+      "stepped_down_from_600_dpi": true
+    },
+    "discovered_engine_defects": [
+      {
+        "location": "crates/figsmith-core/src/data_plot.rs:1135",
+        "severity": "P2_runtime_panic",
+        "status": "fixed_and_verified_without_workaround",
+        "summary": "1-ULP f64::clamp panic (min=15.3655 > max=15.365499999999999) discovered on figsmith-prefix when DataBoundPlotNode widthMm=30.731 triggered min > max in title center clamping `(px+pw/2).clamp(max_title_w/2+1.6, w-max_title_w/2-1.6)`.",
+        "reproducer": "elsevier-graphical-abstract 3-panel layout with DataBoundPlotNode widthMm=30.731 and non-empty title.",
+        "fix": "Clamped lo=(max_title_w/2+1.6).min(w/2) and hi=(w-max_title_w/2-1.6).max(lo) in data_plot.rs with unit regression test; harness 0.5 mm quantization workaround removed so widthMm=30.731 runs directly on figsmith-postfix."
+      }
+    ],
+    "per_preset": {
+      "nature-1col": {
+        "publisher": "Nature Portfolio",
+        "width_mm": 89.0,
+        "height_mm": 75.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481240,
+            "mediabox_w_pt": 252.2835,
+            "mediabox_h_pt": 212.5984,
+            "pdfinfo_w_pt": 252.283,
+            "pdfinfo_h_pt": 212.598,
+            "expected_w_pt": 252.2835,
+            "expected_h_pt": 212.5984,
+            "max_dim_error_pt": 1e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 55.65,
+            "pdftoppm_ok": true,
+            "latency_ms": 549.68
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749096,
+            "width_mm": 89.0,
+            "height_mm": 75.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 89.0,
+            "viewbox_h": 75.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 666.19
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758487,
+            "width_mm": 89.0,
+            "height_mm": 75.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 252.2835,
+            "viewbox_h_pt": 212.5984,
+            "expected_viewbox_w_pt": 252.2835,
+            "expected_viewbox_h_pt": 212.5984,
+            "max_viewbox_error_pt": 4e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 1e-05,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 312.39
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 404761,
+            "mb": 0.4048,
+            "mode": "RGB",
+            "width_px": 1051,
+            "height_px": 886,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 56.31,
+            "latency_ms": 542.92
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3810671,
+            "bbox_w_pt": 252.2835,
+            "bbox_h_pt": 212.5984,
+            "expected_w_pt": 252.2835,
+            "expected_h_pt": 212.5984,
+            "max_dim_error_pt": 4e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 62.28,
+            "gs_stderr_tail": "",
+            "latency_ms": 739.0
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 395560,
+            "mode": "CMYK",
+            "width_px": 1051,
+            "height_px": 886,
+            "expected_px": [
+              1051,
+              886
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 40.88,
+            "latency_ms": 747.21
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2098156,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 710.62
+          },
+          "png": {
+            "pass": true,
+            "bytes": 334540,
+            "mode": "RGB",
+            "width_px": 1051,
+            "height_px": 886,
+            "expected_px": [
+              1051,
+              886
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 56.31,
+            "latency_ms": 855.57
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "nature-2col": {
+        "publisher": "Nature Portfolio",
+        "width_mm": 183.0,
+        "height_mm": 100.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481216,
+            "mediabox_w_pt": 518.7402,
+            "mediabox_h_pt": 283.4646,
+            "pdfinfo_w_pt": 518.74,
+            "pdfinfo_h_pt": 283.465,
+            "expected_w_pt": 518.7402,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 4e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 49.45,
+            "pdftoppm_ok": true,
+            "latency_ms": 993.51
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749248,
+            "width_mm": 183.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 183.0,
+            "viewbox_h": 100.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 456.17
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758575,
+            "width_mm": 183.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 518.7402,
+            "viewbox_h_pt": 283.4646,
+            "expected_viewbox_w_pt": 518.7402,
+            "expected_viewbox_h_pt": 283.4646,
+            "max_viewbox_error_pt": 4e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 1e-05,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 198.52
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 808166,
+            "mb": 0.8082,
+            "mode": "RGB",
+            "width_px": 2161,
+            "height_px": 1181,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 49.65,
+            "latency_ms": 767.15
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3810915,
+            "bbox_w_pt": 518.7402,
+            "bbox_h_pt": 283.4646,
+            "expected_w_pt": 518.7402,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 4e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 52.51,
+            "gs_stderr_tail": "",
+            "latency_ms": 450.71
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 694387,
+            "mode": "CMYK",
+            "width_px": 2161,
+            "height_px": 1181,
+            "expected_px": [
+              2161,
+              1181
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 35.79,
+            "latency_ms": 2427.99
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2426008,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 1553.26
+          },
+          "png": {
+            "pass": true,
+            "bytes": 662238,
+            "mode": "RGB",
+            "width_px": 2161,
+            "height_px": 1181,
+            "expected_px": [
+              2161,
+              1181
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 49.65,
+            "latency_ms": 1848.58
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "science-1col": {
+        "publisher": "Science (AAAS)",
+        "width_mm": 57.0,
+        "height_mm": 118.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481036,
+            "mediabox_w_pt": 161.5748,
+            "mediabox_h_pt": 334.4882,
+            "pdfinfo_w_pt": 161.575,
+            "pdfinfo_h_pt": 334.488,
+            "expected_w_pt": 161.5748,
+            "expected_h_pt": 334.4882,
+            "max_dim_error_pt": 1e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 56.5,
+            "pdftoppm_ok": true,
+            "latency_ms": 817.05
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749007,
+            "width_mm": 57.0,
+            "height_mm": 118.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 57.0,
+            "viewbox_h": 118.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 454.86
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758380,
+            "width_mm": 57.0,
+            "height_mm": 118.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 161.5748,
+            "viewbox_h_pt": 334.4882,
+            "expected_viewbox_w_pt": 161.5748,
+            "expected_viewbox_h_pt": 334.4882,
+            "max_viewbox_error_pt": 1e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 0.0,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 446.93
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 426962,
+            "mb": 0.427,
+            "mode": "RGB",
+            "width_px": 673,
+            "height_px": 1394,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 57.16,
+            "latency_ms": 656.33
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809385,
+            "bbox_w_pt": 161.5748,
+            "bbox_h_pt": 334.4882,
+            "expected_w_pt": 161.5748,
+            "expected_h_pt": 334.4882,
+            "max_dim_error_pt": 1e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 62.65,
+            "gs_stderr_tail": "",
+            "latency_ms": 323.51
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 407984,
+            "mode": "CMYK",
+            "width_px": 673,
+            "height_px": 1394,
+            "expected_px": [
+              673,
+              1394
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 41.42,
+            "latency_ms": 749.83
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2117963,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 1280.79
+          },
+          "png": {
+            "pass": true,
+            "bytes": 354431,
+            "mode": "RGB",
+            "width_px": 673,
+            "height_px": 1394,
+            "expected_px": [
+              673,
+              1394
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 57.16,
+            "latency_ms": 1019.76
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "science-compact-1col": {
+        "publisher": "Science (AAAS)",
+        "width_mm": 55.0,
+        "height_mm": 118.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481085,
+            "mediabox_w_pt": 155.9055,
+            "mediabox_h_pt": 334.4882,
+            "pdfinfo_w_pt": 155.906,
+            "pdfinfo_h_pt": 334.488,
+            "expected_w_pt": 155.9055,
+            "expected_h_pt": 334.4882,
+            "max_dim_error_pt": 1e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 57.36,
+            "pdftoppm_ok": true,
+            "latency_ms": 618.91
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749033,
+            "width_mm": 55.0,
+            "height_mm": 118.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 55.0,
+            "viewbox_h": 118.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 258.7
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758433,
+            "width_mm": 55.0,
+            "height_mm": 118.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 155.9055,
+            "viewbox_h_pt": 334.4882,
+            "expected_viewbox_w_pt": 155.9055,
+            "expected_viewbox_h_pt": 334.4882,
+            "max_viewbox_error_pt": 1e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 1e-05,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 197.15
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 427532,
+            "mb": 0.4275,
+            "mode": "RGB",
+            "width_px": 650,
+            "height_px": 1394,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 57.94,
+            "latency_ms": 488.74
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809391,
+            "bbox_w_pt": 155.9055,
+            "bbox_h_pt": 334.4882,
+            "expected_w_pt": 155.9055,
+            "expected_h_pt": 334.4882,
+            "max_dim_error_pt": 1e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 63.42,
+            "gs_stderr_tail": "",
+            "latency_ms": 260.38
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 406499,
+            "mode": "CMYK",
+            "width_px": 650,
+            "height_px": 1394,
+            "expected_px": [
+              650,
+              1394
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 41.98,
+            "latency_ms": 1423.66
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2118467,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 529.89
+          },
+          "png": {
+            "pass": true,
+            "bytes": 354877,
+            "mode": "RGB",
+            "width_px": 650,
+            "height_px": 1394,
+            "expected_px": [
+              650,
+              1394
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 57.94,
+            "latency_ms": 398.33
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "science-2col": {
+        "publisher": "Science (AAAS)",
+        "width_mm": 121.0,
+        "height_mm": 85.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481053,
+            "mediabox_w_pt": 342.9921,
+            "mediabox_h_pt": 240.9449,
+            "pdfinfo_w_pt": 342.992,
+            "pdfinfo_h_pt": 240.945,
+            "expected_w_pt": 342.9921,
+            "expected_h_pt": 240.9449,
+            "max_dim_error_pt": 1e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 51.5,
+            "pdftoppm_ok": true,
+            "latency_ms": 320.68
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749231,
+            "width_mm": 121.0,
+            "height_mm": 85.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 121.0,
+            "viewbox_h": 85.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 169.3
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758567,
+            "width_mm": 121.0,
+            "height_mm": 85.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 342.9921,
+            "viewbox_h_pt": 240.9449,
+            "expected_viewbox_w_pt": 342.9921,
+            "expected_viewbox_h_pt": 240.9449,
+            "max_viewbox_error_pt": 3e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 1e-05,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 175.92
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 509344,
+            "mb": 0.5093,
+            "mode": "RGB",
+            "width_px": 1429,
+            "height_px": 1004,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 51.83,
+            "latency_ms": 707.89
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809617,
+            "bbox_w_pt": 342.9921,
+            "bbox_h_pt": 240.9449,
+            "expected_w_pt": 342.9921,
+            "expected_h_pt": 240.9449,
+            "max_dim_error_pt": 3e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 56.64,
+            "gs_stderr_tail": "",
+            "latency_ms": 542.22
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 493968,
+            "mode": "CMYK",
+            "width_px": 1429,
+            "height_px": 1004,
+            "expected_px": [
+              1429,
+              1004
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 37.49,
+            "latency_ms": 503.34
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2187065,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 1019.36
+          },
+          "png": {
+            "pass": true,
+            "bytes": 423309,
+            "mode": "RGB",
+            "width_px": 1429,
+            "height_px": 1004,
+            "expected_px": [
+              1429,
+              1004
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 51.83,
+            "latency_ms": 1060.72
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "science-3col": {
+        "publisher": "Science (AAAS)",
+        "width_mm": 184.0,
+        "height_mm": 100.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481028,
+            "mediabox_w_pt": 521.5748,
+            "mediabox_h_pt": 283.4646,
+            "pdfinfo_w_pt": 521.575,
+            "pdfinfo_h_pt": 283.465,
+            "expected_w_pt": 521.5748,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 0.0,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 49.55,
+            "pdftoppm_ok": true,
+            "latency_ms": 470.6
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749159,
+            "width_mm": 184.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 184.0,
+            "viewbox_h": 100.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 276.76
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758471,
+            "width_mm": 184.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 521.5748,
+            "viewbox_h_pt": 283.4646,
+            "expected_viewbox_w_pt": 521.5748,
+            "expected_viewbox_h_pt": 283.4646,
+            "max_viewbox_error_pt": 3e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 0.0,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 474.52
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 816072,
+            "mb": 0.8161,
+            "mode": "RGB",
+            "width_px": 2173,
+            "height_px": 1181,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 49.81,
+            "latency_ms": 653.14
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809640,
+            "bbox_w_pt": 521.5748,
+            "bbox_h_pt": 283.4646,
+            "expected_w_pt": 521.5748,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 3e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 52.72,
+            "gs_stderr_tail": "",
+            "latency_ms": 493.41
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 702519,
+            "mode": "CMYK",
+            "width_px": 2173,
+            "height_px": 1181,
+            "expected_px": [
+              2173,
+              1181
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 35.91,
+            "latency_ms": 2051.54
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2435846,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 2195.33
+          },
+          "png": {
+            "pass": true,
+            "bytes": 672161,
+            "mode": "RGB",
+            "width_px": 2173,
+            "height_px": 1181,
+            "expected_px": [
+              2173,
+              1181
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 49.81,
+            "latency_ms": 2000.84
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "cell-1col": {
+        "publisher": "Cell Press",
+        "width_mm": 85.0,
+        "height_mm": 75.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481018,
+            "mediabox_w_pt": 240.9449,
+            "mediabox_h_pt": 212.5984,
+            "pdfinfo_w_pt": 240.945,
+            "pdfinfo_h_pt": 212.598,
+            "expected_w_pt": 240.9449,
+            "expected_h_pt": 212.5984,
+            "max_dim_error_pt": 1e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 55.39,
+            "pdftoppm_ok": true,
+            "latency_ms": 850.37
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749201,
+            "width_mm": 85.0,
+            "height_mm": 75.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 85.0,
+            "viewbox_h": 75.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 294.86
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758482,
+            "width_mm": 85.0,
+            "height_mm": 75.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 240.9449,
+            "viewbox_h_pt": 212.5984,
+            "expected_viewbox_w_pt": 240.9449,
+            "expected_viewbox_h_pt": 212.5984,
+            "max_viewbox_error_pt": 3e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 1e-05,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 563.1
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 373309,
+            "mb": 0.3733,
+            "mode": "RGB",
+            "width_px": 1004,
+            "height_px": 886,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 56.05,
+            "latency_ms": 1082.82
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809442,
+            "bbox_w_pt": 240.9449,
+            "bbox_h_pt": 212.5984,
+            "expected_w_pt": 240.9449,
+            "expected_h_pt": 212.5984,
+            "max_dim_error_pt": 3e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 62.25,
+            "gs_stderr_tail": "",
+            "latency_ms": 453.33
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 386217,
+            "mode": "CMYK",
+            "width_px": 1004,
+            "height_px": 886,
+            "expected_px": [
+              1004,
+              886
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 40.87,
+            "latency_ms": 1231.87
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2073844,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 545.96
+          },
+          "png": {
+            "pass": true,
+            "bytes": 310131,
+            "mode": "RGB",
+            "width_px": 1004,
+            "height_px": 886,
+            "expected_px": [
+              1004,
+              886
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 56.05,
+            "latency_ms": 412.53
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "cell-2col": {
+        "publisher": "Cell Press",
+        "width_mm": 174.0,
+        "height_mm": 100.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481010,
+            "mediabox_w_pt": 493.2283,
+            "mediabox_h_pt": 283.4646,
+            "pdfinfo_w_pt": 493.228,
+            "pdfinfo_h_pt": 283.465,
+            "expected_w_pt": 493.2283,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 2e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 48.68,
+            "pdftoppm_ok": true,
+            "latency_ms": 851.19
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749204,
+            "width_mm": 174.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 174.0,
+            "viewbox_h": 100.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 446.08
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758483,
+            "width_mm": 174.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 493.2283,
+            "viewbox_h_pt": 283.4646,
+            "expected_viewbox_w_pt": 493.2283,
+            "expected_viewbox_h_pt": 283.4646,
+            "max_viewbox_error_pt": 5e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 1e-05,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 194.59
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 742229,
+            "mb": 0.7422,
+            "mode": "RGB",
+            "width_px": 2055,
+            "height_px": 1181,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 48.88,
+            "latency_ms": 959.59
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809679,
+            "bbox_w_pt": 493.2283,
+            "bbox_h_pt": 283.4646,
+            "expected_w_pt": 493.2283,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 5e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 52.02,
+            "gs_stderr_tail": "",
+            "latency_ms": 585.7
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 662618,
+            "mode": "CMYK",
+            "width_px": 2055,
+            "height_px": 1181,
+            "expected_px": [
+              2055,
+              1181
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 35.28,
+            "latency_ms": 646.75
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2373978,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 1085.93
+          },
+          "png": {
+            "pass": true,
+            "bytes": 610260,
+            "mode": "RGB",
+            "width_px": 2055,
+            "height_px": 1181,
+            "expected_px": [
+              2055,
+              1181
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 48.88,
+            "latency_ms": 1575.12
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "cell-graphical-abstract": {
+        "publisher": "Cell Press",
+        "width_mm": 101.6,
+        "height_mm": 101.6,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481073,
+            "mediabox_w_pt": 288.0,
+            "mediabox_h_pt": 288.0,
+            "pdfinfo_w_pt": 288.0,
+            "pdfinfo_h_pt": 288.0,
+            "expected_w_pt": 288.0,
+            "expected_h_pt": 288.0,
+            "max_dim_error_pt": 0.0,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 56.86,
+            "pdftoppm_ok": true,
+            "latency_ms": 1254.62
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749241,
+            "width_mm": 101.6,
+            "height_mm": 101.6,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 101.6,
+            "viewbox_h": 101.6,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 293.99
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758565,
+            "width_mm": 101.6,
+            "height_mm": 101.6,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 288.0,
+            "viewbox_h_pt": 288.0,
+            "expected_viewbox_w_pt": 288.0,
+            "expected_viewbox_h_pt": 288.0,
+            "max_viewbox_error_pt": 0.0,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 0.0,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 581.63
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 625506,
+            "mb": 0.6255,
+            "mode": "RGB",
+            "width_px": 1200,
+            "height_px": 1200,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 57.27,
+            "latency_ms": 1431.84
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809501,
+            "bbox_w_pt": 288.0,
+            "bbox_h_pt": 288.0,
+            "expected_w_pt": 288.0,
+            "expected_h_pt": 288.0,
+            "max_dim_error_pt": 0.0,
+            "gs_returncode": 0,
+            "gs_render_std": 61.5,
+            "gs_stderr_tail": "",
+            "latency_ms": 1071.5
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 560057,
+            "mode": "CMYK",
+            "width_px": 1200,
+            "height_px": 1200,
+            "expected_px": [
+              1200,
+              1200
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 41.56,
+            "latency_ms": 1542.35
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2280796,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 1765.79
+          },
+          "png": {
+            "pass": true,
+            "bytes": 516985,
+            "mode": "RGB",
+            "width_px": 1200,
+            "height_px": 1200,
+            "expected_px": [
+              1200,
+              1200
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 57.27,
+            "latency_ms": 1549.43
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "elsevier-graphical-abstract": {
+        "publisher": "Elsevier",
+        "width_mm": 112.437,
+        "height_mm": 44.958,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481136,
+            "mediabox_w_pt": 318.7191,
+            "mediabox_h_pt": 127.44,
+            "pdfinfo_w_pt": 318.719,
+            "pdfinfo_h_pt": 127.44,
+            "expected_w_pt": 318.7191,
+            "expected_h_pt": 127.44,
+            "max_dim_error_pt": 0.0,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 57.77,
+            "pdftoppm_ok": true,
+            "latency_ms": 669.77
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749267,
+            "width_mm": 112.437,
+            "height_mm": 44.958,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 112.437,
+            "viewbox_h": 44.958,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 364.97
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758668,
+            "width_mm": 112.437,
+            "height_mm": 44.958,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 318.7191,
+            "viewbox_h_pt": 127.44,
+            "expected_viewbox_w_pt": 318.7191,
+            "expected_viewbox_h_pt": 127.44,
+            "max_viewbox_error_pt": 4e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 1e-05,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 619.56
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 347772,
+            "mb": 0.3478,
+            "mode": "RGB",
+            "width_px": 1328,
+            "height_px": 531,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 58.94,
+            "latency_ms": 994.8
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809403,
+            "bbox_w_pt": 318.7191,
+            "bbox_h_pt": 127.44,
+            "expected_w_pt": 318.7191,
+            "expected_h_pt": 127.44,
+            "max_dim_error_pt": 4e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 65.75,
+            "gs_stderr_tail": "",
+            "latency_ms": 729.47
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 330611,
+            "mode": "CMYK",
+            "width_px": 1328,
+            "height_px": 531,
+            "expected_px": [
+              1328,
+              531
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 43.05,
+            "latency_ms": 973.5
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2050416,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 1049.52
+          },
+          "png": {
+            "pass": true,
+            "bytes": 286563,
+            "mode": "RGB",
+            "width_px": 1328,
+            "height_px": 531,
+            "expected_px": [
+              1328,
+              531
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 58.94,
+            "latency_ms": 1087.33
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "pnas": {
+        "publisher": "PNAS",
+        "width_mm": 178.0,
+        "height_mm": 100.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1480999,
+            "mediabox_w_pt": 504.5669,
+            "mediabox_h_pt": 283.4646,
+            "pdfinfo_w_pt": 504.567,
+            "pdfinfo_h_pt": 283.465,
+            "expected_w_pt": 504.5669,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 0.0,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 49.16,
+            "pdftoppm_ok": true,
+            "latency_ms": 1124.76
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749159,
+            "width_mm": 178.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 178.0,
+            "viewbox_h": 100.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 399.65
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758461,
+            "width_mm": 178.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 504.5669,
+            "viewbox_h_pt": 283.4646,
+            "expected_viewbox_w_pt": 504.5669,
+            "expected_viewbox_h_pt": 283.4646,
+            "max_viewbox_error_pt": 3e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 1e-05,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 554.24
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 768222,
+            "mb": 0.7682,
+            "mode": "RGB",
+            "width_px": 2102,
+            "height_px": 1181,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 49.32,
+            "latency_ms": 1423.14
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809634,
+            "bbox_w_pt": 504.5669,
+            "bbox_h_pt": 283.4646,
+            "expected_w_pt": 504.5669,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 3e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 52.32,
+            "gs_stderr_tail": "",
+            "latency_ms": 358.09
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 683462,
+            "mode": "CMYK",
+            "width_px": 2102,
+            "height_px": 1181,
+            "expected_px": [
+              2102,
+              1181
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 35.61,
+            "latency_ms": 1246.44
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2397391,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 2390.02
+          },
+          "png": {
+            "pass": true,
+            "bytes": 633738,
+            "mode": "RGB",
+            "width_px": 2102,
+            "height_px": 1181,
+            "expected_px": [
+              2102,
+              1181
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 49.32,
+            "latency_ms": 1085.03
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "elife": {
+        "publisher": "eLife",
+        "width_mm": 180.0,
+        "height_mm": 100.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1480983,
+            "mediabox_w_pt": 510.2362,
+            "mediabox_h_pt": 283.4646,
+            "pdfinfo_w_pt": 510.236,
+            "pdfinfo_h_pt": 283.465,
+            "expected_w_pt": 510.2362,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 2e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 49.17,
+            "pdftoppm_ok": true,
+            "latency_ms": 511.36
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749101,
+            "width_mm": 180.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 180.0,
+            "viewbox_h": 100.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 233.52
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758372,
+            "width_mm": 180.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 510.2362,
+            "viewbox_h_pt": 283.4646,
+            "expected_viewbox_w_pt": 510.2362,
+            "expected_viewbox_h_pt": 283.4646,
+            "max_viewbox_error_pt": 3e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 0.0,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 552.02
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 786943,
+            "mb": 0.7869,
+            "mode": "RGB",
+            "width_px": 2126,
+            "height_px": 1181,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 49.44,
+            "latency_ms": 1235.39
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809590,
+            "bbox_w_pt": 510.2362,
+            "bbox_h_pt": 283.4646,
+            "expected_w_pt": 510.2362,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 3e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 52.4,
+            "gs_stderr_tail": "",
+            "latency_ms": 755.83
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 683433,
+            "mode": "CMYK",
+            "width_px": 2126,
+            "height_px": 1181,
+            "expected_px": [
+              2126,
+              1181
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 35.66,
+            "latency_ms": 1887.13
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2410757,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 2423.84
+          },
+          "png": {
+            "pass": true,
+            "bytes": 647158,
+            "mode": "RGB",
+            "width_px": 2126,
+            "height_px": 1181,
+            "expected_px": [
+              2126,
+              1181
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 49.44,
+            "latency_ms": 1177.8
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "plos-pace": {
+        "publisher": "PLOS (PACE)",
+        "width_mm": 132.1,
+        "height_mm": 90.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 959153,
+            "mediabox_w_pt": 374.4567,
+            "mediabox_h_pt": 255.1181,
+            "pdfinfo_w_pt": 374.457,
+            "pdfinfo_h_pt": 255.118,
+            "expected_w_pt": 374.4567,
+            "expected_h_pt": 255.1181,
+            "max_dim_error_pt": 1e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 50.63,
+            "pdftoppm_ok": true,
+            "latency_ms": 539.79
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1156979,
+            "width_mm": 132.1,
+            "height_mm": 90.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 132.1,
+            "viewbox_h": 90.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 640.14
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1166274,
+            "width_mm": 132.1,
+            "height_mm": 90.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 374.4567,
+            "viewbox_h_pt": 255.1181,
+            "expected_viewbox_w_pt": 374.4567,
+            "expected_viewbox_h_pt": 255.1181,
+            "max_viewbox_error_pt": 1e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 0.0,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 269.83
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 1704705,
+            "mb": 1.7047,
+            "mode": "RGB",
+            "width_px": 3120,
+            "height_px": 2126,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 600.0,
+            "dpi_y": 600.0,
+            "within_size_cap": true,
+            "pixel_std": 51.3,
+            "latency_ms": 3988.85
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 2463086,
+            "bbox_w_pt": 374.4567,
+            "bbox_h_pt": 255.1181,
+            "expected_w_pt": 374.4567,
+            "expected_h_pt": 255.1181,
+            "max_dim_error_pt": 1e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 55.88,
+            "gs_stderr_tail": "",
+            "latency_ms": 361.17
+          },
+          "cmyk-jpeg": {
+            "pass": false,
+            "export_returncode": 4,
+            "latency_ms": 500.45,
+            "stderr": "",
+            "stdout": "{\n  \"v\": 1,\n  \"documentId\": \"roundtrip_plos_pace\",\n  \"rev\": 0,\n  \"preset\": \"plos-pace\",\n  \"target\": {\n    \"format\": \"png\",\n    \"dpi\": 300\n  },\n  \"checks\": [\n    {\n      \"rule\": \"FIG-001\",\n      \"status\": \"complete\",\n      \"reason\": null\n    },\n    {\n      \"rule\": \"FIG-002\",\n      \"status\": \"complete"
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 1620146,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 1393.98
+          },
+          "png": {
+            "pass": false,
+            "export_returncode": 4,
+            "latency_ms": 1098.86,
+            "stderr": "",
+            "stdout": "{\n  \"v\": 1,\n  \"documentId\": \"roundtrip_plos_pace\",\n  \"rev\": 0,\n  \"preset\": \"plos-pace\",\n  \"target\": {\n    \"format\": \"png\",\n    \"dpi\": 300\n  },\n  \"checks\": [\n    {\n      \"rule\": \"FIG-001\",\n      \"status\": \"complete\",\n      \"reason\": null\n    },\n    {\n      \"rule\": \"FIG-002\",\n      \"status\": \"complete"
+          }
+        },
+        "formats_passed": 6,
+        "formats_total": 8
+      },
+      "nih-r01": {
+        "publisher": "NIH R01 / SF424",
+        "width_mm": 190.5,
+        "height_mm": 105.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1480965,
+            "mediabox_w_pt": 540.0,
+            "mediabox_h_pt": 297.6378,
+            "pdfinfo_w_pt": 540.0,
+            "pdfinfo_h_pt": 297.638,
+            "expected_w_pt": 540.0,
+            "expected_h_pt": 297.6378,
+            "max_dim_error_pt": 0.0,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 49.15,
+            "pdftoppm_ok": true,
+            "latency_ms": 339.59
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749239,
+            "width_mm": 190.5,
+            "height_mm": 105.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 190.5,
+            "viewbox_h": 105.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 1075.3
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758551,
+            "width_mm": 190.5,
+            "height_mm": 105.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 540.0,
+            "viewbox_h_pt": 297.6378,
+            "expected_viewbox_w_pt": 540.0,
+            "expected_viewbox_h_pt": 297.6378,
+            "max_viewbox_error_pt": 0.0,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 0.0,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 717.3
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 865889,
+            "mb": 0.8659,
+            "mode": "RGB",
+            "width_px": 2250,
+            "height_px": 1240,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 49.43,
+            "latency_ms": 1831.31
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3809713,
+            "bbox_w_pt": 540.0,
+            "bbox_h_pt": 297.6378,
+            "expected_w_pt": 540.0,
+            "expected_h_pt": 297.6378,
+            "max_dim_error_pt": 0.0,
+            "gs_returncode": 0,
+            "gs_render_std": 52.18,
+            "gs_stderr_tail": "",
+            "latency_ms": 524.75
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 738739,
+            "mode": "CMYK",
+            "width_px": 2250,
+            "height_px": 1240,
+            "expected_px": [
+              2250,
+              1240
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 35.63,
+            "latency_ms": 755.54
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2473235,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 1019.93
+          },
+          "png": {
+            "pass": true,
+            "bytes": 709490,
+            "mode": "RGB",
+            "width_px": 2250,
+            "height_px": 1240,
+            "expected_px": [
+              2250,
+              1240
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 49.43,
+            "latency_ms": 1378.98
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "biorxiv": {
+        "publisher": "bioRxiv",
+        "width_mm": 180.0,
+        "height_mm": 100.0,
+        "raster_dpi_used": 300,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 1481183,
+            "mediabox_w_pt": 510.2362,
+            "mediabox_h_pt": 283.4646,
+            "pdfinfo_w_pt": 510.236,
+            "pdfinfo_h_pt": 283.465,
+            "expected_w_pt": 510.2362,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 2e-05,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 49.1,
+            "pdftoppm_ok": true,
+            "latency_ms": 419.74
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 1749068,
+            "width_mm": 180.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 180.0,
+            "viewbox_h": 100.0,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 1735.08
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 1758383,
+            "width_mm": 180.0,
+            "height_mm": 100.0,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 510.2362,
+            "viewbox_h_pt": 283.4646,
+            "expected_viewbox_w_pt": 510.2362,
+            "expected_viewbox_h_pt": 283.4646,
+            "max_viewbox_error_pt": 3e-05,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 0.0,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 624.73
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 786363,
+            "mb": 0.7864,
+            "mode": "RGB",
+            "width_px": 2126,
+            "height_px": 1181,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 300.0,
+            "dpi_y": 300.0,
+            "within_size_cap": true,
+            "pixel_std": 49.36,
+            "latency_ms": 1808.06
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 3810798,
+            "bbox_w_pt": 510.2362,
+            "bbox_h_pt": 283.4646,
+            "expected_w_pt": 510.2362,
+            "expected_h_pt": 283.4646,
+            "max_dim_error_pt": 3e-05,
+            "gs_returncode": 0,
+            "gs_render_std": 52.34,
+            "gs_stderr_tail": "",
+            "latency_ms": 630.41
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 686172,
+            "mode": "CMYK",
+            "width_px": 2126,
+            "height_px": 1181,
+            "expected_px": [
+              2126,
+              1181
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "pixel_std": 35.59,
+            "latency_ms": 2237.58
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 2410330,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 2282.75
+          },
+          "png": {
+            "pass": true,
+            "bytes": 646756,
+            "mode": "RGB",
+            "width_px": 2126,
+            "height_px": 1181,
+            "expected_px": [
+              2126,
+              1181
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              300.0,
+              300.0
+            ],
+            "has_srgb": true,
+            "pixel_std": 49.36,
+            "latency_ms": 1128.21
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      },
+      "poster-48x36": {
+        "publisher": "Conference poster (US 48x36 in)",
+        "width_mm": 1219.2,
+        "height_mm": 914.4,
+        "raster_dpi_used": 150,
+        "formats": {
+          "pdf": {
+            "pass": true,
+            "bytes": 16622772,
+            "mediabox_w_pt": 3456.0,
+            "mediabox_h_pt": 2592.0,
+            "pdfinfo_w_pt": 3456.0,
+            "pdfinfo_h_pt": 2592.0,
+            "expected_w_pt": 3456.0,
+            "expected_h_pt": 2592.0,
+            "max_dim_error_pt": 0.0,
+            "fonts_count": 3,
+            "fonts_all_embedded": true,
+            "has_arimo": true,
+            "has_stix_two_math": true,
+            "pdftotext_ic50": true,
+            "pdftotext_ddct": true,
+            "pdftotext_equilibrium": true,
+            "pdftoppm_std": 57.13,
+            "pdftoppm_ok": true,
+            "latency_ms": 5175.86
+          },
+          "svg": {
+            "pass": true,
+            "bytes": 16755260,
+            "width_mm": 1219.2,
+            "height_mm": 914.4,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w": 1219.2,
+            "viewbox_h": 914.4,
+            "max_viewbox_error_mm": 0.0,
+            "g_count": 19,
+            "security_issues": 0,
+            "latency_ms": 2450.66
+          },
+          "ai-svg": {
+            "pass": true,
+            "bytes": 16764679,
+            "width_mm": 1219.2,
+            "height_mm": 914.4,
+            "max_dim_error_mm": 0.0,
+            "viewbox_w_pt": 3456.0,
+            "viewbox_h_pt": 2592.0,
+            "expected_viewbox_w_pt": 3456.0,
+            "expected_viewbox_h_pt": 2592.0,
+            "max_viewbox_error_pt": 0.0,
+            "illustrator_72dpi_scale_ratio": 1.0,
+            "dpi_96_to_72_shrink_error_pct": 0.0,
+            "layer_g_count": 16,
+            "has_artboard_group": true,
+            "has_roundtrip_metadata": true,
+            "security_issues": 0,
+            "latency_ms": 3481.17
+          },
+          "tiff": {
+            "pass": true,
+            "bytes": 13207736,
+            "mb": 13.2077,
+            "mode": "RGB",
+            "width_px": 7200,
+            "height_px": 5400,
+            "samples_per_pixel": 3,
+            "extra_samples": null,
+            "compression_tag": 5,
+            "is_lzw": true,
+            "icc_profile_bytes": 2580,
+            "icc_description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+            "has_srgb_icc": true,
+            "dpi_x": 150.0,
+            "dpi_y": 150.0,
+            "within_size_cap": true,
+            "pixel_std": 56.97,
+            "latency_ms": 13851.97
+          },
+          "eps": {
+            "pass": true,
+            "bytes": 47267003,
+            "bbox_w_pt": 3456.0,
+            "bbox_h_pt": 2592.0,
+            "expected_w_pt": 3456.0,
+            "expected_h_pt": 2592.0,
+            "max_dim_error_pt": 0.0,
+            "gs_returncode": 0,
+            "gs_render_std": 57.3,
+            "gs_stderr_tail": "",
+            "latency_ms": 3908.53
+          },
+          "cmyk-jpeg": {
+            "pass": true,
+            "bytes": 9480832,
+            "mode": "CMYK",
+            "width_px": 7200,
+            "height_px": 5400,
+            "expected_px": [
+              7200,
+              5400
+            ],
+            "max_px_error": 0,
+            "has_adobe_app14": true,
+            "adobe_transform": 0,
+            "has_icc_profile": false,
+            "dpi": [
+              150.0,
+              150.0
+            ],
+            "pixel_std": 40.96,
+            "latency_ms": 35917.43
+          },
+          "pptx": {
+            "pass": true,
+            "bytes": 27634837,
+            "slide_width_emu": 12192000,
+            "slide_height_emu": 6858000,
+            "slides_count": 1,
+            "shapes_count": 1,
+            "has_embedded_svg": true,
+            "has_embedded_png": true,
+            "has_speaker_notes": true,
+            "latency_ms": 17746.07
+          },
+          "png": {
+            "pass": true,
+            "bytes": 10865050,
+            "mode": "RGB",
+            "width_px": 7200,
+            "height_px": 5400,
+            "expected_px": [
+              7200,
+              5400
+            ],
+            "max_px_error": 0,
+            "dpi": [
+              150.01,
+              150.01
+            ],
+            "has_srgb": true,
+            "pixel_std": 56.97,
+            "latency_ms": 19021.6
+          }
+        },
+        "formats_passed": 8,
+        "formats_total": 8
+      }
+    }
+  },
+  "data_bound_plot_coordinate_parity": {
+    "variants_tested": 7,
+    "variants_passed_0_1mm_gate": 7,
+    "overall_max_error_mm": 9.8e-05,
+    "per_kind": {
+      "scatter": {
+        "pass_0_1mm_gate": true,
+        "landmark_type": "marker_centroids",
+        "n_landmarks": 7,
+        "plot_rect_mm": [
+          13.0523,
+          7.5111,
+          64.1477,
+          36.3118
+        ],
+        "max_error_mm": 7.9e-05,
+        "rms_error_mm": 5.1e-05,
+        "mean_error_mm": 4.5e-05
+      },
+      "volcano": {
+        "pass_0_1mm_gate": true,
+        "landmark_type": "marker_centroids",
+        "n_landmarks": 9,
+        "plot_rect_mm": [
+          11.7019,
+          7.5111,
+          65.4981,
+          36.3118
+        ],
+        "max_error_mm": 6.5e-05,
+        "rms_error_mm": 4.1e-05,
+        "mean_error_mm": 3.7e-05
+      },
+      "dot_plot": {
+        "pass_0_1mm_gate": true,
+        "landmark_type": "marker_centroids",
+        "n_landmarks": 6,
+        "plot_rect_mm": [
+          10.3515,
+          7.5111,
+          66.8485,
+          36.3118
+        ],
+        "max_error_mm": 5.9e-05,
+        "rms_error_mm": 4.3e-05,
+        "mean_error_mm": 4.2e-05
+      },
+      "violin_box": {
+        "pass_0_1mm_gate": true,
+        "landmark_type": "box_q25_median_q75",
+        "n_landmarks": 9,
+        "plot_rect_mm": [
+          13.0523,
+          7.5111,
+          64.1477,
+          36.3118
+        ],
+        "max_error_mm": 5.1e-05,
+        "rms_error_mm": 2.8e-05,
+        "mean_error_mm": 2.2e-05
+      },
+      "kaplan_meier": {
+        "pass_0_1mm_gate": true,
+        "landmark_type": "step_curve_vertices",
+        "n_landmarks": 7,
+        "plot_rect_mm": [
+          13.0523,
+          7.5111,
+          64.1477,
+          36.3118
+        ],
+        "max_error_mm": 6.3e-05,
+        "rms_error_mm": 2.9e-05,
+        "mean_error_mm": 2.2e-05
+      },
+      "dose_response": {
+        "pass_0_1mm_gate": true,
+        "landmark_type": "marker_centroids",
+        "n_landmarks": 7,
+        "plot_rect_mm": [
+          13.0523,
+          7.5111,
+          64.1477,
+          36.3118
+        ],
+        "max_error_mm": 9.8e-05,
+        "rms_error_mm": 5.9e-05,
+        "mean_error_mm": 5.4e-05
+      },
+      "bar_points": {
+        "pass_0_1mm_gate": true,
+        "landmark_type": "bar_center_and_mean_top",
+        "n_landmarks": 3,
+        "plot_rect_mm": [
+          13.0523,
+          7.5111,
+          64.1477,
+          36.3118
+        ],
+        "max_error_mm": 5.9e-05,
+        "rms_error_mm": 4.3e-05,
+        "mean_error_mm": 3.5e-05
+      }
+    }
+  },
+  "parametric_protein_rcsb_pdb": {
+    "1CRN": {
+      "description": "Crambin (46 aa)",
+      "pdb_bytes": 49491,
+      "cif_bytes": 69506,
+      "pdb_stats": {
+        "atom_records": 327,
+        "hetatm_records": 0,
+        "ca_residues": 46,
+        "chains": [
+          "A"
+        ],
+        "chain_count": 1
+      },
+      "styles": {
+        "cartoon_ribbon": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 15995.04,
+          "svg_bytes": 55055,
+          "path_count": 275
+        },
+        "goodsell_silhouette": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 12432.46,
+          "svg_bytes": 167276,
+          "path_count": 665
+        },
+        "backbone_tube": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 10828.11,
+          "svg_bytes": 54174,
+          "path_count": 271
+        },
+        "surface_dots": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 11737.91,
+          "svg_bytes": 185425,
+          "path_count": 658
+        }
+      },
+      "mmcif_cartoon_ribbon": {
+        "ok": true,
+        "xml_valid": true,
+        "placeholder_fallback": false,
+        "latency_ms": 11184.28,
+        "svg_bytes": 55055,
+        "path_count": 275
+      }
+    },
+    "4OO8": {
+      "description": "SpCas9-sgRNA-DNA complex (~1,368 aa)",
+      "pdb_bytes": 4037202,
+      "cif_bytes": 4913365,
+      "pdb_stats": {
+        "atom_records": 24009,
+        "hetatm_records": 144,
+        "ca_residues": 2464,
+        "chains": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "chain_count": 6
+      },
+      "styles": {
+        "cartoon_ribbon": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 10652.87,
+          "svg_bytes": 2940308,
+          "path_count": 14912
+        },
+        "goodsell_silhouette": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 13045.48,
+          "svg_bytes": 8347825,
+          "path_count": 32883
+        },
+        "backbone_tube": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 10582.71,
+          "svg_bytes": 2899869,
+          "path_count": 14705
+        },
+        "surface_dots": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 11727.74,
+          "svg_bytes": 9223221,
+          "path_count": 32735
+        }
+      },
+      "mmcif_cartoon_ribbon": {
+        "ok": true,
+        "xml_valid": true,
+        "placeholder_fallback": false,
+        "latency_ms": 12556.68,
+        "svg_bytes": 2940020,
+        "path_count": 14910
+      }
+    },
+    "6VXX": {
+      "description": "SARS-CoV-2 Spike trimer (~3,000+ aa)",
+      "pdb_bytes": 2175660,
+      "cif_bytes": 2560152,
+      "pdb_stats": {
+        "atom_records": 22812,
+        "hetatm_records": 882,
+        "ca_residues": 2916,
+        "chains": [
+          "A",
+          "B",
+          "C"
+        ],
+        "chain_count": 3
+      },
+      "styles": {
+        "cartoon_ribbon": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 12465.49,
+          "svg_bytes": 3446131,
+          "path_count": 17524
+        },
+        "goodsell_silhouette": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 12739.87,
+          "svg_bytes": 7584823,
+          "path_count": 30030
+        },
+        "backbone_tube": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 10790.45,
+          "svg_bytes": 3402974,
+          "path_count": 17306
+        },
+        "surface_dots": {
+          "ok": true,
+          "xml_valid": true,
+          "placeholder_fallback": false,
+          "latency_ms": 13449.13,
+          "svg_bytes": 8055847,
+          "path_count": 28727
+        }
+      },
+      "mmcif_cartoon_ribbon": {
+        "ok": true,
+        "xml_valid": true,
+        "placeholder_fallback": false,
+        "latency_ms": 11761.58,
+        "svg_bytes": 3445967,
+        "path_count": 17524
+      }
+    }
+  },
+  "workspace_duplication_fig013": {
+    "scanner_implementation": {
+      "source_file": "crates/figsmith-cli/src/engine.rs::WorkspaceDuplicationScanner",
+      "algorithm": "Exact SHA-256 + 16x16 zero-mean unit-norm luminance grid D4 dihedral normalized cross-correlation (threshold >= 0.96)",
+      "supports_seam_detection": false,
+      "base_microscopy_image": "microscopy/fluorescence_cell_alt.png (Public domain NIH FluorescentCells, center-cropped square)",
+      "tile_size_px": [
+        512,
+        512
+      ]
+    },
+    "d4_dihedral_sweep": {
+      "total": 8,
+      "detected": 8,
+      "detection_rate": 1.0,
+      "cases": [
+        {
+          "detected_fig013_error": true,
+          "fig013_error_codes": [
+            "DUPLICATE"
+          ],
+          "reported_score": 1.0,
+          "scope_cross_panel_only_emitted": true,
+          "audit_status": "blocked",
+          "exit_code": 4,
+          "latency_ms": 10173.2,
+          "transform": "identity_rot0",
+          "analytical_16x16_d4_ncc": 1.0
+        },
+        {
+          "detected_fig013_error": true,
+          "fig013_error_codes": [
+            "DUPLICATE"
+          ],
+          "reported_score": 1.0,
+          "scope_cross_panel_only_emitted": true,
+          "audit_status": "blocked",
+          "exit_code": 4,
+          "latency_ms": 11262.04,
+          "transform": "identity_rot90",
+          "analytical_16x16_d4_ncc": 1.0
+        },
+        {
+          "detected_fig013_error": true,
+          "fig013_error_codes": [
+            "DUPLICATE"
+          ],
+          "reported_score": 1.0,
+          "scope_cross_panel_only_emitted": true,
+          "audit_status": "blocked",
+          "exit_code": 4,
+          "latency_ms": 11729.82,
+          "transform": "identity_rot180",
+          "analytical_16x16_d4_ncc": 1.0
+        },
+        {
+          "detected_fig013_error": true,
+          "fig013_error_codes": [
+            "DUPLICATE"
+          ],
+          "reported_score": 1.0,
+          "scope_cross_panel_only_emitted": true,
+          "audit_status": "blocked",
+          "exit_code": 4,
+          "latency_ms": 11787.99,
+          "transform": "identity_rot270",
+          "analytical_16x16_d4_ncc": 1.0
+        },
+        {
+          "detected_fig013_error": true,
+          "fig013_error_codes": [
+            "DUPLICATE"
+          ],
+          "reported_score": 1.0,
+          "scope_cross_panel_only_emitted": true,
+          "audit_status": "blocked",
+          "exit_code": 4,
+          "latency_ms": 11137.78,
+          "transform": "hflip_rot0",
+          "analytical_16x16_d4_ncc": 1.0
+        },
+        {
+          "detected_fig013_error": true,
+          "fig013_error_codes": [
+            "DUPLICATE"
+          ],
+          "reported_score": 1.0,
+          "scope_cross_panel_only_emitted": true,
+          "audit_status": "blocked",
+          "exit_code": 4,
+          "latency_ms": 13008.85,
+          "transform": "hflip_rot90",
+          "analytical_16x16_d4_ncc": 1.0
+        },
+        {
+          "detected_fig013_error": true,
+          "fig013_error_codes": [
+            "DUPLICATE"
+          ],
+          "reported_score": 1.0,
+          "scope_cross_panel_only_emitted": true,
+          "audit_status": "blocked",
+          "exit_code": 4,
+          "latency_ms": 12161.07,
+          "transform": "hflip_rot180",
+          "analytical_16x16_d4_ncc": 1.0
+        },
+        {
+          "detected_fig013_error": true,
+          "fig013_error_codes": [
+            "DUPLICATE"
+          ],
+          "reported_score": 1.0,
+          "scope_cross_panel_only_emitted": true,
+          "audit_status": "blocked",
+          "exit_code": 4,
+          "latency_ms": 14941.25,
+          "transform": "hflip_rot270",
+          "analytical_16x16_d4_ncc": 1.0
+        }
+      ]
+    },
+    "crop_overlap_sweep": {
+      "fractions_pct": [
+        100,
+        90,
+        75,
+        60,
+        50,
+        40,
+        33,
+        25
+      ],
+      "area_overlap_detected_count": 2,
+      "linear_side_detected_count": 1,
+      "cases": [
+        {
+          "requested_fraction_pct": 100,
+          "by_area_overlap": {
+            "detected_fig013_error": true,
+            "fig013_error_codes": [
+              "DUPLICATE"
+            ],
+            "reported_score": 1.0,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 12877.7,
+            "crop_mode": "center_area_fraction",
+            "linear_fraction": 1.0,
+            "area_overlap_fraction": 1.0,
+            "analytical_16x16_d4_ncc": 1.0
+          },
+          "by_linear_side": {
+            "detected_fig013_error": true,
+            "fig013_error_codes": [
+              "DUPLICATE"
+            ],
+            "reported_score": 1.0,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 10926.71,
+            "crop_mode": "center_linear_fraction",
+            "linear_fraction": 1.0,
+            "area_overlap_fraction": 1.0,
+            "analytical_16x16_d4_ncc": 1.0
+          }
+        },
+        {
+          "requested_fraction_pct": 90,
+          "by_area_overlap": {
+            "detected_fig013_error": true,
+            "fig013_error_codes": [
+              "DUPLICATE"
+            ],
+            "reported_score": 0.963271,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 10677.6,
+            "crop_mode": "center_area_fraction",
+            "linear_fraction": 0.9487,
+            "area_overlap_fraction": 0.9,
+            "analytical_16x16_d4_ncc": 0.963271
+          },
+          "by_linear_side": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 14563.18,
+            "crop_mode": "center_linear_fraction",
+            "linear_fraction": 0.9,
+            "area_overlap_fraction": 0.81,
+            "analytical_16x16_d4_ncc": 0.883858
+          }
+        },
+        {
+          "requested_fraction_pct": 75,
+          "by_area_overlap": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 11970.44,
+            "crop_mode": "center_area_fraction",
+            "linear_fraction": 0.866,
+            "area_overlap_fraction": 0.75,
+            "analytical_16x16_d4_ncc": 0.823737
+          },
+          "by_linear_side": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 10255.18,
+            "crop_mode": "center_linear_fraction",
+            "linear_fraction": 0.75,
+            "area_overlap_fraction": 0.5625,
+            "analytical_16x16_d4_ncc": 0.595441
+          }
+        },
+        {
+          "requested_fraction_pct": 60,
+          "by_area_overlap": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 11555.86,
+            "crop_mode": "center_area_fraction",
+            "linear_fraction": 0.7746,
+            "area_overlap_fraction": 0.6,
+            "analytical_16x16_d4_ncc": 0.626628
+          },
+          "by_linear_side": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 21092.75,
+            "crop_mode": "center_linear_fraction",
+            "linear_fraction": 0.6,
+            "area_overlap_fraction": 0.36,
+            "analytical_16x16_d4_ncc": 0.3739
+          }
+        },
+        {
+          "requested_fraction_pct": 50,
+          "by_area_overlap": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 11937.76,
+            "crop_mode": "center_area_fraction",
+            "linear_fraction": 0.7071,
+            "area_overlap_fraction": 0.5,
+            "analytical_16x16_d4_ncc": 0.538195
+          },
+          "by_linear_side": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 11317.14,
+            "crop_mode": "center_linear_fraction",
+            "linear_fraction": 0.5,
+            "area_overlap_fraction": 0.25,
+            "analytical_16x16_d4_ncc": 0.236422
+          }
+        },
+        {
+          "requested_fraction_pct": 40,
+          "by_area_overlap": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 12676.79,
+            "crop_mode": "center_area_fraction",
+            "linear_fraction": 0.6325,
+            "area_overlap_fraction": 0.4,
+            "analytical_16x16_d4_ncc": 0.422058
+          },
+          "by_linear_side": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 21017.67,
+            "crop_mode": "center_linear_fraction",
+            "linear_fraction": 0.4,
+            "area_overlap_fraction": 0.16,
+            "analytical_16x16_d4_ncc": 0.229041
+          }
+        },
+        {
+          "requested_fraction_pct": 33,
+          "by_area_overlap": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 14292.64,
+            "crop_mode": "center_area_fraction",
+            "linear_fraction": 0.5745,
+            "area_overlap_fraction": 0.33,
+            "analytical_16x16_d4_ncc": 0.344268
+          },
+          "by_linear_side": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 20359.66,
+            "crop_mode": "center_linear_fraction",
+            "linear_fraction": 0.33,
+            "area_overlap_fraction": 0.1089,
+            "analytical_16x16_d4_ncc": 0.309666
+          }
+        },
+        {
+          "requested_fraction_pct": 25,
+          "by_area_overlap": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 11391.79,
+            "crop_mode": "center_area_fraction",
+            "linear_fraction": 0.5,
+            "area_overlap_fraction": 0.25,
+            "analytical_16x16_d4_ncc": 0.236422
+          },
+          "by_linear_side": {
+            "detected_fig013_error": false,
+            "fig013_error_codes": [],
+            "reported_score": null,
+            "scope_cross_panel_only_emitted": true,
+            "audit_status": "blocked",
+            "exit_code": 4,
+            "latency_ms": 10982.51,
+            "crop_mode": "center_linear_fraction",
+            "linear_fraction": 0.25,
+            "area_overlap_fraction": 0.0625,
+            "analytical_16x16_d4_ncc": 0.334955
+          }
+        }
+      ]
+    },
+    "negative_control_unrelated_microscopy": {
+      "detected_fig013_error": false,
+      "fig013_error_codes": [],
+      "reported_score": null,
+      "scope_cross_panel_only_emitted": true,
+      "audit_status": "blocked",
+      "exit_code": 4,
+      "latency_ms": 11045.35,
+      "analytical_16x16_d4_ncc": 0.118405
+    },
+    "intra_panel_splice_control": {
+      "description": "25% linear (6.25% area) tile duplicated within the same microscopy panel to verify honest SCOPE_CROSS_PANEL_ONLY boundary.",
+      "single_panel_audit": {
+        "detected_fig013_error": false,
+        "fig013_error_codes": [],
+        "reported_score": null,
+        "scope_cross_panel_only_emitted": true,
+        "audit_status": "blocked",
+        "exit_code": 4,
+        "latency_ms": 11333.92
+      },
+      "paired_with_unrelated_panel_b": {
+        "detected_fig013_error": false,
+        "fig013_error_codes": [],
+        "reported_score": null,
+        "scope_cross_panel_only_emitted": true,
+        "audit_status": "blocked",
+        "exit_code": 4,
+        "latency_ms": 21179.74
+      },
+      "honest_boundary_verified": true
+    }
+  }
+}

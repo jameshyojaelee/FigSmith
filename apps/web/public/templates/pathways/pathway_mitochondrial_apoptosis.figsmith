@@ -476,7 +476,7 @@
         ]
       },
       "strands": [
-        "slot3",
+        "slot1",
         "slot4"
       ],
       "type": "parametric_dna",

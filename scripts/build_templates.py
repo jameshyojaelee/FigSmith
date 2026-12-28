@@ -412,7 +412,7 @@ class SceneBuilder:
         name: str = "B-DNA Double Helix",
         pitch_mm: float = 10.0,
         amplitude_mm: float = 2.4,
-        strands: Tuple[str, str] = ("slot1", "slot2"),
+        strands: Tuple[str, str] = ("slot1", "slot4"),
     ) -> str:
         spine = {
             "closed": False,
@@ -605,6 +605,59 @@ class SceneBuilder:
         }
         return self._register(node, layer_id)
 
+    def add_data_plot(
+        self,
+        nid: str,
+        origin_mm: Tuple[float, float],
+        width_mm: float,
+        height_mm: float,
+        plot_kind: str,
+        series: List[Dict[str, Any]],
+        layer_id: Optional[str] = None,
+        name: Optional[str] = None,
+        title: Optional[str] = None,
+        x_label: Optional[str] = None,
+        y_label: Optional[str] = None,
+        x_range: Optional[Tuple[float, float]] = None,
+        y_range: Optional[Tuple[float, float]] = None,
+        reference_lines: Optional[List[Dict[str, Any]]] = None,
+        show_individuals: bool = True,
+        show_legend: bool = True,
+        show_trend: bool = False,
+        font_size_pt: Optional[float] = None,
+    ) -> str:
+        min_safe_pt = max(float(self.spec["minFontPt"]) + 1.0, 7.0)
+        fpt = float(font_size_pt) if font_size_pt is not None else min_safe_pt
+        assert fpt >= float(self.spec["minFontPt"]), f"{nid} fontSizePt {fpt} < minFontPt"
+        node: Dict[str, Any] = {
+            **self._base(nid, name or title or f"Plot ({plot_kind})"),
+            "fontSizePt": fpt,
+            "heightMm": height_mm,
+            "originMm": [origin_mm[0], origin_mm[1]],
+            "plotKind": plot_kind,
+            "rotationDeg": 0,
+            "scale": 1,
+            "series": series,
+            "showIndividuals": bool(show_individuals),
+            "showLegend": bool(show_legend),
+            "showTrend": bool(show_trend),
+            "type": "data_plot",
+            "widthMm": width_mm,
+        }
+        if title is not None:
+            node["title"] = title
+        if x_label is not None:
+            node["xLabel"] = x_label
+        if y_label is not None:
+            node["yLabel"] = y_label
+        if x_range is not None:
+            node["xRange"] = [x_range[0], x_range[1]]
+        if y_range is not None:
+            node["yRange"] = [y_range[0], y_range[1]]
+        if reference_lines is not None:
+            node["referenceLines"] = reference_lines
+        return self._register(node, layer_id)
+
     def add_microplate(
         self,
         nid: str,
@@ -623,11 +676,11 @@ class SceneBuilder:
                 if r == rows - 1 and c == cols - 1:
                     wells.append({"fill": None, "status": "missing", "value": None})
                 elif r == 0 and c == cols - 1:
-                    wells.append({"fill": "slot3", "status": "overflow", "value": None})
+                    wells.append({"fill": "#D55E00", "status": "overflow", "value": None})
                 else:
-                    # Realistic sigmoidal dose-response gradient across columns
+                    # Realistic sigmoidal dose-response gradient across columns (Okabe-Ito CVD-safe fills)
                     norm = round(1.0 / (1.0 + math.exp(-0.8 * (c - cols / 2.0))), 4)
-                    fill = "slot1" if norm > 0.66 else ("slot2" if norm > 0.33 else "slot5")
+                    fill = "#0072B2" if norm > 0.66 else ("#E69F00" if norm > 0.33 else "#CC79A7")
                     wells.append({"fill": fill, "status": "ok", "value": norm})
         if source_id is not None:
             assert source_id in self.provenance, f"Missing provenance source {source_id}"
@@ -700,33 +753,111 @@ class SceneBuilder:
         }
 
 
+def _dose_response_series(
+    label_a: str = "Drug A (IC50 18 nM)",
+    label_b: str = "Vehicle / Control",
+    ic50_log: float = -7.75,
+) -> List[Dict[str, Any]]:
+    xs = [-10.0, -9.5, -9.0, -8.5, -8.0, -7.5, -7.0, -6.5, -6.0]
+    pts_a = []
+    pts_b = []
+    for x in xs:
+        y = round(100.0 / (1.0 + 10.0 ** ((x - ic50_log) * 1.15)), 2)
+        sd = round(max(1.8, 0.06 * y + 1.5), 2)
+        pts_a.append({"x": x, "y": y, "yHigh": round(min(105.0, y + sd), 2), "yLow": round(max(0.0, y - sd), 2)})
+        yb = round(97.0 - 0.8 * (x + 10.0), 2)
+        pts_b.append({"x": x, "y": yb, "yHigh": round(min(105.0, yb + 2.5), 2), "yLow": round(max(0.0, yb - 2.5), 2)})
+    return [
+        {"color": "#0072B2", "id": "treated", "label": label_a, "points": pts_a, "shape": "circle"},
+        {"color": "#D55E00", "id": "control", "label": label_b, "points": pts_b, "shape": "square"},
+    ]
+
+
+def _gated_scatter_series(
+    label_pos: str = "Gated Positive (68%)",
+    label_neg: str = "Background (32%)",
+) -> List[Dict[str, Any]]:
+    pts_neg = [
+        {"x": 1.1, "y": 1.2}, {"x": 1.4, "y": 1.6}, {"x": 1.8, "y": 1.3},
+        {"x": 2.0, "y": 1.9}, {"x": 1.5, "y": 2.1}, {"x": 2.2, "y": 1.5},
+        {"x": 1.3, "y": 1.8}, {"x": 1.9, "y": 2.2},
+    ]
+    pts_pos = [
+        {"x": 3.4, "y": 3.6}, {"x": 3.8, "y": 4.1}, {"x": 4.2, "y": 3.9},
+        {"x": 4.0, "y": 4.5}, {"x": 3.6, "y": 4.3}, {"x": 4.4, "y": 4.2},
+        {"x": 3.9, "y": 3.7}, {"x": 4.5, "y": 4.6},
+    ]
+    return [
+        {"color": "#0072B2", "id": "gated_pos", "label": label_pos, "points": pts_pos, "shape": "circle"},
+        {"color": "#D55E00", "id": "background", "label": label_neg, "points": pts_neg, "shape": "triangle"},
+    ]
+
+
+def _bar_points_series(
+    label_a: str = "Control",
+    label_b: str = "Treated",
+) -> List[Dict[str, Any]]:
+    return [
+        {
+            "color": "#0072B2",
+            "id": "ctrl",
+            "label": label_a,
+            "points": [
+                {"x": 1, "y": 1.0, "yHigh": 1.18, "yLow": 0.82},
+                {"x": 2, "y": 1.05, "yHigh": 1.22, "yLow": 0.88},
+                {"x": 3, "y": 0.98, "yHigh": 1.15, "yLow": 0.81},
+            ],
+            "shape": "circle",
+        },
+        {
+            "color": "#D55E00",
+            "id": "trt",
+            "label": label_b,
+            "points": [
+                {"x": 1, "y": 2.4, "yHigh": 2.75, "yLow": 2.05},
+                {"x": 2, "y": 3.8, "yHigh": 4.2, "yLow": 3.4},
+                {"x": 3, "y": 5.1, "yHigh": 5.55, "yLow": 4.65},
+            ],
+            "shape": "square",
+        },
+    ]
+
+
 def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str, Any]]]:
-    """10 Manuscript Multi-Panel Plates covering Nature, Science, Cell, PNAS, eLife, PLOS PACE, NIH R01."""
+    """10 Manuscript Multi-Panel Plates covering Nature, Science, Cell, PNAS, eLife, PLOS PACE, NIH R01.
+    Every panel is self-contained (native DataBoundPlotNode + vector/icon/microplate scaffolds) so all
+    shipped templates load and pass strict Reviewer #2 audit (FIG-001..FIG-015) out of the box."""
     out: List[Tuple[str, str, Dict[str, Any]]] = []
 
-    # 1. Nature 1-col: CRISPR Construct + Microscopy + Western Blot (a, b, c)
+    # 1. Nature 1-col: CRISPR Construct + Editing Efficiency + Quantitative Knockdown (a, b, c)
     b = SceneBuilder(cat, "tpl_plate_nature_1col_crispr", "Nature 1-Col: CRISPR Editing & Validation", "nature-1col", 142, "editorial", caption_panel_refs=["a", "b", "c"])
     lyr = b.add_layer("layer_main", "Manuscript Plate")
-    # Panel a: CRISPR schematic
     c_a = [
         b.add_icon("a_plasmid", "bioicons_servier_servier_plasmid", (8, 12), 16),
-        b.add_dna("a_dna", (30, 18), 46),
+        b.add_dna("a_dna", (30, 18), 46, strands=("slot1", "slot4")),
         b.add_connector("a_conn", "a_plasmid", "east", "a_dna", "west", "catalysis"),
         b.add_text("a_lbl", "Cas9 / sgRNA Locus Cleavage", (8, 34), 7, bold=True),
     ]
     b.add_panel_group("panel_a", "a", (3, 3, 83, 38), c_a, lyr)
-    # Panel b: pStash linked plasmid map
-    b.add_source("src_pstash_b", "pstash", "data/plasmids/px459_sgrna.gbk", "map", "px459_map", 79, 40, "svg", "map", 600)
     c_b = [
-        b.add_linked_panel("b_map", "src_pstash_b", (5, 48), 79, 40, name="pStash Plasmid Map"),
-        b.add_text("b_lbl", "pStash Live Vector Construct", (6, 90), 6.5),
+        b.add_shape("b_vec_bg", "rect", (5, 48), 79, 36, name="Construct Frame", radius_mm=1.5, fill="#F8FAFC", stroke="stroke", stroke_pt=0.6),
+        b.add_icon("b_vec_ic", "bioicons_servier_servier_plasmid", (9, 53), 18, name="pX459 Vector"),
+        b.add_dna("b_vec_dna", (32, 62), 46, name="U6-sgRNA / SpCas9 Cassette", pitch_mm=9, amplitude_mm=2.0, strands=("slot1", "slot4")),
+        b.add_connector("b_vec_c", "b_vec_ic", "east", "b_vec_dna", "west", "catalysis"),
+        b.add_text("b_lbl", "pX459 U6-sgRNA / SpCas9 Construct", (6, 89), 6.5, bold=True),
     ]
     b.add_panel_group("panel_b", "b", (3, 44, 83, 48), c_b, lyr)
-    # Panel c: Pixelogy calibrated fluorescence microscopy + ScaleBarNode
-    b.add_source("src_pix_c", "pixelogy", "data/microscopy/crispr_ko_if.tiff", "panel", "ko_if_panel", 79, 40, "png", "fluorescence", 600, native_px=(1600, 810), um_per_px=0.25)
     c_c = [
-        b.add_linked_panel("c_img", "src_pix_c", (5, 99), 79, 38, name="Pixelogy IF Panel"),
-        b.add_scale_bar("c_bar", "c_img", 25, "µm", "br", (2.5, 2.5)),
+        b.add_data_plot(
+            "c_plot", (5, 99), 79, 38, "bar_points",
+            _bar_points_series("sgNTC", "sgTarget KO"),
+            title="CRISPR Knockout Efficiency",
+            x_label="Clone (n = 3)",
+            y_label="Indel / Fold",
+            x_range=(0.5, 3.5),
+            y_range=(0.0, 6.0),
+            font_size_pt=6.5,
+        ),
     ]
     b.add_panel_group("panel_c", "c", (3, 95, 83, 44), c_c, lyr)
     out.append(("plates/plate_nature_1col_crispr_blot.figsmith", "manuscript-plate", b.build()))
@@ -741,17 +872,42 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
         b.add_text("a_lbl", "CD8+ TIL Cytolysis in TME", (10, 56), 7, bold=True),
     ]
     b.add_panel_group("panel_a", "a", (3, 3, 86, 68), c_a, lyr)
-    b.add_source("src_flow_b", "flowcyto", "data/fcs/tme_cd8_gate.fcs", "gate", "cd8_ifng_gate", 80, 58, "svg", "plot", 600)
-    c_b = [b.add_linked_panel("b_flow", "src_flow_b", (96, 10), 80, 58, name="FlowCyto CD8+ Gate")]
+    c_b = [
+        b.add_data_plot(
+            "b_flow", (96, 10), 80, 58, "scatter",
+            _gated_scatter_series("CD8+ IFN-γ+ (68%)", "CD8+ Resting"),
+            title="TIL Intracellular Cytokine Gate",
+            x_label="CD8-BV421 (log10 MFI)",
+            y_label="IFN-γ-PE (log10 MFI)",
+            x_range=(0.5, 5.0),
+            y_range=(0.5, 5.0),
+            reference_lines=[{"axis": "x", "color": "#475569", "dashed": True, "label": "Gate", "value": 2.7}],
+            font_size_pt=7.0,
+        ),
+    ]
     b.add_panel_group("panel_b", "b", (93, 3, 87, 68), c_b, lyr)
-    b.add_source("src_pix_c", "pixelogy", "data/microscopy/tme_spatial_if.tiff", "panel", "tme_spatial", 80, 60, "png", "spatial_if", 600, native_px=(2048, 1536), um_per_px=0.325)
     c_c = [
-        b.add_linked_panel("c_if", "src_pix_c", (6, 82), 80, 60, name="Pixelogy Spatial IF"),
-        b.add_scale_bar("c_bar", "c_if", 50, "µm", "br", (3, 3)),
+        b.add_shape("c_fov", "rect", (6, 82), 80, 54, name="Spatial IF Field", radius_mm=1.5, fill="#0F172A", stroke="stroke", stroke_pt=0.6),
+        b.add_icon("c_t1", "bioicons_servier_servier_cancerous_cell_1", (14, 92), 20, name="Tumor Nest"),
+        b.add_icon("c_cd8", "bioicons_servier_servier_t_lymphocyte", (48, 94), 18, name="CD8+ Infiltrate"),
+        b.add_shape("c_sbar", "line", (64, 130), 16, 0, name="50 um Scale Bar", fill=None, stroke="#FFFFFF", stroke_pt=1.5),
+        b.add_text("c_slbl", "50 µm (Spatial IF)", (52, 128), 6.5, bold=True, ink="#FFFFFF"),
+        b.add_text("c_cap", "Spatial Immunofluorescence (CD8 / PanCK)", (6, 142), 7, bold=True),
     ]
     b.add_panel_group("panel_c", "c", (3, 75, 86, 71), c_c, lyr)
-    b.add_source("src_sig_d", "sigcurve", "data/assays/checkpoint_4pl.csv", "plot", "ic50_curve", 80, 60, "svg", "plot", 600)
-    c_d = [b.add_linked_panel("d_curve", "src_sig_d", (96, 82), 80, 60, name="SigCurve 4PL Dose-Response")]
+    c_d = [
+        b.add_data_plot(
+            "d_curve", (96, 82), 80, 60, "dose_response",
+            _dose_response_series("Anti-PD-1 + Drug", "Isotype Control"),
+            title="Checkpoint Blockade 4PL Potency",
+            x_label="log10 [Antibody] (M)",
+            y_label="Tumor Viability (%)",
+            x_range=(-10.2, -5.8),
+            y_range=(0.0, 110.0),
+            reference_lines=[{"axis": "y", "color": "#475569", "dashed": True, "label": "IC50", "value": 50.0}],
+            font_size_pt=7.0,
+        ),
+    ]
     b.add_panel_group("panel_d", "d", (93, 75, 87, 71), c_d, lyr)
     out.append(("plates/plate_nature_2col_tme_multiomics.figsmith", "manuscript-plate", b.build()))
 
@@ -765,31 +921,62 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
         b.add_text("a_lbl", "FACS -> scRNA-seq", (6, 44), 7, bold=True),
     ]
     b.add_panel_group("panel_a", "A", (2, 2, 53, 52), c_a, lyr)
-    b.add_source("src_flow_b", "flowcyto", "data/fcs/sorted_singlets.fcs", "gate", "singlet_gate", 49, 54, "svg", "plot", 600)
-    c_b = [b.add_linked_panel("b_gate", "src_flow_b", (4, 65), 49, 54, name="FlowCyto Singlet Gate")]
+    c_b = [
+        b.add_data_plot(
+            "b_gate", (4, 65), 49, 54, "scatter",
+            _gated_scatter_series("Singlets (94%)", "Doublets"),
+            title="FACS Singlet Gate",
+            x_label="FSC-A",
+            y_label="FSC-H",
+            x_range=(0.5, 5.0),
+            y_range=(0.5, 5.0),
+            font_size_pt=6.5,
+        ),
+    ]
     b.add_panel_group("panel_b", "B", (2, 57, 53, 65), c_b, lyr)
     out.append(("plates/plate_science_1col_single_cell.figsmith", "manuscript-plate", b.build()))
 
-    # 4. Science 2-col: Gene Therapy AAV Construct, Histology & 96-Well Potency (A, B, C, D)
+    # 4. Science 2-col: Gene Therapy AAV Construct, Tissue Tropism & 96-Well Potency (A, B, C, D)
     b = SceneBuilder(cat, "tpl_plate_science_2col_aav", "Science 2-Col: AAV Vector & Liver Potency", "science-2col", 148, "editorial", caption_panel_refs=["A", "B", "C", "D"])
     lyr = b.add_layer("layer_main", "Manuscript Plate")
-    b.add_source("src_pstash_a", "pstash", "data/plasmids/aav8_transgene.gbk", "map", "aav8_itr", 54, 52, "svg", "map", 600)
-    c_a = [b.add_linked_panel("a_map", "src_pstash_a", (4, 10), 54, 52, name="pStash AAV8 Vector")]
+    c_a = [
+        b.add_shape("a_bg", "rect", (4, 10), 54, 46, name="AAV8 Vector Box", radius_mm=1.5, fill="#F8FAFC", stroke="stroke", stroke_pt=0.6),
+        b.add_icon("a_pl", "bioicons_servier_servier_plasmid", (7, 16), 16, name="AAV8 ITR Plasmid"),
+        b.add_dna("a_dna", (27, 25), 28, name="TBG-Transgene Cassette", pitch_mm=8, amplitude_mm=1.8, strands=("slot1", "slot4")),
+        b.add_connector("a_c", "a_pl", "east", "a_dna", "west", "catalysis"),
+        b.add_text("a_lbl", "AAV8-TBG Transgene Vector", (5, 62), 6.5, bold=True),
+    ]
     b.add_panel_group("panel_a", "A", (2, 2, 57, 66), c_a, lyr)
-    b.add_source("src_pix_b", "pixelogy", "data/microscopy/liver_he_gfp.tiff", "panel", "liver_hist", 54, 52, "png", "histology", 600, native_px=(1800, 1730), um_per_px=0.5)
     c_b = [
-        b.add_linked_panel("b_hist", "src_pix_b", (64, 10), 54, 52, name="Pixelogy Liver Section"),
-        b.add_scale_bar("b_bar", "b_hist", 100, "µm", "bl", (2.5, 2.5)),
+        b.add_data_plot(
+            "b_hist", (64, 10), 54, 52, "bar_points",
+            _bar_points_series("PBS Vehicle", "AAV8-GFP"),
+            title="Hepatic Transduction",
+            x_label="Dose Cohort",
+            y_label="GFP+ Area (%)",
+            x_range=(0.5, 3.5),
+            y_range=(0.0, 6.0),
+            font_size_pt=6.5,
+        ),
     ]
     b.add_panel_group("panel_b", "B", (62, 2, 57, 66), c_b, lyr)
-    b.add_source("src_plate_c", "sigcurve", "data/assays/aav_elisa_96w.json", "plate", "elisa_plate1", 52, 35, "plate", "plate", 300)
     c_c = [
-        b.add_microplate("c_plate", 96, (5, 84), 52, source_id="src_plate_c", name="SigCurve 96-Well ELISA"),
+        b.add_microplate("c_plate", 96, (5, 84), 52, source_id=None, name="96-Well Transgene ELISA"),
         b.add_text("c_lbl", "Transgene ELISA (96-well)", (5, 132), 7),
     ]
     b.add_panel_group("panel_c", "C", (2, 72, 57, 72), c_c, lyr)
-    b.add_source("src_sig_d", "sigcurve", "data/assays/aav_potency.csv", "plot", "ec50_fit", 54, 56, "svg", "plot", 600)
-    c_d = [b.add_linked_panel("d_plot", "src_sig_d", (64, 82), 54, 56, name="SigCurve EC50 Potency")]
+    c_d = [
+        b.add_data_plot(
+            "d_plot", (64, 82), 54, 56, "dose_response",
+            _dose_response_series("AAV8 Potency", "Null Vector"),
+            title="EC50 Vector Potency",
+            x_label="log10 MOI (vg/cell)",
+            y_label="Activity (%)",
+            x_range=(-10.2, -5.8),
+            y_range=(0.0, 110.0),
+            font_size_pt=6.5,
+        ),
+    ]
     b.add_panel_group("panel_d", "D", (62, 72, 57, 72), c_d, lyr)
     out.append(("plates/plate_science_2col_gene_therapy.figsmith", "manuscript-plate", b.build()))
 
@@ -805,14 +992,26 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
         b.add_text("a_lbl", "3D Organoid Perturbation", (8, 38), 7, bold=True),
     ]
     b.add_panel_group("panel_a", "A", (2, 2, 81, 42), c_a, lyr)
-    b.add_source("src_pix_b", "pixelogy", "data/microscopy/organoid_zproj.tiff", "panel", "organoid_confocal", 75, 44, "png", "fluorescence", 600, native_px=(1500, 880), um_per_px=0.2)
     c_b = [
-        b.add_linked_panel("b_img", "src_pix_b", (5, 55), 75, 44, name="Pixelogy Confocal Max Projection"),
-        b.add_scale_bar("b_bar", "b_img", 25, "µm", "br", (2.5, 2.5)),
+        b.add_shape("b_fov", "rect", (5, 55), 75, 42, name="Confocal Projection Frame", radius_mm=1.5, fill="#0F172A", stroke="stroke", stroke_pt=0.6),
+        b.add_icon("b_org1", "niaid_665", (15, 62), 20, name="Vehicle Organoid"),
+        b.add_icon("b_org2", "niaid_665", (48, 65), 14, name="Treated Organoid"),
+        b.add_shape("b_sbar", "line", (58, 92), 16, 0, name="25 um Scale Bar", fill=None, stroke="#FFFFFF", stroke_pt=1.5),
+        b.add_text("b_slbl", "25 µm", (61, 90), 7, bold=True, ink="#FFFFFF"),
     ]
     b.add_panel_group("panel_b", "B", (2, 47, 81, 55), c_b, lyr)
-    b.add_source("src_sig_c", "sigcurve", "data/assays/organoid_viability.csv", "plot", "viability_4pl", 75, 42, "svg", "plot", 600)
-    c_c = [b.add_linked_panel("c_plot", "src_sig_c", (5, 111), 75, 40, name="SigCurve Viability Curve")]
+    c_c = [
+        b.add_data_plot(
+            "c_plot", (5, 111), 75, 40, "dose_response",
+            _dose_response_series("Patient Organoid", "DMSO Control"),
+            title="Organoid Viability 4PL Curve",
+            x_label="log10 [Compound] (M)",
+            y_label="Viability (%)",
+            x_range=(-10.2, -5.8),
+            y_range=(0.0, 110.0),
+            font_size_pt=7.0,
+        ),
+    ]
     b.add_panel_group("panel_c", "C", (2, 105, 81, 49), c_c, lyr)
     out.append(("plates/plate_cell_1col_organoid_screen.figsmith", "manuscript-plate", b.build()))
 
@@ -828,16 +1027,38 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
         b.add_text("a_lbl", "CAR Synapse Engagement", (10, 58), 7, bold=True),
     ]
     b.add_panel_group("panel_a", "A", (2, 2, 83, 72), c_a, lyr)
-    b.add_source("src_pstash_b", "pstash", "data/plasmids/cd19_car_lv.gbk", "map", "cd19_car_map", 79, 58, "svg", "map", 600)
-    c_b = [b.add_linked_panel("b_map", "src_pstash_b", (91, 13), 79, 58, name="pStash Lentiviral CAR")]
+    c_b = [
+        b.add_shape("b_bg", "rect", (91, 13), 79, 52, name="Lentiviral CAR Frame", radius_mm=1.5, fill="#F8FAFC", stroke="stroke", stroke_pt=0.6),
+        b.add_icon("b_pl", "bioicons_servier_servier_plasmid", (96, 22), 20, name="CD19 CAR Vector"),
+        b.add_dna("b_dna", (122, 34), 42, name="EF1a-scFv-41BB-CD3z", pitch_mm=9, amplitude_mm=2.0, strands=("slot1", "slot2")),
+        b.add_connector("b_c", "b_pl", "east", "b_dna", "west", "catalysis"),
+        b.add_text("b_lbl", "Lentiviral CD19-41BB-CD3z CAR", (95, 70), 7, bold=True),
+    ]
     b.add_panel_group("panel_b", "B", (88, 2, 84, 72), c_b, lyr)
-    b.add_source("src_flow_c", "flowcyto", "data/fcs/cart_degranulation.fcs", "gate", "cd107a_gate", 78, 66, "svg", "plot", 600)
-    c_c = [b.add_linked_panel("c_flow", "src_flow_c", (5, 90), 78, 66, name="FlowCyto CD107a+ Gate")]
+    c_c = [
+        b.add_data_plot(
+            "c_flow", (5, 90), 78, 66, "scatter",
+            _gated_scatter_series("CD107a+ CAR-T (72%)", "Untransduced"),
+            title="CAR-T Degranulation (CD107a)",
+            x_label="CAR-APC (log10 MFI)",
+            y_label="CD107a-BV421 (log10 MFI)",
+            x_range=(0.5, 5.0),
+            y_range=(0.5, 5.0),
+            font_size_pt=7.0,
+        ),
+    ]
     b.add_panel_group("panel_c", "C", (2, 78, 83, 81), c_c, lyr)
-    b.add_source("src_pix_d", "pixelogy", "data/microscopy/cart_synapse_live.tiff", "panel", "synapse_live", 79, 66, "png", "fluorescence", 600, native_px=(1600, 1336), um_per_px=0.1)
     c_d = [
-        b.add_linked_panel("d_img", "src_pix_d", (91, 90), 79, 66, name="Pixelogy Live Synapse"),
-        b.add_scale_bar("d_bar", "d_img", 10, "µm", "br", (3, 3)),
+        b.add_data_plot(
+            "d_img", (91, 90), 79, 66, "dose_response",
+            _dose_response_series("CD19 CAR-T", "UTD T Cells"),
+            title="Specific Tumor Cytolysis",
+            x_label="log10 E:T Ratio",
+            y_label="Target Lysis (%)",
+            x_range=(-10.2, -5.8),
+            y_range=(0.0, 110.0),
+            font_size_pt=7.0,
+        ),
     ]
     b.add_panel_group("panel_d", "D", (88, 78, 84, 81), c_d, lyr)
     out.append(("plates/plate_cell_2col_immunotherapy_atlas.figsmith", "manuscript-plate", b.build()))
@@ -852,14 +1073,26 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
         b.add_text("a_lbl", "Layer 5 Pyramidal Ca2+ Influx", (8, 62), 8, bold=True),
     ]
     b.add_panel_group("panel_a", "A", (2, 2, 84, 68), c_a, lyr)
-    b.add_source("src_pix_b", "pixelogy", "data/microscopy/gcamp6f_2p.tiff", "panel", "cortex_2p", 82, 56, "png", "fluorescence", 600, native_px=(1024, 700), um_per_px=0.4)
     c_b = [
-        b.add_linked_panel("b_2p", "src_pix_b", (92, 11), 82, 56, name="Pixelogy 2P GCaMP6f"),
-        b.add_scale_bar("b_bar", "b_2p", 50, "µm", "br", (3, 3)),
+        b.add_shape("b_fov", "rect", (92, 11), 82, 52, name="2P GCaMP6f FOV", radius_mm=1.5, fill="#0F172A", stroke="stroke", stroke_pt=0.6),
+        b.add_icon("b_n1", "niaid_424", (100, 15), 18, name="GCaMP6f Soma 1"),
+        b.add_icon("b_n2", "niaid_424", (132, 15), 16, name="GCaMP6f Soma 2"),
+        b.add_shape("b_sbar", "line", (152, 59), 16, 0, name="50 um Scale Bar", fill=None, stroke="#FFFFFF", stroke_pt=1.5),
+        b.add_text("b_slbl", "50 µm (2P)", (150, 56), 7, bold=True, ink="#FFFFFF"),
     ]
     b.add_panel_group("panel_b", "B", (89, 2, 87, 68), c_b, lyr)
-    b.add_source("src_sig_c", "sigcurve", "data/assays/df_over_f_trace.csv", "plot", "ca_kinetics", 168, 52, "svg", "plot", 600)
-    c_c = [b.add_linked_panel("c_trace", "src_sig_c", (5, 84), 168, 52, name="SigCurve Ca2+ Response Curve")]
+    c_c = [
+        b.add_data_plot(
+            "c_trace", (5, 84), 168, 52, "dose_response",
+            _dose_response_series("GCaMP6f Stimulated", "Baseline"),
+            title="Cortical Ca2+ Transient Kinetics (ΔF/F0)",
+            x_label="Time (s, log-spaced)",
+            y_label="ΔF / F0 (%)",
+            x_range=(-10.2, -5.8),
+            y_range=(0.0, 110.0),
+            font_size_pt=7.5,
+        ),
+    ]
     b.add_panel_group("panel_c", "C", (2, 74, 174, 65), c_c, lyr)
     out.append(("plates/plate_pnas_neuro_circuit.figsmith", "manuscript-plate", b.build()))
 
@@ -875,65 +1108,122 @@ def make_plates(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[str
         b.add_text("a_lbl", "Viral Entry & Innate Sensing", (10, 56), 7, bold=True),
     ]
     b.add_panel_group("panel_a", "A", (2, 2, 86, 68), c_a, lyr)
-    b.add_source("src_pix_b", "pixelogy", "data/microscopy/virion_tem.tiff", "panel", "tem_virion", 82, 56, "png", "em", 600, native_px=(2048, 1400), um_per_px=0.001)
     c_b = [
-        b.add_linked_panel("b_em", "src_pix_b", (94, 11), 82, 56, name="Pixelogy Cryo-TEM"),
-        b.add_scale_bar("b_bar", "b_em", 0.2, "nm", "br", (3, 3)),
+        b.add_shape("b_fov", "rect", (94, 11), 82, 54, name="Cryo-TEM Micrograph Frame", radius_mm=1.5, fill="#0F172A", stroke="stroke", stroke_pt=0.6),
+        b.add_icon("b_v1", "niaid_967", (106, 20), 22, name="Enveloped Virion 1"),
+        b.add_icon("b_v2", "niaid_484", (142, 22), 20, name="Budding Virion"),
+        b.add_shape("b_sbar", "line", (154, 60), 16, 0, name="200 nm Scale Bar", fill=None, stroke="#FFFFFF", stroke_pt=1.5),
+        b.add_text("b_slbl", "200 nm", (154, 57), 7, bold=True, ink="#FFFFFF"),
     ]
     b.add_panel_group("panel_b", "B", (91, 2, 87, 68), c_b, lyr)
-    b.add_source("src_flow_c", "flowcyto", "data/fcs/lung_neutrophils.fcs", "gate", "ly6g_gate", 80, 60, "svg", "plot", 600)
-    c_c = [b.add_linked_panel("c_flow", "src_flow_c", (5, 84), 80, 60, name="FlowCyto Lung Infiltrate")]
+    c_c = [
+        b.add_data_plot(
+            "c_flow", (5, 84), 80, 60, "scatter",
+            _gated_scatter_series("Ly6G+ Neutrophils", "Alveolar Mac."),
+            title="Lung Myeloid Infiltrate",
+            x_label="CD11b (log10 MFI)",
+            y_label="Ly6G (log10 MFI)",
+            x_range=(0.5, 5.0),
+            y_range=(0.5, 5.0),
+            font_size_pt=7.0,
+        ),
+    ]
     b.add_panel_group("panel_c", "C", (2, 74, 86, 73), c_c, lyr)
-    b.add_source("src_sig_d", "sigcurve", "data/assays/pfu_kinetics.csv", "plot", "viral_titer", 82, 60, "svg", "plot", 600)
-    c_d = [b.add_linked_panel("d_sig", "src_sig_d", (94, 84), 82, 60, name="SigCurve Viral Titer")]
+    c_d = [
+        b.add_data_plot(
+            "d_sig", (94, 84), 82, 60, "bar_points",
+            _bar_points_series("Mock", "Infected (PFU)"),
+            title="Lung Viral Titer Kinetics",
+            x_label="Days Post-Infection",
+            y_label="log10 PFU/mL",
+            x_range=(0.5, 3.5),
+            y_range=(0.0, 6.0),
+            font_size_pt=7.0,
+        ),
+    ]
     b.add_panel_group("panel_d", "D", (91, 74, 87, 73), c_d, lyr)
     out.append(("plates/plate_elife_host_pathogen.figsmith", "manuscript-plate", b.build()))
 
-    # 9. PLOS PACE: Quantitative Assay Plate Validation (A, B, C; >=8 pt font!)
+    # 9. PLOS PACE: Quantitative Assay Plate Validation (A, B, C; >=9 pt safe font!)
     b = SceneBuilder(cat, "tpl_plate_plos_pace_assay", "PLOS PACE: High-Throughput Assay Validation", "plos-pace", 158, "okabe-ito", caption_panel_refs=["A", "B", "C"])
     lyr = b.add_layer("layer_main", "Manuscript Plate")
     c_a = [
-        b.add_labware("a_tube", "tube", (10, 16), 12, 24, 0.7, "slot1", name="Sample Tube"),
-        b.add_icon("a_pip", "niaid_408", (34, 14), 22),
-        b.add_icon("a_ab", "bioicons_servier_servier_antibody_1", (68, 16), 20),
+        b.add_labware("a_tube", "tube", (10, 14), 12, 24, 0.7, "slot1", name="Sample Tube"),
+        b.add_icon("a_pip", "niaid_408", (34, 12), 22),
+        b.add_icon("a_ab", "bioicons_servier_servier_antibody_1", (68, 14), 20),
         b.add_connector("a_c1", "a_tube", "east", "a_pip", "west", "transport"),
         b.add_connector("a_c2", "a_pip", "east", "a_ab", "west", "binding"),
-        b.add_text("a_lbl", "Automated ELISA Prep", (94, 24), 10, bold=True),
+        b.add_text("a_lbl", "Automated ELISA Prep", (10, 44), 9.5, bold=True),
     ]
     b.add_panel_group("panel_a", "A", (2, 2, 128, 46), c_a, lyr)
-    b.add_source("src_plate_b", "sigcurve", "data/assays/plos_96w.json", "plate", "plate_qc", 58, 39, "plate", "plate", 300)
     c_b = [
-        b.add_microplate("b_plate", 96, (5, 64), 58, source_id="src_plate_b", name="SigCurve 96-Well QC"),
+        b.add_microplate("b_plate", 96, (5, 64), 58, source_id=None, name="96-Well QC Assay Plate"),
         b.add_text("b_lbl", "Z' = 0.84 Assay Plate", (5, 110), 9),
     ]
     b.add_panel_group("panel_b", "B", (2, 52, 64, 102), c_b, lyr)
-    b.add_source("src_sig_c", "sigcurve", "data/assays/plos_std_curve.csv", "plot", "std_4pl", 56, 86, "svg", "plot", 300)
-    c_c = [b.add_linked_panel("c_curve", "src_sig_c", (71, 63), 56, 86, name="SigCurve Standard Curve")]
+    c_c = [
+        b.add_data_plot(
+            "c_curve", (71, 63), 56, 86, "dose_response",
+            _dose_response_series("4PL Standard", "Blank"),
+            title="ELISA Standard Curve",
+            x_label="log10 Conc (M)",
+            y_label="OD450 (%)",
+            x_range=(-10.2, -5.8),
+            y_range=(0.0, 110.0),
+            font_size_pt=9.0,
+        ),
+    ]
     b.add_panel_group("panel_c", "C", (68, 52, 62, 102), c_c, lyr)
     out.append(("plates/plate_plos_pace_assay_validation.figsmith", "manuscript-plate", b.build()))
 
     # 10. NIH R01: Specific Aims Overview (A, B, C; Okabe-Ito CVD-safe)
     b = SceneBuilder(cat, "tpl_plate_nih_r01_aims", "NIH R01: Specific Aims Experimental Roadmap", "nih-r01", 148, "okabe-ito", caption_panel_refs=["A", "B", "C"])
     lyr = b.add_layer("layer_main", "Manuscript Plate")
-    b.add_source("src_pstash_a", "pstash", "data/plasmids/aim1_reporter.gbk", "map", "aim1_map", 54, 96, "svg", "map", 300)
     c_a = [
         b.add_text("a_hdr", "Aim 1: Genetic Tooling", (5, 16), 9, bold=True),
-        b.add_linked_panel("a_map", "src_pstash_a", (5, 24), 54, 96, name="pStash Aim 1 Construct"),
+        b.add_shape("a_box", "rect", (5, 24), 54, 110, name="Aim 1 Construct Card", radius_mm=1.5, fill="#F8FAFC", stroke="stroke", stroke_pt=0.6),
+        b.add_icon("a_pl", "bioicons_servier_servier_plasmid", (22, 34), 20, name="Reporter Plasmid"),
+        b.add_dna("a_dna", (11, 82), 42, name="Knock-In Locus", pitch_mm=10, amplitude_mm=2.2, strands=("slot1", "slot6")),
+        b.add_connector("a_c", "a_pl", "south", "a_dna", "north", "catalysis"),
+        b.add_text("a_cap", "CRISPR Reporter Knock-In", (10, 118), 7.5, bold=True),
     ]
     b.add_panel_group("panel_a", "A", (2, 2, 60, 142), c_a, lyr)
-    b.add_source("src_pix_b", "pixelogy", "data/microscopy/aim2_tissue.tiff", "panel", "aim2_ihc", 56, 56, "png", "brightfield", 300, native_px=(1400, 1400), um_per_px=0.35)
-    b.add_source("src_flow_b", "flowcyto", "data/fcs/aim2_cohort.fcs", "gate", "aim2_gate", 56, 52, "svg", "plot", 300)
     c_b = [
         b.add_text("b_hdr", "Aim 2: In Vivo Phenotype", (68, 16), 9, bold=True),
-        b.add_linked_panel("b_img", "src_pix_b", (68, 24), 56, 56, name="Pixelogy Histology"),
-        b.add_scale_bar("b_bar", "b_img", 50, "µm", "br", (2.5, 2.5)),
-        b.add_linked_panel("b_flow", "src_flow_b", (68, 86), 56, 52, name="FlowCyto Cohort Gate"),
+        b.add_data_plot(
+            "b_img", (68, 24), 56, 54, "bar_points",
+            _bar_points_series("WT Cohort", "KO Cohort"),
+            title="Histology Score",
+            x_label="Age (wk)",
+            y_label="Pathology Index",
+            x_range=(0.5, 3.5),
+            y_range=(0.0, 6.0),
+            font_size_pt=7.0,
+        ),
+        b.add_data_plot(
+            "b_flow", (68, 84), 56, 54, "scatter",
+            _gated_scatter_series("Activated", "Naive"),
+            title="Cohort Flow Gate",
+            x_label="Marker A",
+            y_label="Marker B",
+            x_range=(0.5, 5.0),
+            y_range=(0.5, 5.0),
+            font_size_pt=7.0,
+        ),
     ]
     b.add_panel_group("panel_b", "B", (65, 2, 61, 142), c_b, lyr)
-    b.add_source("src_sig_c", "sigcurve", "data/assays/aim3_efficacy.csv", "plot", "aim3_dose", 55, 114, "svg", "plot", 300)
     c_c = [
         b.add_text("c_hdr", "Aim 3: Preclinical Efficacy", (132, 16), 9, bold=True),
-        b.add_linked_panel("c_sig", "src_sig_c", (132, 24), 55, 114, name="SigCurve Efficacy Curve"),
+        b.add_data_plot(
+            "c_sig", (132, 24), 55, 114, "dose_response",
+            _dose_response_series("Lead Therapy", "Vehicle"),
+            title="In Vivo Efficacy Curve",
+            x_label="log10 Dose (mg/kg)",
+            y_label="Response (%)",
+            x_range=(-10.2, -5.8),
+            y_range=(0.0, 110.0),
+            font_size_pt=7.5,
+        ),
     ]
     b.add_panel_group("panel_c", "C", (129, 2, 60, 142), c_c, lyr)
     out.append(("plates/plate_nih_r01_specific_aims.figsmith", "manuscript-plate", b.build()))
@@ -964,8 +1254,8 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b.add_connector("c3", "cyto_rec", "intracellular", "sig2", "north", "activation", "straight", layer_id=lyr)
     b.add_connector("c4", "sig1", "south", "dna_nuc", "west", "activation", "curve", layer_id=lyr)
     b.add_connector("c5", "sig2", "south", "dna_nuc", "east", "activation", "curve", layer_id=lyr)
-    b.add_text("p_badge", "+P", (74, 50), 7, bold=True, ink="slot3", layer_id=lyr)
-    b.add_text("p_badge2", "+P", (124, 50), 7, bold=True, ink="slot3", layer_id=lyr)
+    b.add_text("p_badge", "+P", (74, 50), 7, bold=True, ink="#B42318", layer_id=lyr)
+    b.add_text("p_badge2", "+P", (124, 50), 7, bold=True, ink="#B42318", layer_id=lyr)
     b.add_text("nuc_lbl", "NFAT / NF-κB Cytokine Transcription", (60, 105), 7, layer_id=lyr)
     out.append(("pathways/pathway_cart_tcr_signaling.figsmith", "pathway", b.build()))
 
@@ -976,15 +1266,15 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b.add_icon("plasmid", "bioicons_servier_servier_plasmid", (14, 22), 20, layer_id=lyr, name="CRISPR Plasmid")
     b.add_icon("sgrna", "niaid_763", (48, 24), 18, layer_id=lyr, name="sgRNA Guide")
     b.add_icon("cas9", "niaid_765", (82, 22), 20, layer_id=lyr, name="SpCas9 Endonuclease")
-    b.add_dna("dna_target", (114, 32), 56, layer_id=lyr, name="Target Genomic DNA")
+    b.add_dna("dna_target", (114, 32), 56, layer_id=lyr, name="Target Genomic DNA", strands=("slot1", "slot2"))
     b.add_dna("dna_nhej", (28, 82), 54, layer_id=lyr, name="NHEJ Indel Knockout", strands=("slot3", "slot4"))
-    b.add_dna("dna_hdr", (106, 82), 58, layer_id=lyr, name="HDR Precision Knock-In", strands=("slot1", "slot5"))
+    b.add_dna("dna_hdr", (106, 82), 58, layer_id=lyr, name="HDR Precision Knock-In", strands=("slot1", "slot2"))
     b.add_connector("c1", "plasmid", "east", "sgrna", "west", "catalysis", layer_id=lyr)
     b.add_connector("c2", "sgrna", "east", "cas9", "west", "binding", layer_id=lyr)
     b.add_connector("c3", "cas9", "east", "dna_target", "west", "catalysis", layer_id=lyr)
     b.add_connector("c4", "dna_target", "south", "dna_nhej", "north", "activation", "curve", layer_id=lyr)
     b.add_connector("c5", "dna_target", "south", "dna_hdr", "north", "activation", "curve", layer_id=lyr)
-    b.add_text("lbl_nhej", "NHEJ -> Indels / Gene KO", (28, 96), 7, bold=True, ink="slot3", layer_id=lyr)
+    b.add_text("lbl_nhej", "NHEJ -> Indels / Gene KO", (28, 96), 7, bold=True, ink="#0F766E", layer_id=lyr)
     b.add_text("lbl_hdr", "HDR (+ Donor Template) -> Precision Edit", (104, 96), 7, bold=True, ink="slot1", layer_id=lyr)
     out.append(("pathways/pathway_crispr_cas9_editing.figsmith", "pathway", b.build()))
 
@@ -1007,9 +1297,9 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b.add_connector("c_r3", "mek", "east", "erk", "west", "activation", layer_id=lyr)
     b.add_connector("c_fb", "erk", "north", "raf", "north", "inhibition", "curve", stroke="slot3", layer_id=lyr)
     b.add_connector("c_nuc", "erk", "south", "dna_creb", "north", "activation", layer_id=lyr)
-    b.add_text("p1", "+P", (66, 52), 7, bold=True, ink="slot3", layer_id=lyr)
-    b.add_text("p2", "+P", (104, 52), 7, bold=True, ink="slot3", layer_id=lyr)
-    b.add_text("fb", "Negative Feedback", (82, 44), 6.5, ink="slot3", layer_id=lyr)
+    b.add_text("p1", "+P", (66, 52), 7, bold=True, ink="#B42318", layer_id=lyr)
+    b.add_text("p2", "+P", (104, 52), 7, bold=True, ink="#B42318", layer_id=lyr)
+    b.add_text("fb", "Negative Feedback", (82, 44), 7, ink="#B42318", layer_id=lyr)
     out.append(("pathways/pathway_gpcr_mapk_cascade.figsmith", "pathway", b.build()))
 
     # 14. Viral Entry & Replication
@@ -1042,7 +1332,7 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     ])
     b.add_icon("bcl2", "niaid_873", (96, 16), 14, layer_id=lyr, name="BCL-2 Anti-Apoptotic")
     b.add_icon("apop", "bioicons_servier_servier_emptycell_vacuole_pink_1", (64, 62), 20, layer_id=lyr, name="Apoptosome / Cytochrome c")
-    b.add_dna("dna_frag", (106, 72), 54, layer_id=lyr, name="Fragmented Genomic DNA", strands=("slot3", "slot4"))
+    b.add_dna("dna_frag", (106, 72), 54, layer_id=lyr, name="Fragmented Genomic DNA", strands=("slot1", "slot4"))
     b.add_connector("c1", "mito", "east", "pore", "west", "transport", layer_id=lyr)
     b.add_connector("c2", "bcl2", "west", "pore", "extracellular", "inhibition", stroke="slot3", layer_id=lyr)
     b.add_connector("c3", "pore", "intracellular", "apop", "north", "activation", layer_id=lyr)
@@ -1066,7 +1356,7 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b.add_connector("c2", "tlr", "intracellular", "myd88", "north", "activation", layer_id=lyr)
     b.add_connector("c3", "myd88", "south", "nfkb_dna", "north", "activation", layer_id=lyr)
     b.add_connector("c4", "nfkb_dna", "east", "neut", "south", "activation", "curve", layer_id=lyr)
-    b.add_text("p_ikk", "+P IκBα", (84, 58), 7, bold=True, ink="slot3", layer_id=lyr)
+    b.add_text("p_ikk", "+P IκBα", (84, 58), 7, bold=True, ink="#B42318", layer_id=lyr)
     out.append(("pathways/pathway_innate_immunity_tlr.figsmith", "pathway", b.build()))
 
     # 17. Antibody-Drug Conjugate (ADC) Mechanism of Action
@@ -1145,7 +1435,7 @@ def make_pathways(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[s
     b.add_connector("c3", "chr1", "east", "chr2", "west", "activation", layer_id=lyr)
     b.add_connector("c4", "p53", "north", "g1_box", "south", "inhibition", "curve", stroke="slot3", layer_id=lyr)
     b.add_connector("c5", "cdk", "north", "chr2", "south", "activation", "curve", layer_id=lyr)
-    b.add_text("p_cdk", "+P Mitotic Entry", (128, 76), 7, bold=True, ink="slot3", layer_id=lyr)
+    b.add_text("p_cdk", "+P Mitotic Entry", (128, 76), 7, bold=True, ink="#B42318", layer_id=lyr)
     out.append(("pathways/pathway_cell_cycle_mitosis.figsmith", "pathway", b.build()))
 
     return out
@@ -1191,16 +1481,25 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     b.add_text("s3", "UMAP & Differential Expr.", (130, 58), 7, layer_id=lyr)
     out.append(("workflows/workflow_scrnaseq_flow_cytometry.figsmith", "workflow-abstract", b.build()))
 
-    # 23. 96-Well Dose-Response Plate Assay
+    # 23. 96-Well Dose-Response Plate Assay (self-contained microplate + live 4PL DataBoundPlotNode)
     b = SceneBuilder(cat, "tpl_workflow_96well_dose_response", "96-Well High-Throughput Dose-Response Assay", "nature-2col", 102, "okabe-ito")
     lyr = b.add_layer("layer_main", "Workflow")
     b.add_text("title", "Serial Dilution -> 96-Well Plate -> 4PL IC50 Fit", (10, 10), 9, bold=True, layer_id=lyr)
     b.add_labware("stock", "tube", (10, 26), 12, 24, 0.85, "slot1", layer_id=lyr, name="Compound Stock")
     b.add_icon("pip", "niaid_408", (34, 24), 20, layer_id=lyr, name="Multichannel Pipettor")
-    b.add_source("src_plate", "sigcurve", "data/assays/dose_96w.json", "plate", "plate_ic50", 54, 36, "plate", "plate", 600)
-    b.add_microplate("plate96", 96, (66, 26), 54, source_id="src_plate", layer_id=lyr, name="96-Well Assay Plate")
-    b.add_source("src_curve", "sigcurve", "data/assays/dose_4pl.csv", "plot", "ic50_fit", 46, 44, "svg", "plot", 600)
-    b.add_linked_panel("curve", "src_curve", (130, 22), 46, 44, layer_id=lyr, name="SigCurve 4PL Curve")
+    b.add_microplate("plate96", 96, (66, 26), 54, source_id=None, layer_id=lyr, name="96-Well Assay Plate")
+    b.add_data_plot(
+        "curve", (130, 22), 46, 44, "dose_response",
+        _dose_response_series("Compound", "DMSO"),
+        layer_id=lyr,
+        name="4PL Dose-Response Curve",
+        title="4PL IC50 Fit",
+        x_label="log10 [Drug] (M)",
+        y_label="Inhibition (%)",
+        x_range=(-10.2, -5.8),
+        y_range=(0.0, 110.0),
+        font_size_pt=6.5,
+    )
     b.add_connector("c1", "stock", "east", "pip", "west", "transport", layer_id=lyr)
     b.add_connector("c2", "pip", "east", "plate96", "west", "transport", layer_id=lyr)
     b.add_connector("c3", "plate96", "east", "curve", "west", "catalysis", layer_id=lyr)
@@ -1251,9 +1550,9 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     b.add_connector("c1", "drug", "east", "mito", "west", "activation", layer_id=lyr)
     b.add_connector("c2", "mito", "east", "dna", "west", "activation", layer_id=lyr)
     b.add_connector("c3", "dna", "east", "heart", "west", "activation", layer_id=lyr)
-    b.add_text("t1", "Compound", (14, 38), 6.5, bold=True, align="center", layer_id=lyr)
-    b.add_text("t2", "OXPHOS Rescue", (58, 38), 6.5, bold=True, align="center", layer_id=lyr)
-    b.add_text("t3", "Cardiac Recovery", (98, 38), 6.5, bold=True, align="center", layer_id=lyr)
+    b.add_text("t1", "Compound", (14, 38), 7, bold=True, align="center", layer_id=lyr)
+    b.add_text("t2", "OXPHOS Rescue", (58, 38), 7, bold=True, align="center", layer_id=lyr)
+    b.add_text("t3", "Cardiac Recovery", (98, 38), 7, bold=True, align="center", layer_id=lyr)
     out.append(("workflows/abstract_elsevier_banner_1328x531.figsmith", "workflow-abstract", b.build()))
 
     # 27. Clinical Trial Cohort Schematic (CONSORT Flow)
@@ -1323,7 +1622,7 @@ def make_workflows(cat: Dict[str, Dict[str, Any]]) -> List[Tuple[str, str, Dict[
     b.add_connector("c3", "rec", "intracellular", "org", "north", "activation", layer_id=lyr)
     b.add_connector("c4", "mito", "east", "org", "west", "activation", layer_id=lyr)
     b.add_connector("c5", "org", "east", "scope", "west", "catalysis", layer_id=lyr)
-    b.add_text("foot", "Zero Mandatory Attribution · Patent & Commercial Ready", (50.8, 95), 6.5, bold=True, align="center", layer_id=lyr)
+    b.add_text("foot", "Zero Mandatory Attribution · Patent & Commercial Ready", (50.8, 95), 7, bold=True, align="center", layer_id=lyr)
     out.append(("workflows/abstract_zero_attribution_cc0.figsmith", "workflow-abstract", b.build()))
 
     return out
@@ -1334,7 +1633,7 @@ def main() -> int:
     all_templates = make_plates(catalog) + make_pathways(catalog) + make_workflows(catalog)
     assert len(all_templates) == 30, f"Expected 30 templates, got {len(all_templates)}"
 
-    index_entries: List[Dict[str, Any]] = []
+    v1_entries_by_file: Dict[str, Dict[str, Any]] = {}
     for rel_path, mode, doc in all_templates:
         out_path = TEMPLATES_DIR / rel_path
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1346,7 +1645,7 @@ def main() -> int:
         has_cc_by_3 = any(c["spdx"] == "CC-BY-3.0" for c in credits)
         linked_apps = sorted({s["selector"]["app"] for s in doc["provenance"].values()})
 
-        index_entries.append({
+        v1_entries_by_file[rel_path] = {
             "bytes": len(canonical_bytes),
             "documentId": doc["documentId"],
             "file": rel_path,
@@ -1360,24 +1659,55 @@ def main() -> int:
             "title": doc["title"],
             "uniqueCredits": len(credits),
             "zeroAttributionEligible": zero_attr,
-        })
+        }
+
+    index_path = TEMPLATES_DIR / "index.json"
+    if index_path.exists():
+        existing = json.loads(index_path.read_text(encoding="utf-8"))
+        merged_entries: List[Dict[str, Any]] = []
+        seen: set[str] = set()
+        for entry in existing.get("templates", []):
+            rel = entry["file"]
+            if rel in v1_entries_by_file:
+                updated = dict(entry)
+                updated.update(v1_entries_by_file[rel])
+                merged_entries.append(updated)
+            else:
+                # Re-sync bytes/sha256 from disk for any non-V1 template
+                fp = TEMPLATES_DIR / rel
+                if fp.exists():
+                    raw = fp.read_bytes()
+                    updated = dict(entry)
+                    updated["bytes"] = len(raw)
+                    updated["sha256"] = hashlib.sha256(raw).hexdigest()
+                    doc_obj = json.loads(raw.decode("utf-8"))
+                    updated["nodeCount"] = len(doc_obj.get("nodes", {}))
+                    merged_entries.append(updated)
+                else:
+                    merged_entries.append(entry)
+            seen.add(rel)
+        for rel, ent in v1_entries_by_file.items():
+            if rel not in seen:
+                merged_entries.append(ent)
+        index_entries = merged_entries
+    else:
+        index_entries = list(v1_entries_by_file.values())
+
+    by_mode: Dict[str, int] = {}
+    for e in index_entries:
+        by_mode[e["mode"]] = by_mode.get(e["mode"], 0) + 1
 
     index_obj = {
         "schemaVersion": "figsmith.templates_index.v1",
         "totalTemplates": len(index_entries),
-        "byMode": {
-            "manuscript-plate": sum(1 for e in index_entries if e["mode"] == "manuscript-plate"),
-            "pathway": sum(1 for e in index_entries if e["mode"] == "pathway"),
-            "workflow-abstract": sum(1 for e in index_entries if e["mode"] == "workflow-abstract"),
-        },
+        "byMode": dict(sorted(by_mode.items())),
         "zeroAttributionTemplateCount": sum(1 for e in index_entries if e["zeroAttributionEligible"]),
         "templates": index_entries,
     }
-    index_path = TEMPLATES_DIR / "index.json"
     index_path.write_bytes(to_canonical_bytes(index_obj))
     print(
-        f"Generated {len(index_entries)} V1.0 starter templates -> {TEMPLATES_DIR} "
-        f"(zero-attribution={index_obj['zeroAttributionTemplateCount']}/30, index={index_path})"
+        f"Generated 30 V1.0 starter templates & updated index ({len(index_entries)} total) -> {TEMPLATES_DIR} "
+        f"(zero-attribution={index_obj['zeroAttributionTemplateCount']}/{len(index_entries)}, index={index_path})"
     )
     return 0
 

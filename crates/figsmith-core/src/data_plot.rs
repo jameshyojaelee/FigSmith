@@ -1132,7 +1132,9 @@ pub fn build_plot_scene(node: &DataBoundPlotNode) -> PlotScene {
         } else {
             base_title_pt
         };
-        let cx = (px + pw / 2.0).clamp(max_title_w / 2.0 + 1.6, w - max_title_w / 2.0 - 1.6);
+        let lo = (max_title_w / 2.0 + 1.6).min(w / 2.0);
+        let hi = (w - max_title_w / 2.0 - 1.6).max(lo);
+        let cx = (px + pw / 2.0).clamp(lo, hi);
         texts.push(PlotText {
             text: title.to_owned(),
             x_mm: cx,
@@ -2962,5 +2964,40 @@ mod tests {
         let r_ov = audit(&doc_with_plot(overflow), Target::svg(), &AuditInputs::default()).unwrap();
         assert!(r_ov.codes(Rule::Fig005).contains(&"CLIP"));
         assert!(r_ov.codes(Rule::Fig006).contains(&"OUTSIDE"));
+    }
+
+    #[test]
+    fn title_center_clamp_handles_1ulp_and_narrow_widths_without_panic() {
+        // Reproducer discovered on elsevier-graphical-abstract: w = 30.731 gives
+        // max_title_w/2 + 1.6 = 15.3655 > w - max_title_w/2 - 1.6 = 15.365499999999999 (1 ULP).
+        for w in [30.731_f64, 10.0_f64] {
+            let mut plot = base_plot(
+                DataPlotKind::DoseResponse,
+                vec![DataPlotSeries {
+                    id: "s1".into(),
+                    label: "Inhibitor".into(),
+                    color: "#0072B2".into(),
+                    shape: Some(DataPlotShape::Circle),
+                    points: vec![pt(-2.0, 95.0), pt(0.0, 50.0), pt(2.0, 6.0)],
+                }],
+            );
+            plot.width_mm = w;
+            plot.height_mm = 28.0;
+            plot.title = Some("Dose-Response".into());
+            let scene = build_plot_scene(&plot);
+            let title_text = scene
+                .texts
+                .iter()
+                .find(|t| t.text == "Dose-Response")
+                .expect("title must be rendered");
+            assert!(
+                title_text.x_mm.is_finite() && (title_text.x_mm - w / 2.0).abs() < 1e-6,
+                "expected centered title for w={w}, got x_mm={}",
+                title_text.x_mm
+            );
+            let svg = render_data_plot_standalone_svg(&plot);
+            assert!(svg.contains("Dose-Response"));
+            assert!(!svg.contains("NaN"));
+        }
     }
 }

@@ -591,7 +591,7 @@
     "foot": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 7,
       "id": "foot",
       "locked": false,
       "name": "Label: Zero Mandatory Attributi",

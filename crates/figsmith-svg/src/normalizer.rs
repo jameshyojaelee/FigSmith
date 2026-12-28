@@ -74,12 +74,41 @@ impl Default for NormalizeOptions {
     }
 }
 
+/// Distinguishes actively restyled outputs from identity fallbacks so downstream metrics
+/// never conflate `1.0` verbatim identity fallbacks with actively restyled SVGs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum NormalizationMode {
+    /// Actively restyled (HarmonizeFull / HarmonizePreserveShading / CompositeMultiSlot) and passed QA.
+    #[default]
+    Restyled,
+    /// Classified up-front as `PreserveVerbatimSanitized` (identity pass; no restyling attempted).
+    VerbatimIdentity,
+    /// Attempted restyling failed raster QA and fell back to sanitized verbatim identity.
+    KillSwitchFallback,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QaMetrics {
     pub path_count: usize,
     pub gradient_count: usize,
     pub distinct_hue_clusters: usize,
+    /// Final emitted SVG silhouette IoU against the sanitized verbatim canonical SVG.
     pub silhouette_iou: f32,
+    /// Pre-fallback silhouette IoU of the attempted restyle (`None` if up-front `VerbatimIdentity`).
+    #[serde(default)]
+    pub attempted_silhouette_iou: Option<f32>,
+    /// Foreground pixel recall of the final emitted SVG (`intersection / original_foreground_area`).
+    #[serde(default)]
+    pub before_recall: f32,
+    /// Pre-fallback foreground recall of the attempted restyle (`None` if up-front `VerbatimIdentity`).
+    #[serde(default)]
+    pub attempted_before_recall: Option<f32>,
+    /// True whenever the final emitted SVG is an identity fallback rather than an actively restyled SVG.
+    #[serde(default)]
+    pub fallback_used: bool,
+    /// Explicit normalization outcome separating active restyling from identity fallbacks.
+    #[serde(default)]
+    pub normalization_mode: NormalizationMode,
     pub light_ink_fraction: f32,
     pub dark_ink_fraction: f32,
     pub stroke_min_before_px: Option<f32>,
@@ -1300,14 +1329,19 @@ pub fn process_icon(
         add_contour,
     )?;
 
+    let initial_tier = tier;
+    let restyling_attempted = initial_tier != NormalizationTier::PreserveVerbatimSanitized;
+
     // 5. Automated Before-vs-After Raster QA & Kill Switch (R-16)
-    let (mut iou, before_recall, mut light_ink, mut dark_ink, mut ports) = evaluate_raster_qa(
+    let (mut iou, mut before_recall, mut light_ink, mut dark_ink, mut ports) = evaluate_raster_qa(
         &verbatim_svg,
         &normalized_svg,
         vb_w,
         vb_h,
         include_transmembrane,
     )?;
+    let attempted_silhouette_iou = restyling_attempted.then_some(iou);
+    let attempted_before_recall = restyling_attempted.then_some(before_recall);
 
     let mut kill_switch_triggered = false;
     let mut kill_switch_reason = None;
@@ -1339,10 +1373,20 @@ pub fn process_icon(
             include_transmembrane,
         )?;
         iou = qa2.0;
+        before_recall = qa2.1;
         light_ink = qa2.2;
         dark_ink = qa2.3;
         ports = qa2.4;
     }
+
+    let normalization_mode = if kill_switch_triggered {
+        NormalizationMode::KillSwitchFallback
+    } else if !restyling_attempted {
+        NormalizationMode::VerbatimIdentity
+    } else {
+        NormalizationMode::Restyled
+    };
+    let fallback_used = normalization_mode != NormalizationMode::Restyled;
 
     let sha256_norm = sha256_hex(normalized_svg.as_bytes());
     let mut modifications_history = meta.prior_modifications.clone();
@@ -1374,6 +1418,11 @@ pub fn process_icon(
             gradient_count: inv.gradient_count,
             distinct_hue_clusters: distinct_hues,
             silhouette_iou: iou,
+            attempted_silhouette_iou,
+            before_recall,
+            attempted_before_recall,
+            fallback_used,
+            normalization_mode,
             light_ink_fraction: light_ink,
             dark_ink_fraction: dark_ink,
             stroke_min_before_px: inv.min_stroke_scaled,
@@ -1387,4 +1436,89 @@ pub fn process_icon(
         verbatim_svg,
         normalized_svg,
     })
+}
+
+#[cfg(test)]
+mod p1a_normalizer_tests {
+    use super::*;
+
+    fn mk_meta(id: &str, preserve_semantic: bool) -> IconInputMeta {
+        IconInputMeta {
+            id: id.into(),
+            title: "Cell".into(),
+            source: "bioicons".into(),
+            source_url: "https://example.org/cell.svg".into(),
+            author: "Test Author".into(),
+            raw_license: "CC0-1.0".into(),
+            collection: None,
+            category: "cell_biology".into(),
+            prior_modifications: vec!["Ingested verbatim".into()],
+            preserve_semantic_colors: preserve_semantic,
+            preserve_natural_hue: Some(false),
+        }
+    }
+
+    #[test]
+    fn separates_attempted_restyling_iou_from_identity_fallbacks() {
+        let flat_svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <rect x="10" y="10" width="80" height="80" rx="8" fill="#E63946"/>
+        </svg>"##;
+
+        // 1. Active restyling -> Restyled mode, fallback_used=false, attempted IoU recorded.
+        let out_restyle =
+            process_icon(flat_svg, &mk_meta("restyle_cell", false), &NormalizeOptions::default())
+                .unwrap();
+        assert_eq!(out_restyle.qa.normalization_mode, NormalizationMode::Restyled);
+        assert!(!out_restyle.qa.fallback_used);
+        assert!(!out_restyle.qa.kill_switch_triggered);
+        assert_eq!(
+            out_restyle.qa.attempted_silhouette_iou,
+            Some(out_restyle.qa.silhouette_iou)
+        );
+        assert!(out_restyle.qa.before_recall >= 0.96);
+
+        // 2. Up-front PreserveVerbatimSanitized -> VerbatimIdentity mode, fallback_used=true,
+        //    attempted_silhouette_iou=None (never mixed with active restyle stats).
+        let out_verbatim =
+            process_icon(flat_svg, &mk_meta("semantic_cpk", true), &NormalizeOptions::default())
+                .unwrap();
+        assert_eq!(
+            out_verbatim.qa.normalization_mode,
+            NormalizationMode::VerbatimIdentity
+        );
+        assert!(out_verbatim.qa.fallback_used);
+        assert!(!out_verbatim.qa.kill_switch_triggered);
+        assert_eq!(out_verbatim.qa.attempted_silhouette_iou, None);
+        assert_eq!(out_verbatim.qa.attempted_before_recall, None);
+        assert!((out_verbatim.qa.silhouette_iou - 1.0).abs() < 1e-6);
+
+        // 3. Kill-switch fallback -> KillSwitchFallback mode, fallback_used=true,
+        //    final silhouette_iou=1.0 (verbatim), while attempted_silhouette_iou retains pre-fallback IoU!
+        //    A stroked shape (no contour keyline, stroke_lifted=false since stroke >= 0.95 px)
+        //    with min_silhouette_iou > 1.0 forces the kill switch deterministically.
+        let stroked_svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <rect x="10" y="10" width="80" height="80" fill="#E63946" stroke="#1D3557" stroke-width="4"/>
+        </svg>"##;
+        let strict_opts = NormalizeOptions {
+            min_silhouette_iou: 1.01,
+            ..NormalizeOptions::default()
+        };
+        let out_ks =
+            process_icon(stroked_svg, &mk_meta("ks_cell", false), &strict_opts).unwrap();
+        assert!(out_ks.qa.kill_switch_triggered);
+        assert_eq!(
+            out_ks.qa.normalization_mode,
+            NormalizationMode::KillSwitchFallback
+        );
+        assert!(out_ks.qa.fallback_used);
+        assert!((out_ks.qa.silhouette_iou - 1.0).abs() < 1e-6);
+        let attempted = out_ks
+            .qa
+            .attempted_silhouette_iou
+            .expect("attempted IoU must be preserved on kill-switch fallback");
+        assert!(
+            attempted <= 1.0 && attempted > 0.0,
+            "unexpected attempted IoU: {attempted}"
+        );
+    }
 }

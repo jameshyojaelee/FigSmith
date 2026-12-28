@@ -452,16 +452,19 @@ impl<'a> Ctx<'a> {
         }
         Some(b)
     }
+    /// True when this node and its ancestors use normal blend mode.
+    fn normal_blend(&self, nid: &Id) -> bool {
+        std::iter::once(nid.clone())
+            .chain(self.tree.ancestors(nid))
+            .all(|n| {
+                self.doc.nodes[&n]
+                    .blend_mode()
+                    .is_none_or(|b| b == BlendMode::Normal)
+            })
+    }
     /// True when this node and its ancestors composite normally at full opacity.
     fn covers(&self, nid: &Id) -> bool {
-        self.tree.effective_opacity(self.doc, nid) >= 1.0
-            && std::iter::once(nid.clone())
-                .chain(self.tree.ancestors(nid))
-                .all(|n| {
-                    self.doc.nodes[&n]
-                        .blend_mode()
-                        .is_none_or(|b| b == BlendMode::Normal)
-                })
+        self.tree.effective_opacity(self.doc, nid) >= 1.0 && self.normal_blend(nid)
     }
     /// Page nodes a provenance record belongs to.
     fn source_nodes(&self, key: &Id) -> Vec<Id> {
@@ -496,15 +499,32 @@ impl<'a> Ctx<'a> {
 }
 
 fn chain_scale(doc: &FigSmithDocV1, tree: &SceneTree, nid: &Id) -> f64 {
-    let own = |n: &Id| {
+    let ancestors = tree.ancestors(nid);
+    let all_uniform = std::iter::once(nid).chain(ancestors.iter()).all(|n| {
         doc.nodes
             .get(n)
             .and_then(|n| n.pose())
-            .map_or(1.0, |p| p.min_scale())
-    };
-    tree.ancestors(nid)
-        .iter()
-        .fold(own(nid), |s, a| s * own(a))
+            .is_none_or(|p| p.is_uniform())
+    });
+    if all_uniform {
+        let own = |n: &Id| {
+            doc.nodes
+                .get(n)
+                .and_then(|n| n.pose())
+                .map_or(1.0, |p| p.scale)
+        };
+        return ancestors.iter().fold(own(nid), |s, a| s * own(a));
+    }
+    let mut world = crate::spatial::Affine::IDENTITY;
+    for a in ancestors.iter().rev() {
+        if let Some(p) = doc.nodes.get(a).and_then(|n| n.pose()) {
+            world = world.then_local(&crate::spatial::pose_affine(&p));
+        }
+    }
+    if let Some(p) = doc.nodes.get(nid).and_then(|n| n.pose()) {
+        world = world.then_local(&crate::spatial::pose_affine(&p));
+    }
+    world.singular_values().0
 }
 
 fn axis_scales(
@@ -1974,26 +1994,70 @@ fn fig005(cx: &mut Ctx<'_>) {
     mark_applicable(cx, Rule::Fig005, true);
 }
 
+/// Permitted artboard width range `[min_mm, max_mm]` for presets that accept a continuous width
+/// range (matching `figsmith-export::journals` and `preflight`), or `None` for fixed-width presets
+/// (audited against `spec.width_mm ± 0.5 mm`).
+fn permitted_width_range_mm(preset: Preset) -> Option<(f64, f64)> {
+    match preset {
+        Preset::PlosPace => Some((66.8, 190.5)),
+        _ => None,
+    }
+}
+
 /// FIG-006 artboard size, height and out-of-page geometry.
 fn fig006(cx: &mut Ctx<'_>) {
     let spec = cx.doc.spec();
     let a = cx.doc.artboard.clone();
-    let dw = (a.width_mm - spec.width_mm).abs();
-    if gt(dw, 0.5) {
-        cx.push(
-            Rule::Fig006,
-            Severity::Error,
-            "WIDTH",
-            vec![],
-            vec![metric(
-                "widthMm",
-                a.width_mm,
-                MetricUnit::Mm,
-                Relation::Ne,
-                Some(spec.width_mm),
-            )],
-            None,
-        );
+    if let Some((min_w, max_w)) = permitted_width_range_mm(cx.doc.journal_preset) {
+        if lt(a.width_mm, min_w) {
+            cx.push(
+                Rule::Fig006,
+                Severity::Error,
+                "WIDTH",
+                vec![],
+                vec![metric(
+                    "widthMm",
+                    a.width_mm,
+                    MetricUnit::Mm,
+                    Relation::Lt,
+                    Some(min_w),
+                )],
+                None,
+            );
+        } else if gt(a.width_mm, max_w) {
+            cx.push(
+                Rule::Fig006,
+                Severity::Error,
+                "WIDTH",
+                vec![],
+                vec![metric(
+                    "widthMm",
+                    a.width_mm,
+                    MetricUnit::Mm,
+                    Relation::Gt,
+                    Some(max_w),
+                )],
+                None,
+            );
+        }
+    } else {
+        let dw = (a.width_mm - spec.width_mm).abs();
+        if gt(dw, 0.5) {
+            cx.push(
+                Rule::Fig006,
+                Severity::Error,
+                "WIDTH",
+                vec![],
+                vec![metric(
+                    "widthMm",
+                    a.width_mm,
+                    MetricUnit::Mm,
+                    Relation::Ne,
+                    Some(spec.width_mm),
+                )],
+                None,
+            );
+        }
     }
     if gt(a.height_mm, spec.max_height_mm) {
         cx.push(
@@ -2240,10 +2304,61 @@ fn fig007(cx: &mut Ctx<'_>) {
     mark_applicable(cx, Rule::Fig007, true);
 }
 
-/// Colors of the topmost earlier-painted fill under `at` (several for a gradient or pattern), or
-/// the artboard. `None` = unknown (raster/art, or translucent paint).
+/// SVG Porter-Duff `source-over` compositing in sRGB channel space: `alpha * fg + (1 - alpha) * bg`.
+fn source_over(fg: &HexColor, alpha: f64, bg: &HexColor) -> HexColor {
+    let a = alpha.clamp(0.0, 1.0);
+    let [fr, fg_c, fb] = fg.rgb8();
+    let [br, bg_c, bb] = bg.rgb8();
+    let blend = |f: u8, b: u8| -> u8 {
+        (a * f as f64 + (1.0 - a) * b as f64)
+            .round()
+            .clamp(0.0, 255.0) as u8
+    };
+    HexColor::from_rgb8([blend(fr, br), blend(fg_c, bg_c), blend(fb, bb)])
+}
+
+/// True when any clipping mask above `nid` is not an exact axis-aligned sharp rectangle, meaning
+/// AABB hit-testing cannot reliably determine whether `at` lies inside the clipped paint region.
+fn has_nonrect_clip(cx: &Ctx<'_>, nid: &Id) -> bool {
+    for (group_id, _) in cx.masks(nid) {
+        let Some(SceneNode::Group(g)) = cx.doc.nodes.get(&group_id) else {
+            return true;
+        };
+        let Some(clip_id) = g.clip_child_id.as_ref() else {
+            continue;
+        };
+        let exact_rect = match cx.doc.nodes.get(clip_id) {
+            Some(SceneNode::Shape(s))
+                if s.kind == ShapeKind::Rect && s.radius_mm <= EPS =>
+            {
+                cx.geom
+                    .world
+                    .get(clip_id)
+                    .is_some_and(|m| m.b.abs() <= EPS && m.c.abs() <= EPS)
+            }
+            _ => false,
+        };
+        if !exact_rect {
+            return true;
+        }
+    }
+    false
+}
+
+/// Effective background color(s) painted under `at` before paint index `upto`.
+///
+/// Alpha-composites translucent `BlendMode::Normal` solid fills over the known underlying artboard
+/// or solid color from bottom to top using SVG Porter-Duff `source-over` compositing. Returns
+/// `None` (incomplete) only when the effective background genuinely cannot be determined (rasters,
+/// icons, microplates, labware, non-Normal blend modes, translucent gradients/patterns, or
+/// non-rectangular clips).
 fn background_at(cx: &Ctx<'_>, upto: usize, at: [f64; 2]) -> Option<Vec<HexColor>> {
-    for nid in cx.tree.order[..upto].iter().rev() {
+    let mut bg: Option<Vec<HexColor>> = Some(vec![cx
+        .doc
+        .artboard
+        .background_hex
+        .effective_hex(cx.doc.theme.palette_id)]);
+    for nid in &cx.tree.order[..upto] {
         if !cx.visible(nid) {
             continue;
         }
@@ -2253,27 +2368,62 @@ fn background_at(cx: &Ctx<'_>, upto: usize, at: [f64; 2]) -> Option<Vec<HexColor
         if !b.contains_point(at) {
             continue;
         }
+        let eff_opacity = cx.tree.effective_opacity(cx.doc, nid);
+        if eff_opacity <= 0.0 {
+            continue;
+        }
+        if has_nonrect_clip(cx, nid) {
+            bg = None;
+            continue;
+        }
         match &cx.doc.nodes[nid] {
             SceneNode::VectorPath(vp) if !vp.closed => {}
             n @ (SceneNode::Shape(_) | SceneNode::VectorPath(_)) if !cx.is_mask(nid) => {
+                let (fill, gradient, pattern) = match n {
+                    SceneNode::Shape(s)
+                        if !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) =>
+                    {
+                        (&s.fill, &s.fill_gradient, &s.fill_pattern)
+                    }
+                    SceneNode::VectorPath(v) => (&v.fill, &v.fill_gradient, &v.fill_pattern),
+                    _ => continue,
+                };
                 let f = painted_fill(&cx.doc.theme, n);
-                if !f.colors.is_empty() {
-                    return (f.opaque && cx.covers(nid)).then_some(f.colors);
+                if f.colors.is_empty() {
+                    continue;
+                }
+                let is_solid = pattern.is_none() && gradient.is_none() && fill.is_some();
+                if !cx.normal_blend(nid) {
+                    bg = None;
+                } else if !is_solid {
+                    bg = (f.opaque && eff_opacity >= 1.0).then_some(f.colors);
+                } else if eff_opacity >= 1.0 {
+                    bg = Some(f.colors);
+                } else {
+                    let fg = &f.colors[0];
+                    bg = match bg {
+                        Some(under) if under.len() == 1 => {
+                            Some(vec![source_over(fg, eff_opacity, &under[0])])
+                        }
+                        _ => None,
+                    };
                 }
             }
-            SceneNode::DataPlot(_) => return Some(vec![HexColor::from_rgb8([255, 255, 255])]),
+            SceneNode::DataPlot(_) => {
+                bg = cx
+                    .covers(nid)
+                    .then_some(vec![HexColor::from_rgb8([255, 255, 255])]);
+            }
             SceneNode::LinkedPanel(_)
             | SceneNode::Icon(_)
             | SceneNode::Microplate(_)
-            | SceneNode::Labware(_) => return None,
+            | SceneNode::Labware(_) => {
+                bg = None;
+            }
             _ => {}
         }
     }
-    Some(vec![cx
-        .doc
-        .artboard
-        .background_hex
-        .effective_hex(cx.doc.theme.palette_id)])
+    bg
 }
 
 /// Additional appearance strokes in effective points: extra strokes, pattern lines, zoom marks.
@@ -3703,17 +3853,27 @@ pub fn remediation_hint_for_finding(
             }
         }
         Rule::Fig006 => match code {
-            "WIDTH" => RemediationHint {
-                auto_fixable: false,
-                tool: Some("create_journal_plate".into()),
-                parameter: Some("widthMm".into()),
-                suggested_value: Some(json!(spec.width_mm)),
-                hint: format!(
-                    "Set artboard widthMm to {:.1} mm to match the '{}' journal column specification.",
-                    spec.width_mm,
-                    doc.journal_preset.as_str()
-                ),
-            },
+            "WIDTH" => {
+                let hint = match permitted_width_range_mm(doc.journal_preset) {
+                    Some((min_w, max_w)) => format!(
+                        "Set artboard widthMm within {min_w:.1}..={max_w:.1} mm (nominal {:.1} mm) to match the '{}' journal specification.",
+                        spec.width_mm,
+                        doc.journal_preset.as_str()
+                    ),
+                    None => format!(
+                        "Set artboard widthMm to {:.1} mm to match the '{}' journal column specification.",
+                        spec.width_mm,
+                        doc.journal_preset.as_str()
+                    ),
+                };
+                RemediationHint {
+                    auto_fixable: false,
+                    tool: Some("create_journal_plate".into()),
+                    parameter: Some("widthMm".into()),
+                    suggested_value: Some(json!(spec.width_mm)),
+                    hint,
+                }
+            }
             "HEIGHT" | "CAPTION_SPACE" => {
                 let target_h = if code == "CAPTION_SPACE" {
                     spec.safe_height_mm
@@ -4046,5 +4206,397 @@ pub fn remediation_hint_for_finding(
                 }
             }
         },
+    }
+}
+
+#[cfg(test)]
+mod p1a_auditor_tests {
+    use super::*;
+    use crate::schema::{
+        Baseline, FillGradient, GradientStop, GroupNode, Layer, Paint, PaletteId, Run,
+        SchemaVersion, ShapeNode, TextAlign,
+    };
+
+    fn mk_id(s: &str) -> Id {
+        Id::new(s).unwrap()
+    }
+
+    fn mk_doc(preset: Preset) -> FigSmithDocV1 {
+        FigSmithDocV1 {
+            schema_version: SchemaVersion::V1,
+            document_id: mk_id("p1a-test"),
+            title: "P1-A Test".into(),
+            journal_preset: preset,
+            artboard: preset.default_artboard(),
+            artboards: None,
+            theme: PaletteId::OkabeIto.theme(),
+            layers: vec![Layer {
+                id: mk_id("layer0"),
+                name: "Main".into(),
+                visible: true,
+                locked: false,
+                roots: vec![],
+            }],
+            nodes: BTreeMap::new(),
+            attribution: BTreeMap::new(),
+            provenance: BTreeMap::new(),
+            caption_panel_refs: None,
+            symbols: None,
+            motion: None,
+            motion_hooks: None,
+        }
+    }
+
+    fn add_root(doc: &mut FigSmithDocV1, node: SceneNode) {
+        let nid = node.id().clone();
+        doc.layers[0].roots.push(nid.clone());
+        doc.nodes.insert(nid, node);
+    }
+
+    fn mk_rect(
+        id: &str,
+        rect: [f64; 4],
+        fill: Option<&str>,
+        opacity: f64,
+        blend_mode: Option<BlendMode>,
+    ) -> ShapeNode {
+        let [x, y, w, h] = rect;
+        ShapeNode {
+            id: mk_id(id),
+            name: id.into(),
+            visible: true,
+            locked: false,
+            opacity,
+            credit_ids: vec![],
+            origin_mm: [x, y],
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            kind: ShapeKind::Rect,
+            width_mm: w,
+            height_mm: h,
+            radius_mm: 0.0,
+            corner_radius_mm: None,
+            fill: fill.map(|hex| Paint::hex(&HexColor::new(hex).unwrap())),
+            stroke: None,
+            stroke_pt: 0.0,
+            stroke_dash: None,
+            dash: None,
+            blend_mode,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            fill_gradient: None,
+            fill_pattern: None,
+            extra_strokes: None,
+            sides: None,
+            inner_radius_ratio: None,
+            visual_role: None,
+            editorial_shader: None,
+        }
+    }
+
+    fn mk_text(id: &str, x: f64, y: f64, font_pt: f64, ink: &str) -> TextNode {
+        TextNode {
+            id: mk_id(id),
+            name: id.into(),
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: [x, y],
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            runs: vec![Run {
+                text: "Label".into(),
+                bold: false,
+                italic: false,
+                baseline: Baseline::Normal,
+                ink: Paint::hex(&HexColor::new(ink).unwrap()),
+            }],
+            font_pt,
+            align: TextAlign::Left,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            font_family: None,
+            box_width_mm: None,
+            line_height: None,
+            letter_spacing_em: None,
+            path_id: None,
+            path_offset: None,
+            halo_hex: None,
+            halo_pt: None,
+            bio_typeset: None,
+            outlined: None,
+            species_mode: None,
+            visual_role: None,
+            editorial_shader: None,
+        }
+    }
+
+    struct StubGlyphs;
+    impl GlyphCoverage for StubGlyphs {
+        fn missing_glyphs(&self, _: &str, _: bool, _: bool) -> Vec<char> {
+            vec![]
+        }
+    }
+
+    struct StubMetrics;
+    impl TextMetrics for StubMetrics {
+        fn text_box(&self, node: &TextNode) -> BoxMm {
+            HeuristicTextMetrics::default().text_box(node)
+        }
+        fn is_shaped(&self) -> bool {
+            true
+        }
+    }
+
+    fn run_audit(doc: &FigSmithDocV1) -> Report {
+        let g = StubGlyphs;
+        let m = StubMetrics;
+        let inputs = AuditInputs {
+            glyphs: Some(&g),
+            text_metrics: Some(&m),
+            ..AuditInputs::default()
+        };
+        audit(doc, Target::svg(), &inputs).unwrap()
+    }
+
+    #[test]
+    fn fig008_background_at_composites_translucent_normal_solid_overlays() {
+        // 1. Light translucent blue tint (alpha=0.15) over white artboard with dark text:
+        //    must complete cleanly (not Incomplete) and pass contrast.
+        let mut d = mk_doc(Preset::Nature2Col);
+        add_root(
+            &mut d,
+            SceneNode::Shape(mk_rect("tint", [5.0, 5.0, 60.0, 30.0], Some("#0072B2"), 0.15, None)),
+        );
+        add_root(&mut d, SceneNode::Text(mk_text("lbl", 10.0, 15.0, 8.0, "#111827")));
+        let r = run_audit(&d);
+        assert_eq!(r.check(Rule::Fig008).status, CheckStatus::Complete);
+        assert!(r.score.is_some());
+        assert!(r.codes(Rule::Fig008).is_empty(), "{:?}", r.codes(Rule::Fig008));
+
+        // 2. Dark translucent overlay (alpha=0.85 of #000000 -> #262626 over white) with black text:
+        //    must complete and detect real CONTRAST error!
+        let mut d_dark = mk_doc(Preset::Nature2Col);
+        add_root(
+            &mut d_dark,
+            SceneNode::Shape(mk_rect("scrim", [5.0, 5.0, 60.0, 30.0], Some("#000000"), 0.85, None)),
+        );
+        add_root(&mut d_dark, SceneNode::Text(mk_text("lbl", 10.0, 15.0, 8.0, "#000000")));
+        let r_dark = run_audit(&d_dark);
+        assert_eq!(r_dark.check(Rule::Fig008).status, CheckStatus::Complete);
+        assert!(r_dark.codes(Rule::Fig008).contains(&"CONTRAST"));
+
+        // 3. Stacked translucent normal overlays (0.5 black over 0.5 black over white -> 0.25 white = #404040)
+        //    with black text -> contrast ~1.88 < 3.0 -> CONTRAST error, still Complete.
+        let mut d_stack = mk_doc(Preset::Nature2Col);
+        add_root(
+            &mut d_stack,
+            SceneNode::Shape(mk_rect("s1", [5.0, 5.0, 60.0, 30.0], Some("#000000"), 0.5, None)),
+        );
+        add_root(
+            &mut d_stack,
+            SceneNode::Shape(mk_rect("s2", [5.0, 5.0, 60.0, 30.0], Some("#000000"), 0.5, None)),
+        );
+        add_root(&mut d_stack, SceneNode::Text(mk_text("lbl", 10.0, 15.0, 8.0, "#000000")));
+        let r_stack = run_audit(&d_stack);
+        assert_eq!(r_stack.check(Rule::Fig008).status, CheckStatus::Complete);
+        assert!(r_stack.codes(Rule::Fig008).contains(&"CONTRAST"));
+
+        // 4. Non-Normal blend mode (Multiply) still marks FIG-008 Incomplete (Unsupported).
+        let mut d_mul = mk_doc(Preset::Nature2Col);
+        add_root(
+            &mut d_mul,
+            SceneNode::Shape(mk_rect(
+                "mul",
+                [5.0, 5.0, 60.0, 30.0],
+                Some("#0072B2"),
+                0.5,
+                Some(BlendMode::Multiply),
+            )),
+        );
+        add_root(&mut d_mul, SceneNode::Text(mk_text("lbl", 10.0, 15.0, 8.0, "#111827")));
+        let r_mul = run_audit(&d_mul);
+        assert_eq!(r_mul.check(Rule::Fig008).status, CheckStatus::Incomplete);
+        assert_eq!(r_mul.check(Rule::Fig008).reason, Some(Reason::Unsupported));
+
+        // 5. Translucent gradient fill still marks FIG-008 Incomplete (Unsupported).
+        let mut d_grad = mk_doc(Preset::Nature2Col);
+        let mut gs = mk_rect("grad", [5.0, 5.0, 60.0, 30.0], None, 0.5, None);
+        gs.fill_gradient = Some(FillGradient::Linear {
+            angle_deg: 0.0,
+            stops: vec![
+                GradientStop {
+                    offset: 0.0,
+                    color: Paint::hex(&HexColor::new("#0072B2").unwrap()),
+                    opacity: Some(1.0),
+                },
+                GradientStop {
+                    offset: 1.0,
+                    color: Paint::hex(&HexColor::new("#FFFFFF").unwrap()),
+                    opacity: Some(1.0),
+                },
+            ],
+        });
+        add_root(&mut d_grad, SceneNode::Shape(gs));
+        add_root(&mut d_grad, SceneNode::Text(mk_text("lbl", 10.0, 15.0, 8.0, "#111827")));
+        let r_grad = run_audit(&d_grad);
+        assert_eq!(r_grad.check(Rule::Fig008).status, CheckStatus::Incomplete);
+        assert_eq!(r_grad.check(Rule::Fig008).reason, Some(Reason::Unsupported));
+
+        // 6. Non-rectangular (ellipse) clip on covering shape still marks FIG-008 Incomplete.
+        let mut d_clip = mk_doc(Preset::Nature2Col);
+        let mut mask_ellipse = mk_rect("mask_e", [5.0, 5.0, 60.0, 30.0], Some("#000000"), 1.0, None);
+        mask_ellipse.kind = ShapeKind::Ellipse;
+        let fill_rect = mk_rect("fill_r", [5.0, 5.0, 60.0, 30.0], Some("#0072B2"), 0.5, None);
+        d_clip.nodes.insert(mk_id("mask_e"), SceneNode::Shape(mask_ellipse));
+        d_clip.nodes.insert(mk_id("fill_r"), SceneNode::Shape(fill_rect));
+        add_root(
+            &mut d_clip,
+            SceneNode::Group(GroupNode {
+                id: mk_id("gclip"),
+                name: "Clipped".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [0.0, 0.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                children: vec![mk_id("mask_e"), mk_id("fill_r")],
+                panel: None,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                clip_child_id: Some(mk_id("mask_e")),
+                symbol_ref: None,
+                repeat: None,
+                boolean_op: None,
+                visual_role: None,
+                editorial_shader: None,
+            }),
+        );
+        add_root(&mut d_clip, SceneNode::Text(mk_text("lbl", 10.0, 15.0, 8.0, "#111827")));
+        let r_clip = run_audit(&d_clip);
+        assert_eq!(r_clip.check(Rule::Fig008).status, CheckStatus::Incomplete);
+        assert_eq!(r_clip.check(Rule::Fig008).reason, Some(Reason::Unsupported));
+    }
+
+    #[test]
+    fn fig006_plos_pace_honors_permitted_width_range() {
+        for w in [66.8, 83.0, 132.1, 180.0, 190.5] {
+            let mut d = mk_doc(Preset::PlosPace);
+            d.artboard.width_mm = w;
+            d.artboard.height_mm = 120.0;
+            let r = run_audit(&d);
+            assert!(
+                !r.codes(Rule::Fig006).contains(&"WIDTH"),
+                "PLOS width {w} mm should be permitted, got {:?}",
+                r.errors
+            );
+        }
+        // Below lower bound (66.8 mm) -> WIDTH error with Relation::Lt.
+        let mut d_lo = mk_doc(Preset::PlosPace);
+        d_lo.artboard.width_mm = 65.0;
+        let r_lo = run_audit(&d_lo);
+        let f_lo = r_lo.errors.iter().find(|f| f.code.as_str() == "WIDTH").unwrap();
+        assert_eq!(f_lo.metrics[0].relation, Relation::Lt);
+        assert_eq!(f_lo.metrics[0].limit, Some(66.8));
+
+        // Above upper bound (190.5 mm) -> WIDTH error with Relation::Gt.
+        let mut d_hi = mk_doc(Preset::PlosPace);
+        d_hi.artboard.width_mm = 192.0;
+        let r_hi = run_audit(&d_hi);
+        let f_hi = r_hi.errors.iter().find(|f| f.code.as_str() == "WIDTH").unwrap();
+        assert_eq!(f_hi.metrics[0].relation, Relation::Gt);
+        assert_eq!(f_hi.metrics[0].limit, Some(190.5));
+    }
+
+    #[test]
+    fn chain_scale_composes_opposing_anisotropic_transforms_accurately() {
+        // Parent scales (2.0, 0.5), child scales (0.5, 2.0) -> composed linear matrix is I (min sv = 1.0),
+        // NOT 0.5 * 0.5 = 0.25!
+        let mut d = mk_doc(Preset::Nature2Col);
+        let mut txt = mk_text("t", 10.0, 10.0, 7.0, "#111827");
+        txt.scale_x = Some(0.5);
+        txt.scale_y = Some(2.0);
+        d.nodes.insert(mk_id("t"), SceneNode::Text(txt));
+        add_root(
+            &mut d,
+            SceneNode::Group(GroupNode {
+                id: mk_id("g"),
+                name: "Aniso".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [0.0, 0.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                children: vec![mk_id("t")],
+                panel: None,
+                blend_mode: None,
+                scale_x: Some(2.0),
+                scale_y: Some(0.5),
+                skew_x_deg: None,
+                skew_y_deg: None,
+                clip_child_id: None,
+                symbol_ref: None,
+                repeat: None,
+                boolean_op: None,
+                visual_role: None,
+                editorial_shader: None,
+            }),
+        );
+        let tree = SceneTree::build(&d).unwrap();
+        let cs = chain_scale(&d, &tree, &mk_id("t"));
+        assert!((cs - 1.0).abs() < 1e-9, "expected composed min sv = 1.0, got {cs}");
+        // Effective font size is 7.0 pt (>= 6.0 pt Nature safe floor), so FIG-001 must be clean.
+        let r = run_audit(&d);
+        assert!(r.codes(Rule::Fig001).is_empty(), "{:?}", r.errors);
+
+        // Rotated 90 deg parent (2.0, 0.5) + child (2.0, 0.5) also cancels to 1.0.
+        if let Some(SceneNode::Group(g)) = d.nodes.get_mut("g") {
+            g.rotation_deg = 90.0;
+            g.origin_mm = [50.0, 50.0];
+        }
+        if let Some(SceneNode::Text(t)) = d.nodes.get_mut("t") {
+            t.scale_x = Some(2.0);
+            t.scale_y = Some(0.5);
+            t.rotation_deg = 90.0;
+        }
+        let tree2 = SceneTree::build(&d).unwrap();
+        let cs2 = chain_scale(&d, &tree2, &mk_id("t"));
+        assert!((cs2 - 1.0).abs() < 1e-9, "expected rotated cancelling sv = 1.0, got {cs2}");
+
+        // Aligned anisotropy (2.0, 0.5) * (2.0, 0.5) -> diag(4.0, 0.25) -> min sv = 0.25.
+        if let Some(SceneNode::Group(g)) = d.nodes.get_mut("g") {
+            g.rotation_deg = 0.0;
+        }
+        if let Some(SceneNode::Text(t)) = d.nodes.get_mut("t") {
+            t.rotation_deg = 0.0;
+        }
+        let tree3 = SceneTree::build(&d).unwrap();
+        let cs3 = chain_scale(&d, &tree3, &mk_id("t"));
+        assert!((cs3 - 0.25).abs() < 1e-9, "expected aligned min sv = 0.25, got {cs3}");
     }
 }

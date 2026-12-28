@@ -575,7 +575,7 @@
       },
       "strands": [
         "slot1",
-        "slot2"
+        "slot4"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -604,7 +604,7 @@
     "fb": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 7,
       "id": "fb",
       "locked": false,
       "name": "Label: Negative Feedback",
@@ -618,7 +618,7 @@
         {
           "baseline": "normal",
           "bold": false,
-          "ink": "slot3",
+          "ink": "#B42318",
           "italic": false,
           "text": "Negative Feedback"
         }
@@ -707,7 +707,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "slot3",
+          "ink": "#B42318",
           "italic": false,
           "text": "+P"
         }
@@ -733,7 +733,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "slot3",
+          "ink": "#B42318",
           "italic": false,
           "text": "+P"
         }

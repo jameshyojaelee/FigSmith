@@ -258,21 +258,118 @@
     },
     "b_gate": {
       "creditIds": [],
+      "fontSizePt": 6.5,
       "heightMm": 54,
       "id": "b_gate",
       "locked": false,
-      "name": "FlowCyto Singlet Gate",
+      "name": "FACS Singlet Gate",
       "opacity": 1,
       "originMm": [
         4,
         65
       ],
+      "plotKind": "scatter",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_gate",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "gated_pos",
+          "label": "Singlets (94%)",
+          "points": [
+            {
+              "x": 3.4,
+              "y": 3.6
+            },
+            {
+              "x": 3.8,
+              "y": 4.1
+            },
+            {
+              "x": 4.2,
+              "y": 3.9
+            },
+            {
+              "x": 4,
+              "y": 4.5
+            },
+            {
+              "x": 3.6,
+              "y": 4.3
+            },
+            {
+              "x": 4.4,
+              "y": 4.2
+            },
+            {
+              "x": 3.9,
+              "y": 3.7
+            },
+            {
+              "x": 4.5,
+              "y": 4.6
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "background",
+          "label": "Doublets",
+          "points": [
+            {
+              "x": 1.1,
+              "y": 1.2
+            },
+            {
+              "x": 1.4,
+              "y": 1.6
+            },
+            {
+              "x": 1.8,
+              "y": 1.3
+            },
+            {
+              "x": 2,
+              "y": 1.9
+            },
+            {
+              "x": 1.5,
+              "y": 2.1
+            },
+            {
+              "x": 2.2,
+              "y": 1.5
+            },
+            {
+              "x": 1.3,
+              "y": 1.8
+            },
+            {
+              "x": 1.9,
+              "y": 2.2
+            }
+          ],
+          "shape": "triangle"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "FACS Singlet Gate",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 49
+      "widthMm": 49,
+      "xLabel": "FSC-A",
+      "xRange": [
+        0.5,
+        5
+      ],
+      "yLabel": "FSC-H",
+      "yRange": [
+        0.5,
+        5
+      ]
     },
     "panel_a": {
       "children": [
@@ -342,43 +439,7 @@
       "visible": true
     }
   },
-  "provenance": {
-    "b_gate": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "98843b9f1b5bd412ac3c2f5a59f1f6a28292ade958735cfa7650f2469cf7ee04",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "79fd8c8030abc4b4a54b4715ea524b3b90e67f28c19434f1b316714f80e8f43b"
-          ],
-          "reproScriptSha256": "13f5a730fbf00cb624630120761ddde0ecead852885e5b106ecaaa2382400344",
-          "sourceSha256": "92900e26a57fd9cc82d9418560a1363889c2f4a6d57ea6683804a530fe4f3064"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
-        "heightMm": 54,
-        "preset": "science-1col",
-        "widthMm": 49
-      },
-      "selector": {
-        "app": "flowcyto",
-        "file": "data/fcs/sorted_singlets.fcs",
-        "key": "singlet_gate",
-        "kind": "gate"
-      }
-    }
-  },
+  "provenance": {},
   "schemaVersion": "figsmith-v1.0.0",
   "theme": {
     "paletteId": "okabe-ito",

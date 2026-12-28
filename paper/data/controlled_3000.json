@@ -1,0 +1,492 @@
+{
+  "schema_version": "figsmith.controlled_defect_benchmark/1",
+  "created_utc": "2026-12-28T19:06:08Z",
+  "seed": 20261228,
+  "binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+  "work_root": "/scratch/jameslee/paper-data/figsmith/controlled_3000",
+  "total_cases": 3000,
+  "wall_time_sec": 1341.54,
+  "overall": {
+    "TP": 1500,
+    "FP": 0,
+    "TN": 1500,
+    "FN": 0,
+    "precision": 1.0,
+    "precision_ci95": [
+      0.9974,
+      1.0
+    ],
+    "recall": 1.0,
+    "recall_ci95": [
+      0.9974,
+      1.0
+    ],
+    "f1": 1.0,
+    "accuracy": 1.0,
+    "accuracy_ci95": [
+      0.9987,
+      1.0
+    ],
+    "boundary_n": 993,
+    "boundary_correct": 993,
+    "boundary_accuracy": 1.0,
+    "latency_ms": {
+      "p50": 12667.63,
+      "p95": 23100.09,
+      "p99": 34776.0
+    }
+  },
+  "per_rule": {
+    "FIG-001": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 110,
+      "boundary_correct": 110,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 17234.63,
+      "exec_errors": 0
+    },
+    "FIG-002": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_accuracy": null,
+      "latency_p50_ms": 17120.35,
+      "exec_errors": 0
+    },
+    "FIG-003": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 140,
+      "boundary_correct": 140,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 18363.1,
+      "exec_errors": 0
+    },
+    "FIG-004": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 110,
+      "boundary_correct": 110,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 17393.0,
+      "exec_errors": 0
+    },
+    "FIG-005": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 55,
+      "boundary_correct": 55,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 11715.99,
+      "exec_errors": 0
+    },
+    "FIG-006": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 135,
+      "boundary_correct": 135,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 12265.08,
+      "exec_errors": 0
+    },
+    "FIG-007": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 95,
+      "boundary_correct": 95,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 12225.46,
+      "exec_errors": 0
+    },
+    "FIG-008": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 73,
+      "boundary_correct": 73,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 11938.57,
+      "exec_errors": 0
+    },
+    "FIG-009": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 55,
+      "boundary_correct": 55,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 12312.42,
+      "exec_errors": 0
+    },
+    "FIG-010": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_accuracy": null,
+      "latency_p50_ms": 14465.23,
+      "exec_errors": 0
+    },
+    "FIG-011": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_accuracy": null,
+      "latency_p50_ms": 12867.55,
+      "exec_errors": 0
+    },
+    "FIG-012": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_accuracy": null,
+      "latency_p50_ms": 11219.12,
+      "exec_errors": 0
+    },
+    "FIG-013": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_accuracy": null,
+      "latency_p50_ms": 11464.61,
+      "exec_errors": 0
+    },
+    "FIG-014": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 140,
+      "boundary_correct": 140,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 10863.46,
+      "exec_errors": 0
+    },
+    "FIG-015": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.963,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.963,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.9812,
+        1.0
+      ],
+      "boundary_n": 80,
+      "boundary_correct": 80,
+      "boundary_accuracy": 1.0,
+      "latency_p50_ms": 10917.51,
+      "exec_errors": 0
+    }
+  },
+  "failures_sample": []
+}

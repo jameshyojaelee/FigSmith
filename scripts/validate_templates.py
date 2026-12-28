@@ -4,16 +4,19 @@ against `docs/SCENE_SCHEMA_V1.md` §§1-4, V2/V4 optional node extensions, and `
 """
 from __future__ import annotations
 
+import argparse
+import concurrent.futures
 import hashlib
 import io
 import json
 import math
+import os
 import re
 import subprocess
 import sys
 import tarfile
 from pathlib import Path
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from build_templates import (
     JOURNAL_SPECS,
@@ -512,7 +515,36 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
     }
 
 
-def main() -> int:
+def audit_one_cli(audit_bin: str, repo_root: Path, rel_file: str) -> Tuple[str, Dict[str, Any]]:
+    abs_path = TEMPLATES_DIR / rel_file
+    proc = subprocess.run(
+        [audit_bin, "audit", str(abs_path), "--json"],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode not in (0, 4):
+        raise RuntimeError(
+            f"figsmith audit crashed for {rel_file} (rc={proc.returncode}): {proc.stderr.strip()}"
+        )
+    return rel_file, json.loads(proc.stdout)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Validate all 95 curated .figsmith templates")
+    parser.add_argument(
+        "--audit-bin",
+        default=None,
+        help="Optional path to `figsmith` CLI binary; when supplied, runs strict `figsmith audit --json` across all 95 templates and requires 0 errors, 0 warnings, and non-null pass status.",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=min(8, os.cpu_count() or 4),
+        help="Parallel workers for --audit-bin runs.",
+    )
+    args = parser.parse_args(argv)
+
     hero_catalog = load_hero_manifest()
     index_path = TEMPLATES_DIR / "index.json"
     idx = parse_no_duplicate_keys(index_path.read_text(encoding="utf-8"))
@@ -539,10 +571,33 @@ def main() -> int:
     assert idx.get("zeroAttributionTemplateCount") == za_count, (
         f"index.json zeroAttributionTemplateCount {idx.get('zeroAttributionTemplateCount')} != {za_count}"
     )
+
+    audit_summary = ""
+    if args.audit_bin:
+        repo_root = TEMPLATES_DIR.parents[1]
+        failures: List[str] = []
+        rel_files = [entry["file"] for entry in idx["templates"]]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
+            for rel_file, report in ex.map(lambda rf: audit_one_cli(args.audit_bin, repo_root, rf), rel_files):
+                status = report.get("status")
+                score = report.get("score")
+                n_err = len(report.get("errors", []))
+                n_warn = len(report.get("warnings", []))
+                if status != "pass" or score is None or n_err > 0 or n_warn > 0:
+                    failures.append(
+                        f"{rel_file}: status={status} score={score} errors={n_err} warnings={n_warn}"
+                    )
+        if failures:
+            print("STRICT FIGSMITH AUDIT FAILED:", file=sys.stderr)
+            for line in failures:
+                print(f"  - {line}", file=sys.stderr)
+            return 1
+        audit_summary = f" | strict_audit={len(rel_files)}/{expected_total} PASS (0E/0W)"
+
     print(
         f"VALIDATED {len(results)}/{expected_total} templates PASS | "
         f"total_nodes={total_nodes} | total_icon_placements={total_icons} | "
-        f"zero_attribution_templates={za_count} | 0 schema/icon/license errors!"
+        f"zero_attribution_templates={za_count} | 0 schema/icon/license errors!{audit_summary}"
     )
     return 0
 

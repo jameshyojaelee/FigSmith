@@ -111,12 +111,13 @@ jobs:
       - name: Test @figsmith/cli npm wrapper & <15 KB size gate (R-07)
         run: node --test packages/cli/test/*.test.mjs
 
-      - name: Validate all 52 curated .figsmith templates against schema & core pack
+      - name: Validate and strictly audit all 95 curated .figsmith templates
         shell: bash
         run: |
           set -euo pipefail
           command -v zstd >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y zstd)
-          python3 scripts/validate_templates.py
+          cargo build -p figsmith-cli --bin figsmith
+          python3 scripts/validate_templates.py --audit-bin target/debug/figsmith
 
   verify-desktop:
     name: Tauri v2 Desktop Shell (License, Clippy & Tests)

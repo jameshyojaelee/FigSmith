@@ -158,7 +158,7 @@
       "opacity": 1,
       "originMm": [
         68,
-        16
+        14
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -213,14 +213,14 @@
     "a_lbl": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 10,
+      "fontPt": 9.5,
       "id": "a_lbl",
       "locked": false,
       "name": "Label: Automated ELISA Prep",
       "opacity": 1,
       "originMm": [
-        94,
-        24
+        10,
+        44
       ],
       "rotationDeg": 0,
       "runs": [
@@ -247,7 +247,7 @@
       "opacity": 1,
       "originMm": [
         34,
-        14
+        12
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -269,7 +269,7 @@
       "opacity": 1,
       "originMm": [
         10,
-        16
+        14
       ],
       "rotationDeg": 0,
       "scale": 1,
@@ -308,7 +308,7 @@
       "format": 96,
       "id": "b_plate",
       "locked": false,
-      "name": "SigCurve 96-Well QC",
+      "name": "96-Well QC Assay Plate",
       "opacity": 1,
       "originMm": [
         5,
@@ -316,482 +316,482 @@
       ],
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_plate",
+      "sourceId": null,
       "type": "microplate",
       "visible": true,
       "wells": [
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0082
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.018
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0392
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0832
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.168
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.31
         },
         {
-          "fill": "slot2",
+          "fill": "#E69F00",
           "status": "ok",
           "value": 0.5
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.69
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.832
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9168
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9608
         },
         {
-          "fill": "slot3",
+          "fill": "#D55E00",
           "status": "overflow",
           "value": null
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0082
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.018
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0392
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0832
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.168
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.31
         },
         {
-          "fill": "slot2",
+          "fill": "#E69F00",
           "status": "ok",
           "value": 0.5
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.69
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.832
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9168
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9608
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.982
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0082
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.018
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0392
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0832
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.168
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.31
         },
         {
-          "fill": "slot2",
+          "fill": "#E69F00",
           "status": "ok",
           "value": 0.5
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.69
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.832
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9168
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9608
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.982
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0082
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.018
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0392
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0832
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.168
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.31
         },
         {
-          "fill": "slot2",
+          "fill": "#E69F00",
           "status": "ok",
           "value": 0.5
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.69
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.832
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9168
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9608
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.982
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0082
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.018
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0392
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0832
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.168
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.31
         },
         {
-          "fill": "slot2",
+          "fill": "#E69F00",
           "status": "ok",
           "value": 0.5
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.69
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.832
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9168
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9608
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.982
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0082
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.018
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0392
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0832
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.168
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.31
         },
         {
-          "fill": "slot2",
+          "fill": "#E69F00",
           "status": "ok",
           "value": 0.5
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.69
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.832
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9168
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9608
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.982
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0082
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.018
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0392
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0832
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.168
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.31
         },
         {
-          "fill": "slot2",
+          "fill": "#E69F00",
           "status": "ok",
           "value": 0.5
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.69
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.832
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9168
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9608
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.982
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0082
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.018
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0392
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.0832
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.168
         },
         {
-          "fill": "slot5",
+          "fill": "#CC79A7",
           "status": "ok",
           "value": 0.31
         },
         {
-          "fill": "slot2",
+          "fill": "#E69F00",
           "status": "ok",
           "value": 0.5
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.69
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.832
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9168
         },
         {
-          "fill": "slot1",
+          "fill": "#0072B2",
           "status": "ok",
           "value": 0.9608
         },
@@ -805,21 +805,162 @@
     },
     "c_curve": {
       "creditIds": [],
+      "fontSizePt": 9,
       "heightMm": 86,
       "id": "c_curve",
       "locked": false,
-      "name": "SigCurve Standard Curve",
+      "name": "ELISA Standard Curve",
       "opacity": 1,
       "originMm": [
         71,
         63
       ],
+      "plotKind": "dose_response",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "c_curve",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "treated",
+          "label": "4PL Standard",
+          "points": [
+            {
+              "x": -10,
+              "y": 99.74,
+              "yHigh": 105,
+              "yLow": 92.26
+            },
+            {
+              "x": -9.5,
+              "y": 99.04,
+              "yHigh": 105,
+              "yLow": 91.6
+            },
+            {
+              "x": -9,
+              "y": 96.48,
+              "yHigh": 103.77,
+              "yLow": 89.19
+            },
+            {
+              "x": -8.5,
+              "y": 87.93,
+              "yHigh": 94.71,
+              "yLow": 81.15
+            },
+            {
+              "x": -8,
+              "y": 65.97,
+              "yHigh": 71.43,
+              "yLow": 60.51
+            },
+            {
+              "x": -7.5,
+              "y": 34.03,
+              "yHigh": 37.57,
+              "yLow": 30.49
+            },
+            {
+              "x": -7,
+              "y": 12.07,
+              "yHigh": 14.29,
+              "yLow": 9.85
+            },
+            {
+              "x": -6.5,
+              "y": 3.52,
+              "yHigh": 5.32,
+              "yLow": 1.72
+            },
+            {
+              "x": -6,
+              "y": 0.96,
+              "yHigh": 2.76,
+              "yLow": 0
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "control",
+          "label": "Blank",
+          "points": [
+            {
+              "x": -10,
+              "y": 97,
+              "yHigh": 99.5,
+              "yLow": 94.5
+            },
+            {
+              "x": -9.5,
+              "y": 96.6,
+              "yHigh": 99.1,
+              "yLow": 94.1
+            },
+            {
+              "x": -9,
+              "y": 96.2,
+              "yHigh": 98.7,
+              "yLow": 93.7
+            },
+            {
+              "x": -8.5,
+              "y": 95.8,
+              "yHigh": 98.3,
+              "yLow": 93.3
+            },
+            {
+              "x": -8,
+              "y": 95.4,
+              "yHigh": 97.9,
+              "yLow": 92.9
+            },
+            {
+              "x": -7.5,
+              "y": 95,
+              "yHigh": 97.5,
+              "yLow": 92.5
+            },
+            {
+              "x": -7,
+              "y": 94.6,
+              "yHigh": 97.1,
+              "yLow": 92.1
+            },
+            {
+              "x": -6.5,
+              "y": 94.2,
+              "yHigh": 96.7,
+              "yLow": 91.7
+            },
+            {
+              "x": -6,
+              "y": 93.8,
+              "yHigh": 96.3,
+              "yLow": 91.3
+            }
+          ],
+          "shape": "square"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "ELISA Standard Curve",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 56
+      "widthMm": 56,
+      "xLabel": "log10 Conc (M)",
+      "xRange": [
+        -10.2,
+        -5.8
+      ],
+      "yLabel": "OD450 (%)",
+      "yRange": [
+        0,
+        110
+      ]
     },
     "panel_a": {
       "children": [
@@ -924,78 +1065,7 @@
       "visible": true
     }
   },
-  "provenance": {
-    "b_plate": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "application/json",
-            "nativePx": null,
-            "sha256": "506fcd7bb626efc88e03cf4435f87e448094233459d2ade4c6ba1d5bed3d7f58",
-            "umPerPx": null
-          },
-          "modality": "plate",
-          "rawInputSha256s": [
-            "51cd7113fb0b959ed758d4edc31c828b3ad239417c336d96b59c615be0365c30"
-          ],
-          "reproScriptSha256": "42061c6a5b622e7164518b59095a6be1d9ff0ca6ff1d0ef5c3ef7add929ea34c",
-          "sourceSha256": "277fb4e5f40a2137824f13925387ad439345b95747049c4632c1f5940bb4d0be"
-        }
-      ],
-      "render": {
-        "dpi": 300,
-        "format": "plate",
-        "heightMm": 39,
-        "preset": "plos-pace",
-        "widthMm": 58
-      },
-      "selector": {
-        "app": "sigcurve",
-        "file": "data/assays/plos_96w.json",
-        "key": "plate_qc",
-        "kind": "plate"
-      }
-    },
-    "c_curve": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "1e48f09b06c47475e98da38e06a6d0aad1ab30c88019691a5e1903dbc5dbf317",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "d5e2189896ac696cd198c5eb0f53038b58892c44581f816b1bca29bdcb8b12cd"
-          ],
-          "reproScriptSha256": "d473321f3960baf42968224d1314978af984f2d8ef7e1ac890b9b4b5ef7d0687",
-          "sourceSha256": "68fa8ae9b02f159dbb0d4621f688907bca6aafb62d13ebc4e4490fc85c70846e"
-        }
-      ],
-      "render": {
-        "dpi": 300,
-        "format": "svg",
-        "heightMm": 86,
-        "preset": "plos-pace",
-        "widthMm": 56
-      },
-      "selector": {
-        "app": "sigcurve",
-        "file": "data/assays/plos_std_curve.csv",
-        "key": "std_4pl",
-        "kind": "plot"
-      }
-    }
-  },
+  "provenance": {},
   "schemaVersion": "figsmith-v1.0.0",
   "theme": {
     "paletteId": "okabe-ito",

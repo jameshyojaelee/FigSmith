@@ -128,7 +128,7 @@ jobs:
 
       - name: Enforce two-tier license & dependency bans (R-02)
         run: |
-          cargo deny check licenses bans sources
+          cargo deny check -c .github/deny.toml licenses bans sources
           cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses bans sources
 
       - name: Verify zero forbidden crates & wasm32 build (R-01, R-02)
@@ -733,7 +733,7 @@ jobs:
           }
           NODE
 
-          test -f THIRD_PARTY_NOTICES.md && cp THIRD_PARTY_NOTICES.md dist-flat/
+          test -f docs/THIRD_PARTY_NOTICES.md && cp docs/THIRD_PARTY_NOTICES.md dist-flat/THIRD_PARTY_NOTICES.md
           (
             cd dist-flat
             LC_ALL=C find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\n' \

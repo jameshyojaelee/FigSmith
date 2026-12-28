@@ -53,7 +53,7 @@ The MCP server gives your existing assistant 34 tools for building, checking and
 
 - Guides: [interactive showcase](https://jameshyojaelee.github.io/FigSmith/showcase/), [guide book](https://jameshyojaelee.github.io/FigSmith/guide/), [user guide](docs/USER_GUIDE.md), [field guide](docs/FIELD_GUIDE.md)
 - Connecting tools: [AI assistants](docs/AGENT_INTEGRATION.md), [AI figure harness](docs/AI_FIGURE_HARNESS.md), [companion apps](docs/BIOSUITE_INTEROP.md), [Illustrator, Artcraft and Inkscape](docs/INTEROP_ILLUSTRATOR_ARTCRAFT.md)
-- Reference: [file format](docs/SCENE_SCHEMA_V1.md), [SVG style](docs/SVG_STYLE_CONTRACT.md), [validation on public data](docs/PUBLIC_DATA_VALIDATION_REPORT.md), [`llms.txt`](llms.txt)
+- Reference: [file format](docs/SCENE_SCHEMA_V1.md), [SVG style](docs/SVG_STYLE_CONTRACT.md), [validation on public data](docs/PUBLIC_DATA_VALIDATION_REPORT.md), [`llms.txt`](docs/llms.txt)
 
 To run the Rust tests from a clone, use `CARGO_BUILD_JOBS=4 cargo test --workspace`.
 
@@ -67,6 +67,6 @@ This DOI covers all versions. To cite the exact version you used, take its DOI f
 
 ## License
 
-[MIT](LICENSE). Some illustrations need attribution; see [third-party notices](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). Some illustrations need attribution; see [third-party notices](docs/THIRD_PARTY_NOTICES.md).
 
 <sub>BioRender, Adobe Illustrator, Artcraft, Nature, Science, Cell and other third-party names are trademarks of their owners. FigSmith is independent and is not affiliated with or endorsed by any commercial vendor.</sub>

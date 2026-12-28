@@ -388,6 +388,46 @@
         padding: 14px 16px;
         margin-bottom: 18px;
       }
+      .quick-install-box {
+        width: 100%;
+        max-width: 680px;
+        margin-top: 16px;
+        text-align: left;
+        background: var(--panel);
+        border: 1px solid var(--edge);
+        border-left: 3px solid var(--ok);
+        border-radius: 6px;
+        padding: 12px 14px;
+      }
+      .quick-install-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .quick-install-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ok);
+      }
+      .quick-install-link {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--mute);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .quick-install-link:hover {
+        color: var(--ink);
+      }
       .cmd-head {
         display: flex;
         align-items: center;
@@ -628,6 +668,23 @@
             <strong>FigSmith-macOS-arm64.dmg</strong> · Native Apple Silicon (M1–M4, macOS 13+)
           </p>
           <div class="alt-links" id="alt-links"></div>
+
+          <div class="quick-install-box" id="quick-install-box">
+            <div class="quick-install-head">
+              <span class="quick-install-badge" id="quick-install-label">
+                Recommended for macOS · Zero Gatekeeper Warning · SHA-256 Verified
+              </span>
+              <a class="quick-install-link" href="../install.sh" target="_blank" rel="noopener">Inspect install.sh ↗</a>
+            </div>
+            <div class="cmd-row">
+              <code id="quick-install-code">curl -fsSL https://jameshyojaelee.github.io/FigSmith/install.sh | sh</code>
+              <button type="button" class="copy-btn" id="quick-install-copy">Copy</button>
+            </div>
+            <p class="cmd-note" id="quick-install-note">
+              Downloads the official DMG, verifies SHA256SUMS.txt, installs FigSmith.app to /Applications, and skips Safari quarantine so it opens on first click.
+            </p>
+          </div>
+
           <div class="secondary-row">
             <a class="sec-btn" href="../">Launch Web Studio (Zero Install)</a>
             <a class="sec-btn" href="https://github.com/jameshyojaelee/FigSmith/releases/latest">Release Notes</a>
@@ -842,24 +899,30 @@
           alts: [
             { label: 'Intel Mac (.dmg x64)', switchOs: 'macos-x64' },
           ],
-          stepsTitle: 'How to install on macOS Apple Silicon (3 quick steps)',
+          stepsTitle: 'How to install on macOS Apple Silicon',
+          quickInstall: {
+            show: true,
+            label: 'Recommended for macOS · Zero Gatekeeper Warning · SHA-256 Verified',
+            code: 'curl -fsSL https://jameshyojaelee.github.io/FigSmith/install.sh | sh',
+            note: 'Downloads the official ARM64 DMG, verifies SHA256SUMS.txt, installs FigSmith.app to /Applications, and skips Safari quarantine so it opens on first click.',
+          },
           steps: [
             {
-              title: 'Open the DMG',
-              body: 'Double-click <code>FigSmith-macOS-arm64.dmg</code> in your Downloads folder.',
+              title: 'Fastest: One-line Terminal install',
+              body: 'Paste the verified <code>curl …/install.sh | sh</code> command above to install into <code>/Applications</code> with zero macOS quarantine popup.',
             },
             {
-              title: 'Drag to Applications',
-              body: 'Drag <strong>FigSmith.app</strong> onto the <strong>Applications</strong> folder shortcut.',
+              title: 'Or drag from the DMG',
+              body: 'If you downloaded <code>FigSmith-macOS-arm64.dmg</code> in Safari/Chrome, open it and drag <strong>FigSmith.app</strong> into <strong>Applications</strong> (do not launch inside the DMG).',
             },
             {
-              title: 'Allow first launch',
-              body: 'Unsigned MIT build: run the quarantine clear command below, or click <strong>Open Anyway</strong> in <strong>System Settings → Privacy &amp; Security</strong>.',
+              title: 'If macOS says “damaged”',
+              body: 'Browser-downloaded unsigned builds get quarantined by macOS. Run <code>xattr -cr /Applications/FigSmith.app</code> below once, then open normally.',
             },
           ],
-          cmdLabel: 'macOS Gatekeeper First-Launch Command (Terminal)',
+          cmdLabel: 'Downloaded the DMG in Safari/Chrome? Clear quarantine once (Terminal)',
           cmdCode: 'xattr -cr /Applications/FigSmith.app',
-          cmdNote: 'Clears the macOS download quarantine flag on unsigned open-source builds. Safe to run once after copying to /Applications.',
+          cmdNote: 'Only needed if you downloaded the .dmg in a web browser and macOS shows "FigSmith is damaged and can’t be opened".',
           verifyCode: 'shasum -a 256 -c SHA256SUMS.txt --ignore-missing',
         },
         'macos-x64': {
@@ -871,24 +934,30 @@
           alts: [
             { label: 'Apple Silicon Mac (M1–M4 .dmg)', switchOs: 'macos-arm64' },
           ],
-          stepsTitle: 'How to install on macOS Intel (3 quick steps)',
+          stepsTitle: 'How to install on macOS Intel',
+          quickInstall: {
+            show: true,
+            label: 'Recommended for macOS · Zero Gatekeeper Warning · SHA-256 Verified',
+            code: 'curl -fsSL https://jameshyojaelee.github.io/FigSmith/install.sh | sh',
+            note: 'Downloads the official Intel x64 DMG, verifies SHA256SUMS.txt, installs FigSmith.app to /Applications, and skips Safari quarantine so it opens on first click.',
+          },
           steps: [
             {
-              title: 'Open the DMG',
-              body: 'Double-click <code>FigSmith-macOS-x64.dmg</code> in your Downloads folder.',
+              title: 'Fastest: One-line Terminal install',
+              body: 'Paste the verified <code>curl …/install.sh | sh</code> command above to install into <code>/Applications</code> with zero macOS quarantine popup.',
             },
             {
-              title: 'Drag to Applications',
-              body: 'Drag <strong>FigSmith.app</strong> onto the <strong>Applications</strong> folder shortcut.',
+              title: 'Or drag from the DMG',
+              body: 'If you downloaded <code>FigSmith-macOS-x64.dmg</code> in Safari/Chrome, open it and drag <strong>FigSmith.app</strong> into <strong>Applications</strong> (do not launch inside the DMG).',
             },
             {
-              title: 'Allow first launch',
-              body: 'Unsigned MIT build: run the quarantine clear command below, or click <strong>Open Anyway</strong> in <strong>System Settings → Privacy &amp; Security</strong>.',
+              title: 'If macOS says “damaged”',
+              body: 'Browser-downloaded unsigned builds get quarantined by macOS. Run <code>xattr -cr /Applications/FigSmith.app</code> below once, then open normally.',
             },
           ],
-          cmdLabel: 'macOS Gatekeeper First-Launch Command (Terminal)',
+          cmdLabel: 'Downloaded the DMG in Safari/Chrome? Clear quarantine once (Terminal)',
           cmdCode: 'xattr -cr /Applications/FigSmith.app',
-          cmdNote: 'Clears the macOS download quarantine flag on unsigned open-source builds. Safe to run once after copying to /Applications.',
+          cmdNote: 'Only needed if you downloaded the .dmg in a web browser and macOS shows "FigSmith is damaged and can’t be opened".',
           verifyCode: 'shasum -a 256 -c SHA256SUMS.txt --ignore-missing',
         },
         windows: {
@@ -926,7 +995,7 @@
             },
             {
               title: 'Launch FigSmith',
-              body: 'Open from the Start Menu. Includes bundled icon packs, 52 templates, Motion Studio, and local <code>:47861/mcp</code>.',
+              body: 'Open from the Start Menu. Includes bundled icon packs, 95 templates, Motion Studio, and local <code>:47861/mcp</code>.',
             },
           ],
           cmdLabel: 'Verify SHA-256 Checksum in PowerShell (Optional)',
@@ -996,6 +1065,12 @@
             },
           ],
           stepsTitle: 'How to run the static HPC CLI (3 quick steps)',
+          quickInstall: {
+            show: true,
+            label: 'One-Line Verified HPC CLI Installer (Linux x64 / ARM64)',
+            code: 'curl -fsSL https://jameshyojaelee.github.io/FigSmith/install.sh | sh',
+            note: 'Downloads figsmith-hpc-linux-<arch>.tar.gz, verifies SHA256SUMS.txt, and installs the static binary to ~/.local/bin/figsmith.',
+          },
           steps: [
             {
               title: 'Extract binary',
@@ -1007,7 +1082,7 @@
             },
             {
               title: 'Run MCP over stdio',
-              body: 'Start <code>./figsmith mcp stdio</code> to expose all 34 grounded vector &amp; motion tools to AI agents.',
+              body: 'Start <code>./figsmith mcp stdio</code> to expose all 35 grounded vector &amp; motion tools to AI agents.',
             },
           ],
           cmdLabel: 'Extract &amp; Verify Static HPC Binary',
@@ -1167,6 +1242,16 @@
           altContainer.appendChild(a);
         });
 
+        const qiBox = document.getElementById('quick-install-box');
+        if (cfg.quickInstall && cfg.quickInstall.show) {
+          qiBox.hidden = false;
+          document.getElementById('quick-install-label').textContent = cfg.quickInstall.label;
+          document.getElementById('quick-install-code').textContent = cfg.quickInstall.code;
+          document.getElementById('quick-install-note').textContent = cfg.quickInstall.note;
+        } else {
+          qiBox.hidden = true;
+        }
+
         document.getElementById('steps-heading').textContent = cfg.stepsTitle;
         const stepsGrid = document.getElementById('steps-grid');
         stepsGrid.innerHTML = '';
@@ -1216,6 +1301,7 @@
         updateThemeButton();
       });
 
+      wireCopyButton('quick-install-copy', 'quick-install-code');
       wireCopyButton('cmd-copy', 'cmd-code');
       wireCopyButton('verify-copy', 'verify-code');
 

@@ -752,7 +752,7 @@ mod tests {
         // Fresh launch with OpenLocalDefault env floor starts at OpenLocalDefault.
         let s1 = PrivacyState::load_from_path(policy_path.clone(), PrivacyTier::OpenLocalDefault);
         assert_eq!(s1.get().unwrap(), PrivacyTier::OpenLocalDefault);
-        assert_eq!(s1.status().unwrap().persisted, true);
+        assert!(s1.status().unwrap().persisted);
 
         // User enables AirgappedLocalOnly -> atomically persisted with 0600 permissions.
         assert_eq!(

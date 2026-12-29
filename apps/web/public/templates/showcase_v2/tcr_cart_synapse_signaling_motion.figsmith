@@ -186,12 +186,12 @@
     "beats": [
       {
         "camera": [
-          60.0,
-          34.0,
+          60,
+          34,
           1.9
         ],
         "caption": "pMHC & CD19 dock onto TCR/CAR, recruiting Lck to phosphorylate CD3ζ ITAMs and dock ZAP-70 onto LAT.",
-        "endS": 4.0,
+        "endS": 4,
         "id": "beat_1_synapse_docking",
         "spotlight": {
           "dimOpacity": 0.28,
@@ -222,13 +222,13 @@
             "grp_p_lat"
           ]
         },
-        "startS": 0.0,
+        "startS": 0,
         "title": "Synapse docking & ITAM phosphorylation"
       },
       {
         "camera": [
-          60.0,
-          68.0,
+          60,
+          68,
           1.75
         ],
         "caption": "LAT splits into Ca²⁺/NFAT, PKCθ/IKK-mediated IκBα degradation releasing NF-κB, and Ras–Raf–MEK–ERK.",
@@ -270,13 +270,13 @@
             "grp_p_erk"
           ]
         },
-        "startS": 4.0,
+        "startS": 4,
         "title": "LAT signalosome triple-branch cascade"
       },
       {
         "camera": [
-          60.0,
-          104.0,
+          60,
+          104,
           1.85
         ],
         "caption": "NFAT, NF-κB, and p-ERK enter through nuclear pores to co-activate IL2, IFNG, and GZMB transcription.",
@@ -306,12 +306,12 @@
       },
       {
         "camera": [
-          152.0,
-          66.0,
+          152,
+          66,
           1.45
         ],
         "caption": "p-ZAP70 peaks at 2 min, followed by p-ERK and nuclear NFAT, driving CAR-T IL2, IFNG, and GZMB output.",
-        "endS": 16.0,
+        "endS": 16,
         "id": "beat_4_kinetics_cytokines",
         "spotlight": null,
         "startS": 12.5,
@@ -322,7 +322,7 @@
       "doi": null,
       "title": "TCR & CAR-T Immune Synapse Signaling"
     },
-    "durationS": 16.0,
+    "durationS": 16,
     "preset": "tweet-16x9",
     "seamlessLoop": false,
     "tracks": [
@@ -330,10 +330,10 @@
         "actions": [
           {
             "durationS": 0.85,
-            "dxMm": 0.0,
-            "dyMm": 0.0,
+            "dxMm": 0,
+            "dyMm": 0,
             "easing": "ease_out",
-            "fromDxMm": 0.0,
+            "fromDxMm": 0,
             "fromDyMm": -3.2,
             "holdEnd": true,
             "kind": "move_to",
@@ -353,10 +353,10 @@
         "actions": [
           {
             "durationS": 0.85,
-            "dxMm": 0.0,
-            "dyMm": 0.0,
+            "dxMm": 0,
+            "dyMm": 0,
             "easing": "ease_out",
-            "fromDxMm": 0.0,
+            "fromDxMm": 0,
             "fromDyMm": -3.2,
             "holdEnd": true,
             "kind": "move_to",
@@ -376,11 +376,11 @@
         "actions": [
           {
             "durationS": 0.8,
-            "dxMm": 0.0,
-            "dyMm": 0.0,
+            "dxMm": 0,
+            "dyMm": 0,
             "easing": "ease_in_out",
             "fromDxMm": -5.5,
-            "fromDyMm": 0.0,
+            "fromDyMm": 0,
             "holdEnd": true,
             "kind": "move_to",
             "startS": 0.8
@@ -459,12 +459,12 @@
       {
         "actions": [
           {
-            "arcMm": -2.0,
+            "arcMm": -2,
             "durationS": 0.8,
-            "dxMm": 0.0,
-            "dyMm": 0.0,
+            "dxMm": 0,
+            "dyMm": 0,
             "easing": "ease_in_out",
-            "fromDxMm": 0.0,
+            "fromDxMm": 0,
             "fromDyMm": 7.5,
             "holdEnd": true,
             "kind": "move_to",
@@ -607,7 +607,7 @@
             "durationS": 0.5,
             "easing": "ease_out",
             "kind": "draw_connector",
-            "startS": 5.0
+            "startS": 5
           }
         ],
         "nodeId": "conn_plcg_cn"
@@ -616,10 +616,10 @@
         "actions": [
           {
             "durationS": 0.7,
-            "dxMm": 0.0,
-            "dyMm": 0.0,
+            "dxMm": 0,
+            "dyMm": 0,
             "easing": "ease_out",
-            "fromDxMm": 0.0,
+            "fromDxMm": 0,
             "fromDyMm": -4.2,
             "holdEnd": true,
             "kind": "move_to",
@@ -676,12 +676,12 @@
           },
           {
             "durationS": 1.2,
-            "dxMm": 0.0,
+            "dxMm": 0,
             "dyMm": 6.5,
             "easing": "ease_in_out",
             "holdEnd": true,
             "kind": "move_to",
-            "startS": 9.0
+            "startS": 9
           }
         ],
         "nodeId": "grp_nfat"
@@ -801,7 +801,7 @@
           },
           {
             "durationS": 1.2,
-            "dxMm": 0.0,
+            "dxMm": 0,
             "dyMm": 6.5,
             "easing": "ease_in_out",
             "holdEnd": true,
@@ -910,7 +910,7 @@
           },
           {
             "durationS": 1.2,
-            "dxMm": 0.0,
+            "dxMm": 0,
             "dyMm": 6.5,
             "easing": "ease_in_out",
             "holdEnd": true,
@@ -931,7 +931,7 @@
           },
           {
             "durationS": 1.2,
-            "dxMm": 0.0,
+            "dxMm": 0,
             "dyMm": 6.5,
             "easing": "ease_in_out",
             "holdEnd": true,
@@ -1027,7 +1027,7 @@
             "durationS": 0.45,
             "easing": "ease_out",
             "kind": "fade_in",
-            "startS": 10.0
+            "startS": 10
           }
         ],
         "nodeId": "grp_bdna_promoter"
@@ -1038,7 +1038,7 @@
             "durationS": 0.85,
             "easing": "ease_out",
             "kind": "draw_connector",
-            "startS": 10.0
+            "startS": 10
           }
         ],
         "nodeId": "bdna_helix"
@@ -1085,10 +1085,10 @@
           {
             "camera": [
               91.5,
-              66.0,
-              1.0
+              66,
+              1
             ],
-            "durationS": 1.0,
+            "durationS": 1,
             "easing": "ease_in_out",
             "kind": "camera_move",
             "startS": 14.85
@@ -1190,12 +1190,12 @@
       "id": "a_apc_lbl",
       "locked": false,
       "name": "APC / Tumor cell label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         8.5,
         15.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1212,24 +1212,24 @@
     "a_apc_zone": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 10.0,
+      "heightMm": 10,
       "id": "a_apc_zone",
       "kind": "rect",
       "locked": false,
       "name": "APC / Tumor cell compartment",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        6.0,
+        6,
         11.8
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#5E426B",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 108.0
+      "widthMm": 108
     },
     "a_subtitle": {
       "align": "right",
@@ -1238,12 +1238,12 @@
       "id": "a_subtitle",
       "locked": false,
       "name": "Panel a discipline tag",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         114.2,
         9.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1264,12 +1264,12 @@
       "id": "a_synapse_note",
       "locked": false,
       "name": "Antigen recognition subtitle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        112.0,
+        112,
         15.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1291,19 +1291,19 @@
       "kind": "rect",
       "locked": false,
       "name": "T-cell cytoplasm frame",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        6.0,
-        34.0
+        6,
+        34
       ],
-      "radiusMm": 3.0,
-      "rotationDeg": 0.0,
+      "radiusMm": 3,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#CBD5E1",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 108.0
+      "widthMm": 108
     },
     "a_tcell_lbl": {
       "align": "left",
@@ -1312,12 +1312,12 @@
       "id": "a_tcell_lbl",
       "locked": false,
       "name": "T-cell cytosol label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         8.5,
         49.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1338,12 +1338,12 @@
       "id": "a_title",
       "locked": false,
       "name": "Panel a title",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        8.0,
+        8,
         9.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1367,7 +1367,7 @@
       "name": "APC membrane left",
       "opacity": 1,
       "originMm": [
-        8.0,
+        8,
         21.6
       ],
       "rotationDeg": 0,
@@ -1497,13 +1497,13 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 100",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         19.6
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#E2E8F0",
       "strokePt": 0.5,
@@ -1519,13 +1519,13 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 25",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         41.8
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#E2E8F0",
       "strokePt": 0.5,
@@ -1541,13 +1541,13 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 50",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         34.4
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#E2E8F0",
       "strokePt": 0.5,
@@ -1563,13 +1563,13 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 75",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
-        27.0
+        135,
+        27
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#E2E8F0",
       "strokePt": 0.5,
@@ -1584,12 +1584,12 @@
       "id": "b_leg_lbl_erk",
       "locked": false,
       "name": "Legend p-ERK",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         145.8,
         14.7
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1610,12 +1610,12 @@
       "id": "b_leg_lbl_nfat",
       "locked": false,
       "name": "Legend Nuclear NFAT",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         160.2,
         14.7
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1636,12 +1636,12 @@
       "id": "b_leg_lbl_zap",
       "locked": false,
       "name": "Legend p-ZAP70",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         128.3,
         14.7
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1663,19 +1663,19 @@
       "kind": "line",
       "locked": false,
       "name": "Legend line p-ERK",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        141.0,
-        14.0
+        141,
+        14
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 1.2,
       "type": "shape",
       "visible": true,
-      "widthMm": 4.0
+      "widthMm": 4
     },
     "b_leg_ln_nfat": {
       "creditIds": [],
@@ -1685,19 +1685,19 @@
       "kind": "line",
       "locked": false,
       "name": "Legend line Nuclear NFAT",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         155.4,
-        14.0
+        14
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 1.2,
       "type": "shape",
       "visible": true,
-      "widthMm": 4.0
+      "widthMm": 4
     },
     "b_leg_ln_zap": {
       "creditIds": [],
@@ -1707,19 +1707,19 @@
       "kind": "line",
       "locked": false,
       "name": "Legend line p-ZAP70",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         123.5,
-        14.0
+        14
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 1.2,
       "type": "shape",
       "visible": true,
-      "widthMm": 4.0
+      "widthMm": 4
     },
     "b_leg_pt_erk": {
       "creditIds": [],
@@ -1729,7 +1729,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Legend dot p-ERK",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         142.075,
         13.075
@@ -1745,13 +1745,13 @@
     },
     "b_leg_pt_nfat": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 1.85,
       "id": "b_leg_pt_nfat",
       "kind": "ellipse",
       "locked": false,
       "name": "Legend dot Nuclear NFAT",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         156.475,
         13.075
@@ -1773,7 +1773,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Legend dot p-ZAP70",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         124.575,
         13.075
@@ -1794,12 +1794,12 @@
       "id": "b_synthetic",
       "locked": false,
       "name": "Panel b Synthetic tag",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        178.0,
+        178,
         9.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1820,12 +1820,12 @@
       "id": "b_title",
       "locked": false,
       "name": "Panel b title",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        126.0,
+        126,
         9.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1847,13 +1847,13 @@
       "kind": "line",
       "locked": false,
       "name": "Panel b X axis",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         49.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.8,
@@ -1868,12 +1868,12 @@
       "id": "b_xlabel",
       "locked": false,
       "name": "Panel b X-axis title",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         155.4,
         58.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1894,12 +1894,12 @@
       "id": "b_xlbl_0",
       "locked": false,
       "name": "X label 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         53.3
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1920,12 +1920,12 @@
       "id": "b_xlbl_10",
       "locked": false,
       "name": "X label 10",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         148.6,
         53.3
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1946,12 +1946,12 @@
       "id": "b_xlbl_20",
       "locked": false,
       "name": "X label 20",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         162.2,
         53.3
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1972,12 +1972,12 @@
       "id": "b_xlbl_30",
       "locked": false,
       "name": "X label 30",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         175.8,
         53.3
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1998,12 +1998,12 @@
       "id": "b_xlbl_5",
       "locked": false,
       "name": "X label 5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         141.8,
         53.3
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2025,13 +2025,13 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         49.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2047,13 +2047,13 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 10",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         148.6,
         49.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2069,13 +2069,13 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 2 min",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         137.72,
         49.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.6,
@@ -2091,13 +2091,13 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 20",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         162.2,
         49.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2113,13 +2113,13 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 30",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         175.8,
         49.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2135,13 +2135,13 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         141.8,
         49.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2157,13 +2157,13 @@
       "kind": "line",
       "locked": false,
       "name": "Panel b Y axis",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         19.1
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.8,
@@ -2178,12 +2178,12 @@
       "id": "b_ylabel",
       "locked": false,
       "name": "Panel b Y-axis title",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         125.6,
         34.4
       ],
-      "rotationDeg": -90.0,
+      "rotationDeg": -90,
       "runs": [
         {
           "baseline": "normal",
@@ -2204,12 +2204,12 @@
       "id": "b_ylbl_0",
       "locked": false,
       "name": "Y label 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         49.95
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2230,12 +2230,12 @@
       "id": "b_ylbl_100",
       "locked": false,
       "name": "Y label 100",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         20.35
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2256,12 +2256,12 @@
       "id": "b_ylbl_25",
       "locked": false,
       "name": "Y label 25",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         42.55
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2282,12 +2282,12 @@
       "id": "b_ylbl_50",
       "locked": false,
       "name": "Y label 50",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         35.15
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2308,12 +2308,12 @@
       "id": "b_ylbl_75",
       "locked": false,
       "name": "Y label 75",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         27.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2335,13 +2335,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
         49.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2357,13 +2357,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 100",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
         19.6
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2379,13 +2379,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 25",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
         41.8
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2401,13 +2401,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 50",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
         34.4
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2423,13 +2423,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 75",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
-        27.0
+        27
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2446,7 +2446,7 @@
       "name": "130° B-DNA cytokine promoter",
       "opacity": 1,
       "originMm": [
-        18.0,
+        18,
         106.5
       ],
       "phaseDeg": 130,
@@ -2459,15 +2459,15 @@
         "segments": [
           {
             "c1": [
-              28.0,
+              28,
               0
             ],
             "c2": [
-              56.0,
+              56,
               0
             ],
             "end": [
-              84.0,
+              84,
               0
             ]
           }
@@ -2491,12 +2491,12 @@
       "id": "c_footnote",
       "locked": false,
       "name": "Panel c replicate note",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         155.6,
-        123.0
+        123
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2518,13 +2518,13 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 120",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
-        82.0
+        135,
+        82
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#E2E8F0",
       "strokePt": 0.5,
@@ -2540,13 +2540,13 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 30",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         105.85
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#E2E8F0",
       "strokePt": 0.5,
@@ -2562,13 +2562,13 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 60",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         97.9
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#E2E8F0",
       "strokePt": 0.5,
@@ -2584,13 +2584,13 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 90",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         89.95
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#E2E8F0",
       "strokePt": 0.5,
@@ -2605,12 +2605,12 @@
       "id": "c_leg_lbl_cart",
       "locked": false,
       "name": "Legend CAR-T",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         167.1,
         76.7
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2631,12 +2631,12 @@
       "id": "c_leg_lbl_rest",
       "locked": false,
       "name": "Legend Resting",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         127.5,
         76.7
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2657,12 +2657,12 @@
       "id": "c_leg_lbl_tcr",
       "locked": false,
       "name": "Legend TCR + CD28",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         144.3,
         76.7
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2684,13 +2684,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Legend swatch CAR-T",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         163.8,
         74.6
       ],
       "radiusMm": 0.5,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.5,
@@ -2706,13 +2706,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Legend swatch Resting",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         124.2,
         74.6
       ],
       "radiusMm": 0.5,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.5,
@@ -2728,13 +2728,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Legend swatch TCR + CD28",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        141.0,
+        141,
         74.6
       ],
       "radiusMm": 0.5,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.5,
@@ -2749,12 +2749,12 @@
       "id": "c_synthetic",
       "locked": false,
       "name": "Panel c Synthetic tag",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        178.0,
+        178,
         71.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2775,12 +2775,12 @@
       "id": "c_title",
       "locked": false,
       "name": "Panel c title",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        126.0,
+        126,
         71.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2802,13 +2802,13 @@
       "kind": "line",
       "locked": false,
       "name": "Panel c X axis",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         113.8
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.8,
@@ -2823,12 +2823,12 @@
       "id": "c_xlbl_GZMB",
       "locked": false,
       "name": "Gene label GZMB",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        169.0,
+        169,
         118.1
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2849,12 +2849,12 @@
       "id": "c_xlbl_IFNG",
       "locked": false,
       "name": "Gene label IFNG",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         155.6,
         118.1
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2875,12 +2875,12 @@
       "id": "c_xlbl_IL2",
       "locked": false,
       "name": "Gene label IL2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         142.2,
         118.1
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2902,13 +2902,13 @@
       "kind": "line",
       "locked": false,
       "name": "X tick GZMB",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        169.0,
+        169,
         113.8
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2924,13 +2924,13 @@
       "kind": "line",
       "locked": false,
       "name": "X tick IFNG",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         155.6,
         113.8
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2946,13 +2946,13 @@
       "kind": "line",
       "locked": false,
       "name": "X tick IL2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         142.2,
         113.8
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -2968,13 +2968,13 @@
       "kind": "line",
       "locked": false,
       "name": "Panel c Y axis",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         81.5
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.8,
@@ -2989,12 +2989,12 @@
       "id": "c_ylabel",
       "locked": false,
       "name": "Panel c Y-axis title",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         125.6,
         97.9
       ],
-      "rotationDeg": -90.0,
+      "rotationDeg": -90,
       "runs": [
         {
           "baseline": "normal",
@@ -3015,12 +3015,12 @@
       "id": "c_ylbl_0",
       "locked": false,
       "name": "Y label 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         114.55
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3041,12 +3041,12 @@
       "id": "c_ylbl_120",
       "locked": false,
       "name": "Y label 120",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         82.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3067,12 +3067,12 @@
       "id": "c_ylbl_30",
       "locked": false,
       "name": "Y label 30",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         106.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3093,12 +3093,12 @@
       "id": "c_ylbl_60",
       "locked": false,
       "name": "Y label 60",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         98.65
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3119,12 +3119,12 @@
       "id": "c_ylbl_90",
       "locked": false,
       "name": "Y label 90",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        133.0,
+        133,
         90.7
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3146,13 +3146,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
         113.8
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -3168,13 +3168,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 120",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
-        82.0
+        82
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -3190,13 +3190,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 30",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
         105.85
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -3212,13 +3212,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 60",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
         97.9
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -3234,13 +3234,13 @@
       "kind": "line",
       "locked": false,
       "name": "Y tick 90",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.9,
         89.95
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.65,
@@ -3256,7 +3256,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Ca2+ ion 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         14.35,
         65.95
@@ -3278,7 +3278,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Ca2+ ion 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         17.15,
         67.45
@@ -3300,7 +3300,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Ca2+ ion 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         14.95,
         68.75
@@ -3322,7 +3322,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Ca2+ ion 4",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         24.65,
         66.45
@@ -3344,7 +3344,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Ca2+ ion 5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         26.95,
         68.15
@@ -3361,16 +3361,16 @@
     "ca_lbl": {
       "align": "right",
       "creditIds": [],
-      "fontPt": 6.4,
+      "fontPt": 8.6,
       "id": "ca_lbl",
       "locked": false,
       "name": "Ca2+ label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         13.4,
-        69.0
+        69
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3398,12 +3398,12 @@
       "id": "car_lbl",
       "locked": false,
       "name": "CAR receptor label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         87.6,
-        28.0
+        28
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3424,12 +3424,12 @@
       "id": "car_sub_lbl",
       "locked": false,
       "name": "CAR domains subtitle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         87.6,
         30.7
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3451,19 +3451,19 @@
       "kind": "rect",
       "locked": false,
       "name": "CD19 Ig-like domain 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        77.0,
+        77,
         23.3
       ],
       "radiusMm": 1.1,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#573E5F",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 4.0
+      "widthMm": 4
     },
     "cd19_ig2": {
       "creditIds": [],
@@ -3473,18 +3473,19 @@
       "kind": "rect",
       "locked": false,
       "name": "CD19 epitope domain",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         77.1,
         25.8
       ],
       "radiusMm": 1.1,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#9E3B1E",
+      "stroke": "#334155",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 3.8
     },
     "cd19_lbl": {
@@ -3494,12 +3495,12 @@
       "id": "cd19_lbl",
       "locked": false,
       "name": "CD19 tumor antigen label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         87.6,
         24.8
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3521,13 +3522,13 @@
       "kind": "rect",
       "locked": false,
       "name": "CD19 transmembrane stalk",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         78.15,
         20.1
       ],
       "radiusMm": 0.65,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#573E5F",
       "strokePt": 0.6,
@@ -3568,7 +3569,7 @@
       "name": "Calcineurin dephosphorylates NFAT",
       "opacity": 1,
       "route": "straight",
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.85,
       "to": {
         "nodeId": "grp_nfat",
@@ -3652,7 +3653,7 @@
       "name": "LAT activates PLCγ1",
       "opacity": 1,
       "route": "curve",
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.85,
       "to": {
         "nodeId": "grp_plcg1",
@@ -3736,7 +3737,7 @@
       "name": "NFAT nuclear translocation",
       "opacity": 1,
       "route": "straight",
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.9,
       "to": {
         "nodeId": "grp_pore_1",
@@ -3799,7 +3800,7 @@
       "name": "PLCγ1 / Ca2+ activates Calcineurin",
       "opacity": 1,
       "route": "straight",
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.85,
       "to": {
         "nodeId": "grp_calcineurin",
@@ -3900,19 +3901,20 @@
       "kind": "rect",
       "locked": false,
       "name": "AP-1 enhancer site",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        89.0,
+        89,
         97.6
       ],
       "radiusMm": 1.4,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
-      "widthMm": 14.0
+      "visualRole": "context",
+      "widthMm": 14
     },
     "enh_ap1_lbl": {
       "align": "center",
@@ -3921,12 +3923,12 @@
       "id": "enh_ap1_lbl",
       "locked": false,
       "name": "AP-1 motif",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        96.0,
+        96,
         100.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3948,19 +3950,20 @@
       "kind": "rect",
       "locked": false,
       "name": "NFAT enhancer site",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        15.0,
+        15,
         97.6
       ],
       "radiusMm": 1.4,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
-      "widthMm": 14.0
+      "visualRole": "context",
+      "widthMm": 14
     },
     "enh_nfat_lbl": {
       "align": "center",
@@ -3969,17 +3972,17 @@
       "id": "enh_nfat_lbl",
       "locked": false,
       "name": "NFAT motif",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        22.0,
+        22,
         100.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "#1E6049",
+          "ink": "#006B4F",
           "italic": false,
           "text": "NFAT"
         }
@@ -3996,19 +3999,20 @@
       "kind": "rect",
       "locked": false,
       "name": "NF-κB enhancer site",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         50.5,
         97.6
       ],
       "radiusMm": 1.4,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
-      "widthMm": 15.0
+      "visualRole": "context",
+      "widthMm": 15
     },
     "enh_nfkb_lbl": {
       "align": "center",
@@ -4017,12 +4021,12 @@
       "id": "enh_nfkb_lbl",
       "locked": false,
       "name": "NF-κB motif",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        58.0,
+        58,
         100.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4043,12 +4047,12 @@
       "id": "enh_prom_lbl",
       "locked": false,
       "name": "Promoter locus subtitle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         77.2,
         100.5
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4070,13 +4074,13 @@
       "kind": "line",
       "locked": false,
       "name": "AP-1 DNA docking tick",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        96.0,
-        102.0
+        96,
+        102
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.75,
@@ -4092,15 +4096,15 @@
       "kind": "line",
       "locked": false,
       "name": "NFAT DNA docking tick",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        22.0,
-        102.0
+        22,
+        102
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
@@ -4114,13 +4118,13 @@
       "kind": "line",
       "locked": false,
       "name": "NF-κB DNA docking tick",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        58.0,
-        102.0
+        58,
+        102
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.75,
@@ -4135,12 +4139,12 @@
       "id": "enh_sub_lbl",
       "locked": false,
       "name": "Enhancer locus subtitle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         39.8,
         100.5
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4164,7 +4168,7 @@
       "id": "grp_apc_membrane",
       "locked": false,
       "name": "APC / Tumor plasma membrane",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4183,7 +4187,7 @@
       "id": "grp_bdna_promoter",
       "locked": false,
       "name": "B-DNA promoter double helix",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4207,7 +4211,7 @@
       "id": "grp_ca2_burst",
       "locked": false,
       "name": "Ca2+ second messenger burst",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4228,7 +4232,7 @@
       "id": "grp_calcineurin",
       "locked": false,
       "name": "Calcineurin",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4247,29 +4251,30 @@
       "kind": "rect",
       "locked": false,
       "name": "Calcineurin pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         10.5,
         71.5
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
-      "widthMm": 23.0
+      "visualRole": "context",
+      "widthMm": 23
     },
     "grp_calcineurin_dot": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 1.55,
       "id": "grp_calcineurin_dot",
       "kind": "ellipse",
       "locked": false,
       "name": "Calcineurin accent dot",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         11.825,
         73.425
@@ -4290,17 +4295,17 @@
       "id": "grp_calcineurin_lbl",
       "locked": false,
       "name": "Calcineurin label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         22.7,
         74.98
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "#1E6049",
+          "ink": "#006B4F",
           "italic": false,
           "text": "Calcineurin"
         }
@@ -4317,7 +4322,7 @@
       "id": "grp_car_complex",
       "locked": false,
       "name": "CAR (scFv–CD28–CD3ζ) complex",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4339,7 +4344,7 @@
       "id": "grp_cd19",
       "locked": false,
       "name": "CD19 tumor antigen",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4360,7 +4365,7 @@
       "id": "grp_cytokine_mrna",
       "locked": false,
       "name": "Cytokine mRNA transcription readout",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4389,7 +4394,7 @@
       "id": "grp_enhancer_locus",
       "locked": false,
       "name": "Cytokine enhancer locus (NFAT · NF-κB · AP-1)",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4409,7 +4414,7 @@
       "id": "grp_erk",
       "locked": false,
       "name": "p-ERK",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4428,18 +4433,19 @@
       "kind": "rect",
       "locked": false,
       "name": "p-ERK pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         86.75,
-        82.0
+        82
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#2A5475",
+      "stroke": "#334155",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 18.5
     },
     "grp_erk_lbl": {
@@ -4449,12 +4455,12 @@
       "id": "grp_erk_lbl",
       "locked": false,
       "name": "p-ERK label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        96.0,
+        96,
         85.58
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4478,7 +4484,7 @@
       "id": "grp_ikba",
       "locked": false,
       "name": "IκBα inhibitor (degradable)",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4497,19 +4503,20 @@
       "kind": "rect",
       "locked": false,
       "name": "IκBα inhibitor pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        69.0,
+        69,
         82.2
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#525A63",
       "strokeDash": "dashed",
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 12.4
     },
     "grp_ikba_deg": {
@@ -4519,12 +4526,12 @@
       "id": "grp_ikba_deg",
       "locked": false,
       "name": "IκBα degradation note",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         75.2,
         90.3
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4545,12 +4552,12 @@
       "id": "grp_ikba_lbl",
       "locked": false,
       "name": "IκBα label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         75.2,
         85.55
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4574,7 +4581,7 @@
       "id": "grp_ikk",
       "locked": false,
       "name": "IKK complex",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4593,19 +4600,20 @@
       "kind": "rect",
       "locked": false,
       "name": "IKK complex pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        49.0,
+        49,
         69.7
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
-      "widthMm": 18.0
+      "visualRole": "context",
+      "widthMm": 18
     },
     "grp_ikk_dot": {
       "creditIds": [],
@@ -4615,7 +4623,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "IKK complex accent dot",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         50.325,
         71.625
@@ -4636,12 +4644,12 @@
       "id": "grp_ikk_lbl",
       "locked": false,
       "name": "IKK complex label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         58.7,
         73.18
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4664,7 +4672,7 @@
       "id": "grp_lat_hub",
       "locked": false,
       "name": "LAT / SLP-76 signalosome",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4683,19 +4691,20 @@
       "kind": "rect",
       "locked": false,
       "name": "LAT / SLP-76 signalosome pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        42.0,
+        42,
         48.1
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#525A63",
       "strokePt": 1.05,
       "type": "shape",
       "visible": true,
-      "widthMm": 32.0
+      "visualRole": "context",
+      "widthMm": 32
     },
     "grp_lat_hub_lbl": {
       "align": "center",
@@ -4704,12 +4713,12 @@
       "id": "grp_lat_hub_lbl",
       "locked": false,
       "name": "LAT / SLP-76 signalosome label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        58.0,
+        58,
         51.78
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4733,7 +4742,7 @@
       "id": "grp_lck",
       "locked": false,
       "name": "LCK kinase",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4752,18 +4761,19 @@
       "kind": "rect",
       "locked": false,
       "name": "LCK kinase pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         9.2,
-        38.0
+        38
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#C4842E",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 12.8
     },
     "grp_lck_dot": {
@@ -4774,7 +4784,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "LCK kinase accent dot",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         10.525,
         39.825
@@ -4795,12 +4805,12 @@
       "id": "grp_lck_lbl",
       "locked": false,
       "name": "LCK kinase label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         16.3,
         41.38
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4824,7 +4834,7 @@
       "id": "grp_mek",
       "locked": false,
       "name": "MEK kinase",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4843,18 +4853,19 @@
       "kind": "rect",
       "locked": false,
       "name": "MEK kinase pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         87.75,
         73.4
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 16.5
     },
     "grp_mek_dot": {
@@ -4865,7 +4876,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "MEK kinase accent dot",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         89.075,
         75.025
@@ -4886,12 +4897,12 @@
       "id": "grp_mek_lbl",
       "locked": false,
       "name": "MEK kinase label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         96.7,
         76.556
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4914,7 +4925,7 @@
       "id": "grp_nfat",
       "locked": false,
       "name": "NFAT transcription factor",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -4927,24 +4938,25 @@
     },
     "grp_nfat_bg": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 5.6,
       "id": "grp_nfat_bg",
       "kind": "rect",
       "locked": false,
       "name": "NFAT transcription factor pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         12.75,
-        82.0
+        82
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#1E6049",
+      "stroke": "#334155",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 18.5
     },
     "grp_nfat_lbl": {
@@ -4954,17 +4966,17 @@
       "id": "grp_nfat_lbl",
       "locked": false,
       "name": "NFAT transcription factor label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        22.0,
+        22,
         85.58
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "#FFFFFF",
+          "ink": "#111827",
           "italic": false,
           "text": "NFAT"
         }
@@ -4982,7 +4994,7 @@
       "id": "grp_nfkb",
       "locked": false,
       "name": "NF-κB transcription factor",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5001,18 +5013,19 @@
       "kind": "rect",
       "locked": false,
       "name": "NF-κB transcription factor pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         48.75,
-        82.0
+        82
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#9E3B1E",
+      "stroke": "#334155",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 18.5
     },
     "grp_nfkb_lbl": {
@@ -5022,12 +5035,12 @@
       "id": "grp_nfkb_lbl",
       "locked": false,
       "name": "NF-κB transcription factor label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        58.0,
+        58,
         85.58
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5051,7 +5064,7 @@
       "id": "grp_nucleus_env",
       "locked": false,
       "name": "Nuclear envelope",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5071,7 +5084,7 @@
       "id": "grp_p_erk",
       "locked": false,
       "name": "ERK phosphate",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5090,10 +5103,10 @@
       "kind": "ellipse",
       "locked": false,
       "name": "ERK phosphate circle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         105.4,
-        80.0
+        80
       ],
       "radiusMm": 0,
       "rotationDeg": 0,
@@ -5102,6 +5115,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4.4
     },
     "grp_p_erk_lbl": {
@@ -5111,12 +5125,12 @@
       "id": "grp_p_erk_lbl",
       "locked": false,
       "name": "ERK phosphate +P",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         107.6,
         82.944
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5139,7 +5153,7 @@
       "id": "grp_p_ikba",
       "locked": false,
       "name": "IκBα phosphate",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5158,10 +5172,10 @@
       "kind": "ellipse",
       "locked": false,
       "name": "IκBα phosphate circle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         79.2,
-        78.0
+        78
       ],
       "radiusMm": 0,
       "rotationDeg": 0,
@@ -5170,6 +5184,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4.4
     },
     "grp_p_ikba_lbl": {
@@ -5179,12 +5194,12 @@
       "id": "grp_p_ikba_lbl",
       "locked": false,
       "name": "IκBα phosphate +P",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         81.4,
         80.944
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5207,7 +5222,7 @@
       "id": "grp_p_ikk",
       "locked": false,
       "name": "IKK phosphate",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5226,7 +5241,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "IKK phosphate circle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         66.2,
         67.5
@@ -5238,6 +5253,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4.6
     },
     "grp_p_ikk_lbl": {
@@ -5247,12 +5263,12 @@
       "id": "grp_p_ikk_lbl",
       "locked": false,
       "name": "IKK phosphate +P",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         68.5,
         70.544
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5275,7 +5291,7 @@
       "id": "grp_p_itam_1",
       "locked": false,
       "name": "ITAM phosphate 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5294,7 +5310,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "ITAM phosphate 1 circle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         25.3,
         38.3
@@ -5306,6 +5322,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4.6
     },
     "grp_p_itam_1_lbl": {
@@ -5315,12 +5332,12 @@
       "id": "grp_p_itam_1_lbl",
       "locked": false,
       "name": "ITAM phosphate 1 +P",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         27.6,
         41.344
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5343,7 +5360,7 @@
       "id": "grp_p_itam_2",
       "locked": false,
       "name": "ITAM phosphate 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5362,7 +5379,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "ITAM phosphate 2 circle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         38.1,
         38.3
@@ -5374,6 +5391,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4.6
     },
     "grp_p_itam_2_lbl": {
@@ -5383,12 +5401,12 @@
       "id": "grp_p_itam_2_lbl",
       "locked": false,
       "name": "ITAM phosphate 2 +P",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         40.4,
         41.344
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5411,7 +5429,7 @@
       "id": "grp_p_itam_3",
       "locked": false,
       "name": "CAR ITAM phosphate 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5430,7 +5448,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "CAR ITAM phosphate 3 circle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         72.9,
         38.5
@@ -5442,6 +5460,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4.6
     },
     "grp_p_itam_3_lbl": {
@@ -5451,12 +5470,12 @@
       "id": "grp_p_itam_3_lbl",
       "locked": false,
       "name": "CAR ITAM phosphate 3 +P",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        75.2,
+        89.5,
         41.544
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5479,7 +5498,7 @@
       "id": "grp_p_lat",
       "locked": false,
       "name": "LAT phosphate",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5498,7 +5517,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "LAT phosphate circle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         73.3,
         45.2
@@ -5510,6 +5529,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4.4
     },
     "grp_p_lat_lbl": {
@@ -5519,12 +5539,12 @@
       "id": "grp_p_lat_lbl",
       "locked": false,
       "name": "LAT phosphate +P",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         75.5,
         48.144
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5547,7 +5567,7 @@
       "id": "grp_p_mek",
       "locked": false,
       "name": "MEK phosphate",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5566,7 +5586,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "MEK phosphate circle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         104.3,
         71.4
@@ -5578,6 +5598,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4.4
     },
     "grp_p_mek_lbl": {
@@ -5587,12 +5608,12 @@
       "id": "grp_p_mek_lbl",
       "locked": false,
       "name": "MEK phosphate +P",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         106.5,
         74.344
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5615,7 +5636,7 @@
       "id": "grp_p_zap70",
       "locked": false,
       "name": "ZAP70 phosphate",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5634,9 +5655,9 @@
       "kind": "ellipse",
       "locked": false,
       "name": "ZAP70 phosphate circle",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        64.0,
+        64,
         35.3
       ],
       "radiusMm": 0,
@@ -5646,6 +5667,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4.4
     },
     "grp_p_zap70_lbl": {
@@ -5655,12 +5677,12 @@
       "id": "grp_p_zap70_lbl",
       "locked": false,
       "name": "ZAP70 phosphate +P",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         66.2,
         38.244
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5684,7 +5706,7 @@
       "id": "grp_pkct",
       "locked": false,
       "name": "PKCθ",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5703,19 +5725,20 @@
       "kind": "rect",
       "locked": false,
       "name": "PKCθ pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         48.5,
         58.5
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
-      "widthMm": 19.0
+      "visualRole": "context",
+      "widthMm": 19
     },
     "grp_pkct_dot": {
       "creditIds": [],
@@ -5725,7 +5748,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "PKCθ accent dot",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         49.825,
         60.425
@@ -5746,12 +5769,12 @@
       "id": "grp_pkct_lbl",
       "locked": false,
       "name": "PKCθ label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         58.7,
         61.98
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -5775,7 +5798,7 @@
       "id": "grp_plcg1",
       "locked": false,
       "name": "PLCγ1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5794,29 +5817,30 @@
       "kind": "rect",
       "locked": false,
       "name": "PLCγ1 pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         12.5,
         58.5
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
-      "widthMm": 19.0
+      "visualRole": "context",
+      "widthMm": 19
     },
     "grp_plcg1_dot": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 1.55,
       "id": "grp_plcg1_dot",
       "kind": "ellipse",
       "locked": false,
       "name": "PLCγ1 accent dot",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         13.825,
         60.425
@@ -5837,17 +5861,17 @@
       "id": "grp_plcg1_lbl",
       "locked": false,
       "name": "PLCγ1 label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         22.7,
         61.98
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "#1E6049",
+          "ink": "#006B4F",
           "italic": false,
           "text": "PLCγ1"
         }
@@ -5865,7 +5889,7 @@
       "id": "grp_pmhc",
       "locked": false,
       "name": "pMHC-I antigenic peptide complex",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5888,7 +5912,7 @@
       "id": "grp_pore_1",
       "locked": false,
       "name": "Left nuclear pore (NFAT)",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -5907,20 +5931,20 @@
       "kind": "line",
       "locked": false,
       "name": "Left nuclear pore (NFAT) lower mesh",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         20.5,
         93.4
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#5E426B",
       "strokeDash": "dotted",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 3.0
+      "widthMm": 3
     },
     "grp_pore_1_bar_t": {
       "creditIds": [],
@@ -5930,20 +5954,20 @@
       "kind": "line",
       "locked": false,
       "name": "Left nuclear pore (NFAT) upper mesh",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         20.5,
         92.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#5E426B",
       "strokeDash": "dotted",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 3.0
+      "widthMm": 3
     },
     "grp_pore_1_gap": {
       "creditIds": [],
@@ -5953,13 +5977,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Left nuclear pore (NFAT) channel clearance",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         19.7,
         91.4
       ],
       "radiusMm": 0.4,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
       "strokePt": 0.5,
@@ -5970,18 +5994,18 @@
     "grp_pore_1_left": {
       "creditIds": [],
       "fill": "#3E2A47",
-      "heightMm": 4.0,
+      "heightMm": 4,
       "id": "grp_pore_1_left",
       "kind": "rect",
       "locked": false,
       "name": "Left nuclear pore (NFAT) left ring",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         18.4,
         90.8
       ],
       "radiusMm": 0.85,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#573E5F",
       "strokePt": 0.65,
@@ -5992,18 +6016,18 @@
     "grp_pore_1_right": {
       "creditIds": [],
       "fill": "#3E2A47",
-      "heightMm": 4.0,
+      "heightMm": 4,
       "id": "grp_pore_1_right",
       "kind": "rect",
       "locked": false,
       "name": "Left nuclear pore (NFAT) right ring",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         23.9,
         90.8
       ],
       "radiusMm": 0.85,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#573E5F",
       "strokePt": 0.65,
@@ -6023,7 +6047,7 @@
       "id": "grp_pore_2",
       "locked": false,
       "name": "Center nuclear pore (NF-κB)",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -6042,20 +6066,20 @@
       "kind": "line",
       "locked": false,
       "name": "Center nuclear pore (NF-κB) lower mesh",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         56.5,
         93.4
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#5E426B",
       "strokeDash": "dotted",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 3.0
+      "widthMm": 3
     },
     "grp_pore_2_bar_t": {
       "creditIds": [],
@@ -6065,20 +6089,20 @@
       "kind": "line",
       "locked": false,
       "name": "Center nuclear pore (NF-κB) upper mesh",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         56.5,
         92.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#5E426B",
       "strokeDash": "dotted",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 3.0
+      "widthMm": 3
     },
     "grp_pore_2_gap": {
       "creditIds": [],
@@ -6088,13 +6112,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Center nuclear pore (NF-κB) channel clearance",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         55.7,
         91.4
       ],
       "radiusMm": 0.4,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
       "strokePt": 0.5,
@@ -6105,18 +6129,18 @@
     "grp_pore_2_left": {
       "creditIds": [],
       "fill": "#3E2A47",
-      "heightMm": 4.0,
+      "heightMm": 4,
       "id": "grp_pore_2_left",
       "kind": "rect",
       "locked": false,
       "name": "Center nuclear pore (NF-κB) left ring",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         54.4,
         90.8
       ],
       "radiusMm": 0.85,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#573E5F",
       "strokePt": 0.65,
@@ -6127,18 +6151,18 @@
     "grp_pore_2_right": {
       "creditIds": [],
       "fill": "#3E2A47",
-      "heightMm": 4.0,
+      "heightMm": 4,
       "id": "grp_pore_2_right",
       "kind": "rect",
       "locked": false,
       "name": "Center nuclear pore (NF-κB) right ring",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         59.9,
         90.8
       ],
       "radiusMm": 0.85,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#573E5F",
       "strokePt": 0.65,
@@ -6158,7 +6182,7 @@
       "id": "grp_pore_3",
       "locked": false,
       "name": "Right nuclear pore (ERK/AP-1)",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -6177,20 +6201,20 @@
       "kind": "line",
       "locked": false,
       "name": "Right nuclear pore (ERK/AP-1) lower mesh",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         94.5,
         93.4
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#5E426B",
       "strokeDash": "dotted",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 3.0
+      "widthMm": 3
     },
     "grp_pore_3_bar_t": {
       "creditIds": [],
@@ -6200,20 +6224,20 @@
       "kind": "line",
       "locked": false,
       "name": "Right nuclear pore (ERK/AP-1) upper mesh",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         94.5,
         92.2
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#5E426B",
       "strokeDash": "dotted",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 3.0
+      "widthMm": 3
     },
     "grp_pore_3_gap": {
       "creditIds": [],
@@ -6223,13 +6247,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Right nuclear pore (ERK/AP-1) channel clearance",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         93.7,
         91.4
       ],
       "radiusMm": 0.4,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
       "strokePt": 0.5,
@@ -6240,18 +6264,18 @@
     "grp_pore_3_left": {
       "creditIds": [],
       "fill": "#3E2A47",
-      "heightMm": 4.0,
+      "heightMm": 4,
       "id": "grp_pore_3_left",
       "kind": "rect",
       "locked": false,
       "name": "Right nuclear pore (ERK/AP-1) left ring",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         92.4,
         90.8
       ],
       "radiusMm": 0.85,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#573E5F",
       "strokePt": 0.65,
@@ -6262,18 +6286,18 @@
     "grp_pore_3_right": {
       "creditIds": [],
       "fill": "#3E2A47",
-      "heightMm": 4.0,
+      "heightMm": 4,
       "id": "grp_pore_3_right",
       "kind": "rect",
       "locked": false,
       "name": "Right nuclear pore (ERK/AP-1) right ring",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         97.9,
         90.8
       ],
       "radiusMm": 0.85,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#573E5F",
       "strokePt": 0.65,
@@ -6291,7 +6315,7 @@
       "id": "grp_raf",
       "locked": false,
       "name": "RAF kinase",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -6310,18 +6334,19 @@
       "kind": "rect",
       "locked": false,
       "name": "RAF kinase pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         87.75,
         65.4
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 16.5
     },
     "grp_raf_dot": {
@@ -6332,7 +6357,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "RAF kinase accent dot",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         89.075,
         67.025
@@ -6353,12 +6378,12 @@
       "id": "grp_raf_lbl",
       "locked": false,
       "name": "RAF kinase label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         96.7,
         68.556
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -6382,7 +6407,7 @@
       "id": "grp_ras_gtp",
       "locked": false,
       "name": "RAS-GTP",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -6401,19 +6426,20 @@
       "kind": "rect",
       "locked": false,
       "name": "RAS-GTP pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        86.0,
+        86,
         57.6
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
-      "widthMm": 20.0
+      "visualRole": "context",
+      "widthMm": 20
     },
     "grp_ras_gtp_dot": {
       "creditIds": [],
@@ -6423,7 +6449,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "RAS-GTP accent dot",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         87.325,
         59.225
@@ -6444,12 +6470,12 @@
       "id": "grp_ras_gtp_lbl",
       "locked": false,
       "name": "RAS-GTP label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         96.7,
         60.756
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -6473,7 +6499,7 @@
       "id": "grp_tcell_membrane",
       "locked": false,
       "name": "T-cell phospholipid bilayer",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -6498,7 +6524,7 @@
       "id": "grp_tcr_complex",
       "locked": false,
       "name": "TCR / CD3 complex",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -6519,7 +6545,7 @@
       "id": "grp_zap70",
       "locked": false,
       "name": "ZAP70 kinase",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -6538,19 +6564,20 @@
       "kind": "rect",
       "locked": false,
       "name": "ZAP70 kinase pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         48.5,
         38.4
       ],
       "radiusMm": 2.2,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 1.05,
       "type": "shape",
       "visible": true,
-      "widthMm": 19.0
+      "visualRole": "context",
+      "widthMm": 19
     },
     "grp_zap70_dot": {
       "creditIds": [],
@@ -6560,7 +6587,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "ZAP70 kinase accent dot",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         49.825,
         40.425
@@ -6581,12 +6608,12 @@
       "id": "grp_zap70_lbl",
       "locked": false,
       "name": "ZAP70 kinase label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         58.7,
         41.98
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -6608,18 +6635,18 @@
       "id": "ic_car_rec",
       "locked": false,
       "name": "CAR receptor icon",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        71.0,
+        71,
         26.3
       ],
       "overrides": {},
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 16.0
+      "widthMm": 16
     },
     "ic_mrna": {
       "creditIds": [
@@ -6629,13 +6656,13 @@
       "id": "ic_mrna",
       "locked": false,
       "name": "mRNA transcript icon",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         30.4,
         112.9
       ],
       "overrides": {},
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "style": "original",
       "type": "icon",
@@ -6650,13 +6677,13 @@
       "id": "ic_tcr_pmhc",
       "locked": false,
       "name": "TCR–pMHC complex icon",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         24.9,
         18.7
       ],
       "overrides": {},
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "style": "original",
       "type": "icon",
@@ -6670,17 +6697,17 @@
       "id": "lbl_branch_ca",
       "locked": false,
       "name": "Ca2+–NFAT axis label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         8.5,
         56.4
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
           "bold": false,
-          "ink": "#1E6049",
+          "ink": "#006B4F",
           "italic": true,
           "text": "Ca²⁺ / NFAT"
         }
@@ -6696,12 +6723,12 @@
       "id": "lbl_branch_mapk",
       "locked": false,
       "name": "MAPK–AP-1 axis label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        112.0,
+        112,
         55.4
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -6722,12 +6749,12 @@
       "id": "lbl_branch_nfkb",
       "locked": false,
       "name": "NF-kB axis label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         70.5,
         61.8
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -6748,17 +6775,17 @@
       "id": "mrna_lbl",
       "locked": false,
       "name": "Cytokine mRNA transcription label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         40.4,
         117.9
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "#1E6049",
+          "ink": "#006B4F",
           "italic": true,
           "text": "IL2"
         },
@@ -6810,19 +6837,20 @@
       "kind": "rect",
       "locked": false,
       "name": "Cytokine mRNA readout pill",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        28.0,
+        28,
         113.4
       ],
       "radiusMm": 3.7,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#1F8262",
-      "strokePt": 1.0,
+      "stroke": "#009E73",
+      "strokePt": 1,
       "type": "shape",
       "visible": true,
-      "widthMm": 64.0
+      "visualRole": "context",
+      "widthMm": 64
     },
     "nuc_inner_env": {
       "creditIds": [],
@@ -6832,13 +6860,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Nuclear envelope inner lamina",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         9.7,
-        94.0
+        94
       ],
       "radiusMm": 4.8,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#CBD5E1",
       "strokePt": 0.55,
@@ -6853,12 +6881,12 @@
       "id": "nuc_lbl",
       "locked": false,
       "name": "Nucleus compartment label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         11.8,
         121.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -6880,20 +6908,20 @@
       "kind": "rect",
       "locked": false,
       "name": "Nuclear envelope outer membrane",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         8.5,
         92.8
       ],
       "radiusMm": 5.5,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#5E426B",
       "strokeDash": "dashed",
       "strokePt": 1.05,
       "type": "shape",
       "visible": true,
-      "widthMm": 103.0
+      "widthMm": 103
     },
     "panel_a": {
       "children": [
@@ -6969,7 +6997,7 @@
       "id": "panel_a",
       "locked": false,
       "name": "Panel a — TCR & CAR-T immune synapse signaling",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -7004,7 +7032,7 @@
       "id": "panel_b",
       "locked": false,
       "name": "Panel b — Signaling kinetics",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -7051,7 +7079,7 @@
       "id": "panel_b_curve_erk",
       "locked": false,
       "name": "p-ERK kinetics curve",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -7070,13 +7098,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve SD 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         137.72,
         40.912
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.55,
@@ -7092,13 +7120,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve SD 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         141.8,
         22.264
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.55,
@@ -7114,13 +7142,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve SD 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         148.6,
         21.376
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.55,
@@ -7136,13 +7164,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve SD 4",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         162.2,
         32.328
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.55,
@@ -7158,13 +7186,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve SD 5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         175.8,
         38.84
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 0.55,
@@ -7180,7 +7208,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ERK kinetics curve point 0m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.95,
         47.262
@@ -7202,7 +7230,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ERK kinetics curve point 2m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         136.67,
         41.046
@@ -7224,7 +7252,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ERK kinetics curve point 5m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         140.75,
         22.694
@@ -7246,7 +7274,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ERK kinetics curve point 10m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         147.55,
         21.51
@@ -7268,7 +7296,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ERK kinetics curve point 20m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         161.15,
         32.758
@@ -7290,7 +7318,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ERK kinetics curve point 30m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         174.75,
         38.974
@@ -7312,9 +7340,9 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve segment 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         48.312
       ],
       "radiusMm": 0,
@@ -7334,7 +7362,7 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve segment 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         137.72,
         42.096
@@ -7356,7 +7384,7 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve segment 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         141.8,
         23.744
@@ -7378,7 +7406,7 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve segment 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         148.6,
         22.56
@@ -7400,7 +7428,7 @@
       "kind": "line",
       "locked": false,
       "name": "p-ERK kinetics curve segment 4",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         162.2,
         33.808
@@ -7437,7 +7465,7 @@
       "id": "panel_b_curve_nfat",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -7456,15 +7484,15 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve SD 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         137.72,
         45.056
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
@@ -7478,15 +7506,15 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve SD 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         141.8,
         38.544
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
@@ -7500,15 +7528,15 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve SD 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         148.6,
         29.368
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
@@ -7522,15 +7550,15 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve SD 4",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         162.2,
         23.152
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
@@ -7544,15 +7572,15 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve SD 5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         175.8,
         20.488
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
@@ -7560,13 +7588,13 @@
     },
     "panel_b_curve_nfat_pt_0": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 2.1,
       "id": "panel_b_curve_nfat_pt_0",
       "kind": "ellipse",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve point 0m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.95,
         46.67
@@ -7582,13 +7610,13 @@
     },
     "panel_b_curve_nfat_pt_1": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 2.1,
       "id": "panel_b_curve_nfat_pt_1",
       "kind": "ellipse",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve point 2m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         136.67,
         44.894
@@ -7604,13 +7632,13 @@
     },
     "panel_b_curve_nfat_pt_2": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 2.1,
       "id": "panel_b_curve_nfat_pt_2",
       "kind": "ellipse",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve point 5m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         140.75,
         38.678
@@ -7626,13 +7654,13 @@
     },
     "panel_b_curve_nfat_pt_3": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 2.1,
       "id": "panel_b_curve_nfat_pt_3",
       "kind": "ellipse",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve point 10m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         147.55,
         29.798
@@ -7648,13 +7676,13 @@
     },
     "panel_b_curve_nfat_pt_4": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 2.1,
       "id": "panel_b_curve_nfat_pt_4",
       "kind": "ellipse",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve point 20m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         161.15,
         23.286
@@ -7670,13 +7698,13 @@
     },
     "panel_b_curve_nfat_pt_5": {
       "creditIds": [],
-      "fill": "#1F8262",
+      "fill": "#009E73",
       "heightMm": 2.1,
       "id": "panel_b_curve_nfat_pt_5",
       "kind": "ellipse",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve point 30m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         174.75,
         20.622
@@ -7698,15 +7726,15 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve segment 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         47.72
       ],
       "radiusMm": 0,
       "rotationDeg": -33.142,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 1.25,
       "type": "shape",
       "visible": true,
@@ -7720,7 +7748,7 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve segment 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         137.72,
         45.944
@@ -7728,7 +7756,7 @@
       "radiusMm": 0,
       "rotationDeg": -56.72,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 1.25,
       "type": "shape",
       "visible": true,
@@ -7742,7 +7770,7 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve segment 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         141.8,
         39.728
@@ -7750,7 +7778,7 @@
       "radiusMm": 0,
       "rotationDeg": -52.556,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 1.25,
       "type": "shape",
       "visible": true,
@@ -7764,7 +7792,7 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve segment 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         148.6,
         30.848
@@ -7772,7 +7800,7 @@
       "radiusMm": 0,
       "rotationDeg": -25.586,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 1.25,
       "type": "shape",
       "visible": true,
@@ -7786,7 +7814,7 @@
       "kind": "line",
       "locked": false,
       "name": "Nuclear NFAT kinetics curve segment 4",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         162.2,
         24.336
@@ -7794,7 +7822,7 @@
       "radiusMm": 0,
       "rotationDeg": -11.083,
       "scale": 1,
-      "stroke": "#1F8262",
+      "stroke": "#009E73",
       "strokePt": 1.25,
       "type": "shape",
       "visible": true,
@@ -7823,7 +7851,7 @@
       "id": "panel_b_curve_zap",
       "locked": false,
       "name": "p-ZAP70 kinetics curve",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -7842,13 +7870,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve SD 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         137.72,
         20.192
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.55,
@@ -7864,13 +7892,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve SD 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         141.8,
         25.816
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.55,
@@ -7886,13 +7914,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve SD 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         148.6,
         35.584
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.55,
@@ -7908,13 +7936,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve SD 4",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         162.2,
         42.096
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.55,
@@ -7930,13 +7958,13 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve SD 5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         175.8,
         44.168
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#B84424",
       "strokePt": 0.55,
@@ -7952,7 +7980,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ZAP70 kinetics curve point 0m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         133.95,
         46.966
@@ -7974,7 +8002,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ZAP70 kinetics curve point 2m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         136.67,
         20.326
@@ -7996,7 +8024,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ZAP70 kinetics curve point 5m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         140.75,
         26.246
@@ -8018,7 +8046,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ZAP70 kinetics curve point 10m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         147.55,
         35.718
@@ -8040,7 +8068,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ZAP70 kinetics curve point 20m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         161.15,
         41.934
@@ -8062,7 +8090,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "p-ZAP70 kinetics curve point 30m",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         174.75,
         44.006
@@ -8084,9 +8112,9 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve segment 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        135.0,
+        135,
         48.016
       ],
       "radiusMm": 0,
@@ -8106,7 +8134,7 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve segment 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         137.72,
         21.376
@@ -8128,7 +8156,7 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve segment 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         141.8,
         27.296
@@ -8150,7 +8178,7 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve segment 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         148.6,
         36.768
@@ -8172,7 +8200,7 @@
       "kind": "line",
       "locked": false,
       "name": "p-ZAP70 kinetics curve segment 4",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         162.2,
         42.984
@@ -8233,7 +8261,7 @@
       "id": "panel_b_frame",
       "locked": false,
       "name": "Panel b axes, gridlines & legend",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -8255,7 +8283,7 @@
       "id": "panel_c",
       "locked": false,
       "name": "Panel c — Effector induction",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -8295,7 +8323,7 @@
       "id": "panel_c_bars_cart",
       "locked": false,
       "name": "CAR-T effector bars",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -8314,13 +8342,13 @@
       "kind": "rect",
       "locked": false,
       "name": "CAR-T effector bars GZMB bar",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         171.15,
         91.54
       ],
       "radiusMm": 0.45,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.55,
@@ -8336,13 +8364,13 @@
       "kind": "rect",
       "locked": false,
       "name": "CAR-T effector bars IFNG bar",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         157.75,
         85.18
       ],
       "radiusMm": 0.45,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.55,
@@ -8358,13 +8386,13 @@
       "kind": "rect",
       "locked": false,
       "name": "CAR-T effector bars IL2 bar",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         144.35,
         88.625
       ],
       "radiusMm": 0.45,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.55,
@@ -8380,13 +8408,13 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T effector bars GZMB SD",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         172.7,
         89.685
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8402,13 +8430,13 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T effector bars IFNG SD",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         159.3,
         83.06
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8424,13 +8452,13 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T effector bars IL2 SD",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         145.9,
         86.24
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8446,13 +8474,13 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T effector bars GZMB SD cap",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         171.9,
         89.685
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8468,13 +8496,13 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T effector bars IFNG SD cap",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         158.5,
         83.06
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8490,13 +8518,13 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T effector bars IL2 SD cap",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         145.1,
         86.24
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8514,7 +8542,7 @@
       "id": "panel_c_bars_rest",
       "locked": false,
       "name": "Resting effector bars",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -8533,13 +8561,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Resting effector bars GZMB bar",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         163.75,
         112.9
       ],
       "radiusMm": 0.45,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.55,
@@ -8555,13 +8583,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Resting effector bars IFNG bar",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         150.35,
         112.9
       ],
       "radiusMm": 0.45,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.55,
@@ -8577,13 +8605,13 @@
       "kind": "rect",
       "locked": false,
       "name": "Resting effector bars IL2 bar",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         136.95,
         112.9
       ],
       "radiusMm": 0.45,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.55,
@@ -8607,7 +8635,7 @@
       "id": "panel_c_bars_tcr",
       "locked": false,
       "name": "TCR + CD28 effector bars",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -8626,13 +8654,13 @@
       "kind": "rect",
       "locked": false,
       "name": "TCR + CD28 effector bars GZMB bar",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         167.45,
         100.815
       ],
       "radiusMm": 0.45,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.55,
@@ -8648,13 +8676,13 @@
       "kind": "rect",
       "locked": false,
       "name": "TCR + CD28 effector bars IFNG bar",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         154.05,
         94.72
       ],
       "radiusMm": 0.45,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.55,
@@ -8670,13 +8698,13 @@
       "kind": "rect",
       "locked": false,
       "name": "TCR + CD28 effector bars IL2 bar",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         140.65,
         98.43
       ],
       "radiusMm": 0.45,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.55,
@@ -8692,13 +8720,13 @@
       "kind": "line",
       "locked": false,
       "name": "TCR + CD28 effector bars GZMB SD",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        169.0,
+        169,
         99.225
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8714,13 +8742,13 @@
       "kind": "line",
       "locked": false,
       "name": "TCR + CD28 effector bars IFNG SD",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         155.6,
         92.6
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8736,13 +8764,13 @@
       "kind": "line",
       "locked": false,
       "name": "TCR + CD28 effector bars IL2 SD",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         142.2,
         96.575
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8758,13 +8786,13 @@
       "kind": "line",
       "locked": false,
       "name": "TCR + CD28 effector bars GZMB SD cap",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         168.2,
         99.225
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8780,13 +8808,13 @@
       "kind": "line",
       "locked": false,
       "name": "TCR + CD28 effector bars IFNG SD cap",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         154.8,
         92.6
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8802,13 +8830,13 @@
       "kind": "line",
       "locked": false,
       "name": "TCR + CD28 effector bars IL2 SD cap",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         141.4,
         96.575
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#1F2429",
       "strokePt": 0.6,
@@ -8855,7 +8883,7 @@
       "id": "panel_c_frame",
       "locked": false,
       "name": "Panel c axes, gridlines & legend",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         0,
         0
@@ -8873,12 +8901,12 @@
       "id": "pmhc_lbl",
       "locked": false,
       "name": "pMHC-I label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         23.8,
         27.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -8900,18 +8928,19 @@
       "kind": "rect",
       "locked": false,
       "name": "Antigenic peptide in MHC cleft",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         31.4,
-        26.0
+        26
       ],
       "radiusMm": 0.7,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#9E3B1E",
+      "stroke": "#334155",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 5.2
     },
     "tcell_mem_l": {
@@ -8924,8 +8953,8 @@
       "name": "T-cell bilayer left",
       "opacity": 1,
       "originMm": [
-        8.0,
-        34.0
+        8,
+        34
       ],
       "rotationDeg": 0,
       "scale": 1,
@@ -8969,7 +8998,7 @@
       "opacity": 1,
       "originMm": [
         40.3,
-        34.0
+        34
       ],
       "rotationDeg": 0,
       "scale": 1,
@@ -9013,7 +9042,7 @@
       "opacity": 1,
       "originMm": [
         84.6,
-        34.0
+        34
       ],
       "rotationDeg": 0,
       "scale": 1,
@@ -9054,18 +9083,19 @@
       "kind": "line",
       "locked": false,
       "name": "CD3ζ left tail",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         31.6,
         35.3
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 1.05,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.1
     },
     "tcr_cd3_r": {
@@ -9076,18 +9106,19 @@
       "kind": "line",
       "locked": false,
       "name": "CD3ζ right tail",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         36.4,
         35.3
       ],
       "radiusMm": 0,
-      "rotationDeg": 90.0,
+      "rotationDeg": 90,
       "scale": 1,
       "stroke": "#2E628C",
       "strokePt": 1.05,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.1
     },
     "tcr_itam_l1": {
@@ -9098,19 +9129,20 @@
       "kind": "rect",
       "locked": false,
       "name": "CD3ζ ITAM 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         30.6,
         37.3
       ],
       "radiusMm": 0.5,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#2A5475",
+      "stroke": "#334155",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 2.0
+      "visualRole": "context",
+      "widthMm": 2
     },
     "tcr_itam_l2": {
       "creditIds": [],
@@ -9120,19 +9152,20 @@
       "kind": "rect",
       "locked": false,
       "name": "CD3ζ ITAM 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         30.6,
-        40.0
+        40
       ],
       "radiusMm": 0.5,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#2A5475",
+      "stroke": "#334155",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 2.0
+      "visualRole": "context",
+      "widthMm": 2
     },
     "tcr_itam_r1": {
       "creditIds": [],
@@ -9142,19 +9175,20 @@
       "kind": "rect",
       "locked": false,
       "name": "CD3ζ ITAM 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         35.4,
         37.3
       ],
       "radiusMm": 0.5,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#2A5475",
+      "stroke": "#334155",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 2.0
+      "visualRole": "context",
+      "widthMm": 2
     },
     "tcr_itam_r2": {
       "creditIds": [],
@@ -9164,19 +9198,20 @@
       "kind": "rect",
       "locked": false,
       "name": "CD3ζ ITAM 4",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         35.4,
-        40.0
+        40
       ],
       "radiusMm": 0.5,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#2A5475",
+      "stroke": "#334155",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 2.0
+      "visualRole": "context",
+      "widthMm": 2
     },
     "tcr_lbl": {
       "align": "right",
@@ -9185,12 +9220,12 @@
       "id": "tcr_lbl",
       "locked": false,
       "name": "TCR / CD3 label",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        24.0,
+        24,
         31.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -9212,7 +9247,7 @@
     "slots": [
       "#B84424",
       "#2E628C",
-      "#1F8262",
+      "#009E73",
       "#C4842E",
       "#5E426B",
       "#525A63"

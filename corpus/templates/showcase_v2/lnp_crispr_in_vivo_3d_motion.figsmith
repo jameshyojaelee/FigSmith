@@ -19,23 +19,23 @@
       "ports": [
         {
           "name": "north",
-          "x": 64.0,
-          "y": 14.0
+          "x": 64,
+          "y": 14
         },
         {
           "name": "east",
-          "x": 114.0,
-          "y": 64.0
+          "x": 114,
+          "y": 64
         },
         {
           "name": "south",
-          "x": 64.0,
-          "y": 114.0
+          "x": 64,
+          "y": 114
         },
         {
           "name": "west",
-          "x": 14.0,
-          "y": 64.0
+          "x": 14,
+          "y": 64
         }
       ],
       "sha256_norm": "03bf175e117cd453d891e05dad8b57aca3cdf05b55068c89017052011f475d22",
@@ -53,8 +53,8 @@
       ],
       "title": "Base editor",
       "viewBox": [
-        128.0,
-        128.0
+        128,
+        128
       ],
       "zero_attribution_eligible": true
     },
@@ -70,23 +70,23 @@
       "ports": [
         {
           "name": "north",
-          "x": 64.0,
-          "y": 14.0
+          "x": 64,
+          "y": 14
         },
         {
           "name": "east",
-          "x": 114.0,
-          "y": 64.0
+          "x": 114,
+          "y": 64
         },
         {
           "name": "south",
-          "x": 64.0,
-          "y": 114.0
+          "x": 64,
+          "y": 114
         },
         {
           "name": "west",
-          "x": 14.0,
-          "y": 64.0
+          "x": 14,
+          "y": 64
         }
       ],
       "sha256_norm": "f7d7679d03cc4ffc5e7bba33cd4c97027cf2b80bc3793fd3ef418e00cd3506f0",
@@ -104,8 +104,8 @@
       ],
       "title": "Early endosome",
       "viewBox": [
-        128.0,
-        128.0
+        128,
+        128
       ],
       "zero_attribution_eligible": true
     },
@@ -121,23 +121,23 @@
       "ports": [
         {
           "name": "north",
-          "x": 64.0,
-          "y": 14.0
+          "x": 64,
+          "y": 14
         },
         {
           "name": "east",
-          "x": 114.0,
-          "y": 64.0
+          "x": 114,
+          "y": 64
         },
         {
           "name": "south",
-          "x": 64.0,
-          "y": 114.0
+          "x": 64,
+          "y": 114
         },
         {
           "name": "west",
-          "x": 14.0,
-          "y": 64.0
+          "x": 14,
+          "y": 64
         }
       ],
       "sha256_norm": "2dd4a0adea52e3a20dc354e57090279f28dab30ad09763a1d336b0d76cdc6bdc",
@@ -155,8 +155,8 @@
       ],
       "title": "Liver",
       "viewBox": [
-        128.0,
-        128.0
+        128,
+        128
       ],
       "zero_attribution_eligible": true
     },
@@ -172,23 +172,23 @@
       "ports": [
         {
           "name": "north",
-          "x": 64.0,
-          "y": 14.0
+          "x": 64,
+          "y": 14
         },
         {
           "name": "east",
-          "x": 114.0,
-          "y": 64.0
+          "x": 114,
+          "y": 64
         },
         {
           "name": "south",
-          "x": 64.0,
-          "y": 114.0
+          "x": 64,
+          "y": 114
         },
         {
           "name": "west",
-          "x": 14.0,
-          "y": 64.0
+          "x": 14,
+          "y": 64
         }
       ],
       "sha256_norm": "84a6e4760c3c400cfdc7235cb4236c595cfc4c940080dd2ed572d9170d70be86",
@@ -206,8 +206,8 @@
       ],
       "title": "Lipid nanoparticle section",
       "viewBox": [
-        128.0,
-        128.0
+        128,
+        128
       ],
       "zero_attribution_eligible": true
     },
@@ -223,23 +223,23 @@
       "ports": [
         {
           "name": "north",
-          "x": 64.0,
-          "y": 14.0
+          "x": 64,
+          "y": 14
         },
         {
           "name": "east",
-          "x": 114.0,
-          "y": 64.0
+          "x": 114,
+          "y": 64
         },
         {
           "name": "south",
-          "x": 64.0,
-          "y": 114.0
+          "x": 64,
+          "y": 114
         },
         {
           "name": "west",
-          "x": 14.0,
-          "y": 64.0
+          "x": 14,
+          "y": 64
         }
       ],
       "sha256_norm": "6034d7e1fd789c725d573ed47177d694931751d0c160d8f2b5392316b1e0de2d",
@@ -257,8 +257,8 @@
       ],
       "title": "Messenger RNA",
       "viewBox": [
-        128.0,
-        128.0
+        128,
+        128
       ],
       "zero_attribution_eligible": true
     },
@@ -274,23 +274,23 @@
       "ports": [
         {
           "name": "north",
-          "x": 64.0,
-          "y": 14.0
+          "x": 64,
+          "y": 14
         },
         {
           "name": "east",
-          "x": 114.0,
-          "y": 64.0
+          "x": 114,
+          "y": 64
         },
         {
           "name": "south",
-          "x": 64.0,
-          "y": 114.0
+          "x": 64,
+          "y": 114
         },
         {
           "name": "west",
-          "x": 14.0,
-          "y": 64.0
+          "x": 14,
+          "y": 64
         }
       ],
       "sha256_norm": "26e91aa370b970921a008408b74b9c13a6bf7dfe9c209eeee179416a34659e47",
@@ -308,8 +308,8 @@
       ],
       "title": "IV syringe",
       "viewBox": [
-        128.0,
-        128.0
+        128,
+        128
       ],
       "zero_attribution_eligible": true
     }
@@ -339,12 +339,12 @@
     "beats": [
       {
         "camera": [
-          36.0,
+          36,
           29.5,
           2.4
         ],
         "caption": "Tail-vein LNP formulation enters circulation and homes preferentially to liver tissue.",
-        "endS": 4.0,
+        "endS": 4,
         "id": "beat_1_delivery",
         "spotlight": {
           "dimOpacity": 0.28,
@@ -358,12 +358,12 @@
             "conn_lnp_liver"
           ]
         },
-        "startS": 0.0,
+        "startS": 0,
         "title": "IV LNP delivery to liver"
       },
       {
         "camera": [
-          95.0,
+          95,
           29.5,
           2.35
         ],
@@ -383,17 +383,17 @@
             "a_ann_escape"
           ]
         },
-        "startS": 4.0,
+        "startS": 4,
         "title": "Membrane entry & endosomal escape"
       },
       {
         "camera": [
-          151.0,
+          151,
           29.5,
           2.45
         ],
         "caption": "Translated base editor enters the nucleus, binds target B-DNA, and installs A·T → G·C edits.",
-        "endS": 12.0,
+        "endS": 12,
         "id": "beat_3_editing",
         "spotlight": {
           "dimOpacity": 0.28,
@@ -412,14 +412,14 @@
       {
         "camera": [
           91.5,
-          84.0,
+          84,
           1.38
         ],
         "caption": "Hepatic base editing scales with dose while off-target editing and serum ALT remain low.",
-        "endS": 16.0,
+        "endS": 16,
         "id": "beat_4_readouts",
         "spotlight": null,
-        "startS": 12.0,
+        "startS": 12,
         "title": "Dose efficacy & safety profile"
       }
     ],
@@ -427,7 +427,7 @@
       "doi": null,
       "title": "In vivo LNP–CRISPR base editing in liver"
     },
-    "durationS": 16.0,
+    "durationS": 16,
     "preset": "tweet-16x9",
     "seamlessLoop": false,
     "tracks": [
@@ -438,8 +438,8 @@
             "easing": "ease_out",
             "kind": "slide_in",
             "offsetMm": [
-              -6.0,
-              0.0
+              -6,
+              0
             ],
             "startS": 0.2
           },
@@ -459,7 +459,7 @@
             "durationS": 0.65,
             "easing": "ease_in_out",
             "kind": "draw_connector",
-            "startS": 1.0
+            "startS": 1
           }
         ],
         "nodeId": "conn_iv_lnp"
@@ -471,8 +471,8 @@
             "easing": "ease_out",
             "kind": "slide_in",
             "offsetMm": [
-              -5.0,
-              0.0
+              -5,
+              0
             ],
             "startS": 1.55
           },
@@ -504,8 +504,8 @@
             "easing": "ease_out",
             "kind": "slide_in",
             "offsetMm": [
-              -5.0,
-              0.0
+              -5,
+              0
             ],
             "startS": 2.85
           },
@@ -559,8 +559,8 @@
             "easing": "ease_out",
             "kind": "slide_in",
             "offsetMm": [
-              -5.0,
-              0.0
+              -5,
+              0
             ],
             "startS": 5.45
           },
@@ -603,8 +603,8 @@
             "easing": "ease_out",
             "kind": "slide_in",
             "offsetMm": [
-              -6.0,
-              0.0
+              -6,
+              0
             ],
             "startS": 6.9
           },
@@ -647,8 +647,8 @@
             "easing": "ease_out",
             "kind": "slide_in",
             "offsetMm": [
-              -6.0,
-              0.0
+              -6,
+              0
             ],
             "startS": 8.95
           },
@@ -725,8 +725,8 @@
           {
             "camera": [
               91.5,
-              58.0,
-              1.0
+              58,
+              1
             ],
             "durationS": 1.1,
             "easing": "ease_in_out",
@@ -777,8 +777,8 @@
             "easing": "ease_out",
             "kind": "slide_in",
             "offsetMm": [
-              0.0,
-              5.0
+              0,
+              5
             ],
             "startS": 13.3
           },
@@ -798,8 +798,8 @@
             "easing": "ease_out",
             "kind": "slide_in",
             "offsetMm": [
-              0.0,
-              5.0
+              0,
+              5
             ],
             "startS": 13.85
           },
@@ -828,7 +828,7 @@
         98.5,
         26.3
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -850,7 +850,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Circulation and liver uptake compartment",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         4.5,
         11.5
@@ -867,16 +867,16 @@
     "a_comp_circ_lbl": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7.0,
+      "fontPt": 7,
       "id": "a_comp_circ_lbl",
       "locked": false,
       "name": "Circulation and liver uptake label",
       "opacity": 1,
       "originMm": [
-        7.0,
+        7,
         16.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -898,9 +898,9 @@
       "kind": "rect",
       "locked": false,
       "name": "Hepatocyte cytoplasm compartment",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        72.0,
+        72,
         11.5
       ],
       "radiusMm": 2.5,
@@ -910,12 +910,12 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 53.0
+      "widthMm": 53
     },
     "a_comp_cyto_lbl": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7.0,
+      "fontPt": 7,
       "id": "a_comp_cyto_lbl",
       "locked": false,
       "name": "Hepatocyte cytoplasm label",
@@ -924,7 +924,7 @@
         74.5,
         16.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -946,7 +946,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Nuclear lamina inner border",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         129.1,
         12.6
@@ -963,7 +963,7 @@
     "a_comp_nuc_lbl": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7.0,
+      "fontPt": 7,
       "id": "a_comp_nuc_lbl",
       "locked": false,
       "name": "Nucleus label",
@@ -972,7 +972,7 @@
         131.5,
         16.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -994,9 +994,9 @@
       "kind": "rect",
       "locked": false,
       "name": "Nuclear envelope outer border",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        128.0,
+        128,
         11.5
       ],
       "radiusMm": 3.5,
@@ -1021,7 +1021,7 @@
         177.5,
         8.5
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1038,16 +1038,16 @@
     "a_title": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 8.0,
+      "fontPt": 8,
       "id": "a_title",
       "locked": false,
       "name": "Panel a title",
       "opacity": 1,
       "originMm": [
-        12.0,
+        12,
         8.5
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1064,15 +1064,15 @@
     "b_curve_seg_1": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_1",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        21.0,
-        98.0
+        21,
+        98
       ],
       "radiusMm": 0,
       "rotationDeg": -31.088,
@@ -1086,12 +1086,12 @@
     "b_curve_seg_10": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_10",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 10",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         48.45,
         77.523
@@ -1108,12 +1108,12 @@
     "b_curve_seg_11": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_11",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 11",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         51.5,
         76.39
@@ -1130,12 +1130,12 @@
     "b_curve_seg_12": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_12",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 12",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         54.55,
         75.423
@@ -1152,12 +1152,12 @@
     "b_curve_seg_13": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_13",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 13",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         57.6,
         74.594
@@ -1174,12 +1174,12 @@
     "b_curve_seg_14": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_14",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 14",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         60.65,
         73.877
@@ -1196,12 +1196,12 @@
     "b_curve_seg_15": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_15",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 15",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         63.7,
         73.255
@@ -1218,12 +1218,12 @@
     "b_curve_seg_16": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_16",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 16",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         66.75,
         72.711
@@ -1240,12 +1240,12 @@
     "b_curve_seg_17": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_17",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 17",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         69.8,
         72.234
@@ -1262,12 +1262,12 @@
     "b_curve_seg_18": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_18",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 18",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         72.85,
         71.812
@@ -1284,12 +1284,12 @@
     "b_curve_seg_19": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_19",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 19",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         75.9,
         71.439
@@ -1306,12 +1306,12 @@
     "b_curve_seg_2": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_2",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         24.05,
         96.161
@@ -1328,12 +1328,12 @@
     "b_curve_seg_20": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_20",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 20",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         78.95,
         71.105
@@ -1350,12 +1350,12 @@
     "b_curve_seg_3": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_3",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 3",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         27.1,
         93.161
@@ -1372,12 +1372,12 @@
     "b_curve_seg_4": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_4",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 4",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         30.15,
         90.006
@@ -1394,12 +1394,12 @@
     "b_curve_seg_5": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_5",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         33.2,
         87.077
@@ -1416,12 +1416,12 @@
     "b_curve_seg_6": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_6",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 6",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         36.25,
         84.504
@@ -1438,12 +1438,12 @@
     "b_curve_seg_7": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_7",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 7",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         39.3,
         82.3
@@ -1460,12 +1460,12 @@
     "b_curve_seg_8": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_8",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 8",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         42.35,
         80.433
@@ -1482,12 +1482,12 @@
     "b_curve_seg_9": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_curve_seg_9",
       "kind": "line",
       "locked": false,
       "name": "Dose curve segment 9",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         45.4,
         78.856
@@ -1515,19 +1515,19 @@
         82.3
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#4B78A6",
       "strokeDash": "dashed",
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_ec50_lbl": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 8.6,
       "id": "b_ec50_lbl",
       "locked": false,
       "name": "EC50 callout",
@@ -1536,7 +1536,7 @@
         41.5,
         94.6
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1572,19 +1572,19 @@
       "kind": "line",
       "locked": false,
       "name": "Error bar 0.25",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         28.625,
         90.883
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_err_0p5": {
       "creditIds": [],
@@ -1594,19 +1594,19 @@
       "kind": "line",
       "locked": false,
       "name": "Error bar 0.5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         36.25,
         83.655
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_err_1": {
       "creditIds": [],
@@ -1616,19 +1616,19 @@
       "kind": "line",
       "locked": false,
       "name": "Error bar 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         51.5,
         75.296
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_err_2": {
       "creditIds": [],
@@ -1638,35 +1638,35 @@
       "kind": "line",
       "locked": false,
       "name": "Error bar 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        82.0,
+        82,
         69.854
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_err_bot_0p25": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_err_bot_0p25",
       "kind": "line",
       "locked": false,
       "name": "Error cap bot 0.25",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         27.525,
         92.517
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
@@ -1677,18 +1677,18 @@
     "b_err_bot_0p5": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_err_bot_0p5",
       "kind": "line",
       "locked": false,
       "name": "Error cap bot 0.5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         35.15,
         85.785
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
@@ -1699,18 +1699,18 @@
     "b_err_bot_1": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_err_bot_1",
       "kind": "line",
       "locked": false,
       "name": "Error cap bot 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         50.4,
         77.424
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
@@ -1721,18 +1721,18 @@
     "b_err_bot_2": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_err_bot_2",
       "kind": "line",
       "locked": false,
       "name": "Error cap bot 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         80.9,
         71.986
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
@@ -1743,18 +1743,18 @@
     "b_err_top_0p25": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_err_top_0p25",
       "kind": "line",
       "locked": false,
       "name": "Error cap top 0.25",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         27.525,
         90.883
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
@@ -1765,18 +1765,18 @@
     "b_err_top_0p5": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_err_top_0p5",
       "kind": "line",
       "locked": false,
       "name": "Error cap top 0.5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         35.15,
         83.655
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
@@ -1787,18 +1787,18 @@
     "b_err_top_1": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_err_top_1",
       "kind": "line",
       "locked": false,
       "name": "Error cap top 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         50.4,
         75.296
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
@@ -1809,18 +1809,18 @@
     "b_err_top_2": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_err_top_2",
       "kind": "line",
       "locked": false,
       "name": "Error cap top 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         80.9,
         69.854
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
@@ -1837,10 +1837,10 @@
       "name": "Panel b footnote",
       "opacity": 1,
       "originMm": [
-        18.0,
-        111.0
+        18,
+        111
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -1857,90 +1857,90 @@
     "b_grid_20": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_grid_20",
       "kind": "line",
       "locked": false,
       "name": "Grid 20%",
       "opacity": 0.45,
       "originMm": [
-        18.0,
-        90.0
+        18,
+        90
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#CBD5E1",
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "b_grid_40": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_grid_40",
       "kind": "line",
       "locked": false,
       "name": "Grid 40%",
       "opacity": 0.45,
       "originMm": [
-        18.0,
-        82.0
+        18,
+        82
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#CBD5E1",
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "b_grid_60": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_grid_60",
       "kind": "line",
       "locked": false,
       "name": "Grid 60%",
       "opacity": 0.45,
       "originMm": [
-        18.0,
-        74.0
+        18,
+        74
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#CBD5E1",
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "b_grid_80": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_grid_80",
       "kind": "line",
       "locked": false,
       "name": "Grid 80%",
       "opacity": 0.45,
       "originMm": [
-        18.0,
-        66.0
+        18,
+        66
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#CBD5E1",
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "b_mean_0": {
       "creditIds": [],
@@ -1950,7 +1950,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Mean edited alleles at 0 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         19.85,
         96.8
@@ -1972,7 +1972,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Mean edited alleles at 0.25 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         27.475,
         90.55
@@ -1994,7 +1994,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Mean edited alleles at 0.5 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         35.1,
         83.57
@@ -2016,7 +2016,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Mean edited alleles at 1 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         50.35,
         75.21
@@ -2038,7 +2038,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Mean edited alleles at 2 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         80.85,
         69.77
@@ -2060,7 +2060,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0 #1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         19.23,
         97.28
@@ -2082,7 +2082,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0 #2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         19.93,
         97.2
@@ -2104,7 +2104,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0 #3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         20.63,
         97.28
@@ -2126,7 +2126,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0 #4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         21.33,
         97.16
@@ -2148,7 +2148,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0.25 #1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         26.855,
         91.88
@@ -2170,7 +2170,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0.25 #2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         27.555,
         90.68
@@ -2192,10 +2192,10 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0.25 #3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         28.255,
-        90.0
+        90
       ],
       "radiusMm": 0,
       "rotationDeg": 0,
@@ -2214,7 +2214,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0.25 #4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         28.955,
         91.36
@@ -2236,7 +2236,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0.5 #1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         34.48,
         85.24
@@ -2258,7 +2258,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0.5 #2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         35.18,
         83.52
@@ -2280,7 +2280,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0.5 #3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         35.88,
         82.8
@@ -2302,7 +2302,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 0.5 #4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         36.58,
         84.44
@@ -2324,7 +2324,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 1 #1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         49.73,
         76.96
@@ -2346,7 +2346,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 1 #2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         50.43,
         75.04
@@ -2368,10 +2368,10 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 1 #3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         51.13,
-        76.0
+        76
       ],
       "radiusMm": 0,
       "rotationDeg": 0,
@@ -2390,7 +2390,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 1 #4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         51.83,
         74.56
@@ -2412,7 +2412,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 2 #1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         80.23,
         71.36
@@ -2434,7 +2434,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 2 #2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         80.93,
         69.6
@@ -2456,7 +2456,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 2 #3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         81.63,
         69.04
@@ -2478,7 +2478,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Replicate 2 #4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         82.33,
         70.8
@@ -2501,10 +2501,10 @@
       "name": "Panel b synthetic tag",
       "opacity": 1,
       "originMm": [
-        85.0,
+        85,
         60.5
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2521,16 +2521,16 @@
     "b_title": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 8.0,
+      "fontPt": 8,
       "id": "b_title",
       "locked": false,
       "name": "Panel b title",
       "opacity": 1,
       "originMm": [
-        12.0,
+        12,
         60.5
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2547,29 +2547,29 @@
     "b_xaxis": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_xaxis",
       "kind": "line",
       "locked": false,
       "name": "Panel b X axis",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        18.0,
-        98.0
+        18,
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "b_xlabel": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7.0,
+      "fontPt": 7,
       "id": "b_xlabel",
       "locked": false,
       "name": "Panel b X label",
@@ -2578,7 +2578,7 @@
         51.5,
         106.4
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2601,10 +2601,10 @@
       "name": "X label 0",
       "opacity": 1,
       "originMm": [
-        21.0,
+        21,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2630,7 +2630,7 @@
         28.625,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2656,7 +2656,7 @@
         36.25,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2682,7 +2682,7 @@
         51.5,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2705,10 +2705,10 @@
       "name": "X label 2",
       "opacity": 1,
       "originMm": [
-        82.0,
+        82,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2730,19 +2730,19 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        21.0,
-        98.0
+        21,
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_xtick_0p25": {
       "creditIds": [],
@@ -2752,19 +2752,19 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 0.25",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         28.625,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_xtick_0p5": {
       "creditIds": [],
@@ -2774,19 +2774,19 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 0.5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         36.25,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_xtick_1": {
       "creditIds": [],
@@ -2796,19 +2796,19 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         51.5,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_xtick_2": {
       "creditIds": [],
@@ -2818,55 +2818,55 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        82.0,
-        98.0
+        82,
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_yaxis": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 32.0,
+      "heightMm": 32,
       "id": "b_yaxis",
       "kind": "line",
       "locked": false,
       "name": "Panel b Y axis",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        18.0,
-        66.0
+        18,
+        66
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "b_ylabel": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7.0,
+      "fontPt": 7,
       "id": "b_ylabel",
       "locked": false,
       "name": "Panel b Y label",
       "opacity": 1,
       "originMm": [
-        8.0,
-        82.0
+        8,
+        82
       ],
-      "rotationDeg": -90.0,
+      "rotationDeg": -90,
       "runs": [
         {
           "baseline": "normal",
@@ -2892,7 +2892,7 @@
         15.8,
         98.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2918,7 +2918,7 @@
         15.8,
         90.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2944,7 +2944,7 @@
         15.8,
         82.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2970,7 +2970,7 @@
         15.8,
         74.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -2996,7 +2996,7 @@
         15.8,
         66.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3013,18 +3013,18 @@
     "b_ytick_0": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_ytick_0",
       "kind": "line",
       "locked": false,
       "name": "Y tick 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         16.8,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -3035,18 +3035,18 @@
     "b_ytick_20": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_ytick_20",
       "kind": "line",
       "locked": false,
       "name": "Y tick 20",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         16.8,
-        90.0
+        90
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -3057,18 +3057,18 @@
     "b_ytick_40": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_ytick_40",
       "kind": "line",
       "locked": false,
       "name": "Y tick 40",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         16.8,
-        82.0
+        82
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -3079,18 +3079,18 @@
     "b_ytick_60": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_ytick_60",
       "kind": "line",
       "locked": false,
       "name": "Y tick 60",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         16.8,
-        74.0
+        74
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -3101,18 +3101,18 @@
     "b_ytick_80": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "b_ytick_80",
       "kind": "line",
       "locked": false,
       "name": "Y tick 80",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         16.8,
-        66.0
+        66
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -3123,21 +3123,21 @@
     "c_bar_alt_0": {
       "creditIds": [],
       "fill": "#D18442",
-      "heightMm": 16.0,
+      "heightMm": 16,
       "id": "c_bar_alt_0",
       "kind": "rect",
       "locked": false,
       "name": "Serum ALT bar at 0 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         115.55,
-        82.0
+        82
       ],
       "radiusMm": 0.4,
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3150,7 +3150,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Serum ALT bar at 0.25 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         128.95,
         80.72
@@ -3159,7 +3159,7 @@
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3172,7 +3172,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Serum ALT bar at 0.5 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         142.35,
         79.76
@@ -3181,7 +3181,7 @@
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3194,7 +3194,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Serum ALT bar at 1 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         155.75,
         76.88
@@ -3203,7 +3203,7 @@
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3216,7 +3216,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Serum ALT bar at 2 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         169.15,
         71.44
@@ -3225,7 +3225,7 @@
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3233,21 +3233,21 @@
     "c_bar_ot_0": {
       "creditIds": [],
       "fill": "#4B78A6",
-      "heightMm": 16.0,
+      "heightMm": 16,
       "id": "c_bar_ot_0",
       "kind": "rect",
       "locked": false,
       "name": "Off-target bar at 0 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         110.75,
-        82.0
+        82
       ],
       "radiusMm": 0.4,
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3260,7 +3260,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Off-target bar at 0.25 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         124.15,
         81.68
@@ -3269,7 +3269,7 @@
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3282,7 +3282,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Off-target bar at 0.5 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         137.55,
         80.88
@@ -3291,7 +3291,7 @@
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3304,7 +3304,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Off-target bar at 1 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         150.95,
         79.6
@@ -3313,7 +3313,7 @@
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3326,7 +3326,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Off-target bar at 2 mg/kg",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         164.35,
         78.16
@@ -3335,7 +3335,7 @@
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 4.1
@@ -3350,9 +3350,9 @@
       "opacity": 1,
       "originMm": [
         108.5,
-        111.0
+        111
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3369,7 +3369,7 @@
     "c_grid_0p5": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_grid_0p5",
       "kind": "line",
       "locked": false,
@@ -3377,21 +3377,21 @@
       "opacity": 0.45,
       "originMm": [
         108.5,
-        90.0
+        90
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#CBD5E1",
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "c_grid_1p5": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_grid_1p5",
       "kind": "line",
       "locked": false,
@@ -3399,21 +3399,21 @@
       "opacity": 0.45,
       "originMm": [
         108.5,
-        74.0
+        74
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#CBD5E1",
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "c_grid_2": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_grid_2",
       "kind": "line",
       "locked": false,
@@ -3421,16 +3421,16 @@
       "opacity": 0.45,
       "originMm": [
         108.5,
-        66.0
+        66
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#CBD5E1",
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "c_leg_alt_lbl": {
       "align": "left",
@@ -3444,7 +3444,7 @@
         140.9,
         69.1
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3466,7 +3466,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Serum ALT swatch",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         136.5,
         67.2
@@ -3475,7 +3475,7 @@
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 3.4
@@ -3492,7 +3492,7 @@
         115.4,
         69.1
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3514,16 +3514,16 @@
       "kind": "rect",
       "locked": false,
       "name": "Off-target swatch",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        111.0,
+        111,
         67.2
       ],
       "radiusMm": 0.4,
       "rotationDeg": 0,
       "scale": 1,
       "stroke": null,
-      "strokePt": 0.0,
+      "strokePt": 0,
       "type": "shape",
       "visible": true,
       "widthMm": 3.4
@@ -3531,25 +3531,25 @@
     "c_ref_vehicle": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_ref_vehicle",
       "kind": "line",
       "locked": false,
       "name": "Vehicle baseline (1x)",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         108.5,
-        82.0
+        82
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#475569",
       "strokeDash": "dashed",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "c_synthetic": {
       "align": "right",
@@ -3563,7 +3563,7 @@
         175.5,
         60.5
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3580,7 +3580,7 @@
     "c_title": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 8.0,
+      "fontPt": 8,
       "id": "c_title",
       "locked": false,
       "name": "Panel c title",
@@ -3589,7 +3589,7 @@
         101.5,
         60.5
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3606,38 +3606,38 @@
     "c_xaxis": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_xaxis",
       "kind": "line",
       "locked": false,
       "name": "Panel c X axis",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         108.5,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 67.0
+      "widthMm": 67
     },
     "c_xlabel": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7.0,
+      "fontPt": 7,
       "id": "c_xlabel",
       "locked": false,
       "name": "Panel c X label",
       "opacity": 1,
       "originMm": [
-        142.0,
+        142,
         106.4
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3663,7 +3663,7 @@
         115.2,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3689,7 +3689,7 @@
         128.6,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3712,10 +3712,10 @@
       "name": "X label 0.5",
       "opacity": 1,
       "originMm": [
-        142.0,
+        142,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3741,7 +3741,7 @@
         155.4,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3767,7 +3767,7 @@
         168.8,
         102.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3789,19 +3789,19 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         115.2,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "c_xtick_0p25": {
       "creditIds": [],
@@ -3811,19 +3811,19 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 0.25",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         128.6,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "c_xtick_0p5": {
       "creditIds": [],
@@ -3833,19 +3833,19 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 0.5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        142.0,
-        98.0
+        142,
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "c_xtick_1": {
       "creditIds": [],
@@ -3855,19 +3855,19 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         155.4,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "c_xtick_2": {
       "creditIds": [],
@@ -3877,55 +3877,55 @@
       "kind": "line",
       "locked": false,
       "name": "X tick 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         168.8,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "c_yaxis": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 32.0,
+      "heightMm": 32,
       "id": "c_yaxis",
       "kind": "line",
       "locked": false,
       "name": "Panel c Y axis",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         108.5,
-        66.0
+        66
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
-      "widthMm": 0.0
+      "widthMm": 0
     },
     "c_ylabel": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7.0,
+      "fontPt": 7,
       "id": "c_ylabel",
       "locked": false,
       "name": "Panel c Y label",
       "opacity": 1,
       "originMm": [
-        98.0,
-        82.0
+        98,
+        82
       ],
-      "rotationDeg": -90.0,
+      "rotationDeg": -90,
       "runs": [
         {
           "baseline": "normal",
@@ -3951,7 +3951,7 @@
         106.3,
         98.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -3977,7 +3977,7 @@
         106.3,
         90.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4003,7 +4003,7 @@
         106.3,
         82.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4029,7 +4029,7 @@
         106.3,
         74.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4055,7 +4055,7 @@
         106.3,
         66.75
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4072,18 +4072,18 @@
     "c_ytick_0": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_ytick_0",
       "kind": "line",
       "locked": false,
       "name": "Y tick 0",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         107.3,
-        98.0
+        98
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -4094,18 +4094,18 @@
     "c_ytick_0p5": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_ytick_0p5",
       "kind": "line",
       "locked": false,
       "name": "Y tick 0.5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         107.3,
-        90.0
+        90
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -4116,18 +4116,18 @@
     "c_ytick_1": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_ytick_1",
       "kind": "line",
       "locked": false,
       "name": "Y tick 1",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         107.3,
-        82.0
+        82
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -4138,18 +4138,18 @@
     "c_ytick_1p5": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_ytick_1p5",
       "kind": "line",
       "locked": false,
       "name": "Y tick 1.5",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         107.3,
-        74.0
+        74
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -4160,18 +4160,18 @@
     "c_ytick_2": {
       "creditIds": [],
       "fill": null,
-      "heightMm": 0.0,
+      "heightMm": 0,
       "id": "c_ytick_2",
       "kind": "line",
       "locked": false,
       "name": "Y tick 2",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
         107.3,
-        66.0
+        66
       ],
       "radiusMm": 0,
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "scale": 1,
       "stroke": "#334155",
       "strokePt": 0.6,
@@ -4328,26 +4328,26 @@
           {
             "c1": [
               7.2,
-              0.0
+              0
             ],
             "c2": [
               14.4,
-              0.0
+              0
             ],
             "end": [
               21.6,
-              0.0
+              0
             ]
           }
         ],
         "start": [
-          0.0,
-          0.0
+          0,
+          0
         ]
       },
       "strands": [
-        "#4F6D8A",
-        "#2F7D6E"
+        "#0072B2",
+        "#D55E00"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -4362,7 +4362,7 @@
       "name": "Target edit site emerald halo",
       "opacity": 0.14,
       "originMm": [
-        161.0,
+        161,
         26.45
       ],
       "radiusMm": 0,
@@ -4386,7 +4386,7 @@
         164.3,
         39.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4408,9 +4408,9 @@
       "kind": "rect",
       "locked": false,
       "name": "A·T to G·C edit badge",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        154.0,
+        154,
         36.1
       ],
       "radiusMm": 2.2,
@@ -4430,15 +4430,15 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Target edit site dashed ring",
-      "opacity": 1.0,
+      "opacity": 1,
       "originMm": [
-        160.0,
+        160,
         25.45
       ],
       "radiusMm": 0,
       "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#2F7D6E",
+      "stroke": "#D55E00",
       "strokeDash": "dashed",
       "strokePt": 0.55,
       "type": "shape",
@@ -4657,7 +4657,7 @@
       "name": "Base editor RNP icon",
       "opacity": 1,
       "originMm": [
-        131.0,
+        131,
         19.8
       ],
       "overrides": {},
@@ -4666,7 +4666,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 15.0
+      "widthMm": 15
     },
     "ic_endosome": {
       "creditIds": [
@@ -4687,7 +4687,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 15.0
+      "widthMm": 15
     },
     "ic_iv_dose": {
       "creditIds": [
@@ -4708,7 +4708,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 15.0
+      "widthMm": 15
     },
     "ic_liver": {
       "creditIds": [
@@ -4729,7 +4729,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 15.0
+      "widthMm": 15
     },
     "ic_lnp_circ": {
       "creditIds": [
@@ -4750,7 +4750,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 15.0
+      "widthMm": 15
     },
     "ic_mrna": {
       "creditIds": [
@@ -4771,7 +4771,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 15.0
+      "widthMm": 15
     },
     "lbl_base_editor": {
       "align": "center",
@@ -4785,7 +4785,7 @@
         138.5,
         39.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4808,10 +4808,10 @@
       "name": "Endosome label",
       "opacity": 1,
       "originMm": [
-        83.0,
+        83,
         39.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4834,10 +4834,10 @@
       "name": "IV dose label",
       "opacity": 1,
       "originMm": [
-        14.0,
+        14,
         39.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4860,10 +4860,10 @@
       "name": "Liver label",
       "opacity": 1,
       "originMm": [
-        54.0,
+        54,
         39.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4886,10 +4886,10 @@
       "name": "LNP label",
       "opacity": 1,
       "originMm": [
-        34.0,
+        34,
         39.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4915,7 +4915,7 @@
         67.5,
         49.8
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4938,10 +4938,10 @@
       "name": "Editor mRNA label",
       "opacity": 1,
       "originMm": [
-        114.0,
+        114,
         39.2
       ],
-      "rotationDeg": 0.0,
+      "rotationDeg": 0,
       "runs": [
         {
           "baseline": "normal",
@@ -4984,14 +4984,14 @@
               21.4
             ],
             "end": [
-              0.0,
-              32.0
+              0,
+              32
             ]
           }
         ],
         "start": [
-          0.0,
-          0.0
+          0,
+          0
         ]
       },
       "tail": "#64748B",

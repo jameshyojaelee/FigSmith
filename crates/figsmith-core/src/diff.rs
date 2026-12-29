@@ -12,10 +12,11 @@ use serde_json::Value;
 
 use crate::canon::to_canonical_bytes;
 use crate::error::Failure;
-use crate::motion::{Motion, MotionAction};
+use crate::motion::{effective_stagger_s, Motion, MotionAction};
 use crate::schema::{
-    validate, Artboard, ArtboardSpec, BoxMm, Credit, FigSmithDocV1, Id, Layer, ParentRef, Point,
-    Preset, RepeatSpec, SceneNode, SceneTree, SymbolDef, Theme,
+    validate, App, Artboard, ArtboardSpec, BoxMm, Credit, FigSmithDocV1, Id, Layer, MotionHook,
+    ParentRef, Point, Preset, RenderFormat, RepeatSpec, SceneNode, SceneTree, SelectorKind,
+    Source, SymbolDef, Theme, STANDARD_PORTS,
 };
 use crate::spatial::{HeuristicTextMetrics, SceneGeometry};
 
@@ -25,6 +26,8 @@ pub type FigSmithDoc = FigSmithDocV1;
 pub const MODIFY_ARTBOARD_HUNK_ID: &str = "modify-artboard";
 pub const MODIFY_PALETTE_HUNK_ID: &str = "modify-palette";
 pub const MODIFY_MOTION_HUNK_ID: &str = "modify-motion";
+pub const MODIFY_MOTION_HOOKS_HUNK_ID: &str = "modify-motion-hooks";
+pub const MODIFY_LAYERS_HUNK_ID: &str = "modify-layers";
 pub const MODIFY_METADATA_HUNK_ID: &str = "modify-metadata";
 
 pub fn add_node_hunk_id(node_id: &str) -> String {
@@ -45,6 +48,10 @@ pub fn modify_credit_hunk_id(credit_id: &str) -> String {
 
 pub fn modify_symbol_hunk_id(symbol_id: &str) -> String {
     format!("modify-symbol:{symbol_id}")
+}
+
+pub fn modify_provenance_hunk_id(source_id: &str) -> String {
+    format!("modify-provenance:{source_id}")
 }
 
 fn mm3(v: f64) -> f64 {
@@ -185,6 +192,30 @@ pub enum GhostHunk {
         property_diffs: Vec<PropertyDiff>,
         depends_on: Vec<String>,
     },
+    ModifyMotionHooks {
+        id: String,
+        label: String,
+        base_motion_hooks: Option<BTreeMap<Id, MotionHook>>,
+        proposed_motion_hooks: Option<BTreeMap<Id, MotionHook>>,
+        depends_on: Vec<String>,
+    },
+    ModifyLayers {
+        id: String,
+        label: String,
+        base_layers: Vec<Layer>,
+        proposed_layers: Vec<Layer>,
+        property_diffs: Vec<PropertyDiff>,
+        depends_on: Vec<String>,
+    },
+    ModifyProvenance {
+        id: String,
+        source_id: Id,
+        label: String,
+        base_source: Box<Source>,
+        proposed_source: Box<Source>,
+        property_diffs: Vec<PropertyDiff>,
+        depends_on: Vec<String>,
+    },
 }
 
 impl GhostHunk {
@@ -198,7 +229,10 @@ impl GhostHunk {
             | GhostHunk::ModifyMotion { id, .. }
             | GhostHunk::ModifyCredits { id, .. }
             | GhostHunk::ModifySymbol { id, .. }
-            | GhostHunk::ModifyMetadata { id, .. } => id.as_str(),
+            | GhostHunk::ModifyMetadata { id, .. }
+            | GhostHunk::ModifyMotionHooks { id, .. }
+            | GhostHunk::ModifyLayers { id, .. }
+            | GhostHunk::ModifyProvenance { id, .. } => id.as_str(),
         }
     }
 
@@ -212,7 +246,10 @@ impl GhostHunk {
             | GhostHunk::ModifyMotion { depends_on, .. }
             | GhostHunk::ModifyCredits { depends_on, .. }
             | GhostHunk::ModifySymbol { depends_on, .. }
-            | GhostHunk::ModifyMetadata { depends_on, .. } => depends_on.as_slice(),
+            | GhostHunk::ModifyMetadata { depends_on, .. }
+            | GhostHunk::ModifyMotionHooks { depends_on, .. }
+            | GhostHunk::ModifyLayers { depends_on, .. }
+            | GhostHunk::ModifyProvenance { depends_on, .. } => depends_on.as_slice(),
         }
     }
 }
@@ -903,6 +940,110 @@ pub fn diff_documents(base_doc: &FigSmithDocV1, proposed_doc: &FigSmithDocV1) ->
         });
     }
 
+    // Motion hooks (`doc.motion_hooks`)
+    fn norm_hooks(h: &Option<BTreeMap<Id, MotionHook>>) -> Option<&BTreeMap<Id, MotionHook>> {
+        h.as_ref().filter(|m| !m.is_empty())
+    }
+    if !canonical_eq(
+        &norm_hooks(&base_doc.motion_hooks),
+        &norm_hooks(&proposed_doc.motion_hooks),
+    ) {
+        let label = match (
+            norm_hooks(&base_doc.motion_hooks),
+            norm_hooks(&proposed_doc.motion_hooks),
+        ) {
+            (None, Some(m)) => format!("Add motion hooks ({})", m.len()),
+            (Some(_), None) => "Remove motion hooks".to_owned(),
+            (Some(_), Some(m)) => format!("Modify motion hooks ({})", m.len()),
+            (None, None) => unreachable!(),
+        };
+        hunks.push(GhostHunk::ModifyMotionHooks {
+            id: MODIFY_MOTION_HOOKS_HUNK_ID.to_owned(),
+            label,
+            base_motion_hooks: base_doc.motion_hooks.clone(),
+            proposed_motion_hooks: proposed_doc.motion_hooks.clone(),
+            depends_on: Vec::new(),
+        });
+    }
+
+    // Layers (layer order/add/delete, rename/visibility/lock, root z-order changes)
+    let mut layer_diffs = Vec::new();
+    let base_layer_ids: Vec<&Id> = base_doc.layers.iter().map(|l| &l.id).collect();
+    let prop_layer_ids: Vec<&Id> = proposed_doc.layers.iter().map(|l| &l.id).collect();
+    if base_layer_ids != prop_layer_ids {
+        layer_diffs.push(PropertyDiff {
+            property: "layers".to_owned(),
+            before: serde_json::to_value(&base_layer_ids).unwrap_or(Value::Null),
+            after: serde_json::to_value(&prop_layer_ids).unwrap_or(Value::Null),
+        });
+    }
+    let prop_layers_by_id: BTreeMap<&Id, &Layer> =
+        proposed_doc.layers.iter().map(|l| (&l.id, l)).collect();
+    for bl in &base_doc.layers {
+        if let Some(pl) = prop_layers_by_id.get(&bl.id) {
+            if bl.name != pl.name {
+                layer_diffs.push(PropertyDiff {
+                    property: format!("layers.{}.name", bl.id),
+                    before: Value::String(bl.name.clone()),
+                    after: Value::String(pl.name.clone()),
+                });
+            }
+            if bl.visible != pl.visible {
+                layer_diffs.push(PropertyDiff {
+                    property: format!("layers.{}.visible", bl.id),
+                    before: Value::Bool(bl.visible),
+                    after: Value::Bool(pl.visible),
+                });
+            }
+            if bl.locked != pl.locked {
+                layer_diffs.push(PropertyDiff {
+                    property: format!("layers.{}.locked", bl.id),
+                    before: Value::Bool(bl.locked),
+                    after: Value::Bool(pl.locked),
+                });
+            }
+            let prop_root_set: BTreeSet<Id> = pl.roots.iter().cloned().collect();
+            if shared_children_reordered(&bl.roots, &pl.roots)
+                || merge_ordered_ids(&bl.roots, &pl.roots, &prop_root_set) != pl.roots
+            {
+                layer_diffs.push(PropertyDiff {
+                    property: format!("layers.{}.roots", bl.id),
+                    before: serde_json::to_value(&bl.roots).unwrap_or(Value::Null),
+                    after: serde_json::to_value(&pl.roots).unwrap_or(Value::Null),
+                });
+            }
+        }
+    }
+    if !layer_diffs.is_empty() {
+        hunks.push(GhostHunk::ModifyLayers {
+            id: MODIFY_LAYERS_HUNK_ID.to_owned(),
+            label: format!("Modify layers ({} changes)", layer_diffs.len()),
+            base_layers: base_doc.layers.clone(),
+            proposed_layers: proposed_doc.layers.clone(),
+            property_diffs: layer_diffs,
+            depends_on: Vec::new(),
+        });
+    }
+
+    // Provenance updates on existing source entries (e.g. um_per_px calibration or history refresh)
+    for (sid, base_src) in &base_doc.provenance {
+        if let Some(prop_src) = proposed_doc.provenance.get(sid) {
+            if !canonical_eq(base_src, prop_src) {
+                let bv = serde_json::to_value(base_src).unwrap_or(Value::Null);
+                let pv = serde_json::to_value(prop_src).unwrap_or(Value::Null);
+                hunks.push(GhostHunk::ModifyProvenance {
+                    id: modify_provenance_hunk_id(sid.as_str()),
+                    source_id: sid.clone(),
+                    label: format!("Modify provenance \"{sid}\""),
+                    base_source: Box::new(base_src.clone()),
+                    proposed_source: Box::new(prop_src.clone()),
+                    property_diffs: diff_json_objects(&bv, &pv, &[]),
+                    depends_on: Vec::new(),
+                });
+            }
+        }
+    }
+
     let mut hunk_by_id = BTreeMap::new();
     for h in &hunks {
         hunk_by_id.insert(h.id().to_owned(), h.clone());
@@ -988,6 +1129,124 @@ fn effective_symbols<'a>(
     effective
 }
 
+fn effective_attribution<'a>(
+    base_doc: &'a FigSmithDocV1,
+    proposed_doc: &'a FigSmithDocV1,
+    accepted: &BTreeSet<String>,
+) -> BTreeMap<Id, &'a Credit> {
+    let mut effective = BTreeMap::new();
+    for (cid, bc) in &base_doc.attribution {
+        let hid = modify_credit_hunk_id(cid.as_str());
+        if accepted.contains(&hid) {
+            if let Some(pc) = proposed_doc.attribution.get(cid) {
+                effective.insert(cid.clone(), pc);
+            }
+        } else {
+            effective.insert(cid.clone(), bc);
+        }
+    }
+    for (cid, pc) in &proposed_doc.attribution {
+        if !base_doc.attribution.contains_key(cid)
+            && accepted.contains(&modify_credit_hunk_id(cid.as_str()))
+        {
+            effective.insert(cid.clone(), pc);
+        }
+    }
+    effective
+}
+
+fn effective_provenance<'a>(
+    base_doc: &'a FigSmithDocV1,
+    proposed_doc: &'a FigSmithDocV1,
+    accepted: &BTreeSet<String>,
+) -> BTreeMap<Id, &'a Source> {
+    let mut effective = BTreeMap::new();
+    for (sid, bs) in &base_doc.provenance {
+        let prov_hid = modify_provenance_hunk_id(sid.as_str());
+        if accepted.contains(&prov_hid) {
+            if let Some(ps) = proposed_doc.provenance.get(sid) {
+                effective.insert(sid.clone(), ps);
+                continue;
+            }
+        }
+        effective.insert(sid.clone(), bs);
+    }
+    for (sid, ps) in &proposed_doc.provenance {
+        if !base_doc.provenance.contains_key(sid)
+            && (accepted.contains(&add_node_hunk_id(sid.as_str()))
+                || accepted.contains(&modify_node_hunk_id(sid.as_str())))
+        {
+            effective.insert(sid.clone(), ps);
+        }
+    }
+    effective
+}
+
+/// Mirror of `schema::node_has_port` evaluated against an effective post-selection attribution map.
+fn eff_node_has_port(eff_attr: &BTreeMap<Id, &Credit>, node: &SceneNode, port: &str) -> bool {
+    if node.is_derived() {
+        return false;
+    }
+    if STANDARD_PORTS.contains(&port) {
+        return true;
+    }
+    if let SceneNode::Icon(ic) = node {
+        if let Some(credit) = eff_attr.get(&ic.icon_id) {
+            return credit.ports.iter().any(|p| p.name.as_str() == port);
+        }
+    }
+    if let SceneNode::ParametricProtein(prot) = node {
+        if let Some(pinned) = &prot.pinned_residues {
+            if pinned.iter().any(|r| r == port) {
+                return true;
+            }
+        }
+        if let Ok(spec) = prot.to_protein_spec() {
+            if let Ok(proj) =
+                figsmith_bio::protein::project_protein(&spec, prot.width_mm, prot.height_mm)
+            {
+                if proj.ports.iter().any(|rp| rp.id == port || rp.query == port) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn provenance_compatible(node: &SceneNode, src: Option<&Source>) -> bool {
+    match node {
+        SceneNode::LinkedPanel(_) => src.is_some_and(|s| s.selector.kind != SelectorKind::Plate),
+        SceneNode::Microplate(mp) if mp.source_id.is_some() => src.is_some_and(|s| {
+            s.selector.app == App::Sigcurve
+                && s.selector.kind == SelectorKind::Plate
+                && s.render.format == RenderFormat::Plate
+        }),
+        _ => true,
+    }
+}
+
+fn effective_ancestors_of(
+    node_id: &Id,
+    base_tree: &SceneTree,
+    prop_tree: &SceneTree,
+    eff_nodes: &BTreeMap<Id, &SceneNode>,
+    accepted: &BTreeSet<String>,
+) -> Vec<Id> {
+    let mut out = Vec::new();
+    let mut seen = BTreeSet::new();
+    seen.insert(node_id.clone());
+    let mut cur = effective_scope_of(node_id, base_tree, prop_tree, eff_nodes, accepted);
+    while let Some(c) = cur {
+        if !seen.insert(c.clone()) {
+            break;
+        }
+        out.push(c.clone());
+        cur = effective_scope_of(&c, base_tree, prop_tree, eff_nodes, accepted);
+    }
+    out
+}
+
 /// Targets that `validate` requires to live in the exact same group/root scope as `node`.
 fn same_scope_targets(node: &SceneNode) -> Vec<(&Id, &'static str)> {
     match node {
@@ -1032,12 +1291,13 @@ fn effective_scope_of(
 }
 
 /// Prune deleted or unaccepted node references from `Motion` timelines before schema validation
-/// (mirrors `ghostDiff.ts::sanitizeMotion` plus Rust `ScaleBar` action constraints).
+/// (mirrors `ghostDiff.ts::sanitizeMotion` plus Rust `ScaleBar` action and stagger constraints).
 fn sanitize_motion(
     motion: Option<Motion>,
     surviving_nodes: &BTreeMap<Id, SceneNode>,
 ) -> Option<Motion> {
     let mut m = motion?;
+    let total_dur = m.duration_s;
     for beat in &mut m.beats {
         if let Some(sp) = &mut beat.spotlight {
             sp.node_ids.retain(|nid| surviving_nodes.contains_key(nid));
@@ -1051,16 +1311,52 @@ fn sanitize_motion(
         let Some(target) = surviving_nodes.get(&tr.node_id) else {
             return false;
         };
-        tr.actions.retain(|act| match act {
-            MotionAction::CaptionType { beat_id, .. } => beat_ids.contains(beat_id),
-            MotionAction::DrawConnector { .. } => matches!(
-                target,
-                SceneNode::Connector(_) | SceneNode::Membrane(_) | SceneNode::Dna(_)
-            ),
-            MotionAction::ScalePop { .. }
-            | MotionAction::SlideIn { .. }
-            | MotionAction::MoveTo { .. } => !matches!(target, SceneNode::ScaleBar(_)),
-            _ => true,
+        tr.actions.retain_mut(|act| {
+            let keep = match act {
+                MotionAction::CaptionType { beat_id, .. } => beat_ids.contains(beat_id),
+                MotionAction::DrawConnector { .. } => matches!(
+                    target,
+                    SceneNode::Connector(_) | SceneNode::Membrane(_) | SceneNode::Dna(_)
+                ),
+                MotionAction::ScalePop { .. }
+                | MotionAction::SlideIn { .. }
+                | MotionAction::MoveTo { .. } => !matches!(target, SceneNode::ScaleBar(_)),
+                MotionAction::FadeOut { scale_end, .. } => {
+                    if matches!(target, SceneNode::ScaleBar(_))
+                        && scale_end.is_some_and(|v| (v - 1.0).abs() > 1e-6)
+                    {
+                        *scale_end = None;
+                    }
+                    true
+                }
+                _ => true,
+            };
+            if keep {
+                if let SceneNode::Group(g) = target {
+                    if g.children.len() >= 2 {
+                        if let Some(st) = act.stagger_s() {
+                            if st > 0.0
+                                && act.start_s()
+                                    + (g.children.len() - 1) as f64 * st
+                                    + act.duration_s()
+                                    > total_dur + 1e-6
+                            {
+                                let max_s = effective_stagger_s(
+                                    act.start_s(),
+                                    act.duration_s(),
+                                    total_dur,
+                                    g.children.len(),
+                                    st,
+                                );
+                                // Floor to 6 dp so canonical dp6 validation and duration bound both hold.
+                                let floored = (max_s * 1_000_000.0).floor() / 1_000_000.0;
+                                act.set_stagger_s((floored > 0.0).then_some(floored));
+                            }
+                        }
+                    }
+                }
+            }
+            keep
         });
         !tr.actions.is_empty()
     });
@@ -1489,6 +1785,349 @@ where
                                 break;
                             }
                         }
+                        if ctx.restarted {
+                            break;
+                        }
+
+                        // (c) Connector endpoint port additions: if proposed connector targets a custom
+                        //     port introduced by a modified node or credit, pull that hunk in.
+                        if let SceneNode::Connector(c) = node {
+                            let base_attr_map: BTreeMap<Id, &Credit> = base_doc
+                                .attribution
+                                .iter()
+                                .map(|(k, v)| (k.clone(), v))
+                                .collect();
+                            for end in [&c.from, &c.to] {
+                                if let Some(base_target) = base_doc.nodes.get(&end.node_id) {
+                                    if !eff_node_has_port(
+                                        &base_attr_map,
+                                        base_target,
+                                        end.port.as_str(),
+                                    ) {
+                                        let target_mod = modify_node_hunk_id(end.node_id.as_str());
+                                        if hunk_by_id.contains_key(&target_mod)
+                                            && !ctx.require_hunk(
+                                                &target_mod,
+                                                &hid,
+                                                format!(
+                                                    "Included update to \"{}\" providing port \"{}\" for connector \"{}\"",
+                                                    end.node_id, end.port, c.id
+                                                ),
+                                                format!(
+                                                    "Excluded connector \"{}\" because endpoint \"{}\" update for port \"{}\" was rejected",
+                                                    c.id, end.node_id, end.port
+                                                ),
+                                            )
+                                        {
+                                            break;
+                                        }
+                                        if let Some(SceneNode::Icon(ic)) =
+                                            proposed_doc.nodes.get(&end.node_id)
+                                        {
+                                            let cred_hid =
+                                                modify_credit_hunk_id(ic.icon_id.as_str());
+                                            if hunk_by_id.contains_key(&cred_hid)
+                                                && !ctx.require_hunk(
+                                                    &cred_hid,
+                                                    &hid,
+                                                    format!(
+                                                        "Included credit \"{}\" providing port \"{}\" for connector \"{}\"",
+                                                        ic.icon_id, end.port, c.id
+                                                    ),
+                                                    format!(
+                                                        "Excluded connector \"{}\" because credit \"{}\" update for port \"{}\" was rejected",
+                                                        c.id, ic.icon_id, end.port
+                                                    ),
+                                                )
+                                            {
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if ctx.restarted {
+                            break;
+                        }
+
+                        // (d) Panel group promotion/demotion exclusivity: `schema::validate` forbids
+                        //     nested lettered panels; couple any ancestor/descendant panel clear or removal.
+                        if let SceneNode::Group(pg) = node {
+                            if pg.panel.is_some() {
+                                let mut related_panel_groups: BTreeSet<Id> = BTreeSet::new();
+                                for anc in base_tree
+                                    .ancestors(&pg.id)
+                                    .into_iter()
+                                    .chain(prop_tree.ancestors(&pg.id))
+                                {
+                                    if anc != pg.id {
+                                        related_panel_groups.insert(anc);
+                                    }
+                                }
+                                for (oid, onode) in &base_doc.nodes {
+                                    if oid == &pg.id {
+                                        continue;
+                                    }
+                                    if matches!(onode, SceneNode::Group(og) if og.panel.is_some())
+                                        && (base_tree.ancestors(oid).contains(&pg.id)
+                                            || prop_tree.ancestors(oid).contains(&pg.id))
+                                    {
+                                        related_panel_groups.insert(oid.clone());
+                                    }
+                                }
+                                for other_id in related_panel_groups {
+                                    let had_panel = matches!(
+                                        base_doc.nodes.get(&other_id),
+                                        Some(SceneNode::Group(og)) if og.panel.is_some()
+                                    );
+                                    if !had_panel {
+                                        continue;
+                                    }
+                                    let dep_hid = if proposed_doc.nodes.contains_key(&other_id) {
+                                        modify_node_hunk_id(other_id.as_str())
+                                    } else {
+                                        remove_node_hunk_id(other_id.as_str())
+                                    };
+                                    if hunk_by_id.contains_key(&dep_hid)
+                                        && !ctx.require_hunk(
+                                            &dep_hid,
+                                            &hid,
+                                            format!(
+                                                "Included panel update on \"{other_id}\" to avoid nested panel with \"{}\"",
+                                                pg.id
+                                            ),
+                                            format!(
+                                                "Excluded panel update on \"{}\" because nested panel \"{other_id}\" was rejected",
+                                                pg.id
+                                            ),
+                                        )
+                                    {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if ctx.restarted {
+                            break;
+                        }
+
+                        // (e) Port removal & same-ID variant replacement coupling on ModifyNode
+                        if let GhostHunk::ModifyNode {
+                            node_id,
+                            base_node,
+                            proposed_node,
+                            ..
+                        } = hunk
+                        {
+                            let prop_attr_map: BTreeMap<Id, &Credit> = proposed_doc
+                                .attribution
+                                .iter()
+                                .map(|(k, v)| (k.clone(), v))
+                                .collect();
+                            let variant_changed =
+                                base_node.type_name() != proposed_node.type_name();
+
+                            for (oid, base_other) in &base_doc.nodes {
+                                if oid == node_id {
+                                    continue;
+                                }
+                                let needs_couple = match base_other {
+                                    SceneNode::Connector(c) => {
+                                        let bad_from = c.from.node_id == *node_id
+                                            && !eff_node_has_port(
+                                                &prop_attr_map,
+                                                proposed_node,
+                                                c.from.port.as_str(),
+                                            );
+                                        let bad_to = c.to.node_id == *node_id
+                                            && !eff_node_has_port(
+                                                &prop_attr_map,
+                                                proposed_node,
+                                                c.to.port.as_str(),
+                                            );
+                                        bad_from || bad_to
+                                    }
+                                    SceneNode::ScaleBar(sb) => {
+                                        variant_changed
+                                            && sb.panel_id == *node_id
+                                            && !matches!(
+                                                proposed_node.as_ref(),
+                                                SceneNode::LinkedPanel(_)
+                                            )
+                                    }
+                                    SceneNode::Membrane(m) => {
+                                        variant_changed
+                                            && m.docks.iter().any(|d| d.icon_id == *node_id)
+                                            && !matches!(
+                                                proposed_node.as_ref(),
+                                                SceneNode::Icon(_)
+                                                    | SceneNode::Group(_)
+                                                    | SceneNode::Shape(_)
+                                                    | SceneNode::VectorPath(_)
+                                            )
+                                    }
+                                    SceneNode::Group(g) => {
+                                        variant_changed
+                                            && g.clip_child_id.as_ref() == Some(node_id)
+                                            && !matches!(
+                                                proposed_node.as_ref(),
+                                                SceneNode::Shape(_) | SceneNode::VectorPath(_)
+                                            )
+                                    }
+                                    _ => false,
+                                };
+                                if needs_couple {
+                                    let dep_hid = if proposed_doc.nodes.contains_key(oid) {
+                                        modify_node_hunk_id(oid.as_str())
+                                    } else {
+                                        remove_node_hunk_id(oid.as_str())
+                                    };
+                                    if hunk_by_id.contains_key(&dep_hid)
+                                        && !ctx.require_hunk(
+                                            &dep_hid,
+                                            &hid,
+                                            format!(
+                                                "Included dependent update on \"{oid}\" after port/type change on \"{node_id}\""
+                                            ),
+                                            format!(
+                                                "Excluded update on \"{node_id}\" because dependent \"{oid}\" update/removal was rejected"
+                                            ),
+                                        )
+                                    {
+                                        break;
+                                    }
+                                }
+                            }
+                            if ctx.restarted {
+                                break;
+                            }
+
+                            // If a Group was replaced in-place by a non-Group variant, couple its children
+                            if variant_changed {
+                                if let SceneNode::Group(bg) = base_node.as_ref() {
+                                    if !matches!(proposed_node.as_ref(), SceneNode::Group(_)) {
+                                        for cid in &bg.children {
+                                            let dep_hid = if proposed_doc.nodes.contains_key(cid) {
+                                                modify_node_hunk_id(cid.as_str())
+                                            } else {
+                                                remove_node_hunk_id(cid.as_str())
+                                            };
+                                            if hunk_by_id.contains_key(&dep_hid)
+                                                && !ctx.require_hunk(
+                                                    &dep_hid,
+                                                    &hid,
+                                                    format!(
+                                                        "Included child \"{cid}\" update after group \"{node_id}\" variant replacement"
+                                                    ),
+                                                    format!(
+                                                        "Excluded variant replacement of \"{node_id}\" because child \"{cid}\" update was rejected"
+                                                    ),
+                                                )
+                                            {
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                                // If LinkedPanel <-> Microplate switched, couple provenance update
+                                let prov_hid = modify_provenance_hunk_id(node_id.as_str());
+                                if hunk_by_id.contains_key(&prov_hid)
+                                    && !provenance_compatible(
+                                        proposed_node.as_ref(),
+                                        base_doc.provenance.get(node_id),
+                                    )
+                                {
+                                    let _ = ctx.require_hunk(
+                                        &prov_hid,
+                                        &hid,
+                                        format!(
+                                            "Included provenance update for \"{node_id}\" matching new node variant"
+                                        ),
+                                        format!(
+                                            "Excluded variant replacement of \"{node_id}\" because provenance update was rejected"
+                                        ),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                    GhostHunk::ModifyCredits {
+                        credit_id,
+                        proposed_credit: Some(pc),
+                        ..
+                    } => {
+                        let mut prop_attr_map: BTreeMap<Id, &Credit> = base_doc
+                            .attribution
+                            .iter()
+                            .map(|(k, v)| (k.clone(), v))
+                            .collect();
+                        prop_attr_map.insert(credit_id.clone(), pc.as_ref());
+                        for (cid, node) in &base_doc.nodes {
+                            let SceneNode::Connector(c) = node else {
+                                continue;
+                            };
+                            let mut broken = false;
+                            for end in [&c.from, &c.to] {
+                                if let Some(target @ SceneNode::Icon(ic)) =
+                                    base_doc.nodes.get(&end.node_id)
+                                {
+                                    if &ic.icon_id == credit_id
+                                        && !eff_node_has_port(
+                                            &prop_attr_map,
+                                            target,
+                                            end.port.as_str(),
+                                        )
+                                    {
+                                        broken = true;
+                                    }
+                                }
+                            }
+                            if broken {
+                                let dep_hid = if proposed_doc.nodes.contains_key(cid) {
+                                    modify_node_hunk_id(cid.as_str())
+                                } else {
+                                    remove_node_hunk_id(cid.as_str())
+                                };
+                                if hunk_by_id.contains_key(&dep_hid)
+                                    && !ctx.require_hunk(
+                                        &dep_hid,
+                                        &hid,
+                                        format!(
+                                            "Included connector \"{cid}\" update because credit \"{credit_id}\" removed a referenced port"
+                                        ),
+                                        format!(
+                                            "Excluded credit \"{credit_id}\" update because connector \"{cid}\" still uses a removed port"
+                                        ),
+                                    )
+                                {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    GhostHunk::ModifyProvenance {
+                        source_id,
+                        proposed_source,
+                        ..
+                    } => {
+                        if let Some(base_owner) = base_doc.nodes.get(source_id) {
+                            if !provenance_compatible(base_owner, Some(proposed_source.as_ref())) {
+                                let node_mod = modify_node_hunk_id(source_id.as_str());
+                                if hunk_by_id.contains_key(&node_mod) {
+                                    let _ = ctx.require_hunk(
+                                        &node_mod,
+                                        &hid,
+                                        format!(
+                                            "Included node \"{source_id}\" update to match updated provenance kind"
+                                        ),
+                                        format!(
+                                            "Excluded provenance \"{source_id}\" update because owning node update was rejected"
+                                        ),
+                                    );
+                                }
+                            }
+                        }
                     }
                     GhostHunk::RemoveNode {
                         node_id, base_node, ..
@@ -1617,9 +2256,12 @@ where
             continue;
         }
 
-        // Phase 2: Survival integrity checks (forbid any removal that would dangle a surviving reference)
+        // Phase 2: Survival integrity checks (forbid any removal or incompatible partial edit
+        // that would violate schema::validate on the effective post-selection document)
         let eff_nodes = effective_nodes(base_doc, proposed_doc, &ctx.accepted);
         let eff_symbols = effective_symbols(base_doc, proposed_doc, &ctx.accepted);
+        let eff_attr = effective_attribution(base_doc, proposed_doc, &ctx.accepted);
+        let eff_prov = effective_provenance(base_doc, proposed_doc, &ctx.accepted);
 
         for n in eff_nodes.values() {
             match n {
@@ -1638,6 +2280,39 @@ where
                             c.to.node_id, c.id
                         ),
                     );
+                    for end in [&c.from, &c.to] {
+                        if let Some(target) = eff_nodes.get(&end.node_id) {
+                            if target.is_derived()
+                                || end.node_id == c.id
+                                || !eff_node_has_port(&eff_attr, target, end.port.as_str())
+                            {
+                                let reason = format!(
+                                    "Excluded incompatible port/endpoint \"{}:{}\" referenced by connector \"{}\"",
+                                    end.node_id, end.port, c.id
+                                );
+                                let c_add = add_node_hunk_id(c.id.as_str());
+                                let c_mod = modify_node_hunk_id(c.id.as_str());
+                                let t_mod = modify_node_hunk_id(end.node_id.as_str());
+                                let icon_cred = match target {
+                                    SceneNode::Icon(ic) => {
+                                        Some(modify_credit_hunk_id(ic.icon_id.as_str()))
+                                    }
+                                    _ => None,
+                                };
+                                if ctx.accepted.contains(&c_add) {
+                                    ctx.forbid(&c_add, reason);
+                                } else if ctx.accepted.contains(&c_mod) {
+                                    ctx.forbid(&c_mod, reason);
+                                } else if ctx.accepted.contains(&t_mod) {
+                                    ctx.forbid(&t_mod, reason);
+                                } else if let Some(ch) = icon_cred {
+                                    if ctx.accepted.contains(&ch) {
+                                        ctx.forbid(&ch, reason);
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 SceneNode::ScaleBar(sb) => {
                     ctx.protect_node(
@@ -1647,6 +2322,24 @@ where
                             sb.panel_id, sb.id
                         ),
                     );
+                    if let Some(target) = eff_nodes.get(&sb.panel_id) {
+                        if !matches!(target, SceneNode::LinkedPanel(_)) {
+                            let reason = format!(
+                                "Excluded incompatible variant on \"{}\" because scale_bar \"{}\" requires a linked_panel",
+                                sb.panel_id, sb.id
+                            );
+                            let sb_add = add_node_hunk_id(sb.id.as_str());
+                            let sb_mod = modify_node_hunk_id(sb.id.as_str());
+                            let t_mod = modify_node_hunk_id(sb.panel_id.as_str());
+                            if ctx.accepted.contains(&sb_add) {
+                                ctx.forbid(&sb_add, reason);
+                            } else if ctx.accepted.contains(&sb_mod) {
+                                ctx.forbid(&sb_mod, reason);
+                            } else if ctx.accepted.contains(&t_mod) {
+                                ctx.forbid(&t_mod, reason);
+                            }
+                        }
+                    }
                 }
                 SceneNode::Membrane(m) => {
                     for d in &m.docks {
@@ -1657,6 +2350,30 @@ where
                                 d.icon_id, m.id
                             ),
                         );
+                        if let Some(target) = eff_nodes.get(&d.icon_id) {
+                            if !matches!(
+                                target,
+                                SceneNode::Icon(_)
+                                    | SceneNode::Group(_)
+                                    | SceneNode::Shape(_)
+                                    | SceneNode::VectorPath(_)
+                            ) {
+                                let reason = format!(
+                                    "Excluded incompatible docked node variant \"{}\" on membrane \"{}\"",
+                                    d.icon_id, m.id
+                                );
+                                let m_add = add_node_hunk_id(m.id.as_str());
+                                let m_mod = modify_node_hunk_id(m.id.as_str());
+                                let t_mod = modify_node_hunk_id(d.icon_id.as_str());
+                                if ctx.accepted.contains(&m_add) {
+                                    ctx.forbid(&m_add, reason);
+                                } else if ctx.accepted.contains(&m_mod) {
+                                    ctx.forbid(&m_mod, reason);
+                                } else if ctx.accepted.contains(&t_mod) {
+                                    ctx.forbid(&t_mod, reason);
+                                }
+                            }
+                        }
                     }
                 }
                 SceneNode::LinkedPanel(lp) => {
@@ -1668,6 +2385,34 @@ where
                                 zs.panel_id, lp.id
                             ),
                         );
+                    }
+                    if !provenance_compatible(n, eff_prov.get(&lp.id).copied()) {
+                        let reason = format!(
+                            "Excluded provenance/node mismatch on linked_panel \"{}\"",
+                            lp.id
+                        );
+                        let p_mod = modify_provenance_hunk_id(lp.id.as_str());
+                        let n_mod = modify_node_hunk_id(lp.id.as_str());
+                        if ctx.accepted.contains(&p_mod) {
+                            ctx.forbid(&p_mod, reason);
+                        } else if ctx.accepted.contains(&n_mod) {
+                            ctx.forbid(&n_mod, reason);
+                        }
+                    }
+                }
+                SceneNode::Microplate(mp) => {
+                    if !provenance_compatible(n, eff_prov.get(&mp.id).copied()) {
+                        let reason = format!(
+                            "Excluded provenance/node mismatch on microplate \"{}\"",
+                            mp.id
+                        );
+                        let p_mod = modify_provenance_hunk_id(mp.id.as_str());
+                        let n_mod = modify_node_hunk_id(mp.id.as_str());
+                        if ctx.accepted.contains(&p_mod) {
+                            ctx.forbid(&p_mod, reason);
+                        } else if ctx.accepted.contains(&n_mod) {
+                            ctx.forbid(&n_mod, reason);
+                        }
                     }
                 }
                 SceneNode::Text(t) => {
@@ -1682,6 +2427,40 @@ where
                     }
                 }
                 SceneNode::Group(g) => {
+                    // Nested lettered panel exclusivity safety net
+                    if g.panel.is_some() {
+                        for anc in effective_ancestors_of(
+                            &g.id,
+                            &base_tree,
+                            &prop_tree,
+                            &eff_nodes,
+                            &ctx.accepted,
+                        ) {
+                            if matches!(
+                                eff_nodes.get(&anc),
+                                Some(SceneNode::Group(ag)) if ag.panel.is_some()
+                            ) {
+                                let reason = format!(
+                                    "Excluded nested panel conflict between group \"{}\" and ancestor \"{anc}\"",
+                                    g.id
+                                );
+                                let g_add = add_node_hunk_id(g.id.as_str());
+                                let g_mod = modify_node_hunk_id(g.id.as_str());
+                                let a_add = add_node_hunk_id(anc.as_str());
+                                let a_mod = modify_node_hunk_id(anc.as_str());
+                                if ctx.accepted.contains(&g_add) {
+                                    ctx.forbid(&g_add, reason);
+                                } else if ctx.accepted.contains(&g_mod) {
+                                    ctx.forbid(&g_mod, reason);
+                                } else if ctx.accepted.contains(&a_add) {
+                                    ctx.forbid(&a_add, reason);
+                                } else if ctx.accepted.contains(&a_mod) {
+                                    ctx.forbid(&a_mod, reason);
+                                }
+                                break;
+                            }
+                        }
+                    }
                     if let Some(cid) = &g.clip_child_id {
                         ctx.protect_node(
                             cid,
@@ -2144,24 +2923,48 @@ where
     }
 
     // Rebuild layers
-    let mut layer_meta: BTreeMap<Id, &Layer> = BTreeMap::new();
-    let mut layer_order: Vec<Id> = Vec::new();
-    for l in &base_doc.layers {
-        layer_meta.insert(l.id.clone(), l);
-        layer_order.push(l.id.clone());
-    }
-    for l in &proposed_doc.layers {
-        if !layer_meta.contains_key(&l.id)
-            && roots_by_layer.get(&l.id).is_some_and(|s| !s.is_empty())
-        {
-            layer_meta.insert(l.id.clone(), l);
-            layer_order.push(l.id.clone());
-        }
-    }
+    let apply_layers = resolved_set.contains(MODIFY_LAYERS_HUNK_ID);
     let base_layer_map: BTreeMap<&Id, &Layer> =
         base_doc.layers.iter().map(|l| (&l.id, l)).collect();
     let prop_layer_map: BTreeMap<&Id, &Layer> =
         proposed_doc.layers.iter().map(|l| (&l.id, l)).collect();
+    let mut layer_meta: BTreeMap<Id, &Layer> = BTreeMap::new();
+    let mut layer_order: Vec<Id> = Vec::new();
+    if apply_layers {
+        for l in &proposed_doc.layers {
+            layer_meta.insert(l.id.clone(), l);
+            layer_order.push(l.id.clone());
+        }
+        // Reassign any surviving root nodes whose base layer was deleted in `proposed_doc`
+        // onto the primary surviving proposed layer so no surviving root is orphaned.
+        let fallback_lid = proposed_doc.layers[0].id.clone();
+        let orphan_layer_ids: Vec<Id> = roots_by_layer
+            .keys()
+            .filter(|lid| !layer_meta.contains_key(*lid))
+            .cloned()
+            .collect();
+        for old_lid in orphan_layer_ids {
+            if let Some(roots) = roots_by_layer.remove(&old_lid) {
+                roots_by_layer
+                    .entry(fallback_lid.clone())
+                    .or_default()
+                    .extend(roots);
+            }
+        }
+    } else {
+        for l in &base_doc.layers {
+            layer_meta.insert(l.id.clone(), l);
+            layer_order.push(l.id.clone());
+        }
+        for l in &proposed_doc.layers {
+            if !layer_meta.contains_key(&l.id)
+                && roots_by_layer.get(&l.id).is_some_and(|s| !s.is_empty())
+            {
+                layer_meta.insert(l.id.clone(), l);
+                layer_order.push(l.id.clone());
+            }
+        }
+    }
     let target_layers: Vec<Layer> = layer_order
         .into_iter()
         .map(|lid| {
@@ -2175,12 +2978,17 @@ where
                 .get(&lid)
                 .map(|l| l.roots.as_slice())
                 .unwrap_or(&[]);
+            let roots = if apply_layers {
+                merge_ordered_ids(prop_roots, base_roots, &allowed)
+            } else {
+                merge_ordered_ids(base_roots, prop_roots, &allowed)
+            };
             Layer {
                 id: meta.id.clone(),
                 name: meta.name.clone(),
                 visible: meta.visible,
                 locked: meta.locked,
-                roots: merge_ordered_ids(base_roots, prop_roots, &allowed),
+                roots,
             }
         })
         .collect();
@@ -2222,6 +3030,25 @@ where
 
     // 5. Surviving provenance ledger (top-level nodes AND nodes inside surviving symbols)
     let mut target_provenance = BTreeMap::new();
+    let resolve_source = |sid: &Id, owner_prefer_prop: bool| -> Option<&Source> {
+        let prov_hid = modify_provenance_hunk_id(sid.as_str());
+        let prefer_prop = if report.hunk_by_id.contains_key(&prov_hid) {
+            resolved_set.contains(prov_hid.as_str())
+        } else {
+            owner_prefer_prop
+        };
+        if prefer_prop {
+            proposed_doc
+                .provenance
+                .get(sid)
+                .or_else(|| base_doc.provenance.get(sid))
+        } else {
+            base_doc
+                .provenance
+                .get(sid)
+                .or_else(|| proposed_doc.provenance.get(sid))
+        }
+    };
     for (nid, n) in &surviving_nodes {
         let src_id = match n {
             SceneNode::LinkedPanel(lp) => Some(&lp.source_id),
@@ -2229,27 +3056,16 @@ where
             _ => None,
         };
         if let Some(sid) = src_id {
-            let prefer_prop = resolved_set.contains(add_node_hunk_id(nid.as_str()).as_str())
+            let owner_prefer_prop = resolved_set.contains(add_node_hunk_id(nid.as_str()).as_str())
                 || resolved_set.contains(modify_node_hunk_id(nid.as_str()).as_str());
-            let src = if prefer_prop {
-                proposed_doc
-                    .provenance
-                    .get(sid)
-                    .or_else(|| base_doc.provenance.get(sid))
-            } else {
-                base_doc
-                    .provenance
-                    .get(sid)
-                    .or_else(|| proposed_doc.provenance.get(sid))
-            };
-            if let Some(s) = src {
+            if let Some(s) = resolve_source(sid, owner_prefer_prop) {
                 target_provenance.insert(sid.clone(), s.clone());
             }
         }
     }
     if let Some(syms) = &target_symbols {
         for (sym_id, sym) in syms {
-            let prefer_prop =
+            let owner_prefer_prop =
                 resolved_set.contains(modify_symbol_hunk_id(sym_id.as_str()).as_str());
             for n in sym.nodes.values() {
                 let src_id = match n {
@@ -2258,18 +3074,7 @@ where
                     _ => None,
                 };
                 if let Some(sid) = src_id {
-                    let src = if prefer_prop {
-                        proposed_doc
-                            .provenance
-                            .get(sid)
-                            .or_else(|| base_doc.provenance.get(sid))
-                    } else {
-                        base_doc
-                            .provenance
-                            .get(sid)
-                            .or_else(|| proposed_doc.provenance.get(sid))
-                    };
-                    if let Some(s) = src {
+                    if let Some(s) = resolve_source(sid, owner_prefer_prop) {
                         target_provenance.insert(sid.clone(), s.clone());
                     }
                 }
@@ -2295,11 +3100,14 @@ where
     if resolved_set.contains(MODIFY_MOTION_HUNK_ID) {
         doc.motion = proposed_doc.motion.clone();
     }
+    if resolved_set.contains(MODIFY_MOTION_HOOKS_HUNK_ID) {
+        doc.motion_hooks = proposed_doc.motion_hooks.clone();
+    }
     if resolved_set.contains(MODIFY_METADATA_HUNK_ID) {
         doc.title = proposed_doc.title.clone();
         doc.caption_panel_refs = proposed_doc.caption_panel_refs.clone();
     }
-    // Prune deleted/unaccepted node references from motion beats & tracks before validation.
+    // Prune deleted/unaccepted node references from motion beats, tracks, and hooks before validation.
     doc.motion = sanitize_motion(doc.motion, &doc.nodes);
     if let Some(hooks) = &mut doc.motion_hooks {
         hooks.retain(|nid, _| doc.nodes.contains_key(nid));

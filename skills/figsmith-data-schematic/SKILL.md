@@ -9,7 +9,7 @@ Keep the empirical panel, explanatory schematic and structural model separately 
 
 ## Choose the representation
 
-Check the installed scene schema before using `DataBoundPlotNode`. Use the following plot names as design choices. Only serialize node types and plot identifiers the installed schema accepts.
+Check the installed scene schema and MCP tool registry before using `DataBoundPlotNode`, `ParametricProteinNode`, or `VectorPathNode`. The 38-tool MCP server exposes `add_data_plot`, `add_protein`, and `add_vector_path` alongside the 35 core static and motion tools. Use the following plot names as design choices. Only serialize node types and plot identifiers the installed schema accepts.
 
 | Plot | Required checks |
 | --- | --- |
@@ -33,6 +33,6 @@ figsmith search "ribosome" --zero-only --limit 10 --json
 
 For CC0-only artwork, check each result's `spdx` equals `CC0-1.0`. Use only returned IDs with the correct organism, state, compartment and orientation. Place via `place_icon`. Distinguish measured relationships from proposed mechanisms.
 
-Use Studio's `parametric_protein` node for pure-Rust projection of supplied PDB or mmCIF coordinates, including AlphaFold predictions. Record the structure ID, version, file hash, chain, residue numbering and model provenance. Preserve the camera quaternion, zoom and pinned residues. Use `alphafold_plddt` only when the supplied values encode prediction confidence. Never interpret experimental temperature factors as pLDDT or imply binding from projected proximity.
+Use `add_protein` (MCP) or Studio's `parametric_protein` node for pure-Rust projection of supplied PDB or mmCIF coordinates, including AlphaFold predictions. Record the structure ID, version, file hash, chain, residue numbering and model provenance. Preserve the camera quaternion, zoom and pinned residues. Use `alphafold_plddt` only when the supplied values encode prediction confidence. Never interpret experimental temperature factors as pLDDT or imply binding from projected proximity.
 
 Run `figsmith audit fig1.figsmith --format pdf --json`. Compare the final axes, individual marks, legends and residue labels to the sources. Report static versus live panels, source hashes, unmatched records and unverified claims.

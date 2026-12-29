@@ -30,6 +30,7 @@ import {
   commitReviewer2DemoAutoFix,
   runReviewer2Audit,
   shouldLaunchReviewer2Demo,
+  summarizeReviewer2Audit,
 } from "../ui/Reviewer2DemoTour";
 
 // ---------------- In-Memory OPFS & IndexedDB Test Fakes ----------------
@@ -131,7 +132,7 @@ function makeSamplePayloads(
 ): { search: V4SearchIndexPayload; manifest: PacksManifestPayload } {
   const search: V4SearchIndexPayload = {
     version: 4,
-    totalIcons: 77_020,
+    totalIcons: 76_934,
     packs: [CORE_HERO_PACK_ID, EDITORIAL_V3_PACK_ID],
     categories: ["immunity", "dna-rna-crispr", "organelles", "labware-assays"],
     licenses: ["CC0-1.0", "CC-BY-3.0", "US-Gov-PD"],
@@ -147,7 +148,7 @@ function makeSamplePayloads(
 
   const manifest: PacksManifestPayload = {
     version: 4,
-    totalIcons: 77_020,
+    totalIcons: 76_934,
     packs: [
       {
         id: CORE_HERO_PACK_ID,
@@ -155,7 +156,7 @@ function makeSamplePayloads(
         url: "packs/pack-core-hero.fspack",
         sha256: coreSha,
         bytes: coreBytesLen,
-        iconCount: 57_020,
+        iconCount: 56_934,
         priority: "eager",
       },
       {
@@ -205,7 +206,7 @@ describe("OpfsPackStreamManager · Stage 1 Search Index & Stage 2 OPFS Streaming
     });
 
     const boot = await mgr.bootStage1();
-    expect(boot.totalIcons).toBe(77_020);
+    expect(boot.totalIcons).toBe(76_934);
     expect(boot.indexedIcons).toBe(6);
     expect(boot.packs.map((p) => p.id)).toEqual([CORE_HERO_PACK_ID, EDITORIAL_V3_PACK_ID]);
     // Zero .fspack downloaded during cold boot
@@ -231,20 +232,20 @@ describe("OpfsPackStreamManager · Stage 1 Search Index & Stage 2 OPFS Streaming
     expect(edOnly.items.every((h) => h.icon.packId === EDITORIAL_V3_PACK_ID)).toBe(true);
   });
 
-  it("builds a 77,020-icon inverted token index (57,020 core + 20,000 editorial-v3) rapidly and searches in milliseconds", () => {
-    const items: V4SearchItemTuple[] = new Array(77_020);
+  it("builds a 76,934-icon inverted token index (56,934 core + 20,000 editorial-v3) rapidly and searches in milliseconds", () => {
+    const items: V4SearchItemTuple[] = new Array(76_934);
     const stems = ["Kinase", "Receptor", "Channel", "Macrophage", "Cytokine", "Polymerase", "Nanoparticle", "Organoid"];
-    for (let i = 0; i < 57_020; i++) {
+    for (let i = 0; i < 56_934; i++) {
       items[i] = [`core_icon_${i}`, `${stems[i & 7]} Complex ${i}`, i & 3, 0, i % 3, "biomedical shaded"];
     }
     for (let i = 0; i < 20_000; i++) {
-      items[57_020 + i] = [`fs_ed_v3_${i}`, `Editorial ${stems[i & 7]} ${i}`, i & 3, 1, 0, "editorial cc0 vector"];
+      items[56_934 + i] = [`fs_ed_v3_${i}`, `Editorial ${stems[i & 7]} ${i}`, i & 3, 1, 0, "editorial cc0 vector"];
     }
-    items[57_020] = ["fs_ed_prime_editor_hero", "CRISPR Prime Editor PE3 Complex", 1, 1, 0, "pegrna reverse transcriptase"];
+    items[56_934] = ["fs_ed_prime_editor_hero", "CRISPR Prime Editor PE3 Complex", 1, 1, 0, "pegrna reverse transcriptase"];
 
     const payload: V4SearchIndexPayload = {
       version: 4,
-      totalIcons: 77_020,
+      totalIcons: 76_934,
       packs: [CORE_HERO_PACK_ID, EDITORIAL_V3_PACK_ID],
       categories: ["cells", "dna-rna-crispr", "immunity", "proteins-molecules"],
       licenses: ["CC0-1.0", "CC-BY-3.0", "US-Gov-PD"],
@@ -252,9 +253,9 @@ describe("OpfsPackStreamManager · Stage 1 Search Index & Stage 2 OPFS Streaming
     };
 
     const idx = InvertedIconSearchIndex.fromPayload(payload);
-    expect(idx.size).toBe(77_020);
+    expect(idx.size).toBe(76_934);
     expect(idx.countByPack()).toEqual({
-      [CORE_HERO_PACK_ID]: 57_020,
+      [CORE_HERO_PACK_ID]: 56_934,
       [EDITORIAL_V3_PACK_ID]: 20_000,
     });
     // Generous CI guardrail while verifying fast build + sub-10ms search
@@ -267,7 +268,7 @@ describe("OpfsPackStreamManager · Stage 1 Search Index & Stage 2 OPFS Streaming
     expect(hit.elapsedMs).toBeLessThan(50);
   });
 
-  it("loads and searches the real on-disk 77,020-icon v4-search-index.json + packs-manifest.json contract", async () => {
+  it("loads and searches the real on-disk 76,934-icon v4-search-index.json + packs-manifest.json contract", async () => {
     const fsSpec = `node:${"fs"}`;
     const fs = (await import(/* @vite-ignore */ fsSpec)) as {
       existsSync(p: URL): boolean;
@@ -287,10 +288,10 @@ describe("OpfsPackStreamManager · Stage 1 Search Index & Stage 2 OPFS Streaming
     });
     const boot = mgr.loadStage1Payloads(searchPayload, manifestPayload);
 
-    expect(boot.totalIcons).toBe(77_020);
-    expect(boot.indexedIcons).toBe(77_020);
+    expect(boot.totalIcons).toBe(76_934);
+    expect(boot.indexedIcons).toBe(76_934);
     expect(mgr.getIndex()?.countByPack()).toEqual({
-      [CORE_HERO_PACK_ID]: 57_020,
+      [CORE_HERO_PACK_ID]: 56_934,
       [EDITORIAL_V3_PACK_ID]: 20_000,
     });
 
@@ -512,7 +513,7 @@ describe("OpfsPackStreamManager · Stage 1 Search Index & Stage 2 OPFS Streaming
     expect(requestedUrls.some((u) => u.includes("core-web-catalog.json"))).toBe(false);
     expect(mgr.getIndex()).toBeNull();
     expect(mgr.getSnapshot().stage1Ready).toBe(true);
-    expect(mgr.getSnapshot().totalIcons).toBe(77_020);
+    expect(mgr.getSnapshot().totalIcons).toBe(76_934);
 
     // Lazy V3 icon lookup still routes to pack-editorial-v3 in manifest-only mode
     const hydrated = await mgr.ensurePackHydratedForIcon("fs_ed_sc3_test_icon");
@@ -602,19 +603,20 @@ describe("Reviewer2DemoTour · ?demo=reviewer2 Flawed Doc, Real Audit & 1-Click 
     expect(fig015).toBeDefined();
     expect(fig015?.metrics[0]?.value).toBe(1);
 
-    // Overall demo summary starts Blocked with score < 70/100
+    // Overall demo summary starts Blocked; TS fallback never fabricates a score over incomplete FIG-002 (R15-MAJOR-5)
     const summary = auditReviewer2DemoDoc(doc);
     expect(summary.statusLabel).toBe("Blocked");
     expect(summary.isCleanPass).toBe(false);
-    expect(summary.effectiveScore).toBeLessThan(70);
+    expect(summary.effectiveScore).toBeNull();
+    expect(summary.estimatedScore).toBeLessThan(70);
     expect(summary.failingRules).toEqual(["FIG-001", "FIG-004", "FIG-005", "FIG-015"]);
   });
 
-  it("applyReviewer2DemoAutoFix and commitReviewer2DemoAutoFix transition from Blocked (<70) to 100/100 Pass (0E · 0W) in one undoable step", () => {
+  it("applyReviewer2DemoAutoFix and commitReviewer2DemoAutoFix eliminate all 4 flaws in one undoable step without fabricating 100/100 over TS incomplete", () => {
     const flawed = buildFlawedReviewer2DemoDoc();
     const before = auditReviewer2DemoDoc(flawed);
     expect(before.errorCount).toBeGreaterThan(0);
-    expect(before.effectiveScore).toBeLessThan(70);
+    expect(before.estimatedScore).toBeLessThan(70);
 
     // Pure functional transition
     const fixed = applyReviewer2DemoAutoFix(flawed);
@@ -626,40 +628,62 @@ describe("Reviewer2DemoTour · ?demo=reviewer2 Flawed Doc, Real Audit & 1-Click 
     expect(afterReport.errors).toEqual([]);
     expect(afterReport.warnings).toEqual([]);
 
-    const afterSummary = auditReviewer2DemoDoc(fixed, 1);
-    expect(afterSummary.errorCount).toBe(0);
-    expect(afterSummary.warningCount).toBe(0);
-    expect(afterSummary.effectiveScore).toBe(100);
-    expect(afterSummary.statusLabel).toBe("Pass");
-    expect(afterSummary.isCleanPass).toBe(true);
-    expect(afterSummary.failingRules).toEqual([]);
+    // TS fallback has incomplete FIG-002 -> must honestly report Incomplete / null score, NOT fake 100/100 Pass!
+    const afterTsSummary = auditReviewer2DemoDoc(fixed, 1);
+    expect(afterTsSummary.errorCount).toBe(0);
+    expect(afterTsSummary.warningCount).toBe(0);
+    expect(afterTsSummary.effectiveScore).toBeNull();
+    expect(afterTsSummary.statusLabel).toBe("Incomplete");
+    expect(afterTsSummary.isCleanPass).toBe(false);
+    expect(afterTsSummary.incompleteRules).toContain("FIG-002");
+    expect(afterTsSummary.failingRules).toEqual([]);
+
+    // Complete Rust/WASM report (all checks complete, score: 100, status: "pass") reports genuine 100/100 Pass
+    const completeRustReport = {
+      ...afterReport,
+      checks: afterReport.checks.map((c) => (c.status === "incomplete" ? { ...c, status: "complete" as const, reason: null } : c)),
+      score: 100,
+      status: "pass" as const,
+    };
+    const rustSummary = summarizeReviewer2Audit(completeRustReport);
+    expect(rustSummary.effectiveScore).toBe(100);
+    expect(rustSummary.statusLabel).toBe("Pass");
+    expect(rustSummary.isCleanPass).toBe(true);
 
     // Single Undoable transaction inside DocStore
     const store = new DocStore(flawed, () => undefined);
     const res = commitReviewer2DemoAutoFix(store);
     expect(res.ok).toBe(true);
     expect(store.canUndo).toBe(true);
-    expect(auditReviewer2DemoDoc(store.doc, store.rev).isCleanPass).toBe(true);
-    expect(auditReviewer2DemoDoc(store.doc, store.rev).effectiveScore).toBe(100);
+    expect(auditReviewer2DemoDoc(store.doc, store.rev).errorCount).toBe(0);
+    expect(auditReviewer2DemoDoc(store.doc, store.rev).warningCount).toBe(0);
 
     // Single Undo restores exact flawed Blocked state
     expect(store.undo()).toBe(true);
     const undone = auditReviewer2DemoDoc(store.doc, store.rev);
     expect(undone.statusLabel).toBe("Blocked");
-    expect(undone.effectiveScore).toBe(before.effectiveScore);
+    expect(undone.estimatedScore).toBe(before.estimatedScore);
     expect(undone.failingRules).toEqual(["FIG-001", "FIG-004", "FIG-005", "FIG-015"]);
 
-    // Single Redo restores 100/100 Pass
+    // Single Redo restores 0E 0W state
     expect(store.redo()).toBe(true);
-    expect(auditReviewer2DemoDoc(store.doc, store.rev).effectiveScore).toBe(100);
-    expect(auditReviewer2DemoDoc(store.doc, store.rev).isCleanPass).toBe(true);
+    expect(auditReviewer2DemoDoc(store.doc, store.rev).errorCount).toBe(0);
+    expect(auditReviewer2DemoDoc(store.doc, store.rev).warningCount).toBe(0);
   });
 
-  it("Reviewer2DemoBanner renders crisp accessible Blocked and 100/100 Pass states with zero native <select>", () => {
+  it("Reviewer2DemoBanner renders crisp accessible Blocked, Incomplete (TS fallback), and complete 100/100 Pass states with zero native <select>", () => {
     const flawed = buildFlawedReviewer2DemoDoc();
     const beforeAudit = auditReviewer2DemoDoc(flawed);
     const fixed = applyReviewer2DemoAutoFix(flawed);
-    const afterAudit = auditReviewer2DemoDoc(fixed, 1);
+    const afterTsAudit = auditReviewer2DemoDoc(fixed, 1);
+    const completeRustAudit = summarizeReviewer2Audit({
+      ...afterTsAudit.report,
+      checks: afterTsAudit.report.checks.map((c) =>
+        c.status === "incomplete" ? { ...c, status: "complete" as const, reason: null } : c,
+      ),
+      score: 100,
+      status: "pass",
+    });
 
     const noop = () => {};
     const htmlBefore = renderToStaticMarkup(
@@ -682,10 +706,24 @@ describe("Reviewer2DemoTour · ?demo=reviewer2 Flawed Doc, Real Audit & 1-Click 
     expect(htmlBefore).toContain("FIG-015");
     expect(htmlBefore).not.toMatch(/<select\b/i);
 
+    // TS fallback must NOT fabricate 100/100 Pass
+    const htmlIncomplete = renderToStaticMarkup(
+      createElement(Reviewer2DemoBanner, {
+        audit: afterTsAudit,
+        beforeScore: beforeAudit.estimatedScore,
+        onAutoFix: noop,
+        onReset: noop,
+        onDismiss: noop,
+      }),
+    );
+    expect(htmlIncomplete).toContain("Incomplete (TS fallback)");
+    expect(htmlIncomplete).not.toContain("100/100 Pass");
+
+    // Genuine Rust WASM complete Pass renders 100/100 Pass
     const htmlAfter = renderToStaticMarkup(
       createElement(Reviewer2DemoBanner, {
-        audit: afterAudit,
-        beforeScore: beforeAudit.effectiveScore,
+        audit: completeRustAudit,
+        beforeScore: beforeAudit.estimatedScore,
         onAutoFix: noop,
         onReset: noop,
         onDismiss: noop,
@@ -693,7 +731,7 @@ describe("Reviewer2DemoTour · ?demo=reviewer2 Flawed Doc, Real Audit & 1-Click 
     );
 
     expect(htmlAfter).toContain("100/100 Pass");
-    expect(htmlAfter).toContain(`${beforeAudit.effectiveScore}/100`);
+    expect(htmlAfter).toContain(`${beforeAudit.estimatedScore}/100`);
     expect(htmlAfter).toContain("Reset Demo");
     expect(htmlAfter).toContain("Dismiss");
     expect(htmlAfter).not.toContain("1-Click Reviewer #2 Fix");

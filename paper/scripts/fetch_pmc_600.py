@@ -13,16 +13,18 @@ Sampling discipline:
   - Stratified across 5 target figure-type classes (target 40/class/journal group; natural skew
     recorded transparently if any stratum saturates)
   - Stratified split: 120 dev (40/40/40) and 480 locked held-out (160/160/160)
-  - Raw images stored strictly outside Git under /scratch/jameslee/paper-data/figsmith/pmc600/{dev,locked}/
+  - Raw images stored strictly outside Git under $PAPER_DATA_DIR/pmc600/{dev,locked}/ (or --out-root)
   - Every image verified with Pillow (width, height, mode, dpi, format) + SHA-256
 """
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import csv
 import hashlib
 import io
 import json
+import math
 import os
 import random
 import re
@@ -39,6 +41,15 @@ from typing import Any
 
 from PIL import Image
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MANIFEST = REPO_ROOT / "paper" / "manifests" / "pmc_600.json"
+DEFAULT_PAPER_DATA = Path(
+    os.environ.get("PAPER_DATA_DIR")
+    or os.environ.get("FIGSMITH_PAPER_DATA")
+    or str(REPO_ROOT / "paper" / "_external_data")
+)
+DEFAULT_OUT_ROOT = DEFAULT_PAPER_DATA / "pmc600"
+
 SEED = 20261228
 TARGET_PER_JOURNAL = 200
 DEV_PER_JOURNAL = 40
@@ -51,26 +62,54 @@ CLASSES = [
     "multipanel_mixed",
 ]
 TARGET_PER_CLASS_PER_JOURNAL = 40  # 40 * 5 = 200
+MAX_PUBLISHER_SHARE_OTHER_OA = 0.15  # Cap any single publisher (e.g., MDPI) at <=15% of other_oa
 
 S3_BASE = "https://pmc-oa-opendata.s3.amazonaws.com"
 EPMC_SEARCH = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-USER_AGENT = "FigSmith-Paper-Benchmark/1.0 (https://github.com/OpenScienceInfra/FigSmith)"
+USER_AGENT = "FigSmith-Paper-Benchmark/2.0 (https://github.com/OpenScienceInfra/FigSmith)"
 
-ALLOWED_IMG_EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
+ALLOWED_IMG_EXTS = {".tif", ".tiff", ".png", ".jpg", ".jpeg"}
+# Prefer archival full-resolution TIFF/PNG over 800-px web JPEG renditions (C3-MINOR-3 / R01-FATAL-01)
+EXT_PRIORITY = {".tif": 4, ".tiff": 4, ".png": 3, ".jpeg": 1, ".jpg": 1}
 
-# Deterministic, transparent caption-based figure-class regexes
+# Non-primary figure IDs (rebuttal author-response images, appendices, boxes, supplements; R01-FATAL-04)
+RE_NON_PRIMARY_FIG_ID = re.compile(
+    r"(?:^sa\d+|^app\d+|-f0?A\d|^box\d+|supp|figsupp|^s\d|^sf\d|appendix|response)",
+    re.IGNORECASE,
+)
+
+# Third-party copyrighted / permission-reproduced figures inside CC-BY review articles (R01-FATAL-04)
+RE_THIRD_PARTY_COPYRIGHT = re.compile(
+    r"(?:"
+    r"copyright\s*(?:©|\(c\)|\d{4})|©\s*\d{4}|©\s*[A-Z]"
+    r"|reproduced\s+(?:with|by)\s+permission"
+    r"|reprinted\s+(?:with\s+permission\s+)?from"
+    r"|adapted\s+(?:with\s+permission\s+)?from"
+    r"|permission\s+of\s+(?:elsevier|springer|wiley|acs|nature|aaas|oxford|taylor)"
+    r"|all\s+rights\s+reserved"
+    r"|for\s+copyright\s+reasons"
+    r"|american\s+chemical\s+society|springer\s+nature|elsevier\s+(?:inc|ltd|b\.?v\.?)"
+    r")",
+    re.IGNORECASE,
+)
+
+# Deterministic, disambiguated caption-based figure-class regexes (R01-MAJOR-02:
+# removed ambiguous case-insensitive 'sem', 'stem', 'fish', bare 'scale bar')
 RE_MICROSCOPY = re.compile(
     r"\b("
-    r"confocal|fluorescen\w*|immunofluorescen\w*|brightfield|bright-field|"
-    r"histolog\w*|h\s*&\s*e|h&e|micrograph\w*|microscop\w*|"
-    r"electron microscop\w*|cryo-?em|sem\b|tem\b|stem\b|"
+    r"confocal|immunofluorescen\w*|brightfield|bright-field|"
+    r"h\s*&\s*e|h&e|micrograph\w*|microscop\w*|"
+    r"electron\s+microscop\w*|scanning\s+electron|transmission\s+electron|cryo-?em|"
     r"dapi|hoechst|gfp|egfp|rfp|mcherry|yfp|cfp|alexa\s*fluor|phalloidin|"
-    r"scale\s*bar|scalebar|µm|μm|\bum\b|magnification|immunohistochem\w*|ihc\b|"
-    r"staining|stained|z-?stack|live-?cell\s+imag\w*|two-?photon|epifluorescen\w*|"
-    r"in\s+situ\s+hybridization|fish\b|smfish|merfish|spatial\s+transcriptom\w*|"
-    r"section[s]?\s+of|tissue\s+section|cryosection|paraffin"
+    r"immunohistochem\w*|ihc\b|immuno-?staining|"
+    r"z-?stack|live-?cell\s+imag\w*|two-?photon|epifluorescen\w*|"
+    r"fluorescence\s+in\s+situ\s+hybridization|smfish|merfish|spatial\s+transcriptom\w*|"
+    r"tissue\s+section|cryosection|paraffin\s+section"
     r")\b",
     re.IGNORECASE,
+)
+RE_MICROSCOPY_CASE_SENSITIVE = re.compile(
+    r"(?<!±\s)(?<!\+/-\s)\b(?:TEM|SEM|STEM|FISH)\b"
 )
 
 RE_BLOTS_GELS = re.compile(
@@ -123,7 +162,10 @@ RE_MULTIPANEL = re.compile(
 def classify_figure(caption: str) -> str:
     """Deterministically classify a figure caption into one of the 5 target classes."""
     text = caption or ""
-    has_micro = bool(RE_MICROSCOPY.search(text))
+    has_micro = bool(RE_MICROSCOPY.search(text)) or (
+        bool(RE_MICROSCOPY_CASE_SENSITIVE.search(text))
+        and not bool(re.search(r"mean\s*(?:±|\+/-)\s*SEM|±\s*SEM", text, re.IGNORECASE))
+    )
     has_blot = bool(RE_BLOTS_GELS.search(text))
     has_diag = bool(RE_DIAGRAMS.search(text))
     has_quant = bool(RE_QUANT_PLOTS.search(text))
@@ -280,29 +322,68 @@ def normalize_and_verify_ccby_license(json_license: str | None, xml_root: ET.Ele
 
 
 def extract_primary_figures(xml_root: ET.Element, media_keys: dict[str, str]) -> list[dict[str, str]]:
-    """Extract primary <fig> elements (excluding nested child supplement figs) matching S3 raster images."""
-    # Track all nested <fig> inside another <fig> to avoid figure supplements
-    nested_figs: set[ET.Element] = set()
-    for fig in xml_root.iter():
-        if fig.tag.split("}")[-1] == "fig":
-            for desc in list(fig.iter())[1:]:
-                if desc.tag.split("}")[-1] == "fig":
-                    nested_figs.add(desc)
+    """Extract primary <body> <fig> elements strictly excluding:
+      - peer-review rebuttal/author-response sub-articles (<sub-article>, <response>, sa*fig*),
+      - appendices (<app-group>, <back>, app*fig*, -f0?A*),
+      - boxed-text figures (<boxed-text>, box*fig*),
+      - nested supplement figures,
+      - third-party copyrighted figures (<permissions>/<copyright-statement>/caption notices).
+    """
+    excluded_containers = {"sub-article", "response", "app-group", "back", "boxed-text"}
+
+    # Walk only main article <body> (fall back to root excluding banned subtrees if <body> absent)
+    body_roots = [
+        el for el in xml_root.iter()
+        if el.tag.split("}")[-1].lower() == "body"
+    ]
+    # Keep only top-level article <body>, never <body> nested inside <sub-article>/<response>
+    banned_elements: set[ET.Element] = set()
+    for el in xml_root.iter():
+        if el.tag.split("}")[-1].lower() in excluded_containers:
+            for desc in el.iter():
+                banned_elements.add(desc)
+    primary_bodies = [b for b in body_roots if b not in banned_elements]
+    search_roots = primary_bodies if primary_bodies else [xml_root]
+
+    # Collect top-level <fig> elements strictly outside banned containers and nested <fig>
+    top_figs: list[ET.Element] = []
+
+    def walk_primary(node: ET.Element, in_fig: bool = False) -> None:
+        if node in banned_elements:
+            return
+        tag = node.tag.split("}")[-1].lower()
+        if tag in excluded_containers:
+            return
+        if tag == "fig":
+            if not in_fig:
+                top_figs.append(node)
+            return
+        for child in node:
+            walk_primary(child, in_fig=in_fig)
+
+    for sr in search_roots:
+        walk_primary(sr, in_fig=False)
 
     figures: list[dict[str, str]] = []
     seen_fig_ids: set[str] = set()
-    for fig in xml_root.iter():
-        if fig.tag.split("}")[-1] != "fig":
-            continue
-        if fig in nested_figs:
-            continue
+    for fig in top_figs:
         fid = (fig.attrib.get("id") or "").strip()
         if not fid or fid in seen_fig_ids:
             continue
-        # Skip explicit supplement figures
-        if re.search(r"supp|figsupp|^s\d|^sf\d|appendix", fid, re.IGNORECASE):
+        if RE_NON_PRIMARY_FIG_ID.search(fid):
             continue
         if fig.attrib.get("specific-use") in ("child-fig", "supplement"):
+            continue
+
+        # Check figure-level <permissions> / <copyright-statement> / <attrib> for third-party rights
+        perm_texts: list[str] = []
+        for desc in fig.iter():
+            dtag = desc.tag.split("}")[-1].lower()
+            if dtag in ("permissions", "copyright-statement", "attrib"):
+                t = " ".join("".join(desc.itertext()).split())
+                if t:
+                    perm_texts.append(t)
+        if any(RE_THIRD_PARTY_COPYRIGHT.search(pt) for pt in perm_texts):
             continue
 
         # Collect graphics directly belonging to this fig (not inside nested figs)
@@ -310,7 +391,7 @@ def extract_primary_figures(xml_root: ET.Element, media_keys: dict[str, str]) ->
 
         def walk_for_graphics(node: ET.Element) -> None:
             for child in node:
-                ctag = child.tag.split("}")[-1]
+                ctag = child.tag.split("}")[-1].lower()
                 if ctag == "fig":
                     continue
                 if ctag == "graphic":
@@ -324,30 +405,37 @@ def extract_primary_figures(xml_root: ET.Element, media_keys: dict[str, str]) ->
         if not graphics:
             continue
 
-        # Match first graphic to an actual S3 raster media key
+        # Match graphic to highest-resolution available S3 raster key (preferring .tif/.tiff/.png over .jpg)
         matched_key: str | None = None
+        best_prio = -1
         for href in graphics:
             base = os.path.basename(href).lower()
             stem = Path(base).stem.lower()
-            if base in media_keys:
-                matched_key = media_keys[base]
-                break
-            if stem in media_keys:
-                matched_key = media_keys[stem]
-                break
+            for cand_lookup in (stem, base):
+                if cand_lookup in media_keys:
+                    k = media_keys[cand_lookup]
+                    prio = EXT_PRIORITY.get(Path(k).suffix.lower(), 0)
+                    if prio > best_prio:
+                        matched_key = k
+                        best_prio = prio
         if not matched_key:
             continue
 
-        # Extract caption text (excluding nested figs)
+        # Extract FULL untruncated caption text (excluding nested figs)
         cap_parts: list[str] = []
         for child in fig:
-            ctag = child.tag.split("}")[-1]
+            ctag = child.tag.split("}")[-1].lower()
             if ctag in ("label", "caption"):
                 txt = " ".join("".join(child.itertext()).split())
                 if txt:
                     cap_parts.append(txt)
         caption = " ".join(cap_parts).strip()
         if not caption:
+            continue
+        # Exclude peer-review rebuttal captions & third-party copyrighted captions
+        if re.match(r"^author\s+response\s+image", caption, re.IGNORECASE):
+            continue
+        if RE_THIRD_PARTY_COPYRIGHT.search(caption):
             continue
 
         seen_fig_ids.add(fid)
@@ -416,8 +504,9 @@ def inspect_article(candidate: dict[str, Any], journal_group: str) -> dict[str, 
         fname = os.path.basename(key).lower()
         stem = Path(fname).stem.lower()
         media_keys[fname] = key
-        # Prefer jpg/png over tif if both exist for the same stem
-        if stem not in media_keys or ext in (".png", ".jpg", ".jpeg"):
+        # Prefer archival high-resolution .tif/.tiff/.png over 800-px web .jpg (C3-MINOR-3)
+        prev_prio = EXT_PRIORITY.get(Path(media_keys[stem]).suffix.lower(), -1) if stem in media_keys else -1
+        if EXT_PRIORITY.get(ext, 0) > prev_prio:
             media_keys[stem] = key
     if not media_keys:
         return None
@@ -466,7 +555,8 @@ def inspect_article(candidate: dict[str, Any], journal_group: str) -> dict[str, 
     art_rng = random.Random(f"{SEED}:{pmcid}")
     chosen = art_rng.choice(figs)
     fig_class = classify_figure(chosen["caption"])
-    caption_excerpt = chosen["caption"][:360]
+    caption_full = chosen["caption"]
+    caption_excerpt = caption_full[:360]
 
     return {
         "pmcid": pmcid,
@@ -478,6 +568,7 @@ def inspect_article(candidate: dict[str, Any], journal_group: str) -> dict[str, 
         "figure_class": fig_class,
         "s3_key": chosen["s3_key"],
         "source_url": f"{S3_BASE}/{chosen['s3_key']}",
+        "caption_full": caption_full,
         "caption_excerpt": caption_excerpt,
         "article_figure_count": len(figs),
     }
@@ -552,6 +643,9 @@ def build_stratum(
     seen_pmcids: set[str] = set()
     stats = Counter()
 
+    per_class_target = math.ceil(target_n / len(CLASSES))
+    max_per_doi_prefix = max(1, int(target_n * MAX_PUBLISHER_SHARE_OTHER_OA))
+    doi_prefix_counts: Counter[str] = Counter()
     batch_size = 120
     idx = 0
     while idx < len(shuffled):
@@ -560,7 +654,6 @@ def build_stratum(
             break
         # Stop early once we have inspected a large pool and have enough overflow to fill any scarce class
         if idx >= 1400 and (total_quota_filled + len(overflow_pool)) >= target_n:
-            # Check if only scarce classes remain
             if total_quota_filled >= target_n - 30 or idx >= 2200:
                 break
 
@@ -577,10 +670,17 @@ def build_stratum(
             pmcid = res["pmcid"]
             if pmcid in seen_pmcids:
                 continue
+            # Cap single-publisher dominance (e.g. MDPI 10.3390/) in other_oa
+            doi_prefix = (res.get("doi") or "").split("/", 1)[0].strip().lower()
+            if journal_group == "other_oa" and doi_prefix:
+                if doi_prefix_counts[doi_prefix] >= max_per_doi_prefix:
+                    stats["publisher_capped"] += 1
+                    continue
+                doi_prefix_counts[doi_prefix] += 1
             seen_pmcids.add(pmcid)
             stats["valid"] += 1
             cls = res["figure_class"]
-            if len(accepted_by_class[cls]) < TARGET_PER_CLASS_PER_JOURNAL:
+            if len(accepted_by_class[cls]) < per_class_target:
                 accepted_by_class[cls].append(res)
             else:
                 overflow_pool.append(res)
@@ -667,23 +767,105 @@ def stratified_dev_locked_split(
     return out
 
 
+def materialize_from_manifest(
+    manifest_path: Path,
+    out_root: Path,
+    workers: int,
+    splits: tuple[str, ...] = ("dev", "locked"),
+    verify_only: bool = False,
+) -> int:
+    """Reproducibly download and SHA-256-verify images from a frozen manifest without overwriting it."""
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    records = [r for r in manifest["records"] if r["split"] in splits]
+    out_root.mkdir(parents=True, exist_ok=True)
+    for sp in splits:
+        (out_root / sp).mkdir(parents=True, exist_ok=True)
+
+    def _one(rec: dict[str, Any]) -> tuple[str, bool, str]:
+        dest = out_root / rec["local_relpath"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.exists() or dest.stat().st_size == 0:
+            if verify_only:
+                return rec["sample_id"], False, f"missing:{dest}"
+            raw = http_get(rec["source_url"], timeout=25.0, retries=3)
+            dest.write_bytes(raw)
+        else:
+            raw = dest.read_bytes()
+        got_sha = hashlib.sha256(raw).hexdigest()
+        if got_sha != rec["sha256"]:
+            return rec["sample_id"], False, f"sha_mismatch:{got_sha[:12]}!={rec['sha256'][:12]}"
+        return rec["sample_id"], True, "ok"
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        results = list(ex.map(_one, records))
+    ok = sum(1 for _, passed, _ in results if passed)
+    bad = [(sid, msg) for sid, passed, msg in results if not passed]
+    print(f"[from-manifest] Verified {ok}/{len(records)} figures in {out_root} (splits={list(splits)})", flush=True)
+    if bad:
+        print(f"FAILURES ({len(bad)}): {bad[:10]}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Reproducibly materialize or rebuild the PMC OA 600-figure sampling frame."
+    )
     parser.add_argument(
         "--out-root",
-        default="/scratch/jameslee/paper-data/figsmith/pmc600",
-        help="Raw download root OUTSIDE Git",
+        default=str(DEFAULT_OUT_ROOT),
+        help="Raw download root OUTSIDE Git (default: $PAPER_DATA_DIR/pmc600)",
     )
     parser.add_argument(
         "--manifest",
-        default="/scratch/jameslee/projects/FigSmith/paper/manifests/pmc_600.json",
+        default=str(DEFAULT_MANIFEST),
         help="Frozen manifest JSON path inside repo",
+    )
+    parser.add_argument(
+        "--from-manifest",
+        action="store_true",
+        help="Reproducibly download/verify files listed in existing --manifest without modifying it",
+    )
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="With --from-manifest, verify local files/SHA-256 without downloading",
+    )
+    parser.add_argument(
+        "--splits",
+        nargs="+",
+        choices=["dev", "locked"],
+        default=["dev", "locked"],
+        help="Splits to materialize/verify in --from-manifest mode",
+    )
+    parser.add_argument(
+        "--rebuild-manifest",
+        action="store_true",
+        help="Explicitly allow querying live Europe PMC and overwriting an existing --manifest",
     )
     parser.add_argument("--workers", type=int, default=24)
     args = parser.parse_args()
 
-    out_root = Path(args.out_root).resolve()
-    manifest_path = Path(args.manifest).resolve()
+    out_root = Path(args.out_root).expanduser().resolve()
+    manifest_path = Path(args.manifest).expanduser().resolve()
+
+    if args.from_manifest or (manifest_path.exists() and not args.rebuild_manifest):
+        if not manifest_path.exists():
+            raise FileNotFoundError(f"--from-manifest requested but manifest not found: {manifest_path}")
+        if not args.from_manifest:
+            print(
+                f"Existing manifest {manifest_path} detected; running reproducible --from-manifest mode "
+                "(pass --rebuild-manifest to explicitly overwrite).",
+                flush=True,
+            )
+        return materialize_from_manifest(
+            manifest_path,
+            out_root,
+            workers=args.workers,
+            splits=tuple(args.splits),
+            verify_only=args.verify_only,
+        )
+
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / "dev").mkdir(parents=True, exist_ok=True)
     (out_root / "locked").mkdir(parents=True, exist_ok=True)
@@ -819,7 +1001,9 @@ def main() -> int:
             "license_policy": "CC-BY / CC0 commercial-open only; NC/ND strictly excluded via S3 metadata JSON and JATS XML <license>",
             "blinding_rule": "480 locked held-out figures verified for file integrity only (SHA-256 + Pillow dimensions); never inspected or tuned on",
             "source_bucket": "s3://pmc-oa-opendata/",
-            "candidate_discovery": "Europe PMC REST API (PUB_YEAR 2022-2024, OPEN_ACCESS:y, HAS_FT:y)",
+            "candidate_discovery": "Europe PMC REST API (PUB_YEAR 2022-2024, OPEN_ACCESS:y, HAS_FT:y; excludes Cureus; other_oa single-publisher DOI-prefix cap <=15%)",
+            "primary_figure_filter": "Main article <body> <fig> only; excludes <sub-article>, <response>, <app-group>, <back>, <boxed-text>, sa*fig*, app*fig*, box*fig*, and third-party copyrighted figures",
+            "resolution_preference": "Archival .tif/.tiff/.png preferred over .jpg web thumbnails; full untruncated JATS captions preserved",
         },
         "screening_stats": {
             "eLife": elife_stats,

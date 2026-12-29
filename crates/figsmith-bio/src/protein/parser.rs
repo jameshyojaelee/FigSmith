@@ -1,7 +1,7 @@
 //! Fast zero-copy PDB and mmCIF structural parser with safety caps and
 //! bounding-sphere centering.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
 use serde::{Deserialize, Serialize};
@@ -31,17 +31,101 @@ pub enum StructureFormat {
 pub enum SecondaryStructure {
     AlphaHelix,
     Helix310,
+    PiHelix,
     BetaStrand,
     #[default]
     Coil,
 }
 
 impl SecondaryStructure {
-    /// Returns true for either alpha or 3_10 helices.
+    /// Returns true for alpha, 3_10, or pi helices.
     #[inline]
     pub fn is_helix(self) -> bool {
-        matches!(self, Self::AlphaHelix | Self::Helix310)
+        matches!(self, Self::AlphaHelix | Self::Helix310 | Self::PiHelix)
     }
+}
+
+/// Polymeric class of a residue.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PolymerKind {
+    #[default]
+    Protein,
+    NucleicAcid,
+}
+
+/// Returns true if a residue name is a standard or modified DNA/RNA nucleotide.
+pub fn is_nucleic_acid_res_name(name: &str) -> bool {
+    let s = name.trim();
+    matches!(
+        s.to_ascii_uppercase().as_str(),
+        "A" | "C"
+            | "G"
+            | "U"
+            | "I"
+            | "T"
+            | "DA"
+            | "DC"
+            | "DG"
+            | "DT"
+            | "DI"
+            | "DU"
+            | "ADE"
+            | "CYT"
+            | "GUA"
+            | "URA"
+            | "THY"
+            | "PSU"
+            | "5MC"
+            | "2MG"
+            | "7MG"
+            | "H2U"
+            | "M2G"
+            | "OMC"
+            | "OMG"
+            | "OMU"
+            | "4SU"
+            | "1MA"
+            | "5MU"
+            | "T6A"
+            | "A2M"
+            | "G7M"
+            | "M7G"
+    )
+}
+
+/// Returns true if a `HETATM` residue name is a standard modified polymeric amino acid
+/// that participates inline in polypeptide chains (e.g., selenomethionine `MSE`,
+/// phosphoserine `SEP`, phosphothreonine `TPO`, phosphotyrosine `PTR`).
+pub fn is_modified_amino_acid_res_name(name: &str) -> bool {
+    let s = name.trim();
+    matches!(
+        s.to_ascii_uppercase().as_str(),
+        "MSE"
+            | "SEP"
+            | "TPO"
+            | "PTR"
+            | "CSO"
+            | "HYP"
+            | "MLY"
+            | "KCX"
+            | "PCA"
+            | "LLP"
+            | "CME"
+            | "CSD"
+            | "OCS"
+            | "M3L"
+            | "ALY"
+            | "FME"
+            | "HIC"
+            | "NEP"
+            | "MLZ"
+            | "CGU"
+            | "CAS"
+            | "CSS"
+            | "SNC"
+            | "SCH"
+    )
 }
 
 /// Compact ASCII name (up to 6 bytes, zero heap allocation).
@@ -161,6 +245,39 @@ impl Element {
         }
     }
 
+    /// Per-element Bondi (1964) / Mantina et al. (2009) Van der Waals radius in Angstroms.
+    pub fn vdw_radius_for_symbol(sym: &str, fallback: Element) -> f64 {
+        match sym.trim().to_ascii_uppercase().as_str() {
+            "H" | "D" => 1.20,
+            "C" => 1.70,
+            "N" => 1.55,
+            "O" => 1.52,
+            "F" => 1.47,
+            "LI" => 1.82,
+            "NA" => 2.27,
+            "MG" => 1.73,
+            "P" => 1.80,
+            "S" => 1.80,
+            "CL" => 1.75,
+            "K" => 2.75,
+            "CA" => 2.31,
+            "MN" => 1.97,
+            "FE" => 1.94,
+            "CO" => 1.92,
+            "NI" => 1.63,
+            "CU" => 1.40,
+            "ZN" => 1.39,
+            "SE" => 1.90,
+            "BR" => 1.85,
+            "CD" => 1.58,
+            "I" => 1.98,
+            "PT" => 1.75,
+            "AU" => 1.66,
+            "HG" => 1.55,
+            _ => fallback.vdw_radius(),
+        }
+    }
+
     /// Infer element from atom name when explicit element column is absent.
     pub fn infer_from_atom_name(raw_name: &str, is_hetatm: bool) -> Self {
         let trimmed = raw_name.trim();
@@ -195,6 +312,36 @@ impl Element {
             _ => Element::Other,
         }
     }
+
+    /// Infer `(Element, vdw_radius_angstrom)` from explicit symbol or atom name.
+    pub fn resolve_element_and_vdw(
+        explicit_sym: Option<&str>,
+        atom_name_raw: &str,
+        is_hetatm: bool,
+    ) -> (Self, f64) {
+        if let Some(sym) = explicit_sym.map(str::trim).filter(|s| !s.is_empty()) {
+            let elem = Element::from_symbol(sym);
+            return (elem, Element::vdw_radius_for_symbol(sym, elem));
+        }
+        let elem = Element::infer_from_atom_name(atom_name_raw, is_hetatm);
+        let trimmed = atom_name_raw.trim();
+        let bytes = trimmed.as_bytes();
+        let r = if is_hetatm
+            && !atom_name_raw.starts_with(' ')
+            && bytes.len() >= 2
+            && bytes[0].is_ascii()
+            && bytes[1].is_ascii()
+        {
+            if let Ok(two) = std::str::from_utf8(&bytes[..2]) {
+                Element::vdw_radius_for_symbol(two, elem)
+            } else {
+                elem.vdw_radius()
+            }
+        } else {
+            elem.vdw_radius()
+        };
+        (elem, r)
+    }
 }
 
 /// One parsed atom (coordinates centered around structure centroid).
@@ -202,10 +349,13 @@ impl Element {
 pub struct Atom {
     pub pos: [f64; 3],
     pub element: Element,
+    /// Per-element Bondi/Mantina Van der Waals radius in Angstroms.
+    pub vdw_radius: f64,
     pub atom_name: SmallName,
     pub chain_idx: u16,
     pub residue_idx: u32,
     pub b_factor: f64,
+    pub occupancy: f64,
     pub is_hetatm: bool,
 }
 
@@ -217,11 +367,19 @@ pub struct Residue {
     pub res_name: SmallName,
     pub seq_num: i32,
     pub ins_code: Option<char>,
+    pub polymer_kind: PolymerKind,
+    pub is_modified: bool,
     pub n: Option<[f64; 3]>,
     pub ca: Option<[f64; 3]>,
     pub c: Option<[f64; 3]>,
     pub o: Option<[f64; 3]>,
     pub h: Option<[f64; 3]>,
+    /// Nucleic-acid backbone atoms (populated for DNA/RNA nucleotides).
+    pub p: Option<[f64; 3]>,
+    pub c4p: Option<[f64; 3]>,
+    pub c3p: Option<[f64; 3]>,
+    pub c1p: Option<[f64; 3]>,
+    pub o3p: Option<[f64; 3]>,
     pub b_factor: f64,
     pub b_factor_has_ca: bool,
     pub ss: SecondaryStructure,
@@ -229,10 +387,29 @@ pub struct Residue {
 }
 
 impl Residue {
-    /// Representative position for anchor ports and spatial indexing (`CA`, fallback `C`, `N`, `O`).
+    /// Representative position for anchor ports and spatial indexing
+    /// (`CA` for proteins, `C4'`/`P`/`C3'`/`C1'` for nucleic acids).
     #[inline]
     pub fn representative_pos(&self) -> Option<[f64; 3]> {
-        self.ca.or(self.c).or(self.n).or(self.o)
+        match self.polymer_kind {
+            PolymerKind::Protein => self.ca.or(self.c).or(self.n).or(self.o),
+            PolymerKind::NucleicAcid => self
+                .c4p
+                .or(self.p)
+                .or(self.c3p)
+                .or(self.c1p)
+                .or(self.o3p)
+                .or(self.ca)
+                .or(self.c)
+                .or(self.n)
+                .or(self.o),
+        }
+    }
+
+    /// Primary nucleic-acid backbone guide atom (`C4'`, fallback `P`, `C3'`, `O3'`).
+    #[inline]
+    pub fn nucleic_backbone_pos(&self) -> Option<[f64; 3]> {
+        self.c4p.or(self.p).or(self.c3p).or(self.o3p)
     }
 
     /// Canonical identifier like `"A:ARG175"` or `"A:ARG175A"` (with insertion code).
@@ -244,7 +421,7 @@ impl Residue {
     }
 }
 
-/// One polypeptide chain.
+/// One polypeptide or nucleic-acid chain.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Chain {
     pub id: String,
@@ -256,7 +433,9 @@ pub struct Chain {
 pub struct HeaderSsSpan {
     pub chain_id: String,
     pub start_seq: i32,
+    pub start_ins_code: Option<char>,
     pub end_seq: i32,
+    pub end_ins_code: Option<char>,
     pub ss: SecondaryStructure,
 }
 
@@ -273,25 +452,34 @@ pub struct Structure {
 }
 
 impl Structure {
-    /// Apply header secondary structure spans (`HELIX`/`SHEET`) to matching residues
-    /// in `O((H + R) log R)` time using per-chain sorted sequence indices and path-compressed
-    /// jump pointers. Returns true if at least one residue received a non-coil assignment.
+    /// Apply header secondary structure spans (`HELIX`/`SHEET`) to matching protein residues
+    /// in `O((H + R) log R)` time using per-chain insertion-code-aware sorted indices and
+    /// path-compressed jump pointers. Returns true if at least one residue received a non-coil
+    /// assignment.
     pub fn apply_header_ss(&mut self) -> bool {
         if self.header_ss.is_empty() || self.residues.is_empty() {
             return false;
         }
 
-        // Index residues per chain sorted by `(seq_num, residue_idx)`.
-        let mut by_chain: HashMap<String, Vec<(i32, usize)>> =
+        #[inline]
+        fn icode_key(ic: Option<char>) -> char {
+            ic.map(|c| c.to_ascii_uppercase()).unwrap_or(' ')
+        }
+
+        // Index protein residues per chain sorted by `(seq_num, ins_code, residue_idx)`.
+        let mut by_chain: HashMap<String, Vec<(i32, char, usize)>> =
             HashMap::with_capacity(self.chains.len().max(1));
         for (ridx, res) in self.residues.iter().enumerate() {
+            if res.polymer_kind != PolymerKind::Protein {
+                continue;
+            }
             by_chain
                 .entry(res.chain_id.clone())
                 .or_default()
-                .push((res.seq_num, ridx));
+                .push((res.seq_num, icode_key(res.ins_code), ridx));
         }
         for list in by_chain.values_mut() {
-            list.sort_unstable_by_key(|&(seq, ridx)| (seq, ridx));
+            list.sort_unstable_by_key(|&(seq, ic, ridx)| (seq, ic, ridx));
         }
 
         // Per-chain DSU "next unassigned slot" table so each residue is written at most once.
@@ -315,7 +503,7 @@ impl Structure {
 
         let mut applied = false;
 
-        // Pass 1: AlphaHelix spans always take precedence over Helix310/BetaStrand/Coil.
+        // Pass 1: AlphaHelix spans take precedence over Helix310/PiHelix/BetaStrand/Coil.
         // Pass 2: Remaining non-Coil spans in declaration order fill only unassigned slots.
         for alpha_pass in [true, false] {
             for span in &self.header_ss {
@@ -332,16 +520,18 @@ impl Structure {
                 let Some(next) = next_free.get_mut(span.chain_id.as_str()) else {
                     continue;
                 };
-                let (lo, hi) = if span.start_seq <= span.end_seq {
-                    (span.start_seq, span.end_seq)
+                let s_key = (span.start_seq, icode_key(span.start_ins_code));
+                let e_key = (span.end_seq, icode_key(span.end_ins_code));
+                let (lo, hi) = if s_key <= e_key {
+                    (s_key, e_key)
                 } else {
-                    (span.end_seq, span.start_seq)
+                    (e_key, s_key)
                 };
-                let idx_lo = chain_list.partition_point(|&(seq, _)| seq < lo);
-                let idx_hi = chain_list.partition_point(|&(seq, _)| seq <= hi);
+                let idx_lo = chain_list.partition_point(|&(seq, ic, _)| (seq, ic) < lo);
+                let idx_hi = chain_list.partition_point(|&(seq, ic, _)| (seq, ic) <= hi);
                 let mut i = find_next(next, idx_lo);
                 while i < idx_hi {
-                    let ridx = chain_list[i].1;
+                    let ridx = chain_list[i].2;
                     self.residues[ridx].ss = span.ss;
                     applied = true;
                     let after = find_next(next, i + 1);
@@ -417,6 +607,49 @@ struct ResKey {
     ins_code: Option<char>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct HetAtomKey {
+    chain_idx: usize,
+    seq_num: i32,
+    ins_code: Option<char>,
+    res_name: SmallName,
+    atom_name: SmallName,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct HetResKey {
+    chain_idx: usize,
+    seq_num: i32,
+    ins_code: Option<char>,
+    res_name: SmallName,
+}
+
+#[derive(Default)]
+struct HetBackboneCandidate {
+    atom_indices: Vec<usize>,
+    n: Option<[f64; 3]>,
+    ca: Option<[f64; 3]>,
+    c: Option<[f64; 3]>,
+    o: Option<[f64; 3]>,
+    h: Option<[f64; 3]>,
+    b_factor: f64,
+    b_factor_has_ca: bool,
+}
+
+#[inline]
+fn alt_loc_rank(alt_loc: Option<char>) -> u16 {
+    match alt_loc {
+        None | Some(' ' | '.' | '?') => 0,
+        Some('A' | 'a' | '1') => 1,
+        Some(c) => 2 + (c.to_ascii_uppercase() as u16),
+    }
+}
+
+#[inline]
+fn alt_beats(cand_occ: f64, cand_rank: u16, best_occ: f64, best_rank: u16) -> bool {
+    cand_occ > best_occ + 1e-4 || ((cand_occ - best_occ).abs() <= 1e-4 && cand_rank < best_rank)
+}
+
 struct StructureBuilder {
     format: StructureFormat,
     atoms: Vec<Atom>,
@@ -425,8 +658,12 @@ struct StructureBuilder {
     chain_order: Vec<String>,
     chain_indices: HashMap<String, usize>,
     res_indices: HashMap<ResKey, usize>,
-    /// Deduplicate alternate-location atoms per `(residue_idx, atom_name)`.
-    seen_atom: HashMap<(u32, SmallName), usize>,
+    /// Occupancy-aware altLoc deduplication per `(residue_idx, atom_name) -> (atom_idx, occ, rank)`.
+    seen_atom: HashMap<(u32, SmallName), (usize, f64, u16)>,
+    /// Occupancy-aware altLoc deduplication for HETATM records.
+    seen_het_atom: HashMap<HetAtomKey, (usize, f64, u16)>,
+    /// Track non-standard HETATM groups that may carry a covalent polypeptide backbone.
+    het_candidates: HashMap<HetResKey, HetBackboneCandidate>,
 }
 
 impl StructureBuilder {
@@ -440,6 +677,8 @@ impl StructureBuilder {
             chain_indices: HashMap::new(),
             res_indices: HashMap::new(),
             seen_atom: HashMap::new(),
+            seen_het_atom: HashMap::new(),
+            het_candidates: HashMap::new(),
         }
     }
 
@@ -454,6 +693,68 @@ impl StructureBuilder {
         Ok(())
     }
 
+    fn assign_residue_backbone_atom(
+        res: &mut Residue,
+        atom_name: SmallName,
+        res_small: SmallName,
+        pos: [f64; 3],
+        b_factor: f64,
+    ) {
+        match atom_name.as_str() {
+            "N" => res.n = Some(pos),
+            "CA" => {
+                res.ca = Some(pos);
+                res.b_factor = b_factor;
+                res.b_factor_has_ca = true;
+                res.res_name = res_small;
+                res.is_proline = res_small.eq_str("PRO");
+            }
+            "C" => res.c = Some(pos),
+            "O" => res.o = Some(pos),
+            "H" | "HN" => res.h = Some(pos),
+            "P" => {
+                res.p = Some(pos);
+                if res.ca.is_none() {
+                    res.polymer_kind = PolymerKind::NucleicAcid;
+                }
+                if !res.b_factor_has_ca {
+                    res.b_factor = b_factor;
+                }
+            }
+            "C4'" | "C4*" => {
+                res.c4p = Some(pos);
+                if res.ca.is_none() {
+                    res.polymer_kind = PolymerKind::NucleicAcid;
+                }
+                res.b_factor = b_factor;
+                res.b_factor_has_ca = true;
+            }
+            "C3'" | "C3*" => {
+                res.c3p = Some(pos);
+                if res.ca.is_none() {
+                    res.polymer_kind = PolymerKind::NucleicAcid;
+                }
+            }
+            "C1'" | "C1*" => {
+                res.c1p = Some(pos);
+                if res.ca.is_none() {
+                    res.polymer_kind = PolymerKind::NucleicAcid;
+                }
+            }
+            "O3'" | "O3*" => {
+                res.o3p = Some(pos);
+                if res.ca.is_none() {
+                    res.polymer_kind = PolymerKind::NucleicAcid;
+                }
+            }
+            _ => {
+                if !res.b_factor_has_ca {
+                    res.b_factor = b_factor;
+                }
+            }
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn push_atom(
         &mut self,
@@ -464,8 +765,10 @@ impl StructureBuilder {
         atom_name_raw: &str,
         alt_loc: Option<char>,
         pos: [f64; 3],
+        occupancy: f64,
         b_factor: f64,
         element: Element,
+        vdw_radius: f64,
         is_hetatm: bool,
     ) -> Result<(), ProteinError> {
         if !(pos[0].is_finite() && pos[1].is_finite() && pos[2].is_finite()) {
@@ -474,13 +777,8 @@ impl StructureBuilder {
         if !b_factor.is_finite() {
             return Err(ProteinError::NonFinite("B-factor / pLDDT".into()));
         }
-
-        // Altloc policy: accept blank, 'A', '1', '.', '?'. Reject secondary conformations ('B'..'Z').
-        if let Some(alt) = alt_loc {
-            let up = alt.to_ascii_uppercase();
-            if up != ' ' && up != 'A' && up != '1' && up != '.' && up != '?' {
-                return Ok(());
-            }
+        if !occupancy.is_finite() {
+            return Err(ProteinError::NonFinite("atom occupancy".into()));
         }
 
         let chain_clean = if chain_id.trim().is_empty() {
@@ -500,14 +798,20 @@ impl StructureBuilder {
 
         let atom_name = SmallName::from_trimmed(atom_name_raw);
         let res_small = SmallName::from_trimmed(res_name);
+        let rank = alt_loc_rank(alt_loc);
 
-        let residue_idx = if !is_hetatm {
+        // Promote standard modified amino acids (MSE, SEP, TPO, PTR, CSO, HYP, MLY, KCX, PCA, LLP, ...)
+        // inline as polymeric residues so they never shatter helices or chains.
+        let promoted_modified = is_hetatm && is_modified_amino_acid_res_name(res_small.as_str());
+        let treat_as_polymer = !is_hetatm || promoted_modified;
+
+        if treat_as_polymer {
             let key = ResKey {
                 chain_id: chain_clean.to_string(),
                 seq_num,
                 ins_code,
             };
-            if let Some(&ridx) = self.res_indices.get(&key) {
+            let residue_idx = if let Some(&ridx) = self.res_indices.get(&key) {
                 ridx
             } else {
                 if self.residues.len() >= MAX_RESIDUES {
@@ -517,17 +821,29 @@ impl StructureBuilder {
                     });
                 }
                 let ridx = self.residues.len();
+                let polymer_kind = if !promoted_modified && is_nucleic_acid_res_name(res_small.as_str()) {
+                    PolymerKind::NucleicAcid
+                } else {
+                    PolymerKind::Protein
+                };
                 self.residues.push(Residue {
                     chain_idx,
                     chain_id: chain_clean.to_string(),
                     res_name: res_small,
                     seq_num,
                     ins_code,
+                    polymer_kind,
+                    is_modified: promoted_modified,
                     n: None,
                     ca: None,
                     c: None,
                     o: None,
                     h: None,
+                    p: None,
+                    c4p: None,
+                    c3p: None,
+                    c1p: None,
+                    o3p: None,
                     b_factor,
                     b_factor_has_ca: false,
                     ss: SecondaryStructure::Coil,
@@ -535,67 +851,236 @@ impl StructureBuilder {
                 });
                 self.res_indices.insert(key, ridx);
                 ridx
-            }
-        } else {
-            u32::MAX as usize
-        };
+            };
 
-        // Deduplicate altlocs on polymeric atoms
-        if !is_hetatm {
             let dedup_key = (residue_idx as u32, atom_name);
-            if self.seen_atom.contains_key(&dedup_key) {
+            if let Some(&(existing_idx, best_occ, best_rank)) = self.seen_atom.get(&dedup_key) {
+                if alt_beats(occupancy, rank, best_occ, best_rank) {
+                    self.seen_atom.insert(dedup_key, (existing_idx, occupancy, rank));
+                    self.atoms[existing_idx] = Atom {
+                        pos,
+                        element,
+                        vdw_radius,
+                        atom_name,
+                        chain_idx: chain_idx.min(u16::MAX as usize) as u16,
+                        residue_idx: residue_idx as u32,
+                        b_factor,
+                        occupancy,
+                        is_hetatm: false,
+                    };
+                    Self::assign_residue_backbone_atom(
+                        &mut self.residues[residue_idx],
+                        atom_name,
+                        res_small,
+                        pos,
+                        b_factor,
+                    );
+                }
                 return Ok(());
             }
+
             if self.atoms.len() >= MAX_ATOMS {
                 return Err(ProteinError::LimitExceeded {
                     kind: "atoms",
                     limit: MAX_ATOMS,
                 });
             }
-            self.seen_atom.insert(dedup_key, self.atoms.len());
+            let atom_idx = self.atoms.len();
+            self.seen_atom.insert(dedup_key, (atom_idx, occupancy, rank));
+            Self::assign_residue_backbone_atom(
+                &mut self.residues[residue_idx],
+                atom_name,
+                res_small,
+                pos,
+                b_factor,
+            );
 
-            let res = &mut self.residues[residue_idx];
-            match atom_name.as_str() {
-                "N" => res.n = Some(pos),
-                "CA" => {
-                    res.ca = Some(pos);
-                    res.b_factor = b_factor;
-                    res.b_factor_has_ca = true;
+            self.atoms.push(Atom {
+                pos,
+                element,
+                vdw_radius,
+                atom_name,
+                chain_idx: chain_idx.min(u16::MAX as usize) as u16,
+                residue_idx: residue_idx as u32,
+                b_factor,
+                occupancy,
+                is_hetatm: false,
+            });
+        } else {
+            let het_key = HetAtomKey {
+                chain_idx,
+                seq_num,
+                ins_code,
+                res_name: res_small,
+                atom_name,
+            };
+            let atom_idx = if let Some(&(existing_idx, best_occ, best_rank)) =
+                self.seen_het_atom.get(&het_key)
+            {
+                if alt_beats(occupancy, rank, best_occ, best_rank) {
+                    self.seen_het_atom
+                        .insert(het_key, (existing_idx, occupancy, rank));
+                    self.atoms[existing_idx] = Atom {
+                        pos,
+                        element,
+                        vdw_radius,
+                        atom_name,
+                        chain_idx: chain_idx.min(u16::MAX as usize) as u16,
+                        residue_idx: u32::MAX,
+                        b_factor,
+                        occupancy,
+                        is_hetatm: true,
+                    };
+                    existing_idx
+                } else {
+                    return Ok(());
                 }
-                "C" => res.c = Some(pos),
-                "O" => res.o = Some(pos),
-                "H" | "HN" => res.h = Some(pos),
-                _ => {
-                    if !res.b_factor_has_ca {
-                        res.b_factor = b_factor;
+            } else {
+                if self.atoms.len() >= MAX_ATOMS {
+                    return Err(ProteinError::LimitExceeded {
+                        kind: "atoms",
+                        limit: MAX_ATOMS,
+                    });
+                }
+                let idx = self.atoms.len();
+                self.seen_het_atom.insert(het_key, (idx, occupancy, rank));
+                self.atoms.push(Atom {
+                    pos,
+                    element,
+                    vdw_radius,
+                    atom_name,
+                    chain_idx: chain_idx.min(u16::MAX as usize) as u16,
+                    residue_idx: u32::MAX,
+                    b_factor,
+                    occupancy,
+                    is_hetatm: true,
+                });
+                idx
+            };
+
+            // Track non-water HETATM residues carrying backbone atoms for possible covalent promotion.
+            if !res_small.eq_str("HOH") && !res_small.eq_str("WAT") && !res_small.eq_str("DOD") {
+                let hres_key = HetResKey {
+                    chain_idx,
+                    seq_num,
+                    ins_code,
+                    res_name: res_small,
+                };
+                let cand = self.het_candidates.entry(hres_key).or_default();
+                if !cand.atom_indices.contains(&atom_idx) {
+                    cand.atom_indices.push(atom_idx);
+                }
+                match atom_name.as_str() {
+                    "N" => cand.n = Some(pos),
+                    "CA" => {
+                        cand.ca = Some(pos);
+                        cand.b_factor = b_factor;
+                        cand.b_factor_has_ca = true;
+                    }
+                    "C" => cand.c = Some(pos),
+                    "O" => cand.o = Some(pos),
+                    "H" | "HN" => cand.h = Some(pos),
+                    _ => {
+                        if !cand.b_factor_has_ca {
+                            cand.b_factor = b_factor;
+                        }
                     }
                 }
             }
-        } else if self.atoms.len() >= MAX_ATOMS {
-            return Err(ProteinError::LimitExceeded {
-                kind: "atoms",
-                limit: MAX_ATOMS,
-            });
         }
-
-        self.atoms.push(Atom {
-            pos,
-            element,
-            atom_name,
-            chain_idx: chain_idx.min(u16::MAX as usize) as u16,
-            residue_idx: residue_idx as u32,
-            b_factor,
-            is_hetatm,
-        });
         Ok(())
     }
 
-    fn finish(self) -> Structure {
-        // Group residues contiguously by chain while preserving encounter order within each chain.
+    fn finish(mut self) -> Structure {
+        // Promote any non-standard HETATM residue carrying complete backbone (N, CA, C, O)
+        // that is covalently peptide-bonded (C-N <= 2.5 Å) to a protein residue in the same chain.
+        let mut promoted_hets: Vec<(HetResKey, HetBackboneCandidate)> = Vec::new();
+        for (hkey, cand) in std::mem::take(&mut self.het_candidates) {
+            if let (Some(n_pos), Some(_ca), Some(c_pos), Some(_o)) =
+                (cand.n, cand.ca, cand.c, cand.o)
+            {
+                let res_key = ResKey {
+                    chain_id: self.chain_order[hkey.chain_idx].clone(),
+                    seq_num: hkey.seq_num,
+                    ins_code: hkey.ins_code,
+                };
+                if self.res_indices.contains_key(&res_key) {
+                    continue;
+                }
+                let covalently_linked = self.residues.iter().any(|r| {
+                    if r.chain_idx != hkey.chain_idx || r.polymer_kind != PolymerKind::Protein {
+                        return false;
+                    }
+                    let d_prev = r.c.map(|rc| {
+                        scaled_hypot3(rc[0] - n_pos[0], rc[1] - n_pos[1], rc[2] - n_pos[2])
+                    });
+                    let d_next = r.n.map(|rn| {
+                        scaled_hypot3(c_pos[0] - rn[0], c_pos[1] - rn[1], c_pos[2] - rn[2])
+                    });
+                    d_prev.is_some_and(|d| d <= 2.5) || d_next.is_some_and(|d| d <= 2.5)
+                });
+                if covalently_linked && self.residues.len() + promoted_hets.len() < MAX_RESIDUES {
+                    promoted_hets.push((hkey, cand));
+                }
+            }
+        }
+        for (hkey, cand) in promoted_hets {
+            let ridx = self.residues.len();
+            let chain_id = self.chain_order[hkey.chain_idx].clone();
+            self.residues.push(Residue {
+                chain_idx: hkey.chain_idx,
+                chain_id,
+                res_name: hkey.res_name,
+                seq_num: hkey.seq_num,
+                ins_code: hkey.ins_code,
+                polymer_kind: PolymerKind::Protein,
+                is_modified: true,
+                n: cand.n,
+                ca: cand.ca,
+                c: cand.c,
+                o: cand.o,
+                h: cand.h,
+                p: None,
+                c4p: None,
+                c3p: None,
+                c1p: None,
+                o3p: None,
+                b_factor: cand.b_factor,
+                b_factor_has_ca: cand.b_factor_has_ca,
+                ss: SecondaryStructure::Coil,
+                is_proline: hkey.res_name.eq_str("PRO"),
+            });
+            for aidx in cand.atom_indices {
+                self.atoms[aidx].is_hetatm = false;
+                self.atoms[aidx].residue_idx = ridx as u32;
+            }
+        }
+
+        // Group residues contiguously by chain while preserving encounter order within each chain
+        // (inserting any promoted covalent HETATM residues at their sequence-ordered slot).
         let num_chains = self.chain_order.len();
         let mut per_chain: Vec<Vec<(usize, Residue)>> = vec![Vec::new(); num_chains];
+        let mut late_promoted: Vec<Vec<(usize, Residue)>> = vec![Vec::new(); num_chains];
         for (old_idx, res) in self.residues.into_iter().enumerate() {
-            per_chain[res.chain_idx].push((old_idx, res));
+            let cidx = res.chain_idx;
+            if res.is_modified && !is_modified_amino_acid_res_name(res.res_name.as_str()) {
+                late_promoted[cidx].push((old_idx, res));
+            } else {
+                per_chain[cidx].push((old_idx, res));
+            }
+        }
+        for cidx in 0..num_chains {
+            for (old_idx, res) in late_promoted[cidx].drain(..) {
+                let target = (res.seq_num, res.ins_code.map(|c| c.to_ascii_uppercase()).unwrap_or(' '));
+                let pos = per_chain[cidx]
+                    .iter()
+                    .position(|(_, r)| {
+                        (r.seq_num, r.ins_code.map(|c| c.to_ascii_uppercase()).unwrap_or(' '))
+                            > target
+                    })
+                    .unwrap_or(per_chain[cidx].len());
+                per_chain[cidx].insert(pos, (old_idx, res));
+            }
         }
 
         let mut old_to_new: Vec<u32> = vec![0; per_chain.iter().map(Vec::len).sum()];
@@ -656,13 +1141,58 @@ fn col_slice_opt(bytes: &[u8], start: usize, end: usize) -> Option<&str> {
     std::str::from_utf8(&bytes[start..hi]).ok()
 }
 
+fn synthetic_chain_id(idx: usize, used: &HashSet<String>) -> String {
+    let mut k = idx;
+    loop {
+        let cand = if k < 26 {
+            ((b'A' + k as u8) as char).to_string()
+        } else {
+            format!("C{}", k - 25)
+        };
+        if !used.contains(&cand) {
+            return cand;
+        }
+        k += 1;
+    }
+}
+
+fn parse_pdb_icode(b: &[u8], col_idx: usize) -> Option<char> {
+    b.get(col_idx)
+        .copied()
+        .filter(|&c| c != b' ' && c.is_ascii_alphanumeric())
+        .map(|c| c as char)
+}
+
+fn helix_class_to_ss(hclass: i32) -> SecondaryStructure {
+    match hclass {
+        5 => SecondaryStructure::Helix310,
+        3 => SecondaryStructure::PiHelix,
+        _ => SecondaryStructure::AlphaHelix,
+    }
+}
+
 fn parse_pdb(input: &str) -> Result<Structure, ProteinError> {
     let mut builder = StructureBuilder::new(StructureFormat::Pdb);
     let mut parsed_any_atom = false;
+    let mut explicit_chains: HashSet<String> = HashSet::new();
+    let mut blank_chain_seg: usize = 0;
+    let mut saw_blank_chain_atom = false;
+    let mut current_blank_chain_id: Option<String> = None;
 
     for (line_no, raw_line) in input.lines().enumerate() {
         let line = raw_line.trim_end_matches('\r');
         let b = line.as_bytes();
+        if b.len() < 3 {
+            continue;
+        }
+        if b.starts_with(b"TER") && (b.len() == 3 || b[3].is_ascii_whitespace()) {
+            if saw_blank_chain_atom {
+                blank_chain_seg += 1;
+                saw_blank_chain_atom = false;
+                current_blank_chain_id = None;
+            }
+            continue;
+        }
         if b.len() < 4 {
             continue;
         }
@@ -687,14 +1217,12 @@ fn parse_pdb(input: &str) -> Result<Structure, ProteinError> {
                 if let (Ok(start_seq), Ok(end_seq)) =
                     (s_str.trim().parse::<i32>(), e_str.trim().parse::<i32>())
                 {
+                    let start_ins_code = parse_pdb_icode(b, 25);
+                    let end_ins_code = parse_pdb_icode(b, 37);
                     let hclass = col_slice_opt(b, 38, 40)
                         .and_then(|s| s.trim().parse::<i32>().ok())
                         .unwrap_or(1);
-                    let ss = if hclass == 5 {
-                        SecondaryStructure::Helix310
-                    } else {
-                        SecondaryStructure::AlphaHelix
-                    };
+                    let ss = helix_class_to_ss(hclass);
                     let chain_id = if chain.trim().is_empty() {
                         "A".to_string()
                     } else {
@@ -703,7 +1231,9 @@ fn parse_pdb(input: &str) -> Result<Structure, ProteinError> {
                     builder.push_header_ss(HeaderSsSpan {
                         chain_id,
                         start_seq,
+                        start_ins_code,
                         end_seq,
+                        end_ins_code,
                         ss,
                     })?;
                 }
@@ -719,6 +1249,8 @@ fn parse_pdb(input: &str) -> Result<Structure, ProteinError> {
                 if let (Ok(start_seq), Ok(end_seq)) =
                     (s_str.trim().parse::<i32>(), e_str.trim().parse::<i32>())
                 {
+                    let start_ins_code = parse_pdb_icode(b, 26);
+                    let end_ins_code = parse_pdb_icode(b, 37);
                     let chain_id = if chain.trim().is_empty() {
                         "A".to_string()
                     } else {
@@ -727,7 +1259,9 @@ fn parse_pdb(input: &str) -> Result<Structure, ProteinError> {
                     builder.push_header_ss(HeaderSsSpan {
                         chain_id,
                         start_seq,
+                        start_ins_code,
                         end_seq,
+                        end_ins_code,
                         ss: SecondaryStructure::BetaStrand,
                     })?;
                 }
@@ -756,17 +1290,28 @@ fn parse_pdb(input: &str) -> Result<Structure, ProteinError> {
         let res_name = col_slice(b, 17, 20).ok_or_else(|| {
             ProteinError::MalformedRecord(format!("PDB line {} invalid UTF-8 resName", line_no + 1))
         })?;
-        let chain_id = col_slice(b, 21, 22).unwrap_or("A");
+        let raw_chain = col_slice(b, 21, 22).unwrap_or(" ").trim();
+        let chain_id_owned: String = if raw_chain.is_empty() {
+            if is_atom {
+                saw_blank_chain_atom = true;
+            }
+            if let Some(ref cid) = current_blank_chain_id {
+                cid.clone()
+            } else {
+                let cid = synthetic_chain_id(blank_chain_seg, &explicit_chains);
+                current_blank_chain_id = Some(cid.clone());
+                cid
+            }
+        } else {
+            explicit_chains.insert(raw_chain.to_string());
+            raw_chain.to_string()
+        };
         let seq_num = col_slice(b, 22, 26)
             .and_then(|s| s.trim().parse::<i32>().ok())
             .ok_or_else(|| {
                 ProteinError::MalformedRecord(format!("PDB line {} invalid resSeq", line_no + 1))
             })?;
-        let ins_code = b
-            .get(26)
-            .copied()
-            .filter(|&c| c != b' ' && c.is_ascii_alphanumeric())
-            .map(|c| c as char);
+        let ins_code = parse_pdb_icode(b, 26);
 
         let x = col_slice(b, 30, 38)
             .and_then(|s| s.trim().parse::<f64>().ok())
@@ -784,6 +1329,11 @@ fn parse_pdb(input: &str) -> Result<Structure, ProteinError> {
                 ProteinError::MalformedRecord(format!("PDB line {} invalid Z coord", line_no + 1))
             })?;
 
+        let occupancy = match col_slice_opt(b, 54, 60).map(str::trim) {
+            Some(s) if !s.is_empty() => s.parse::<f64>().unwrap_or(1.0),
+            _ => 1.0,
+        };
+
         let b_factor = match col_slice_opt(b, 60, 66).map(str::trim) {
             Some(s) if !s.is_empty() => s.parse::<f64>().map_err(|_| {
                 ProteinError::MalformedRecord(format!("PDB line {} invalid B-factor", line_no + 1))
@@ -791,21 +1341,21 @@ fn parse_pdb(input: &str) -> Result<Structure, ProteinError> {
             _ => 0.0,
         };
 
-        let element = match col_slice_opt(b, 76, 78).map(str::trim) {
-            Some(s) if !s.is_empty() => Element::from_symbol(s),
-            _ => Element::infer_from_atom_name(atom_name_raw, is_hetatm),
-        };
+        let (element, vdw_radius) =
+            Element::resolve_element_and_vdw(col_slice_opt(b, 76, 78), atom_name_raw, is_hetatm);
 
         builder.push_atom(
-            chain_id,
+            &chain_id_owned,
             res_name,
             seq_num,
             ins_code,
             atom_name_raw,
             alt_loc,
             [x, y, z],
+            occupancy,
             b_factor,
             element,
+            vdw_radius,
             is_hetatm,
         )?;
         parsed_any_atom = true;
@@ -814,7 +1364,14 @@ fn parse_pdb(input: &str) -> Result<Structure, ProteinError> {
     Ok(builder.finish())
 }
 
-/// Zero-copy STAR / mmCIF tokenizer.
+/// Quote-aware STAR / mmCIF token.
+#[derive(Debug, Clone, Copy)]
+struct CifToken<'a> {
+    text: &'a str,
+    quoted: bool,
+}
+
+/// Zero-copy STAR / mmCIF tokenizer preserving quote provenance.
 struct CifTokenizer<'a> {
     src: &'a str,
     bytes: &'a [u8],
@@ -846,7 +1403,7 @@ impl<'a> CifTokenizer<'a> {
         }
     }
 
-    fn next_token(&mut self) -> Option<&'a str> {
+    fn next_token(&mut self) -> Option<CifToken<'a>> {
         self.skip_ws_and_comments();
         let len = self.bytes.len();
         if self.pos >= len {
@@ -862,11 +1419,17 @@ impl<'a> CifTokenizer<'a> {
                 if self.bytes[self.pos] == b';' && self.bytes[self.pos - 1] == b'\n' {
                     let tok = &self.src[start..self.pos];
                     self.pos += 1;
-                    return Some(tok);
+                    return Some(CifToken {
+                        text: tok,
+                        quoted: true,
+                    });
                 }
                 self.pos += 1;
             }
-            return Some(&self.src[start..len]);
+            return Some(CifToken {
+                text: &self.src[start..len],
+                quoted: true,
+            });
         }
 
         // Single- or double-quoted token
@@ -880,11 +1443,17 @@ impl<'a> CifTokenizer<'a> {
                 {
                     let tok = &self.src[start..self.pos];
                     self.pos += 1;
-                    return Some(tok);
+                    return Some(CifToken {
+                        text: tok,
+                        quoted: true,
+                    });
                 }
                 self.pos += 1;
             }
-            return Some(&self.src[start..len]);
+            return Some(CifToken {
+                text: &self.src[start..len],
+                quoted: true,
+            });
         }
 
         // Unquoted token
@@ -892,10 +1461,13 @@ impl<'a> CifTokenizer<'a> {
         while self.pos < len && !self.bytes[self.pos].is_ascii_whitespace() {
             self.pos += 1;
         }
-        Some(&self.src[start..self.pos])
+        Some(CifToken {
+            text: &self.src[start..self.pos],
+            quoted: false,
+        })
     }
 
-    fn peek_token(&self) -> Option<&'a str> {
+    fn peek_token(&self) -> Option<CifToken<'a>> {
         let mut clone = CifTokenizer {
             src: self.src,
             bytes: self.bytes,
@@ -906,19 +1478,43 @@ impl<'a> CifTokenizer<'a> {
 }
 
 #[inline]
-fn is_cif_control_or_tag(tok: &str) -> bool {
-    tok.starts_with('_')
-        || tok.eq_ignore_ascii_case("loop_")
-        || tok.starts_with("data_")
-        || tok.starts_with("DATA_")
-        || tok.starts_with("save_")
-        || tok.eq_ignore_ascii_case("stop_")
-        || tok.eq_ignore_ascii_case("global_")
+fn is_cif_data_block(tok: CifToken<'_>) -> bool {
+    !tok.quoted && tok.text.len() >= 5 && tok.text[..5].eq_ignore_ascii_case("data_")
+}
+
+#[inline]
+fn is_cif_control_or_tag(tok: CifToken<'_>) -> bool {
+    if tok.quoted {
+        return false;
+    }
+    let t = tok.text;
+    t.starts_with('_')
+        || t.eq_ignore_ascii_case("loop_")
+        || (t.len() >= 5 && t[..5].eq_ignore_ascii_case("data_"))
+        || (t.len() >= 5 && t[..5].eq_ignore_ascii_case("save_"))
+        || t.eq_ignore_ascii_case("stop_")
+        || t.eq_ignore_ascii_case("global_")
 }
 
 #[inline]
 fn cif_missing(tok: &str) -> bool {
     tok == "." || tok == "?"
+}
+
+fn cif_helix_ss(ctype: &str, helix_class: Option<&str>) -> SecondaryStructure {
+    if let Some(hc) = helix_class.filter(|s| !cif_missing(s)) {
+        if let Ok(cls) = hc.trim().parse::<i32>() {
+            return helix_class_to_ss(cls);
+        }
+    }
+    let up = ctype.to_ascii_uppercase();
+    if up.contains("3T") {
+        SecondaryStructure::Helix310
+    } else if up.contains("PI") {
+        SecondaryStructure::PiHelix
+    } else {
+        SecondaryStructure::AlphaHelix
+    }
 }
 
 fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
@@ -931,11 +1527,21 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
     let mut single_sheet: HashMap<String, String> = HashMap::new();
 
     while let Some(t) = tok.next_token() {
-        if t.eq_ignore_ascii_case("loop_") {
+        // Stop on a second data_ block once we have parsed atoms in the first block.
+        if is_cif_data_block(t) {
+            if !builder.atoms.is_empty() {
+                break;
+            }
+            continue;
+        }
+        if t.quoted {
+            continue;
+        }
+        if t.text.eq_ignore_ascii_case("loop_") {
             let mut tags: Vec<&str> = Vec::new();
             while let Some(next) = tok.peek_token() {
-                if next.starts_with('_') {
-                    tags.push(tok.next_token().unwrap());
+                if !next.quoted && next.text.starts_with('_') {
+                    tags.push(tok.next_token().unwrap().text);
                 } else {
                     break;
                 }
@@ -961,6 +1567,7 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                 let mut col_x = None;
                 let mut col_y = None;
                 let mut col_z = None;
+                let mut col_occ = None;
                 let mut col_b = None;
                 let mut col_elem = None;
                 let mut col_model = None;
@@ -995,6 +1602,8 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                         col_y = Some(i);
                     } else if field.eq_ignore_ascii_case("Cartn_z") {
                         col_z = Some(i);
+                    } else if field.eq_ignore_ascii_case("occupancy") {
+                        col_occ = Some(i);
                     } else if field.eq_ignore_ascii_case("B_iso_or_equiv") {
                         col_b = Some(i);
                     } else if field.eq_ignore_ascii_case("type_symbol") {
@@ -1018,7 +1627,7 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                     row.clear();
                     for _ in 0..ncols {
                         match tok.next_token() {
-                            Some(v) => row.push(v),
+                            Some(v) => row.push(v.text),
                             None => {
                                 return Err(ProteinError::MalformedRecord(
                                     "mmCIF _atom_site truncated row".into(),
@@ -1044,12 +1653,19 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                         .unwrap_or(false);
 
                     let atom_name = col_auth_atom
-                        .or(col_atom)
                         .map(|i| row[i])
-                        .unwrap_or("CA");
+                        .filter(|s| !cif_missing(s))
+                        .or_else(|| col_atom.map(|i| row[i]).filter(|s| !cif_missing(s)))
+                        .ok_or_else(|| {
+                            ProteinError::MalformedRecord(
+                                "mmCIF _atom_site row missing both auth_atom_id and label_atom_id"
+                                    .into(),
+                            )
+                        })?;
                     let res_name = col_auth_comp
-                        .or(col_comp)
                         .map(|i| row[i])
+                        .filter(|s| !cif_missing(s))
+                        .or_else(|| col_comp.map(|i| row[i]).filter(|s| !cif_missing(s)))
                         .unwrap_or("UNK");
                     let chain_id = col_auth_asym
                         .map(|i| row[i])
@@ -1079,7 +1695,8 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                     let ins_code = col_ins
                         .map(|i| row[i])
                         .filter(|s| !cif_missing(s))
-                        .and_then(|s| s.chars().next());
+                        .and_then(|s| s.chars().next())
+                        .filter(|c| c.is_ascii_alphanumeric());
 
                     let x = row[ix].parse::<f64>().map_err(|_| {
                         ProteinError::MalformedRecord(format!("mmCIF invalid Cartn_x '{}'", row[ix]))
@@ -1091,6 +1708,11 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                         ProteinError::MalformedRecord(format!("mmCIF invalid Cartn_z '{}'", row[iz]))
                     })?;
 
+                    let occupancy = match col_occ.map(|i| row[i]).filter(|s| !cif_missing(s)) {
+                        Some(s) => s.parse::<f64>().unwrap_or(1.0),
+                        None => 1.0,
+                    };
+
                     let b_factor = match col_b.map(|i| row[i]).filter(|s| !cif_missing(s)) {
                         Some(s) => s.parse::<f64>().map_err(|_| {
                             ProteinError::MalformedRecord(format!("mmCIF invalid B_iso_or_equiv '{s}'"))
@@ -1098,10 +1720,9 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                         None => 0.0,
                     };
 
-                    let element = match col_elem.map(|i| row[i]).filter(|s| !cif_missing(s)) {
-                        Some(s) => Element::from_symbol(s),
-                        None => Element::infer_from_atom_name(atom_name, is_hetatm),
-                    };
+                    let elem_sym = col_elem.map(|i| row[i]).filter(|s| !cif_missing(s));
+                    let (element, vdw_radius) =
+                        Element::resolve_element_and_vdw(elem_sym, atom_name, is_hetatm);
 
                     builder.push_atom(
                         chain_id,
@@ -1111,24 +1732,31 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                         atom_name,
                         alt_loc,
                         [x, y, z],
+                        occupancy,
                         b_factor,
                         element,
+                        vdw_radius,
                         is_hetatm,
                     )?;
                 }
             } else if first_tag.starts_with("_struct_conf.") {
                 let mut col_type = None;
+                let mut col_hclass = None;
                 let mut col_beg_chain = None;
                 let mut col_beg_auth_chain = None;
                 let mut col_beg_seq = None;
                 let mut col_beg_auth_seq = None;
                 let mut col_end_seq = None;
                 let mut col_end_auth_seq = None;
+                let mut col_beg_ins = None;
+                let mut col_end_ins = None;
 
                 for (i, &tag) in tags.iter().enumerate() {
                     let f = tag.strip_prefix("_struct_conf.").unwrap_or("");
                     if f.eq_ignore_ascii_case("conf_type_id") {
                         col_type = Some(i);
+                    } else if f.eq_ignore_ascii_case("pdbx_PDB_helix_class") {
+                        col_hclass = Some(i);
                     } else if f.eq_ignore_ascii_case("beg_label_asym_id") {
                         col_beg_chain = Some(i);
                     } else if f.eq_ignore_ascii_case("beg_auth_asym_id") {
@@ -1141,6 +1769,10 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                         col_end_seq = Some(i);
                     } else if f.eq_ignore_ascii_case("end_auth_seq_id") {
                         col_end_auth_seq = Some(i);
+                    } else if f.eq_ignore_ascii_case("pdbx_beg_PDB_ins_code") {
+                        col_beg_ins = Some(i);
+                    } else if f.eq_ignore_ascii_case("pdbx_end_PDB_ins_code") {
+                        col_end_ins = Some(i);
                     }
                 }
 
@@ -1152,7 +1784,7 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                     row.clear();
                     for _ in 0..ncols {
                         match tok.next_token() {
-                            Some(v) => row.push(v),
+                            Some(v) => row.push(v.text),
                             None => break,
                         }
                     }
@@ -1163,11 +1795,7 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                     if !ctype.to_ascii_uppercase().starts_with("HELX") {
                         continue;
                     }
-                    let ss = if ctype.to_ascii_uppercase().contains("3T") {
-                        SecondaryStructure::Helix310
-                    } else {
-                        SecondaryStructure::AlphaHelix
-                    };
+                    let ss = cif_helix_ss(ctype, col_hclass.map(|i| row[i]));
                     let chain = col_beg_auth_chain
                         .map(|i| row[i])
                         .filter(|s| !cif_missing(s))
@@ -1183,11 +1811,23 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                         .filter(|s| !cif_missing(s))
                         .or_else(|| col_end_seq.map(|i| row[i]).filter(|s| !cif_missing(s)))
                         .and_then(|s| s.parse::<i32>().ok());
+                    let start_ins_code = col_beg_ins
+                        .map(|i| row[i])
+                        .filter(|s| !cif_missing(s))
+                        .and_then(|s| s.chars().next())
+                        .filter(|c| c.is_ascii_alphanumeric());
+                    let end_ins_code = col_end_ins
+                        .map(|i| row[i])
+                        .filter(|s| !cif_missing(s))
+                        .and_then(|s| s.chars().next())
+                        .filter(|c| c.is_ascii_alphanumeric());
                     if let (Some(start_seq), Some(end_seq)) = (beg, end) {
                         builder.push_header_ss(HeaderSsSpan {
                             chain_id: chain.to_string(),
                             start_seq,
+                            start_ins_code,
                             end_seq,
+                            end_ins_code,
                             ss,
                         })?;
                     }
@@ -1199,6 +1839,8 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                 let mut col_beg_auth_seq = None;
                 let mut col_end_seq = None;
                 let mut col_end_auth_seq = None;
+                let mut col_beg_ins = None;
+                let mut col_end_ins = None;
 
                 for (i, &tag) in tags.iter().enumerate() {
                     let f = tag.strip_prefix("_struct_sheet_range.").unwrap_or("");
@@ -1214,6 +1856,10 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                         col_end_seq = Some(i);
                     } else if f.eq_ignore_ascii_case("end_auth_seq_id") {
                         col_end_auth_seq = Some(i);
+                    } else if f.eq_ignore_ascii_case("pdbx_beg_PDB_ins_code") {
+                        col_beg_ins = Some(i);
+                    } else if f.eq_ignore_ascii_case("pdbx_end_PDB_ins_code") {
+                        col_end_ins = Some(i);
                     }
                 }
 
@@ -1225,7 +1871,7 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                     row.clear();
                     for _ in 0..ncols {
                         match tok.next_token() {
-                            Some(v) => row.push(v),
+                            Some(v) => row.push(v.text),
                             None => break,
                         }
                     }
@@ -1247,17 +1893,29 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                         .filter(|s| !cif_missing(s))
                         .or_else(|| col_end_seq.map(|i| row[i]).filter(|s| !cif_missing(s)))
                         .and_then(|s| s.parse::<i32>().ok());
+                    let start_ins_code = col_beg_ins
+                        .map(|i| row[i])
+                        .filter(|s| !cif_missing(s))
+                        .and_then(|s| s.chars().next())
+                        .filter(|c| c.is_ascii_alphanumeric());
+                    let end_ins_code = col_end_ins
+                        .map(|i| row[i])
+                        .filter(|s| !cif_missing(s))
+                        .and_then(|s| s.chars().next())
+                        .filter(|c| c.is_ascii_alphanumeric());
                     if let (Some(start_seq), Some(end_seq)) = (beg, end) {
                         builder.push_header_ss(HeaderSsSpan {
                             chain_id: chain.to_string(),
                             start_seq,
+                            start_ins_code,
                             end_seq,
+                            end_ins_code,
                             ss: SecondaryStructure::BetaStrand,
                         })?;
                     }
                 }
             } else {
-                // Skip unrelated loop data tokens until next tag/control keyword
+                // Skip unrelated loop data tokens until next unquoted tag/control keyword
                 while let Some(peek) = tok.peek_token() {
                     if is_cif_control_or_tag(peek) {
                         break;
@@ -1265,19 +1923,19 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                     let _ = tok.next_token();
                 }
             }
-        } else if t.starts_with("_struct_conf.") {
+        } else if t.text.starts_with("_struct_conf.") {
             if let Some(val) = tok.next_token() {
-                if let Some(f) = t.strip_prefix("_struct_conf.") {
-                    single_conf.insert(f.to_ascii_lowercase(), val.to_string());
+                if let Some(f) = t.text.strip_prefix("_struct_conf.") {
+                    single_conf.insert(f.to_ascii_lowercase(), val.text.to_string());
                 }
             }
-        } else if t.starts_with("_struct_sheet_range.") {
+        } else if t.text.starts_with("_struct_sheet_range.") {
             if let Some(val) = tok.next_token() {
-                if let Some(f) = t.strip_prefix("_struct_sheet_range.") {
-                    single_sheet.insert(f.to_ascii_lowercase(), val.to_string());
+                if let Some(f) = t.text.strip_prefix("_struct_sheet_range.") {
+                    single_sheet.insert(f.to_ascii_lowercase(), val.text.to_string());
                 }
             }
-        } else if t.starts_with('_') {
+        } else if t.text.starts_with('_') {
             // Skip single key-value pair
             let _ = tok.next_token();
         }
@@ -1290,11 +1948,10 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
             .map(String::as_str)
             .unwrap_or("");
         if ctype.to_ascii_uppercase().starts_with("HELX") {
-            let ss = if ctype.to_ascii_uppercase().contains("3T") {
-                SecondaryStructure::Helix310
-            } else {
-                SecondaryStructure::AlphaHelix
-            };
+            let ss = cif_helix_ss(
+                ctype,
+                single_conf.get("pdbx_pdb_helix_class").map(String::as_str),
+            );
             let chain = single_conf
                 .get("beg_auth_asym_id")
                 .filter(|s| !cif_missing(s))
@@ -1311,11 +1968,23 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
                 .filter(|s| !cif_missing(s))
                 .or_else(|| single_conf.get("end_label_seq_id").filter(|s| !cif_missing(s)))
                 .and_then(|s| s.parse::<i32>().ok());
+            let start_ins_code = single_conf
+                .get("pdbx_beg_pdb_ins_code")
+                .filter(|s| !cif_missing(s))
+                .and_then(|s| s.chars().next())
+                .filter(|c| c.is_ascii_alphanumeric());
+            let end_ins_code = single_conf
+                .get("pdbx_end_pdb_ins_code")
+                .filter(|s| !cif_missing(s))
+                .and_then(|s| s.chars().next())
+                .filter(|c| c.is_ascii_alphanumeric());
             if let (Some(start_seq), Some(end_seq)) = (beg, end) {
                 builder.push_header_ss(HeaderSsSpan {
                     chain_id: chain.to_string(),
                     start_seq,
+                    start_ins_code,
                     end_seq,
+                    end_ins_code,
                     ss,
                 })?;
             }
@@ -1340,11 +2009,23 @@ fn parse_mmcif(input: &str) -> Result<Structure, ProteinError> {
             .filter(|s| !cif_missing(s))
             .or_else(|| single_sheet.get("end_label_seq_id").filter(|s| !cif_missing(s)))
             .and_then(|s| s.parse::<i32>().ok());
+        let start_ins_code = single_sheet
+            .get("pdbx_beg_pdb_ins_code")
+            .filter(|s| !cif_missing(s))
+            .and_then(|s| s.chars().next())
+            .filter(|c| c.is_ascii_alphanumeric());
+        let end_ins_code = single_sheet
+            .get("pdbx_end_pdb_ins_code")
+            .filter(|s| !cif_missing(s))
+            .and_then(|s| s.chars().next())
+            .filter(|c| c.is_ascii_alphanumeric());
         if let (Some(start_seq), Some(end_seq)) = (beg, end) {
             builder.push_header_ss(HeaderSsSpan {
                 chain_id: chain.to_string(),
                 start_seq,
+                start_ins_code,
                 end_seq,
+                end_ins_code,
                 ss: SecondaryStructure::BetaStrand,
             })?;
         }
@@ -1413,9 +2094,20 @@ fn center_structure(structure: &mut Structure) -> Result<(), ProteinError> {
         }
     }
     for r in &mut structure.residues {
-        for p in [&mut r.n, &mut r.ca, &mut r.c, &mut r.o, &mut r.h]
-            .into_iter()
-            .flatten()
+        for p in [
+            &mut r.n,
+            &mut r.ca,
+            &mut r.c,
+            &mut r.o,
+            &mut r.h,
+            &mut r.p,
+            &mut r.c4p,
+            &mut r.c3p,
+            &mut r.c1p,
+            &mut r.o3p,
+        ]
+        .into_iter()
+        .flatten()
         {
             p[0] -= centroid[0];
             p[1] -= centroid[1];

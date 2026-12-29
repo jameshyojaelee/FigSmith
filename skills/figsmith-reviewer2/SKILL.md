@@ -22,13 +22,13 @@ Match document, revision, preset and target. Require each rule exactly once in `
 | FIG-001 to FIG-004 | Type size, glyph coverage, raster DPI/aspect, categorical color |
 | FIG-005 to FIG-008 | Text overlap/clipping, page bounds, panel letters/grid, strokes/contrast |
 | FIG-009 to FIG-012 | Calibrated bars, credits, source integrity, upstream audits |
-| FIG-013 to FIG-015 | Raster duplication screening, target/size budget, distortion/connectors/caption |
+| FIG-013 to FIG-015 | Whole-panel exact & D4 near-duplicate screening, target/size budget, distortion/connectors/caption |
 
 An audit exits 4 for `blocked` or `incomplete` and 0 for both `review` and `pass`. Treat any other nonzero exit as a failed invocation. Never infer success from a score, absent output or missing scanner. Independently trace labels, plotted values, scale and scientific claims to the supplied evidence.
 
 ## Repair and recheck
 
-Only with edit authorization, use an expendable plain copy beside the source so relative links survive. `figsmith audit candidate.figsmith --format pdf --fix --json` attempts up to two rounds and may overwrite the copy. Portable archives are not rewritten. Reopen and audit the on-disk copy without `--fix`.
+Only with edit authorization, use an expendable plain copy beside the source so relative links survive. `figsmith audit candidate.figsmith --format pdf --fix --json` attempts up to two rounds and may overwrite the copy (pass `--allow-resequence` only if panel letter resequencing is explicitly authorized). Portable archives are not rewritten. Reopen and audit the on-disk copy without `--fix`.
 
 For selective MCP repairs, pass only current finding fix IDs to `apply_audit_fixes`. Supported actions are `font_floor`, `stroke_floor`, `resequence` and `isotropic`. Check locks, panel references and data geometry first. Discard stale IDs after each change. Stop after two rounds, a regression, no improvement or a missing source.
 

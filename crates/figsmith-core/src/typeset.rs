@@ -1,6 +1,9 @@
 //! Line layout of `Text` nodes: explicit LF breaks plus greedy word wrap for area text, and
 //! glyph placement for text on a path. The break rules mirror `wrapTextLines` in the Web Studio.
 
+use crate::bio_typeset::{
+    SUB_BASELINE_SHIFT_EM, SUB_SUP_LETTER_SPACING_EM, SUB_SUP_SCALE, SUPER_BASELINE_SHIFT_EM,
+};
 use crate::outline::ArcSampler;
 use crate::schema::{Baseline, BoxMm, Paint, TextAlign, TextNode, MM_PER_PT};
 use crate::spatial::{Affine, FaceQuery, TextMetrics};
@@ -19,11 +22,29 @@ pub struct LineRun {
 }
 
 impl LineRun {
-    /// Sub/superscript size factor.
+    /// Sub/superscript size factor aligned with `bio_typeset::sub_sup_metrics` (`0.74`).
     pub fn size_factor(&self) -> f64 {
         match self.baseline {
             Baseline::Normal => 1.0,
-            Baseline::Sub | Baseline::Super => 0.7,
+            Baseline::Sub | Baseline::Super => SUB_SUP_SCALE,
+        }
+    }
+
+    /// Sub/superscript vertical baseline shift in parent em (`+0.18` sub, `-0.31` super),
+    /// aligned with `bio_typeset::sub_sup_metrics`.
+    pub fn baseline_shift_em(&self) -> f64 {
+        match self.baseline {
+            Baseline::Normal => 0.0,
+            Baseline::Sub => SUB_BASELINE_SHIFT_EM,
+            Baseline::Super => SUPER_BASELINE_SHIFT_EM,
+        }
+    }
+
+    /// Additional letter spacing in em for scaled sub/superscript runs (`+0.015`).
+    pub fn extra_letter_spacing_em(&self) -> f64 {
+        match self.baseline {
+            Baseline::Normal => 0.0,
+            Baseline::Sub | Baseline::Super => SUB_SUP_LETTER_SPACING_EM,
         }
     }
 
@@ -76,7 +97,7 @@ pub fn explicit_lines(node: &TextNode) -> Vec<Vec<LineRun>> {
     lines
 }
 
-/// Advance of a run in local mm, including letter spacing.
+/// Advance of a run in local mm, including letter spacing and sub/sup tracking compensation.
 fn run_width(node: &TextNode, r: &LineRun, text: &str, metrics: &dyn TextMetrics) -> f64 {
     let pt = node.font_pt * r.size_factor();
     let face = FaceQuery {
@@ -85,7 +106,10 @@ fn run_width(node: &TextNode, r: &LineRun, text: &str, metrics: &dyn TextMetrics
         italic: r.italic,
     };
     metrics.advance_mm(text, pt, face)
-        + node.letter_spacing() * pt * MM_PER_PT * text.chars().count() as f64
+        + (node.letter_spacing() + r.extra_letter_spacing_em())
+            * pt
+            * MM_PER_PT
+            * text.chars().count() as f64
 }
 
 /// Alternating maximal whitespace / non-whitespace tokens.
@@ -236,6 +260,7 @@ pub fn path_text(
     let mut buf = [0u8; 4];
     for r in &runs {
         let em = node.em_mm() * r.size_factor();
+        let shift_y = r.baseline_shift_em() * node.em_mm();
         for c in r.text.chars() {
             let adv = run_width(node, r, c.encode_utf8(&mut buf), metrics);
             let mid = dist + adv * scale / 2.0;
@@ -252,7 +277,7 @@ pub fn path_text(
                 .then_local(&Affine::scale(scale));
             out.glyphs.push(m.map_box(&BoxMm {
                 x: -adv / 2.0,
-                y: -0.8 * em,
+                y: -0.8 * em + shift_y,
                 w: adv,
                 h: em,
             }));

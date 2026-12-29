@@ -788,7 +788,10 @@ fn has_active_content_in_doc(doc: &Document<'_>) -> bool {
         }
         for attr in node.attributes() {
             let key_lower = attr.name().to_ascii_lowercase();
-            if key_lower.starts_with("on") {
+            if key_lower.starts_with("on")
+                || (attr.namespace() == Some(XML) && key_lower == "base")
+                || key_lower == "xml:base"
+            {
                 return true;
             }
             let val_compact: String = attr
@@ -911,12 +914,13 @@ pub fn checked_osi_svg_for_contract(
     if clean.has_raster && payload_contract == "osi.panel.svg/1" {
         return Err(OsiSvgError::RasterInPureVectorContract);
     }
+    let default_fw = FirewallConfig::default();
     let fw_cfg = FirewallConfig {
         max_raw_bytes: 48 * 1024 * 1024,
         max_xml_depth: MAX_DEPTH,
         max_elements: 250_000,
-        max_use_depth: 8,
-        max_use_expanded_nodes: MAX_USE_NODES,
+        max_use_depth: default_fw.max_use_depth,
+        max_use_expanded_nodes: default_fw.max_use_expanded_nodes,
         allow_embedded_raster: payload_contract != "osi.panel.svg/1",
     };
     sanitize_and_validate(&clean.clean, &fw_cfg)

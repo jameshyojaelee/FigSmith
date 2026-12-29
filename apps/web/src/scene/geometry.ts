@@ -254,41 +254,76 @@ export function measureText(text: string, fontPt: number, bold: boolean, italic:
   return measurer(text, fontPt, bold, italic);
 }
 
+/** Weight-compensated sub/superscript metrics (exact mirror of Rust `bio_typeset.rs`). */
+export const SUB_SUP_SCALE = 0.74;
+export const SUB_BASELINE_SHIFT_EM = 0.18;
+export const SUPER_BASELINE_SHIFT_EM = -0.31;
+export const SUB_SUP_LETTER_SPACING_EM = 0.015;
+
 /** Lines of a text node (explicit LF breaks), each a list of runs. */
 export type TextLineRun = { text: string; bold: boolean; italic: boolean; baseline: "normal" | "sub" | "super"; ink: string };
 
-// ---- Lightweight Deterministic Scientific Nomenclature Lexer (mirrors Rust `BioTypesetLexer`) ----
+// ---- Deterministic Scientific Nomenclature Lexer (exact mirror of Wave B Rust `BioTypesetLexer`) ----
 const BIO_UNICODE_MINUS = "\u2212";
 const BIO_UNICODE_TIMES = "\u00D7";
 const BIO_UNICODE_THIN_SPACE = "\u2009";
 const BIO_UNICODE_MICRO = "\u00B5";
 
+type NormalizedSpeciesMode =
+  | "auto"
+  | "human_hgnc"
+  | "mouse_mgi"
+  | "bacterial"
+  | "zebrafish_zfin"
+  | "drosophila_flybase"
+  | "wormbase_celegans"
+  | "yeast_sgd";
+
 const BIO_LATIN_PHRASES: readonly string[][] = [
   "Escherichia coli",
-  "Homo sapiens",
-  "Mus musculus",
-  "Saccharomyces cerevisiae",
-  "Drosophila melanogaster",
-  "Caenorhabditis elegans",
-  "Arabidopsis thaliana",
-  "Danio rerio",
-  "Staphylococcus aureus",
-  "Pseudomonas aeruginosa",
-  "Bacillus subtilis",
   "E. coli",
-  "S. cerevisiae",
+  "Mus musculus",
+  "M. musculus",
+  "Homo sapiens",
+  "H. sapiens",
+  "Drosophila melanogaster",
   "D. melanogaster",
+  "Saccharomyces cerevisiae",
+  "S. cerevisiae",
+  "Caenorhabditis elegans",
   "C. elegans",
+  "Danio rerio",
+  "D. rerio",
+  "Arabidopsis thaliana",
   "A. thaliana",
-  "in vitro",
+  "Rattus norvegicus",
+  "R. norvegicus",
+  "Bacillus subtilis",
+  "B. subtilis",
+  "Staphylococcus aureus",
+  "S. aureus",
+  "Pseudomonas aeruginosa",
+  "P. aeruginosa",
+  "Mycobacterium tuberculosis",
+  "M. tuberculosis",
+  "Xenopus laevis",
+  "X. laevis",
+  "Plasmodium falciparum",
+  "P. falciparum",
+  "Candida albicans",
+  "C. albicans",
+  "Salmonella enterica",
+  "S. enterica",
   "in vivo",
+  "in vitro",
   "ex vivo",
   "in situ",
   "in silico",
+  "in utero",
   "de novo",
-  "et al.",
   "ad libitum",
-  "per se",
+  "a priori",
+  "a posteriori",
   "sensu stricto",
   "sensu lato",
 ]
@@ -296,15 +331,15 @@ const BIO_LATIN_PHRASES: readonly string[][] = [
   .sort((a, b) => b.length - a.length);
 
 const BIO_SI_UNITS = new Set([
-  "m", "mm", "cm", "nm", "pm", "km", "um", "µm", "\u03BCm",
-  "M", "mM", "uM", "µM", "\u03BCM", "nM", "pM", "fM",
-  "L", "mL", "ml", "uL", "ul", "µL", "µl", "\u03BCL", "nL", "pL",
-  "g", "mg", "ug", "µg", "\u03BCg", "ng", "pg", "fg", "kg",
-  "s", "ms", "us", "µs", "\u03BCs", "ns", "ps", "min", "h", "hr", "d",
-  "Hz", "kHz", "MHz", "GHz", "Pa", "kPa", "MPa", "bar", "mbar",
-  "V", "mV", "uV", "µV", "A", "mA", "uA", "µA", "W", "mW", "uW", "µW",
-  "J", "kJ", "kcal", "cal", "mol", "mmol", "umol", "µmol", "nmol", "pmol",
-  "Da", "kDa", "MDa", "bp", "kb", "Mb", "Gb", "nt", "aa", "°C", "K", "rpm",
+  "km", "m", "cm", "mm", "µm", "\u03BCm", "um", "nm", "pm", "Å",
+  "kg", "g", "mg", "µg", "\u03BCg", "ug", "ng", "pg", "fg", "Da", "kDa", "MDa",
+  "M", "mM", "µM", "\u03BCM", "uM", "nM", "pM", "fM", "mol", "mmol", "µmol", "\u03BCmol", "umol", "nmol", "pmol",
+  "L", "mL", "ml", "µL", "\u03BCL", "uL", "ul", "µl", "nL", "pL", "fL",
+  "s", "ms", "µs", "\u03BCs", "us", "ns", "ps", "min", "h", "hr", "d",
+  "kcal", "cal", "J", "kJ", "eV", "keV", "MeV", "K", "°C", "Pa", "kPa", "MPa", "GPa", "bar", "mbar", "mmHg",
+  "Hz", "kHz", "MHz", "GHz", "V", "mV", "µV", "\u03BCV", "uV", "A", "mA", "µA", "\u03BCA", "uA", "nA", "pA",
+  "W", "mW", "µW", "\u03BCW", "uW", "Ω", "kΩ", "MΩ",
+  "bp", "kb", "Mb", "Gb", "nt", "aa", "rpm", "cfu", "CFU", "PFU", "OD", "AU", "RFU", "MFI", "Gy", "Sv",
 ]);
 
 const BIO_CHEMICALS: Record<string, Array<[string, "normal" | "sub" | "super"]>> = {
@@ -347,50 +382,153 @@ const BIO_CHEMICALS: Record<string, Array<[string, "normal" | "sub" | "super"]>>
   "HCO3^-": [["HCO", "normal"], ["3", "sub"], [BIO_UNICODE_MINUS, "super"]],
   "CO3^2-": [["CO", "normal"], ["3", "sub"], [`2${BIO_UNICODE_MINUS}`, "super"]],
   "CO32-": [["CO", "normal"], ["3", "sub"], [`2${BIO_UNICODE_MINUS}`, "super"]],
+  CaCl2: [["CaCl", "normal"], ["2", "sub"]],
+  MgCl2: [["MgCl", "normal"], ["2", "sub"]],
+  H2SO4: [["H", "normal"], ["2", "sub"], ["SO", "normal"], ["4", "sub"]],
+  H3PO4: [["H", "normal"], ["3", "sub"], ["PO", "normal"], ["4", "sub"]],
+  HNO3: [["HNO", "normal"], ["3", "sub"]],
+  Na2HPO4: [["Na", "normal"], ["2", "sub"], ["HPO", "normal"], ["4", "sub"]],
+  KH2PO4: [["KH", "normal"], ["2", "sub"], ["PO", "normal"], ["4", "sub"]],
+  K2HPO4: [["K", "normal"], ["2", "sub"], ["HPO", "normal"], ["4", "sub"]],
+  NaHCO3: [["NaHCO", "normal"], ["3", "sub"]],
+  Na2CO3: [["Na", "normal"], ["2", "sub"], ["CO", "normal"], ["3", "sub"]],
+  NH4Cl: [["NH", "normal"], ["4", "sub"], ["Cl", "normal"]],
+  CH3COOH: [["CH", "normal"], ["3", "sub"], ["COOH", "normal"]],
+  C6H12O6: [["C", "normal"], ["6", "sub"], ["H", "normal"], ["12", "sub"], ["O", "normal"], ["6", "sub"]],
+  "O2•-": [["O", "normal"], ["2", "sub"], [`•${BIO_UNICODE_MINUS}`, "super"]],
+  "O2•\u2212": [["O", "normal"], ["2", "sub"], [`•${BIO_UNICODE_MINUS}`, "super"]],
+  "O2.-": [["O", "normal"], ["2", "sub"], [`•${BIO_UNICODE_MINUS}`, "super"]],
+  "O2^•-": [["O", "normal"], ["2", "sub"], [`•${BIO_UNICODE_MINUS}`, "super"]],
+  "NAD+": [["NAD", "normal"], ["+", "super"]], "NAD^+": [["NAD", "normal"], ["+", "super"]],
+  "NADP+": [["NADP", "normal"], ["+", "super"]], "NADP^+": [["NADP", "normal"], ["+", "super"]],
+  FADH2: [["FADH", "normal"], ["2", "sub"]],
 };
 
-const BIO_RESTRICTION_ENZYMES: Record<string, [string, string]> = {
-  EcoRI: ["Eco", "RI"], EcoRV: ["Eco", "RV"], BamHI: ["Bam", "HI"], HindIII: ["Hind", "III"],
-  XhoI: ["Xho", "I"], NotI: ["Not", "I"], SalI: ["Sal", "I"], PstI: ["Pst", "I"],
-  KpnI: ["Kpn", "I"], SmaI: ["Sma", "I"], BglII: ["Bgl", "II"], NdeI: ["Nde", "I"],
-  NcoI: ["Nco", "I"], SacI: ["Sac", "I"], SpeI: ["Spe", "I"], XbaI: ["Xba", "I"],
-};
+const BIO_ISOTOPES: readonly [string, string][] = [
+  ["13", "C"], ["14", "C"], ["15", "N"], ["18", "O"], ["18", "F"],
+  ["2", "H"], ["3", "H"], ["32", "P"], ["33", "P"], ["35", "S"],
+  ["45", "Ca"], ["51", "Cr"], ["125", "I"], ["131", "I"],
+];
 
 const BIO_GENE_CUES = new Set([
-  "gene", "genes", "mrna", "transcript", "transcripts", "expression", "allele", "alleles",
-  "locus", "loci", "knockout", "ko", "knockdown", "kd", "mutation", "mutations", "mutant",
-  "deletion", "amplification", "promoter", "enhancer", "exon", "intron", "sirna", "shrna",
-  "sgrna", "crispr", "genotype", "cdna", "rna", "rna-seq", "qpcr", "rt-qpcr",
+  "gene", "genes", "mrna", "transcript", "transcripts", "expression", "transcription",
+  "allele", "alleles", "locus", "loci", "knockout", "ko", "knockdown", "kd", "knock-in", "knockin",
+  "mutation", "mutations", "mutant", "deletion", "amplification", "silencing", "promoter", "enhancer",
+  "exon", "intron", "sirna", "shrna", "sgrna", "crispr", "crispri", "crispra", "genotype", "cdna",
+  "rna", "rna-seq", "scrna-seq", "qpcr", "rt-qpcr",
 ]);
 
 const BIO_PROTEIN_CUES = new Set([
   "protein", "proteins", "peptide", "peptides", "antibody", "antibodies", "western", "blot",
-  "immunoblot", "kinase", "phosphatase", "enzyme", "receptor", "ligand", "complex", "dimer",
-  "phosphorylation", "phosphorylated", "phospho", "ubiquitination", "acetylation", "cleavage",
-  "domain", "residue", "binding", "inhibitor", "agonist", "antagonist", "immunostaining",
+  "immunoblot", "kinase", "phosphatase", "enzyme", "receptor", "ligand", "cytokine", "complex",
+  "dimer", "tetramer", "monomer", "subunit", "phosphorylation", "phosphorylated", "phospho",
+  "ubiquitination", "acetylation", "cleavage", "cleaved", "domain", "residue", "binding", "inhibitor",
+  "agonist", "antagonist", "immunostaining", "immunofluorescence", "staining", "stain",
+  "chip", "chip-seq", "elisa", "ihc", "if", "facs", "purified", "recombinant", "total",
 ]);
 
 const BIO_KNOWN_HUMAN_GENES = new Set([
-  "TP53", "BRCA1", "BRCA2", "KRAS", "NRAS", "HRAS", "BRAF", "EGFR", "ERBB2", "PIK3CA",
-  "PTEN", "AKT1", "MYC", "RB1", "APC", "SMAD4", "CDKN2A", "CDK4", "CDK6", "MDM2", "ATM",
-  "ATR", "CHEK2", "PALB2", "VHL", "IDH1", "IDH2", "TERT", "ALK", "ROS1", "MET", "RET",
-  "FGFR1", "FGFR2", "FGFR3", "JAK2", "STAT3", "NOTCH1", "CTNNB1", "ARID1A", "NF1", "NF2",
-  "CD274", "PDCD1", "CTLA4", "GAPDH", "ACTB", "VEGFA", "HIF1A", "MTOR", "ESR1", "AR",
+  "TP53", "BRCA1", "BRCA2", "SOX9", "SOX2", "CDKN2A", "CDKN1A", "EGFR", "KRAS", "NRAS", "HRAS",
+  "BRAF", "MYC", "MYCN", "PTEN", "PIK3CA", "RB1", "APC", "VEGFA", "HIF1A", "STAT3", "FOXP3",
+  "GATA3", "ACTB", "GAPDH", "MKI67", "CASP3", "BCL2", "BAX", "MDM2", "ATM", "ATR", "CHEK2",
+  "ERBB2", "HER2", "ALK", "MET", "RET", "ROS1", "IDH1", "IDH2", "TERT", "ESR1", "CD274",
+  "PDCD1", "CTLA4", "LAG3", "TIGIT", "CTNNB1", "SMAD4", "NOTCH1", "JAK2", "AKT1", "MAPK1",
+  "MAPK3", "NFKB1", "RELA", "IFNG", "IL6", "IL2", "IL1B", "CCL2", "CXCL10", "LGR5", "POU5F1",
+  "NANOG", "KLF4", "TET2", "DNMT3A", "ASXL1", "NPM1", "FLT3", "RUNX1", "PALB2", "VHL",
+  "CDK4", "CDK6", "FGFR1", "FGFR2", "FGFR3", "ARID1A", "NF1", "NF2", "MTOR", "AR",
 ]);
 
 const BIO_KNOWN_MOUSE_GENES = new Set([
-  "Trp53", "Brca1", "Brca2", "Kras", "Nras", "Hras", "Braf", "Egfr", "Erbb2", "Pik3ca",
-  "Pten", "Akt1", "Myc", "Rb1", "Apc", "Smad4", "Cdkn2a", "Mdm2", "Atm", "Vhl", "Idh1",
-  "Rosa26", "Lgr5", "Sox2", "Oct4", "Pou5f1", "Nanog", "Pax6", "Foxp3", "Cd274", "Pdcd1",
-  "Gapdh", "Actb", "Vegfa", "Hif1a", "Mtor",
+  "Trp53", "Kras", "Nras", "Hras", "Brca1", "Brca2", "Sox9", "Sox2", "Cdkn2a", "Cdkn1a", "Pten",
+  "Apc", "Myc", "Braf", "Egfr", "Erbb2", "Rosa26", "Vegfa", "Hif1a", "Stat3", "Foxp3", "Gata3",
+  "Actb", "Gapdh", "Mki67", "Casp3", "Bcl2", "Bax", "Mdm2", "Ctnnb1", "Smad4", "Lgr5", "Olfm4",
+  "Il6", "Tnf", "Ifng", "Notch1", "Jak2", "Mtor", "Akt1", "Pou5f1", "Nanog", "Klf4", "Tet2",
+  "Dnmt3a", "Rb1", "Pik3ca", "Cd274", "Pdcd1", "Ctla4", "Cre", "Myh9", "Atm", "Vhl", "Idh1",
+  "Oct4", "Pax6",
 ]);
 
-const BIO_UPRIGHT_PROTEINS = new Set([
-  "p53", "p21", "p16", "p27", "p38", "p65", "IL-2", "IL-6", "IL-10", "IL-12", "TNF",
-  "IFN", "IgG", "IgM", "IgA", "ATP", "ADP", "AMP", "GTP", "GDP", "NAD", "NADH", "DNA", "RNA", "PBS", "DMSO",
+const BIO_KNOWN_BACTERIAL_GENES = new Set([
+  "recA", "recB", "recC", "recD", "lacZ", "lacI", "lacY", "lacA", "dnaA", "dnaB", "dnaE",
+  "dnaG", "dnaJ", "dnaK", "gyrA", "gyrB", "rpoA", "rpoB", "rpoC", "rpoD", "rpoH", "rpoS",
+  "ampR", "kanR", "tetR", "tetA", "araB", "araC", "trpA", "trpE", "galK", "hisD", "hisG",
+  "ompA", "ompC", "ompF", "ompR", "ftsA", "ftsI", "ftsZ", "uvrA", "uvrB", "uvrC", "lexA",
+  "cheY", "fliC", "groEL", "groES", "secY", "malE", "phoA", "mutS", "polA", "ligA", "tolC",
+  "acrA", "acrB", "cas9",
+]);
+
+const BIO_NON_BACTERIAL_CAMEL = new Set([
+  "adjP", "logP", "rawP", "figA", "figB", "figC", "figD", "colA", "colB", "rowA", "rowB",
+  "preB", "proB", "subA", "subB", "setA", "setB", "armA", "armB", "boxA", "boxB", "dayA",
+  "grpA", "tagA", "runA", "expA",
+]);
+
+const BIO_KNOWN_ZEBRAFISH_GENES = new Set([
+  "tp53", "sox9a", "sox9b", "gata1a", "gata1b", "shha", "shhb", "kdrl", "fli1a", "myod1",
+  "pax2a", "tbxta", "ntl", "fgf8a", "bmp2b", "bmp4", "vegfaa", "notch1a", "rag1", "rag2",
+  "myl7", "cmlc2", "runx1", "cmyb", "ptena", "ptenb", "kras", "braf", "myca", "her4",
+]);
+
+const BIO_KNOWN_DROSOPHILA_GENES = new Set([
+  "dpp", "wg", "ey", "en", "hh", "ubx", "Ubx", "abd-A", "Abd-B", "Notch", "Delta", "Toll",
+  "white", "eyeless", "wingless", "decapentaplegic", "hedgehog", "engrailed", "armadillo",
+  "smoothened", "patched", "cactus", "dorsal", "twist", "snail", "eve", "ftz", "kr", "hb",
+  "bcd", "nos", "osk", "hid", "rpr", "grim", "diap1", "yki", "wts", "hpo", "sav", "bantam",
+  "elav", "repo", "pros", "ase", "dpn",
+]);
+
+const BIO_KNOWN_WORMBASE_PREFIXES = new Set([
+  "unc", "daf", "let", "lin", "ced", "egl", "glp", "pie", "par", "skn", "pha", "hlh", "mec",
+  "eat", "age", "rol", "dpy", "lon", "sma", "bli", "sqt", "mig", "vab", "mab", "him", "fog",
+  "fem", "tra", "her", "xol", "sdc", "mex", "oma", "gld", "fbf", "nos", "pgl", "ama", "nhr",
+  "elt", "end", "med", "tbx", "ceh", "snb", "snt", "rab", "cat", "tph", "ser", "dop", "dat",
+  "acr", "lev", "gar", "avr", "glr", "nmr", "osm", "che", "odr", "tax", "dyf", "ins", "akt",
+  "sgk", "pdk", "mpk", "mek", "sek", "pmk", "jnk", "tir", "tol", "dbl",
+]);
+
+const BIO_KNOWN_YEAST_GENES = new Set([
+  "RAD51", "RAD52", "URA3", "LEU2", "HIS3", "TRP1", "CDC28", "GAL1", "GAL4", "ACT1", "TUB1",
+  "SNF2", "HOG1", "TOR1", "TOR2", "GCN4", "YFG1", "ADE2", "LYS2", "MET15", "CAN1", "CYC1",
+]);
+
+const BIO_MIXED_NON_GENE_ACRONYMS = new Set([
+  "DEGs", "PBMCs", "ChIP", "tSNE", "EGFP", "mCherry", "Cas9", "Cas12a", "Cas13", "sgRNA",
+  "shRNA", "siRNA", "mRNA", "miRNA", "lncRNA", "rRNA", "tRNA", "cDNA", "gDNA", "ssDNA",
+  "dsDNA", "IgG", "IgM", "IgA", "IgE", "cGAS", "mTOR", "mTORC1", "mTORC2",
+]);
+
+const BIO_NON_GENE_ACRONYMS = new Set([
+  "PDAC", "GBM", "AML", "ALL", "CLL", "CML", "HCC", "NSCLC", "SCLC", "CRC", "TNBC", "FFPE",
+  "DEG", "DEGS", "ICU", "OS", "PFS", "DFS", "ORR", "DCR", "CR", "PR", "SD", "PD", "BMI", "ECG",
+  "DNA", "RNA", "PCR", "QPCR", "RTQPCR", "PBS", "TBS", "BSA", "GFP", "RFP", "YFP", "CFP", "BFP",
+  "EGFP", "MCHERRY", "DAPI", "ATP", "ADP", "AMP", "GTP", "GDP", "NAD", "NADH", "FAD", "DMSO",
+  "EDTA", "SDS", "PAGE", "ELISA", "FACS", "MACS", "CYTOF", "IHC", "SEM", "TEM", "AFM", "MRI",
+  "PET", "SPECT", "CT", "FDA", "NIH", "NSF", "CDC", "WHO", "USA", "WT", "KO", "KD", "KI", "KM",
+  "OE", "CTRL", "PFA", "FBS", "DMEM", "RPMI", "HEPES", "TRIS", "HCL", "NACL", "LNP", "AAV", "HIV",
+  "CRISPR", "CAS9", "CAS12A", "CAS13", "HDR", "NHEJ", "QC", "FC", "LFC", "GWAS", "QTL", "EQTL",
+  "PQTL", "SNP", "SNPS", "CNV", "CNVS", "UMI", "UMIS", "TPM", "FPKM", "RPKM", "CPM", "PBMC",
+  "PBMCS", "HEK", "HEK293", "HEK293T", "CHO", "IPSC", "IPSCS", "ESC", "ESCS", "MSC", "HSC",
+  "NPC", "CAR", "TCR", "BCR", "MHC", "HLA", "IGG", "IGM", "IGA", "IGE", "NK", "DC", "TME", "ECM",
+  "ROS", "UPR", "EMT", "MET", "ANOVA", "FDR", "AUC", "ROC", "PCA", "UMAP", "TSNE", "GO", "KEGG",
+  "GSEA", "ATAC", "SCATAC", "SCRNA", "SNRNA", "CHIP", "WGS", "WES", "WGBS", "RRBS", "MRNA",
+  "MIRNA", "LNCRNA", "TRNA", "RRNA", "CDNA", "GDNA", "SSDNA", "DSDNA", "SIRNA", "SHRNA", "SGRNA",
+  "GRNA", "RNAI", "ORF", "UTR", "TSS", "TES", "TAD", "LAD", "FIG", "FIGS", "PANEL", "TABLE",
+  "SUPP", "DATA", "IL", "IFN", "TNF", "TGF", "VEGF", "PDGF", "EGF", "FGF", "NGF", "BDNF", "NF",
+  "MAPK", "ERK", "AKT", "PI3K", "JAK", "STAT", "WNT", "SHH", "BMP", "TLR", "NLR", "RIG", "STING",
+  "CGAS", "AMPK", "MTOR", "MTORC1", "MTORC2", "PINK1", "PARP", "HDAC", "DNMT", "TET", "PRC2",
+  "SWI", "SNF",
+]);
+
+const BIO_RESTRICTION_ENZYMES = new Set([
+  "EcoRI", "EcoRV", "BamHI", "HindIII", "XhoI", "NotI", "SalI", "PstI",
+  "SmaI", "KpnI", "SacI", "XbaI", "SpeI", "NdeI", "NcoI", "BglII",
 ]);
 
 const BIO_COMPARATORS = new Set(["=", "<", ">", "<=", ">=", "≤", "≥", "≈", "~", "≠"]);
+const BIO_POTENCY_QUANTILES = new Set(["10", "20", "25", "50", "75", "80", "90", "95", "99"]);
+const BIO_SURFACE_MARKER_STEMS = new Set([
+  "HER2", "ER", "PR", "PD-L1", "PDL1", "Ki67", "Foxp3", "FOXP3", "EpCAM", "MHC", "HLA",
+  "NK1.1", "Ly6G", "Ly6C", "F4/80", "Gr1", "c-Kit", "Sca1",
+]);
 
 function bioIsSiUnit(u: string): boolean {
   if (BIO_SI_UNITS.has(u)) return true;
@@ -417,6 +555,18 @@ function bioLooksLikeNumber(s: string): boolean {
   return /^[+\-\u2212±]?(?:\d+(?:\.\d+)?)(?:[eE][+\-\u2212]?\d+)?$/.test(s);
 }
 
+function bioLooksLikeNumberOrRange(s: string): boolean {
+  if (bioLooksLikeNumber(s)) return true;
+  return /^[+\-\u2212]?\d+(?:\.\d+)?[-\u2013]\d+(?:\.\d+)?$/.test(s);
+}
+
+function bioFormatNumericRange(s: string): string | null {
+  const m = /^([+\-\u2212]?\d+(?:\.\d+)?)[-\u2013](\d+(?:\.\d+)?)$/.exec(s);
+  if (!m) return null;
+  const lhs = m[1].startsWith("-") ? BIO_UNICODE_MINUS + m[1].slice(1) : m[1];
+  return `${lhs}\u2013${m[2]}`;
+}
+
 function bioPeelPunct(tok: string): [string, string, string] {
   let start = 0;
   while (start < tok.length && "([{\"'“‘".includes(tok[start])) start++;
@@ -436,30 +586,187 @@ function bioPeelPunct(tok: string): [string, string, string] {
   return [tok.slice(0, start), tok.slice(start, end), tok.slice(end)];
 }
 
-function bioFormatAlleleSup(s: string): string {
-  return s.replace(/-/g, BIO_UNICODE_MINUS);
+function bioIsAlwaysUprightProtein(s: string): boolean {
+  return (
+    s.startsWith("IL-") ||
+    s.startsWith("IFN-") ||
+    s.startsWith("TNF-") ||
+    s.startsWith("TGF-") ||
+    ["p53", "p21", "p16", "p27", "p38", "p65", "pRB"].includes(s)
+  );
 }
 
-function normalizeSpeciesMode(mode?: SpeciesMode | string): "auto" | "human_hgnc" | "mouse_mgi" | "bacterial" {
+function bioIsNonGeneAcronym(s: string): boolean {
+  if (BIO_MIXED_NON_GENE_ACRONYMS.has(s)) return true;
+  if (s === "cas9") return false;
+  return BIO_NON_GENE_ACRONYMS.has(s);
+}
+
+function bioIsProteinVariant(core: string): boolean {
+  if (core.startsWith("p.") && core.length >= 4) return true;
+  if (/^[ACDEFGHIKLMNPQRSTVWY]\d+_[ACDEFGHIKLMNPQRSTVWY]?\d*(?:del|ins|dup)/.test(core)) return true;
+  if (/^[ACDEFGHIKLMNPQRSTVWY]\d{1,5}(?:[ACDEFGHIKLMNPQRSTVWY*])$/.test(core)) return true;
+  if (/^[ACDEFGHIKLMNPQRSTVWY]\d{1,5}(?:[ACDEFGHIKLMNPQRSTVWY]?(?:fs(?:\*\d+)?|del|ins|dup))$/.test(core)) return true;
+  return false;
+}
+
+function bioIsSurfaceMarkerStem(stem: string): boolean {
+  if (/^CD\d[A-Za-z0-9]{0,5}$/.test(stem)) return true;
+  return BIO_SURFACE_MARKER_STEMS.has(stem);
+}
+
+function bioIsBacterialGeneStem(
+  s: string,
+  species: NormalizedSpeciesMode,
+  ctx: "auto" | "gene" | "protein",
+): boolean {
+  if (BIO_KNOWN_BACTERIAL_GENES.has(s)) return true;
+  if (!(species === "bacterial" || ctx === "gene")) return false;
+  if (BIO_NON_BACTERIAL_CAMEL.has(s)) return false;
+  return /^[a-z]{3}[A-Z]{1,2}$/.test(s);
+}
+
+function bioIsZebrafishGene(s: string): boolean {
+  if (BIO_KNOWN_ZEBRAFISH_GENES.has(s)) return true;
+  return /^[a-z][a-z0-9]{2,9}$/.test(s) && /\d/.test(s) && (s.match(/[a-z]/g)?.length ?? 0) >= 2;
+}
+
+function bioIsWormbaseGene(s: string): boolean {
+  const m = /^([a-z]{3,4})-(\d{1,4}[a-z]?)$/.exec(s);
+  if (!m) return false;
+  const nonWorm = new Set([
+    "cis", "pre", "pro", "sub", "non", "iso", "bis", "tri", "fig", "day", "hrs",
+    "min", "sec", "log", "col", "row", "set", "run", "arm", "box", "rep", "exp",
+    "pos", "neg", "top", "mid", "low", "all", "one", "two", "six", "ten", "anti",
+    "post", "meta", "para", "semi", "over", "step", "part",
+  ]);
+  return !nonWorm.has(m[1]);
+}
+
+function bioIsYeastProtein(s: string): boolean {
+  return /^[A-Z][a-z]{2}\d+p$/.test(s);
+}
+
+function bioIsYeastDeletionAllele(s: string): boolean {
+  return /^[a-z]{3}\d+Δ\d*$/.test(s);
+}
+
+function bioIsYeastMutant(s: string): boolean {
+  if (bioIsYeastDeletionAllele(s)) return true;
+  const stem = s.split("-")[0];
+  return /^[a-z]{3}\d+$/.test(stem);
+}
+
+function bioIsExtendedHgnc(s: string): boolean {
+  if (bioIsAlwaysUprightProtein(s) || bioIsNonGeneAcronym(s)) return false;
+  if (/^C[0-9XY]+orf\d+$/.test(s)) return true;
+  if (/^MT-[A-Z0-9]{2,8}$/.test(s)) return true;
+  if (/^HLA-[A-Z0-9]{1,6}(?:\*[0-9:]+)?$/.test(s)) return true;
+  if (["H2A.Z", "H2A.X", "H2AFX", "H2AFZ"].includes(s)) return true;
+  const hy = /^([A-Z0-9]{1,8})-([A-Z0-9]{1,8})$/.exec(s);
+  if (
+    hy &&
+    /[A-Z]/.test(hy[1]) &&
+    !["IL", "IFN", "TNF", "TGF", "PD", "COVID", "SARS", "RNA", "DNA", "RT"].includes(hy[1]) &&
+    (/\d/.test(hy[1]) || /\d/.test(hy[2]))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function bioIsGenericHgnc(s: string): boolean {
+  if (bioIsProteinVariant(s) || bioIsNonGeneAcronym(s) || bioIsAlwaysUprightProtein(s)) return false;
+  if (!/^[A-Z][A-Z0-9]{1,9}$/.test(s)) return false;
+  if (BIO_SI_UNITS.has(s) || BIO_GENE_CUES.has(s.toLowerCase()) || BIO_PROTEIN_CUES.has(s.toLowerCase())) return false;
+  const letters = (s.match(/[A-Z]/g) ?? []).length;
+  const digits = (s.match(/\d/g) ?? []).length;
+  return letters >= 2 && (s.length >= 3 || digits >= 1);
+}
+
+function bioIsGenericMgi(s: string): boolean {
+  return /^[A-Z][a-z][a-z0-9]{1,8}$/.test(s) && (/\d/.test(s) || BIO_KNOWN_MOUSE_GENES.has(s));
+}
+
+function bioIsGenotypeOnlySuffix(rest: string): boolean {
+  return ["-/-", "+/-", "-/+", "+/+", "\u2212/\u2212", "+/\u2212", "\u2212/+", "fl/fl", "flox/flox"].includes(rest);
+}
+
+function bioFormatAlleleSup(allele: string): string {
+  // Replace '-' with Unicode minus only for null alleles (-/-, +/-, fl/-), preserving structural hyphens in LSL-G12D/+!
+  if (bioIsGenotypeOnlySuffix(allele)) {
+    return allele.replace(/-/g, BIO_UNICODE_MINUS);
+  }
+  let out = "";
+  for (let i = 0; i < allele.length; i++) {
+    const c = allele[i];
+    if (c === "-") {
+      const prev = i > 0 ? allele[i - 1] : undefined;
+      const next = i + 1 < allele.length ? allele[i + 1] : undefined;
+      const nullAllele = (prev === undefined || prev === "/") && (next === undefined || next === "/");
+      out += nullAllele ? BIO_UNICODE_MINUS : "-";
+    } else {
+      out += c;
+    }
+  }
+  return out;
+}
+
+function bioDetectSpeciesFromText(input: string): NormalizedSpeciesMode | null {
+  const lower = input.toLowerCase();
+  if (lower.includes("danio rerio") || lower.includes("d. rerio") || lower.includes("zebrafish")) return "zebrafish_zfin";
+  if (lower.includes("drosophila melanogaster") || lower.includes("d. melanogaster") || lower.includes("drosophila")) return "drosophila_flybase";
+  if (lower.includes("caenorhabditis elegans") || lower.includes("c. elegans")) return "wormbase_celegans";
+  if (lower.includes("saccharomyces cerevisiae") || lower.includes("s. cerevisiae") || lower.includes("budding yeast")) return "yeast_sgd";
+  if (lower.includes("escherichia coli") || lower.includes("e. coli") || lower.includes("bacillus subtilis") || lower.includes("b. subtilis")) return "bacterial";
+  return null;
+}
+
+function normalizeSpeciesMode(mode?: SpeciesMode | string): NormalizedSpeciesMode {
   const m = (mode ?? "auto").toLowerCase();
   if (m === "human" || m === "human_hgnc" || m === "hgnc") return "human_hgnc";
   if (m === "mouse" || m === "mouse_mgi" || m === "mgi") return "mouse_mgi";
   if (m === "bacterial" || m === "prokaryotic") return "bacterial";
+  if (m === "zebrafish_zfin" || m === "zfin" || m === "zebrafish") return "zebrafish_zfin";
+  if (m === "drosophila_flybase" || m === "flybase" || m === "drosophila") return "drosophila_flybase";
+  if (m === "wormbase_celegans" || m === "wormbase" || m === "celegans") return "wormbase_celegans";
+  if (m === "yeast_sgd" || m === "sgd" || m === "yeast") return "yeast_sgd";
   return "auto";
 }
 
 function bioTypesetLineText(
   lineText: string,
-  speciesMode: "auto" | "human_hgnc" | "mouse_mgi" | "bacterial",
+  speciesMode: NormalizedSpeciesMode,
   bold: boolean,
   ink: string,
+  explicitContext: "auto" | "gene" | "protein" = "auto",
 ): TextLineRun[] {
   if (!lineText) return [];
+  const effectiveSpecies: NormalizedSpeciesMode =
+    speciesMode === "auto" ? (bioDetectSpeciesFromText(lineText) ?? "auto") : speciesMode;
   const rawTokens = lineText.match(/\s+|\S+/g) ?? [];
   const wordIndices: number[] = [];
   rawTokens.forEach((t, idx) => {
     if (!/^\s+$/.test(t)) wordIndices.push(idx);
   });
+
+  // Check if entire line is an ALL-CAPS heading (except 2-word `TP53 KO` / `TP53 KD`)
+  const alphaWords: string[] = [];
+  let anyLower = false;
+  for (const wi of wordIndices) {
+    const [, c] = bioPeelPunct(rawTokens[wi]);
+    if (/[a-z]/.test(c)) anyLower = true;
+    if (/[A-Z]/.test(c)) alphaWords.push(c);
+  }
+  const shortGenoTags = new Set(["KO", "KD", "KI", "WT", "OE", "CTRL"]);
+  const isAllCapsHeader =
+    !anyLower &&
+    alphaWords.length >= 2 &&
+    !(
+      alphaWords.length === 2 &&
+      ((BIO_KNOWN_HUMAN_GENES.has(alphaWords[0]) && shortGenoTags.has(alphaWords[1])) ||
+        (shortGenoTags.has(alphaWords[0]) && BIO_KNOWN_HUMAN_GENES.has(alphaWords[1])))
+    );
 
   const out: TextLineRun[] = [];
   const push = (text: string, italic: boolean, baseline: "normal" | "sub" | "super") => {
@@ -473,8 +780,10 @@ function bioTypesetLineText(
   };
 
   const inferLocalCtx = (tokIdx: number): "auto" | "gene" | "protein" => {
+    if (explicitContext !== "auto") return explicitContext;
     const pos = wordIndices.indexOf(tokIdx);
     if (pos < 0) return "auto";
+    // Search immediate window +-3 first
     for (let dist = 1; dist <= 3; dist++) {
       let geneHit = false;
       let protHit = false;
@@ -491,6 +800,23 @@ function bioTypesetLineText(
       if (protHit && !geneHit) return "protein";
       if (geneHit && !protHit) return "gene";
     }
+    // Propagate gene-list context across comma / "and" / "or" chains ("Expression of TP53, BRCA1, SOX9, and PTEN")
+    const isListConnector = (w: string) => w === "and" || w === "or" || w === "of" || w === "&";
+    let leftPos = pos - 1;
+    let steps = 0;
+    while (leftPos >= 0 && steps < 10) {
+      const rawLeft = rawTokens[wordIndices[leftPos]];
+      const [, lc] = bioPeelPunct(rawLeft);
+      const lLow = lc.toLowerCase();
+      if (BIO_GENE_CUES.has(lLow)) return "gene";
+      if (BIO_PROTEIN_CUES.has(lLow)) return "protein";
+      if (rawLeft.endsWith(",") || isListConnector(lLow)) {
+        leftPos--;
+        steps++;
+        continue;
+      }
+      break;
+    }
     return "auto";
   };
 
@@ -503,6 +829,56 @@ function bioTypesetLineText(
     return null;
   };
 
+  const shouldItalicizeGene = (core: string, localCtx: "auto" | "gene" | "protein", lead: string): boolean => {
+    if (
+      localCtx === "protein" ||
+      bioIsAlwaysUprightProtein(core) ||
+      bioIsProteinVariant(core) ||
+      bioIsNonGeneAcronym(core) ||
+      bioIsYeastProtein(core)
+    ) {
+      return false;
+    }
+    if (isAllCapsHeader && explicitContext === "auto") return false;
+    if (lead.endsWith("p-") || core.startsWith("p-")) return false;
+
+    switch (effectiveSpecies) {
+      case "human_hgnc":
+        return localCtx === "gene" && (BIO_KNOWN_HUMAN_GENES.has(core) || bioIsExtendedHgnc(core) || bioIsGenericHgnc(core));
+      case "mouse_mgi":
+        return localCtx === "gene" && (BIO_KNOWN_MOUSE_GENES.has(core) || bioIsGenericMgi(core));
+      case "bacterial":
+        return localCtx === "gene" && bioIsBacterialGeneStem(core, "bacterial", localCtx);
+      case "zebrafish_zfin":
+        return bioIsZebrafishGene(core) && (localCtx === "gene" || BIO_KNOWN_ZEBRAFISH_GENES.has(core));
+      case "drosophila_flybase":
+        return localCtx === "gene" && BIO_KNOWN_DROSOPHILA_GENES.has(core);
+      case "wormbase_celegans":
+        return bioIsWormbaseGene(core);
+      case "yeast_sgd":
+        if (bioIsYeastMutant(core)) return true;
+        return localCtx === "gene" && (BIO_KNOWN_YEAST_GENES.has(core) || bioIsGenericHgnc(core));
+      case "auto":
+      default: {
+        if (bioIsWormbaseGene(core)) {
+          const pref = core.split("-")[0];
+          if (localCtx === "gene" || BIO_KNOWN_WORMBASE_PREFIXES.has(pref)) return true;
+        }
+        if (localCtx === "gene") {
+          return (
+            BIO_KNOWN_HUMAN_GENES.has(core) ||
+            BIO_KNOWN_MOUSE_GENES.has(core) ||
+            bioIsExtendedHgnc(core) ||
+            BIO_KNOWN_ZEBRAFISH_GENES.has(core) ||
+            BIO_KNOWN_DROSOPHILA_GENES.has(core) ||
+            bioIsGenericHgnc(core)
+          );
+        }
+        return false;
+      }
+    }
+  };
+
   let ti = 0;
   while (ti < rawTokens.length) {
     const tok = rawTokens[ti];
@@ -510,7 +886,7 @@ function bioTypesetLineText(
       if (tok === " " && ti > 0 && ti + 1 < rawTokens.length) {
         const [, pc, pt] = bioPeelPunct(rawTokens[ti - 1]);
         const [nl, nc] = bioPeelPunct(rawTokens[ti + 1]);
-        if (!pt && !nl && bioLooksLikeNumber(pc) && bioIsSiUnit(nc)) {
+        if (!pt && !nl && bioLooksLikeNumberOrRange(pc) && bioIsSiUnit(nc)) {
           push(BIO_UNICODE_THIN_SPACE, false, "normal");
           ti++;
           continue;
@@ -521,7 +897,7 @@ function bioTypesetLineText(
       continue;
     }
 
-    // 1. Multi-word Latin phrases
+    // 1. Multi-word Latin phrases (et al. is upright per Nature/Cell house style!)
     let matchedLatin = false;
     for (const phrase of BIO_LATIN_PHRASES) {
       const endIdx = ti + (phrase.length - 1) * 2;
@@ -587,21 +963,33 @@ function bioTypesetLineText(
       const ctx = inferLocalCtx(ti);
       let handled = false;
 
-      if (BIO_UPRIGHT_PROTEINS.has(core)) {
+      // Always-upright cytokines/proteins & post-2003 upright restriction enzymes
+      if (bioIsAlwaysUprightProtein(core) || BIO_RESTRICTION_ENZYMES.has(core)) {
         push(core, false, "normal");
         handled = true;
       }
-      // Standalone SI unit after number
-      if (!handled && pWord && bioLooksLikeNumber(pWord) && bioIsSiUnit(core)) {
+      // Standalone SI unit after number or numeric range (e.g. `10-20 uM` -> `10–20 µM`)
+      if (!handled && pWord && bioLooksLikeNumberOrRange(pWord) && bioIsSiUnit(core)) {
         push(bioNormalizeMicro(core), false, "normal");
         handled = true;
       }
-      // Attached number + SI unit (e.g. 50um, 10mM, -5°C)
+      // Numeric range preceding an SI unit (e.g. `10-20` before `uM`)
+      if (!handled && nWord && bioIsSiUnit(nWord)) {
+        const rng = bioFormatNumericRange(core);
+        if (rng) {
+          push(rng, false, "normal");
+          handled = true;
+        }
+      }
+      // Attached number or range + multi-char SI unit (`50um`, `10mM`, `10-20uM`, `-5°C`).
+      // NEVER split single-letter attached units (`16s`, `40K`, `1A`, `1d`, `50K`, `10M`, `3d`, `2g`)!
       if (!handled) {
-        const mNumUnit = /^([+\-\u2212]?\d+(?:\.\d+)?)([A-Za-zµ\u03BC°/]+)$/.exec(core);
-        if (mNumUnit && bioIsSiUnit(mNumUnit[2])) {
-          const numStr = mNumUnit[1].startsWith("-") ? BIO_UNICODE_MINUS + mNumUnit[1].slice(1) : mNumUnit[1];
-          push(`${numStr}${BIO_UNICODE_THIN_SPACE}${bioNormalizeMicro(mNumUnit[2])}`, false, "normal");
+        const mNumUnit = /^([+\-\u2212]?\d+(?:\.\d+)?(?:[-\u2013]\d+(?:\.\d+)?)?)([A-Za-zµ\u03BC°/]+)$/.exec(core);
+        if (mNumUnit && mNumUnit[2].length >= 2 && bioIsSiUnit(mNumUnit[2])) {
+          const formattedNum =
+            bioFormatNumericRange(mNumUnit[1]) ??
+            (mNumUnit[1].startsWith("-") ? BIO_UNICODE_MINUS + mNumUnit[1].slice(1) : mNumUnit[1]);
+          push(`${formattedNum}${BIO_UNICODE_THIN_SPACE}${bioNormalizeMicro(mNumUnit[2])}`, false, "normal");
           handled = true;
         }
       }
@@ -630,28 +1018,50 @@ function bioTypesetLineText(
           handled = true;
         }
       }
+      // IUPAC biological isotopes (13C, 15N, 32P, 13C-glucose)
+      if (!handled) {
+        for (const [mass, elem] of BIO_ISOTOPES) {
+          if (core.startsWith(mass + elem)) {
+            const rest = core.slice(mass.length + elem.length);
+            if (rest === "" || rest.startsWith("-")) {
+              push(mass, false, "super");
+              push(elem + rest, false, "normal");
+              handled = true;
+              break;
+            }
+          }
+        }
+      }
       // Biophysical & statistical symbols
       if (!handled) {
+        const followedByCmp = Boolean(nWord && BIO_COMPARATORS.has(nWord));
         const mIc = /^(IC|EC|LD|ED|GI|CC|LC|TCID)(\d+)$/.exec(core);
-        if (mIc) {
+        if (mIc && BIO_POTENCY_QUANTILES.has(mIc[2])) {
           push(mIc[1], false, "normal");
           push(mIc[2], false, "sub");
           handled = true;
-        } else if (core === "Kd" || core === "KD") {
+        } else if (core === "Kd" || (core === "KD" && followedByCmp)) {
           push("K", true, "normal");
           push(core === "KD" ? "D" : "d", false, "sub");
           handled = true;
-        } else if (core === "Ki" || core === "KI") {
+        } else if (core === "Ki" || (core === "KI" && followedByCmp)) {
           push("K", true, "normal");
           push(core === "KI" ? "I" : "i", false, "sub");
           handled = true;
-        } else if (core === "Km" || core === "KM") {
+        } else if (core === "Km" || (core === "KM" && followedByCmp)) {
           push("K", true, "normal");
           push(core === "KM" ? "M" : "m", false, "sub");
           handled = true;
         } else if (core === "kcat" || core === "Kcat") {
           push("k", true, "normal");
           push("cat", false, "sub");
+          handled = true;
+        } else if (core === "kcat/Km" || core === "kcat/KM" || core === "Kcat/Km") {
+          push("k", true, "normal");
+          push("cat", false, "sub");
+          push("/", false, "normal");
+          push("K", true, "normal");
+          push("m", false, "sub");
           handled = true;
         } else if (core === "kon" || core === "koff") {
           push("k", true, "normal");
@@ -675,14 +1085,12 @@ function bioTypesetLineText(
           push("2", false, "super");
           handled = true;
         } else if (core === "p-value" || core === "P-value") {
-          push("P", true, "normal");
+          // Preserve input casing (`p-value` -> `*p*-value`, `P-value` -> `*P*-value`)
+          push(core[0], true, "normal");
           push("-value", false, "normal");
           handled = true;
-        } else if (nWord && BIO_COMPARATORS.has(nWord)) {
-          if (core === "p" || core === "P") {
-            push("P", true, "normal");
-            handled = true;
-          } else if (["n", "N", "r", "t", "F", "z", "Z"].includes(core)) {
+        } else if (followedByCmp) {
+          if (["p", "P", "n", "N", "r", "t", "F", "z", "Z"].includes(core)) {
             push(core, true, "normal");
             handled = true;
           } else if (core === "R2") {
@@ -690,19 +1098,30 @@ function bioTypesetLineText(
             push("2", false, "super");
             handled = true;
           }
+        } else if ((core === "p" || core === "P") && pWord?.toLowerCase() === "adjusted") {
+          push(core, true, "normal");
+          handled = true;
         }
         if (!handled) {
-          const mCmp = /^(p|P|n|N|r|t|F|R\^2|R2)(<=|>=|≤|≥|<|>|=)(.+)$/.exec(core);
+          const mCmp = /^(p|P|n|N|r|t|F|R\^2|R2|Kd|KD|Ki|KI|Km|KM)(<=|>=|≤|≥|<|>|=)(.+)$/.exec(core);
           if (mCmp) {
             const [, lhs, cmp, rhs] = mCmp;
-            if (lhs === "p" || lhs === "P") push("P", true, "normal");
-            else if (lhs === "R^2" || lhs === "R2") {
+            if (lhs === "R^2" || lhs === "R2") {
               push("R", true, "normal");
               push("2", false, "super");
-            } else push(lhs, true, "normal");
+            } else if (lhs === "Kd" || lhs === "KD" || lhs === "Ki" || lhs === "KI" || lhs === "Km" || lhs === "KM") {
+              push("K", true, "normal");
+              push(lhs[1], false, "sub");
+            } else {
+              push(lhs, true, "normal");
+            }
             push(cmp, false, "normal");
+            const mRhsNumUnit = /^([+\-\u2212]?\d+(?:\.\d+)?)([A-Za-zµ\u03BC°/]{2,})$/.exec(rhs);
             const mRhsSci = /^([+\-\u2212]?)(\d+(?:\.\d+)?)[eE]([+\-\u2212]?)(\d+)$/.exec(rhs);
-            if (mRhsSci) {
+            if (mRhsNumUnit && bioIsSiUnit(mRhsNumUnit[2])) {
+              const ns = mRhsNumUnit[1].startsWith("-") ? BIO_UNICODE_MINUS + mRhsNumUnit[1].slice(1) : mRhsNumUnit[1];
+              push(`${ns}${BIO_UNICODE_THIN_SPACE}${bioNormalizeMicro(mRhsNumUnit[2])}`, false, "normal");
+            } else if (mRhsSci) {
               const s = mRhsSci[1] === "-" || mRhsSci[1] === BIO_UNICODE_MINUS ? BIO_UNICODE_MINUS : mRhsSci[1];
               const es = mRhsSci[3] === "-" || mRhsSci[3] === BIO_UNICODE_MINUS ? BIO_UNICODE_MINUS : "";
               push(`${s}${mRhsSci[2]}${BIO_UNICODE_THIN_SPACE}${BIO_UNICODE_TIMES}${BIO_UNICODE_THIN_SPACE}10`, false, "normal");
@@ -716,28 +1135,88 @@ function bioTypesetLineText(
           }
         }
       }
+      // Epigenetic marks (`m6A`, `m5C`, `m1A`, `m7G`, `m6Am`) and surface markers (`CD8^+`, `CD8+`, `CD4+CD25+Foxp3+`, `HER2+`)
+      if (!handled) {
+        if (core === "m6A" || core === "m6Am" || core === "m5C" || core === "m1A" || core === "m7G") {
+          push("m", false, "normal");
+          push(core[1], false, "super");
+          push(core.slice(2), false, "normal");
+          handled = true;
+        } else if (core.includes("^")) {
+          const [stem, supRaw] = core.split("^");
+          // Surface marker caret (`CD8^+`, `HER2^+`, `CD8^-`)
+          if (bioIsSurfaceMarkerStem(stem) && (supRaw === "+" || supRaw === "-" || supRaw === BIO_UNICODE_MINUS)) {
+            push(stem, false, "normal");
+            push(supRaw === "+" ? "+" : BIO_UNICODE_MINUS, false, "super");
+            handled = true;
+          } else {
+            // Numeric & SI-unit caret exponents (`10^6`, `10^-3`, `cm^2`, `s^-1`, `M^-1`)
+            const mExp = /^([+\-\u2212]?)(\d+)$/.exec(supRaw);
+            if (mExp && (bioLooksLikeNumber(stem) || bioIsSiUnit(stem))) {
+              const fmtBase = bioIsSiUnit(stem)
+                ? bioNormalizeMicro(stem)
+                : stem.startsWith("-")
+                  ? BIO_UNICODE_MINUS + stem.slice(1)
+                  : stem;
+              const fmtExp = mExp[1] === "-" || mExp[1] === BIO_UNICODE_MINUS ? `${BIO_UNICODE_MINUS}${mExp[2]}` : mExp[2];
+              push(fmtBase, false, "normal");
+              push(fmtExp, false, "super");
+              handled = true;
+            }
+          }
+        } else if (core.endsWith("+") || core.endsWith("-")) {
+          // Chained surface markers (`CD8+`, `CD4+CD25+Foxp3+`, `PD-L1+`, `HER2+`)
+          const parts: Array<[string, string]> = [];
+          let rest = core;
+          let validChain = true;
+          while (rest.length > 0) {
+            const mPd = /^(PD-L1)([+-])(.*)$/.exec(rest);
+            if (mPd) {
+              parts.push([mPd[1], mPd[2]]);
+              rest = mPd[3];
+              continue;
+            }
+            const mPart = /^([^+-]+)([+-])(.*)$/.exec(rest);
+            if (!mPart || !bioIsSurfaceMarkerStem(mPart[1])) {
+              validChain = false;
+              break;
+            }
+            parts.push([mPart[1], mPart[2]]);
+            rest = mPart[3];
+          }
+          if (validChain && parts.length > 0) {
+            for (const [st, sg] of parts) {
+              push(st, false, "normal");
+              push(sg === "+" ? "+" : BIO_UNICODE_MINUS, false, "super");
+            }
+            handled = true;
+          }
+        }
+      }
       // Chemicals
       if (!handled && Object.hasOwn(BIO_CHEMICALS, core)) {
         for (const [txt, bl] of BIO_CHEMICALS[core]) push(txt, false, bl);
         handled = true;
       }
-      // Restriction enzymes
-      if (!handled && Object.hasOwn(BIO_RESTRICTION_ENZYMES, core)) {
-        const [gen, tail] = BIO_RESTRICTION_ENZYMES[core];
-        push(gen, true, "normal");
-        push(tail, false, "normal");
-        handled = true;
-      }
-      // Alleles
+      // Alleles (yeast deletion `rad51Δ`, CreERT2, caret gene alleles, MGI/HGNC alleles)
       if (!handled) {
-        if (core === "CreERT2" || core === "CreER" || core === "Cre-ERT2") {
+        if (ctx !== "protein" && bioIsYeastDeletionAllele(core)) {
+          push(core, true, "normal");
+          handled = true;
+        } else if (core === "CreERT2" || core === "CreER" || core === "Cre-ERT2") {
           push(core, true, "normal");
           handled = true;
         } else if (core.includes("^")) {
           const idx = core.indexOf("^");
           const stem = core.slice(0, idx);
           const allele = core.slice(idx + 1);
-          if (stem && allele && /^[A-Za-z][A-Za-z0-9-]{1,15}$/.test(stem)) {
+          const isGeneStem =
+            BIO_KNOWN_MOUSE_GENES.has(stem) ||
+            BIO_KNOWN_HUMAN_GENES.has(stem) ||
+            bioIsExtendedHgnc(stem) ||
+            bioIsBacterialGeneStem(stem, effectiveSpecies, "gene") ||
+            bioIsGenericMgi(stem);
+          if (stem && allele && !bioIsNonGeneAcronym(stem) && isGeneStem) {
             push(stem, true, "normal");
             push(bioFormatAlleleSup(allele), false, "super");
             handled = true;
@@ -746,7 +1225,12 @@ function bioTypesetLineText(
           for (const stem of BIO_KNOWN_MOUSE_GENES) {
             if (core.startsWith(stem) && core.length > stem.length) {
               const rest = core.slice(stem.length);
-              if (/^(?:fl\/fl|flox\/flox|fl\/\+|LSL-[A-Z0-9]+\/\+|[A-Z]\d+[A-Z]\/\+|Min\/\+|-\/-|\+\/-|\+\/\+)$/.test(rest)) {
+              if (
+                bioIsGenotypeOnlySuffix(rest) ||
+                rest.includes("/") ||
+                rest.startsWith("LSL-") ||
+                ["fl", "flox", "CreERT2", "Cre", "GFP", "YFP", "tdTomato", "Min"].includes(rest)
+              ) {
                 push(stem, true, "normal");
                 push(bioFormatAlleleSup(rest), false, "super");
                 handled = true;
@@ -758,7 +1242,7 @@ function bioTypesetLineText(
             for (const stem of BIO_KNOWN_HUMAN_GENES) {
               if (core.startsWith(stem) && core.length > stem.length) {
                 const rest = core.slice(stem.length);
-                if (/^(?:-\/-|\+\/-|\+\/\+)$/.test(rest)) {
+                if (bioIsGenotypeOnlySuffix(rest)) {
                   push(stem, true, "normal");
                   push(bioFormatAlleleSup(rest), false, "super");
                   handled = true;
@@ -767,34 +1251,48 @@ function bioTypesetLineText(
               }
             }
           }
+          if (!handled && (core.endsWith("-CreERT2") || core.endsWith("-Cre"))) {
+            const pref = core.split("-")[0];
+            if (BIO_KNOWN_MOUSE_GENES.has(pref)) {
+              push(core, true, "normal");
+              handled = true;
+            }
+          }
         }
       }
-      // Bacterial gene locus (recA, lacZ+, gyrA)
-      if (!handled && (speciesMode === "bacterial" || speciesMode === "auto") && ctx !== "protein") {
-        const mBac = /^([a-z]{3}[A-Z])([+-])?$/.exec(core);
-        if (mBac) {
-          push(mBac[1], true, "normal");
-          if (mBac[2]) push(mBac[2] === "-" ? BIO_UNICODE_MINUS : "+", false, "super");
+      // Clinical / assay / pathway acronyms stay upright
+      if (!handled && bioIsNonGeneAcronym(core)) {
+        push(core, false, "normal");
+        handled = true;
+      }
+      // Bacterial gene locus (recA, lacZ+, gyrA, dnaK, ompF, groEL, cas9 — NOT adjP/logP/preB!)
+      if (!handled && (effectiveSpecies === "bacterial" || effectiveSpecies === "auto") && ctx !== "protein") {
+        const hasPlus = core.endsWith("+");
+        const hasMinus = core.endsWith("-");
+        const stem = hasPlus || hasMinus ? core.slice(0, -1) : core;
+        if (bioIsBacterialGeneStem(stem, effectiveSpecies, ctx)) {
+          push(stem, true, "normal");
+          if (hasPlus) push("+", false, "super");
+          else if (hasMinus) push(BIO_UNICODE_MINUS, false, "super");
           handled = true;
+        }
+      }
+      // Slash-joined gene pairs (`TP53/RB1`, `BRCA1/2`, `Myh9/10`)
+      if (!handled && core.includes("/") && ctx !== "protein") {
+        const slashParts = core.split("/");
+        if (slashParts.length === 2 && slashParts[0] && slashParts[1] && shouldItalicizeGene(slashParts[0], ctx, lead)) {
+          if (shouldItalicizeGene(slashParts[1], ctx, "") || /^\d+$/.test(slashParts[1])) {
+            push(slashParts[0], true, "normal");
+            push("/", false, "normal");
+            push(slashParts[1], true, "normal");
+            handled = true;
+          }
         }
       }
       // Species-aware gene vs protein italicization
-      if (!handled && ctx !== "protein" && !core.startsWith("p-") && !lead.endsWith("p-")) {
-        const isGenericHgnc = /^[A-Z][A-Z0-9]{2,9}$/.test(core) && /\d/.test(core);
-        const isGenericMgi = /^[A-Z][a-z]{2,8}\d+[a-z0-9]*$/.test(core);
-        const italicize =
-          ctx === "gene" &&
-          (speciesMode === "human_hgnc"
-            ? BIO_KNOWN_HUMAN_GENES.has(core) || isGenericHgnc
-            : speciesMode === "mouse_mgi"
-              ? BIO_KNOWN_MOUSE_GENES.has(core) || isGenericMgi
-              : speciesMode === "bacterial"
-                ? /^[a-z]{3}[A-Z]?$/.test(core)
-                : BIO_KNOWN_HUMAN_GENES.has(core) || BIO_KNOWN_MOUSE_GENES.has(core) || isGenericHgnc);
-        if (italicize) {
-          push(core, true, "normal");
-          handled = true;
-        }
+      if (!handled && shouldItalicizeGene(core, ctx, lead)) {
+        push(core, true, "normal");
+        handled = true;
       }
       if (!handled) push(core, false, "normal");
     }
@@ -805,9 +1303,24 @@ function bioTypesetLineText(
   return out;
 }
 
-/** Apply deterministic scientific nomenclature typesetting to `TextNode.runs` (matches Rust `BioTypesetLexer`). */
-export function bioTypesetRuns(runs: readonly Run[], speciesMode?: SpeciesMode | string): TextLineRun[] {
+/** Apply deterministic scientific nomenclature typesetting to `TextNode.runs` (matches Wave B Rust `BioTypesetLexer`). */
+export function bioTypesetRuns(
+  runs: readonly Run[],
+  speciesMode?: SpeciesMode | string,
+  context: "auto" | "gene" | "protein" = "auto",
+): TextLineRun[] {
   const sp = normalizeSpeciesMode(speciesMode);
+  // Preserve cross-run gene/protein context when runs are split on uniform plain text
+  const fullText = runs.map((r) => r.text).join("");
+  const effectiveSp: NormalizedSpeciesMode = sp === "auto" ? (bioDetectSpeciesFromText(fullText) ?? "auto") : sp;
+  const lowerWords = fullText.toLowerCase().split(/[^a-z0-9-]+/).filter(Boolean);
+  const crossRunCtx: "auto" | "gene" | "protein" =
+    context !== "auto"
+      ? context
+      : runs.length > 1 && lowerWords.some((w) => BIO_GENE_CUES.has(w)) && !lowerWords.some((w) => BIO_PROTEIN_CUES.has(w))
+        ? "gene"
+        : context;
+
   const out: TextLineRun[] = [];
   for (const r of runs) {
     if (r.italic || r.baseline !== "normal") {
@@ -817,7 +1330,7 @@ export function bioTypesetRuns(runs: readonly Run[], speciesMode?: SpeciesMode |
     const parts = r.text.split("\n");
     parts.forEach((part, idx) => {
       if (idx > 0) out.push({ text: "\n", bold: r.bold, italic: false, baseline: "normal", ink: r.ink });
-      if (part) out.push(...bioTypesetLineText(part, sp, r.bold, r.ink));
+      if (part) out.push(...bioTypesetLineText(part, effectiveSp, r.bold, r.ink, crossRunCtx));
     });
   }
   return out;
@@ -1302,6 +1815,149 @@ export function localFlipMatrix(b: Box, flipX?: boolean, flipY?: boolean): Mat {
   return [sx, 0, 0, sy, tx, ty];
 }
 
+/**
+ * Project pinned residue anchor ports for a `ParametricProteinNode` using its actual 3D C-alpha
+ * coordinates, Hamilton quaternion `cameraQuat`, and rotation-invariant bounding radius (matching
+ * Rust `figsmith-bio::protein::ribbon::ViewportProjector` whenever WASM cache is not yet populated).
+ */
+export function projectProteinResiduePorts(n: ParametricProteinNode): ProjectedResiduePort[] {
+  const cached = getProteinProjectionCache(n)?.ports;
+  if (cached && cached.length > 0) return cached;
+  if (!n.pinnedResidues || n.pinnedResidues.length === 0) return [];
+
+  const w = n.widthMm ?? DEFAULT_PROTEIN_SIZE_MM;
+  const h = n.heightMm ?? w;
+  const zoom = Math.max(0.05, Math.min(20.0, n.zoom ?? 1.0));
+  const rawQ: [number, number, number, number] = n.cameraQuat ?? [1, 0, 0, 0];
+  const maxAbsQ = Math.max(Math.abs(rawQ[0]), Math.abs(rawQ[1]), Math.abs(rawQ[2]), Math.abs(rawQ[3]));
+  const sq = maxAbsQ > 1e-12 ? rawQ.map((v) => v / maxAbsQ) : [1, 0, 0, 0];
+  const qNorm = Math.hypot(sq[0], sq[1], sq[2], sq[3]) || 1;
+  const qw = sq[0] / qNorm, qx = sq[1] / qNorm, qy = sq[2] / qNorm, qz = sq[3] / qNorm;
+
+  const rotateQuat = (p: [number, number, number]): [number, number, number] => {
+    const tx = 2 * (qy * p[2] - qz * p[1]);
+    const ty = 2 * (qz * p[0] - qx * p[2]);
+    const tz = 2 * (qx * p[1] - qy * p[0]);
+    return [
+      p[0] + qw * tx + (qy * tz - qz * ty),
+      p[1] + qw * ty + (qz * tx - qx * tz),
+      p[2] + qw * tz + (qx * ty - qy * tx),
+    ];
+  };
+
+  type CaAtom = { x: number; y: number; z: number; chain: string; resName: string; seq: number };
+  const atoms: CaAtom[] = [];
+  const lines = (n.pdbOrCif ?? "").split(/\r?\n/);
+  for (const line of lines) {
+    if (line.startsWith("ATOM  ") && line.length >= 54) {
+      if (line.slice(12, 16).trim() !== "CA") continue;
+      const resName = (line.slice(17, 20).trim() || "ALA").toUpperCase();
+      const chain = (line.slice(21, 22).trim() || "A").toUpperCase();
+      const seq = parseInt(line.slice(22, 26).trim(), 10) || atoms.length + 1;
+      const x = parseFloat(line.slice(30, 38));
+      const y = parseFloat(line.slice(38, 46));
+      const z = parseFloat(line.slice(46, 54));
+      if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+        atoms.push({ x, y, z, chain, resName, seq });
+      }
+    } else if (line.startsWith("ATOM ") && line.includes(" CA ")) {
+      const cols = line.trim().split(/\s+/);
+      if (cols.includes("CA") && cols.length >= 13) {
+        const resName = (cols[5] ?? "ALA").toUpperCase();
+        const chain = (cols[6] ?? "A").toUpperCase();
+        const seq = parseInt(cols[8] ?? "", 10) || atoms.length + 1;
+        const x = parseFloat(cols[10]);
+        const y = parseFloat(cols[11]);
+        const z = parseFloat(cols[12]);
+        if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+          atoms.push({ x, y, z, chain, resName, seq });
+        }
+      }
+    }
+  }
+
+  if (atoms.length === 0) {
+    // Deterministic 3D fallback fold (still rotates smoothly with cameraQuat!)
+    for (let i = 0; i < 28; i++) {
+      const t = i / 27;
+      atoms.push({
+        x: Math.cos(t * Math.PI * 2) * 9,
+        y: Math.sin(t * Math.PI * 2) * 5,
+        z: Math.sin(t * Math.PI) * 3,
+        chain: "A",
+        resName: "ALA",
+        seq: i + 1,
+      });
+    }
+  }
+
+  let cx = 0, cy = 0, cz = 0;
+  for (const a of atoms) {
+    cx += a.x;
+    cy += a.y;
+    cz += a.z;
+  }
+  cx /= atoms.length;
+  cy /= atoms.length;
+  cz /= atoms.length;
+
+  let boundingRadius = 1.0;
+  for (const a of atoms) {
+    const r = Math.hypot(a.x - cx, a.y - cy, a.z - cz);
+    if (r > boundingRadius) boundingRadius = r;
+  }
+  // Match Rust `ViewportProjector`: margin = 0.08, pad_angstrom = 1.4
+  const rEff = Math.max(boundingRadius + 1.4, 1.5);
+  const availHalf = 0.5 * Math.min(w, h) * (1.0 - 2.0 * 0.08);
+  const scaleMm = (availHalf / rEff) * zoom;
+
+  const parseQuery = (q: string): { chain?: string; seq?: number; resName?: string } => {
+    const trimmed = q.trim().toUpperCase();
+    const parts = trimmed.split(":");
+    let chain: string | undefined;
+    let body = trimmed;
+    if (parts.length >= 2) {
+      chain = parts[0].trim() || undefined;
+      body = parts.slice(1).join("").trim();
+    }
+    const m = /^([A-Z]{0,3})\s*(-?\d+)/.exec(body);
+    if (m) {
+      return { chain, resName: m[1] || undefined, seq: parseInt(m[2], 10) };
+    }
+    return { chain };
+  };
+
+  return n.pinnedResidues.map((resId, idx) => {
+    const parsed = parseQuery(resId);
+    let matched: CaAtom | undefined;
+    if (parsed.seq !== undefined) {
+      matched =
+        atoms.find(
+          (a) =>
+            a.seq === parsed.seq &&
+            (!parsed.chain || a.chain === parsed.chain) &&
+            (!parsed.resName || a.resName === parsed.resName),
+        ) ??
+        atoms.find((a) => a.seq === parsed.seq && (!parsed.chain || a.chain === parsed.chain)) ??
+        atoms.find((a) => a.seq === parsed.seq);
+    }
+    if (!matched) {
+      matched = atoms[idx % atoms.length];
+    }
+    const rot = rotateQuat([matched.x - cx, matched.y - cy, matched.z - cz]);
+    const xMm = w * 0.5 + rot[0] * scaleMm;
+    const yMm = h * 0.5 - rot[1] * scaleMm;
+    const norm2Len = Math.hypot(rot[0], -rot[1]) || 1;
+    return {
+      id: resId,
+      xMm,
+      yMm,
+      occluded: rot[2] < 0,
+      normal2d: [rot[0] / norm2Len, -rot[1] / norm2Len],
+    };
+  });
+}
+
 /** Standard + manifest ports of a node in world mm (canonical `north`/`east`/`south`/`west`). */
 export function nodePorts(doc: FigSmithDocV1, id: Id, pm?: ParentMap): { name: Id; point: Point }[] {
   const n = ownGet(doc.nodes, id);
@@ -1325,23 +1981,8 @@ export function nodePorts(doc: FigSmithDocV1, id: Id, pm?: ParentMap): { name: I
       { name: "south", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
       { name: "west", point: apply(m, [b.x, b.y + b.h / 2]) },
     ];
-    const cachedPorts = getProteinProjectionCache(n)?.ports;
-    if (cachedPorts && cachedPorts.length > 0) {
-      for (const p of cachedPorts) {
-        standard.push({ name: p.id, point: apply(m, [p.xMm, p.yMm]) });
-      }
-    } else if (n.pinnedResidues && n.pinnedResidues.length > 0) {
-      const cx = b.x + b.w * 0.5;
-      const cy = b.y + b.h * 0.5;
-      const rx = b.w * 0.34;
-      const ry = b.h * 0.34;
-      n.pinnedResidues.forEach((resId, i) => {
-        const angle = (i / Math.max(1, n.pinnedResidues!.length)) * Math.PI * 2 - Math.PI / 4;
-        standard.push({
-          name: resId,
-          point: apply(m, [cx + Math.cos(angle) * rx, cy + Math.sin(angle) * ry]),
-        });
-      });
+    for (const p of projectProteinResiduePorts(n)) {
+      standard.push({ name: p.id, point: apply(m, [p.xMm, p.yMm]) });
     }
     return standard;
   }

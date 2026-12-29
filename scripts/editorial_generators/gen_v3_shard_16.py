@@ -111,10 +111,11 @@ def check_extra_trademark(iid: str, title: str, tags: Sequence[str] = ()) -> Opt
     return None
 
 
-def load_v2_chemistry_baseline() -> Tuple[Set[str], Set[str]]:
-    """Load existing SMILES and comment-stripped SVG geometry hashes from V2 shards 13..20."""
+def load_v2_chemistry_baseline() -> Tuple[Set[str], Set[str], Set[str]]:
+    """Load existing SMILES, Fixed-H InChIKeys, and SVG geometry hashes from V2 shards 13..20."""
     v2_smiles: Set[str] = set()
     v2_geom: Set[str] = set()
+    v2_ik: Set[str] = set()
     for idx in range(13, 21):
         shard_path = V2_DIR / f"shard_v2_{idx:02d}.jsonl.zst"
         assert shard_path.exists(), f"Missing V2 chemistry shard for dedup: {shard_path}"
@@ -130,21 +131,27 @@ def load_v2_chemistry_baseline() -> Tuple[Set[str], Set[str]]:
             smi = rec.get("smiles")
             if smi:
                 v2_smiles.add(smi)
+                try:
+                    v2_ik.add(ck.canonical_fixed_h_inchikey(smi))
+                except Exception:
+                    pass
             svg = rec.get("svg", "")
             geom = kit.COMMENT_RE.sub("", svg).strip()
             v2_geom.add(hashlib.sha256(geom.encode("utf-8")).hexdigest())
-    return v2_smiles, v2_geom
+    return v2_smiles, v2_geom, v2_ik
 
 
 class V3ChemRegistry:
     """Validates, deduplicates (including V2 exclusion), and registers V3 molecular icons."""
 
-    def __init__(self, v2_smiles: Set[str], v2_geom: Set[str]) -> None:
+    def __init__(self, v2_smiles: Set[str], v2_geom: Set[str], v2_ik: Optional[Set[str]] = None) -> None:
         self.v2_smiles = v2_smiles
         self.v2_geom = v2_geom
+        self.v2_ik = set(v2_ik or ())
         self.records: List[Dict[str, Any]] = []
         self.seen_ids: Set[str] = set()
         self.seen_smiles: Set[str] = set()
+        self.seen_ik: Set[str] = set()
         self.seen_full: Set[str] = set()
         self.seen_geom: Set[str] = set()
         self.seen_colorless: Set[str] = set()
@@ -193,6 +200,13 @@ class V3ChemRegistry:
             self.skipped_dup_local += 1
             return False
         try:
+            ik = ck.canonical_fixed_h_inchikey(smiles)
+            if ik in self.v2_ik:
+                self.skipped_v2_smiles += 1
+                return False
+            if ik in self.seen_ik:
+                self.skipped_dup_local += 1
+                return False
             svg, formula, mw = ck.smiles_to_svg(
                 smiles,
                 title,
@@ -232,6 +246,7 @@ class V3ChemRegistry:
 
         self.seen_ids.add(iid)
         self.seen_smiles.add(smiles)
+        self.seen_ik.add(ik)
         self.seen_full.add(h_full)
         self.seen_geom.add(h_geom)
         self.seen_colorless.add(h_colorless)
@@ -1038,7 +1053,9 @@ def build_pillar_2_degraders(reg: V3ChemRegistry, target: int = 160) -> None:
     ]
     spacers = [
         ("c4_amide", "C4-Amide", "CCCC(=O)"),
+        ("c5_amide", "C5-Amide", "CCCCC(=O)"),
         ("c6_amide", "C6-Amide", "CCCCCC(=O)"),
+        ("c8_amide", "C8-Amide", "CCCCCCCC(=O)"),
         ("peg2_amide", "PEG2-Amide", "CCOCCOCC(=O)"),
         ("pip_c2", "Piperazine-Ethyl", "CCN7CCN(CC(=O))CC7"),
     ]
@@ -1715,13 +1732,29 @@ def build_pillar_5_click(reg: V3ChemRegistry, target: int = 120) -> None:
         ("clk_tz_me_peg3_nhs", "Methyltetrazine-PEG3-NHS Active Ester IEDDA Handle", "Cc1nnc(-c2ccc(OCCOCCOCC(=O)ON3C(=O)CCC3=O)cc2)nn1", "dusty_plum", ["bioorthogonal", "iedda", "tetrazine", "nhs_ester"]),
         ("clk_tz_pyridyl_nhs", "2-Pyridyl-Tetrazine-NHS Ultra-Fast IEDDA Reagent", "O=C(ON1C(=O)CCC1=O)c1ccc(-c2nnc(-c3ccccn3)nn2)cc1", "dusty_plum", ["bioorthogonal", "iedda", "tetrazine", "nhs_ester"]),
         ("clk_sydnone_acid", "4-(3-Phenylsydnon-4-yl)benzoic Acid SPSAC Mesoionic Click Handle", "O=C(O)c1ccc(-c2c([O-])on([n+]2-c2ccccc2))cc1", "sage_teal", ["bioorthogonal", "spsac", "sydnone"]),
-        ("clk_sydnone_methyl_acid", "3-(4-Carboxyphenyl)sydnone Mesoionic Cycloaddition Handle", "O=C(O)c1ccc(-n2[n+]c([O-])oc2)cc1", "sage_teal", ["bioorthogonal", "spsac", "sydnone"]),
+        ("clk_sydnone_methyl_acid", "3-(4-Carboxyphenyl)sydnone Mesoionic Cycloaddition Handle", "O=C(O)c1ccc(-[n+]2cc([O-])on2)cc1", "sage_teal", ["bioorthogonal", "spsac", "sydnone"]),
         ("clk_biotin_peg3_nhs", "Biotin-PEG3-NHS Ester Water-Soluble Affinity Tag", "O=C(CCOCCOCCOCCNC(=O)CCCC[C@@H]1SC[C@@H]2NC(=O)N[C@H]12)ON1C(=O)CCC1=O", "dusty_plum", ["bioconjugation", "biotin", "nhs_ester", "peg"]),
         ("clk_desthiobiotin_peg3_nhs", "Desthiobiotin-PEG3-NHS Ester Reversible Affinity Tag", "C[C@@H]1NC(=O)N[C@@H]1CCCCCC(=O)NCCOCCOCCOCC(=O)ON1C(=O)CCC1=O", "dusty_plum", ["bioconjugation", "desthiobiotin", "nhs_ester", "peg"]),
         ("clk_mal_peg3_nhs", "Maleimide-PEG3-NHS Heterobifunctional Crosslinker", "O=C1C=CC(=O)N1CCOCCOCCOCC(=O)ON1C(=O)CCC1=O", "muted_ochre", ["bioconjugation", "maleimide", "nhs_ester", "peg"]),
         ("clk_pal_diazi_peg2_azide", "Aliphatic Diazirine-PEG2-Azide Dual Photoaffinity-Click Tag", "CC1(CCC(=O)NCCOCCOCCN=[N+]=[N-])N=N1", "terracotta", ["photoaffinity", "diazirine", "azide", "peg"]),
         ("clk_pal_tfmd_peg2_alkyne", "TFMD-PEG2-Alkyne Trifluoromethyldiazirine Click Photoprobe", "C#CCOCCOCCNC(=O)c1ccc(C2(C(F)(F)F)N=N2)cc1", "terracotta", ["photoaffinity", "diazirine", "tfmd", "alkyne"]),
         ("clk_staudinger_peg2_biotin", "Diphenylphosphino-Benzoate-PEG2-Amine Staudinger Handle", "COC(=O)c1ccc(C(=O)NCCOCCOCCN)cc1P(c1ccccc1)c1ccccc1", "muted_ochre", ["bioorthogonal", "staudinger", "phosphine", "peg"]),
+        # Additional PEG4/PEG5 bioorthogonal click handles for full V2-deduped 120 coverage
+        ("clk_bcn_peg4_acid", "BCN-PEG4-Carboxylic Acid Extended SPAAC Handle", "O=C(O)CCOCCOCCOCCOCCNC(=O)OCC1[C@H]2CCC#CCC[C@@H]12", "sage_teal", ["bioorthogonal", "spaac", "bcn", "peg"]),
+        ("clk_bcn_peg4_amine", "BCN-PEG4-Amine Extended SPAAC Handle", "NCCOCCOCCOCCOCCNC(=O)OCC1[C@H]2CCC#CCC[C@@H]12", "sage_teal", ["bioorthogonal", "spaac", "bcn", "peg"]),
+        ("clk_bcn_peg4_nhs", "BCN-PEG4-NHS Ester Extended SPAAC Handle", "O=C(CCOCCOCCOCCOCCNC(=O)OCC1[C@H]2CCC#CCC[C@@H]12)ON1C(=O)CCC1=O", "sage_teal", ["bioorthogonal", "spaac", "bcn", "nhs_ester"]),
+        ("clk_dbco_peg4_acid", "DBCO-PEG4-Carboxylic Acid Extended SPAAC Handle", "O=C(O)CCOCCOCCOCCOCCNC(=O)CCC(=O)N1Cc2ccccc2C#Cc2ccccc21", "slate_blue", ["bioorthogonal", "spaac", "dbco", "peg"]),
+        ("clk_dbco_peg4_amine", "DBCO-PEG4-Amine Extended SPAAC Handle", "NCCOCCOCCOCCOCCNC(=O)CCC(=O)N1Cc2ccccc2C#Cc2ccccc21", "slate_blue", ["bioorthogonal", "spaac", "dbco", "peg"]),
+        ("clk_dbco_peg4_nhs", "DBCO-PEG4-NHS Ester Extended SPAAC Handle", "O=C(CCOCCOCCOCCOCCNC(=O)CCC(=O)N1Cc2ccccc2C#Cc2ccccc21)ON1C(=O)CCC1=O", "slate_blue", ["bioorthogonal", "spaac", "dbco", "nhs_ester"]),
+        ("clk_tco_peg4_acid", "TCO-PEG4-Carboxylic Acid Extended IEDDA Handle", "O=C(O)CCOCCOCCOCCOCCNC(=O)O[C@H]1CCC/C=C/CC1", "terracotta", ["bioorthogonal", "iedda", "tco", "peg"]),
+        ("clk_tco_peg4_amine", "TCO-PEG4-Amine Extended IEDDA Handle", "NCCOCCOCCOCCOCCNC(=O)O[C@H]1CCC/C=C/CC1", "terracotta", ["bioorthogonal", "iedda", "tco", "peg"]),
+        ("clk_tco_peg4_nhs", "TCO-PEG4-NHS Ester Extended IEDDA Handle", "O=C(CCOCCOCCOCCOCCNC(=O)O[C@H]1CCC/C=C/CC1)ON1C(=O)CCC1=O", "terracotta", ["bioorthogonal", "iedda", "tco", "nhs_ester"]),
+        ("clk_tz_me_peg4_acid", "Methyltetrazine-PEG4-Carboxylic Acid Extended IEDDA Handle", "Cc1nnc(-c2ccc(OCCOCCOCCOCC(=O)O)cc2)nn1", "dusty_plum", ["bioorthogonal", "iedda", "tetrazine", "peg"]),
+        ("clk_tz_me_peg4_amine", "Methyltetrazine-PEG4-Amine Extended IEDDA Handle", "Cc1nnc(-c2ccc(OCCOCCOCCOCCN)cc2)nn1", "dusty_plum", ["bioorthogonal", "iedda", "tetrazine", "peg"]),
+        ("clk_tz_me_peg4_nhs", "Methyltetrazine-PEG4-NHS Ester Extended IEDDA Handle", "Cc1nnc(-c2ccc(OCCOCCOCCOCC(=O)ON3C(=O)CCC3=O)cc2)nn1", "dusty_plum", ["bioorthogonal", "iedda", "tetrazine", "nhs_ester"]),
+        ("clk_sydnone_peg2_amine", "3-(4-Carboxyphenyl)sydnone-PEG2-Amine SPSAC Click Handle", "NCCOCCOCCNC(=O)c1ccc(-[n+]2cc([O-])on2)cc1", "sage_teal", ["bioorthogonal", "spsac", "sydnone", "peg"]),
+        ("clk_sydnone_peg2_azide", "3-(4-Carboxyphenyl)sydnone-PEG2-Azide Dual Click Handle", "[N-]=[N+]=NCCOCCOCCNC(=O)c1ccc(-[n+]2cc([O-])on2)cc1", "sage_teal", ["bioorthogonal", "spsac", "sydnone", "azide"]),
+        ("clk_sydnone_peg2_nhs", "3-(4-Carboxyphenyl)sydnone-PEG2-NHS Ester SPSAC Handle", "O=C(ON1C(=O)CCC1=O)CCOCCOCCNC(=O)c1ccc(-[n+]2cc([O-])on2)cc1", "sage_teal", ["bioorthogonal", "spsac", "sydnone", "nhs_ester"]),
     ]
     for sl, ti, sm, pal, tgs in bioconj_landmarks:
         if not need():
@@ -1872,6 +1905,11 @@ def build_pillar_6_radioligands(reg: V3ChemRegistry, target: int = 100) -> None:
         ("rad_nodaga_nhs", "NODAGA-NHS Ester Bifunctional Ga-68 Radiometal Chelator", "O=C(O)CN1CCN(CC(=O)O)CCN(C(CCC(=O)ON2C(=O)CCC2=O)C(=O)O)CC1", "sage_teal", ["radioligand", "chelator", "nodaga", "nhs_ester"]),
         ("rad_f18_fluoroethoxy_tz_acid", "4-(6-(4-(2-Fluoroethoxy)phenyl)-1,2,4,5-tetrazin-3-yl)benzoic Acid Pretargeted PET Probe", "O=C(O)c1ccc(-c2nnc(-c3ccc(OCCF)cc3)nn2)cc1", "terracotta", ["radioligand", "f18_pet", "tetrazine", "pretargeting"]),
         ("rad_psma_dota_linker_core", "Albumin-Binding 4-Iodophenylbutyryl-Lys-PSMA Radioligand Motif", "O=C(O)[C@@H](CCCCNC(=O)CCCc1ccc(I)cc1)NC(=O)N[C@@H](CCC(=O)O)C(=O)O", "sage_teal", ["radioligand", "psma", "albumin_binder", "urea_glu_lys"]),
+        ("rad_dota_peg4_azide", "DOTA-PEG4-Azide Hydrophilic Click Radiometal Chelator", "O=C(O)CN1CCN(CC(=O)O)CCN(CC(=O)O)CCN(CC(=O)NCCOCCOCCOCCN=[N+]=[N-])CC1", "slate_blue", ["radioligand", "chelator", "dota", "azide", "peg"]),
+        ("rad_dota_peg4_amine", "DOTA-PEG4-Amine Hydrophilic Bifunctional Radiometal Chelator", "NCCOCCOCCOCCNC(=O)CN1CCN(CC(=O)O)CCN(CC(=O)O)CCN(CC(=O)O)CC1", "slate_blue", ["radioligand", "chelator", "dota", "amine", "peg"]),
+        ("rad_nota_peg4_azide", "NOTA-PEG4-Azide Hydrophilic Click Ga-68/Cu-64 Chelator", "O=C(O)CN1CCN(CC(=O)O)CCN(CC(=O)NCCOCCOCCOCCN=[N+]=[N-])CC1", "sage_teal", ["radioligand", "chelator", "nota", "azide", "peg"]),
+        ("rad_dotaga_peg4_azide", "DOTAGA-PEG4-Azide Hydrophilic Lu-177/Ac-225 Chelator", "O=C(O)CN1CCN(CC(=O)O)CCN(CC(=O)O)CCN(C(CCC(=O)NCCOCCOCCOCCN=[N+]=[N-])C(=O)O)CC1", "slate_blue", ["radioligand", "chelator", "dotaga", "azide", "peg"]),
+        ("rad_nodaga_peg4_azide", "NODAGA-PEG4-Azide Hydrophilic Ga-68/Cu-64 Chelator", "O=C(O)CN1CCN(CC(=O)O)CCN(C(CCC(=O)NCCOCCOCCOCCN=[N+]=[N-])C(=O)O)CC1", "sage_teal", ["radioligand", "chelator", "nodaga", "azide", "peg"]),
     ]
     for sl, ti, sm, pal, tgs in chelators:
         if not need():
@@ -2453,13 +2491,13 @@ def validate_and_write(
 
 def main() -> int:
     t0 = time.time()
-    v2_smiles, v2_geom = load_v2_chemistry_baseline()
+    v2_smiles, v2_geom, v2_ik = load_v2_chemistry_baseline()
     print(
-        f"[v2-baseline] loaded {len(v2_smiles)} unique SMILES and "
+        f"[v2-baseline] loaded {len(v2_smiles)} unique SMILES, {len(v2_ik)} Fixed-H InChIKeys, and "
         f"{len(v2_geom)} unique geometry hashes from V2 shards 13..20"
     )
 
-    reg = V3ChemRegistry(v2_smiles, v2_geom)
+    reg = V3ChemRegistry(v2_smiles, v2_geom, v2_ik)
     pillar_plan = [
         ("p1_macrocycles", 140, build_pillar_1_macrocycles),
         ("p2_degraders", 160, build_pillar_2_degraders),

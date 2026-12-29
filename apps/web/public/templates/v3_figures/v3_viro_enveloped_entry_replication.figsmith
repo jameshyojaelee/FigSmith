@@ -174,15 +174,15 @@
       ],
       "zero_attribution_eligible": true
     },
-    "fs_ed_imm2_prr_cgas_sting_cgamp_axis": {
+    "fs_ed_imm2_prr_mda5_long_dsrna_mavs": {
       "author": "FigSmith Editorial",
-      "id": "fs_ed_imm2_prr_cgas_sting_cgamp_axis",
+      "id": "fs_ed_imm2_prr_mda5_long_dsrna_mavs",
       "modifications_history": [
         "Authored verbatim by FigSmith Editorial (CC0-1.0)",
         "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
       ],
       "normalization_tier": "PreserveVerbatimSanitized",
-      "notice": "cGAS-2'3'-cGAMP-STING Cytosolic dsDNA Pathway by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "notice": "MDA5 Long Viral dsRNA Cooperative Filament by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
       "ports": [
         {
           "name": "north",
@@ -205,25 +205,25 @@
           "y": 64
         }
       ],
-      "sha256_norm": "c753147d58edcaeef82dc2c82cf1702bd17f9074bc1657a6fc53836eb345c0a3",
-      "sha256_raw": "20e3b7bd9686ad9c4bced84be149b89279a7ac655f73a42c36c6696ba4e8c812",
-      "sha256_verbatim": "c753147d58edcaeef82dc2c82cf1702bd17f9074bc1657a6fc53836eb345c0a3",
+      "sha256_norm": "cb3781b3d2031b23624ab598112679767b0cc5b1a4d84f28248f1ba27cbcc191",
+      "sha256_raw": "92ac0ad2253c863d2a89ba4f19f811540e82cc9b645607d9528db0e52f847142",
+      "sha256_verbatim": "cb3781b3d2031b23624ab598112679767b0cc5b1a4d84f28248f1ba27cbcc191",
       "source": "figsmith_editorial",
       "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
       "spdx": "CC0-1.0",
       "tags": [
         "GO:0002221",
         "GO:0038187",
-        "cgamp",
-        "cgas",
         "cgas-sting",
+        "dsrna",
         "innate-immunity",
+        "long",
+        "mda5",
         "prr",
         "rig-i",
-        "sting",
         "tlr"
       ],
-      "title": "cGAS-2'3'-cGAMP-STING Cytosolic dsDNA Pathway",
+      "title": "MDA5 Long Viral dsRNA Cooperative Filament",
       "viewBox": [
         128,
         128
@@ -492,56 +492,6 @@
       ],
       "zero_attribution_eligible": true
     },
-    "fs_ed_mic2_escrt_viral_budding": {
-      "author": "FigSmith Editorial",
-      "id": "fs_ed_mic2_escrt_viral_budding",
-      "modifications_history": [
-        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
-        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
-      ],
-      "normalization_tier": "PreserveVerbatimSanitized",
-      "notice": "ESCRT-III Mediated Enveloped Virion Plasma Membrane Budding by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 64,
-          "y": 14
-        },
-        {
-          "name": "east",
-          "x": 114,
-          "y": 64
-        },
-        {
-          "name": "south",
-          "x": 64,
-          "y": 114
-        },
-        {
-          "name": "west",
-          "x": 14,
-          "y": 64
-        }
-      ],
-      "sha256_norm": "c3320e1b868f4e2ed5b896c73d9dd5035968e0e957154236e61794c3520113ee",
-      "sha256_raw": "2cb500c929bff68c6073569736623e45be53fa9a2b7f7f70b0f7a28bcf15dd55",
-      "sha256_verbatim": "c3320e1b868f4e2ed5b896c73d9dd5035968e0e957154236e61794c3520113ee",
-      "source": "figsmith_editorial",
-      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
-      "spdx": "CC0-1.0",
-      "tags": [
-        "GO:0046755",
-        "egress",
-        "escrt",
-        "viral_budding"
-      ],
-      "title": "ESCRT-III Mediated Enveloped Virion Plasma Membrane Budding",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": true
-    },
     "fs_ed_mic2_minus_ssrna_rdrp_complex": {
       "author": "FigSmith Editorial",
       "id": "fs_ed_mic2_minus_ssrna_rdrp_complex",
@@ -741,83 +691,112 @@
       ],
       "zero_attribution_eligible": true
     },
-    "niaid_651": {
-      "author": "Alexander Stewart",
-      "id": "niaid_651",
+    "fs_ed_org_er_ergic_intermediate": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_org_er_ergic_intermediate",
       "modifications_history": [
-        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
-        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
       ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "ERGIC vesicular-tubular cluster by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
       "ports": [
         {
           "name": "north",
-          "x": 63.5,
-          "y": 29.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 105.5
-        },
-        {
-          "name": "west",
-          "x": 7.5,
-          "y": 63.5
+          "x": 64,
+          "y": 14
         },
         {
           "name": "east",
-          "x": 121.5,
-          "y": 63.5
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "19a173cb130843d9f4f0cd01695881965147a465a8fed43289725f7c609fb3e6",
+      "sha256_raw": "733c3bcadcbc66d1b65462b8bf79d55be69d4136f53072b75fc29cb3305c2cb4",
+      "sha256_verbatim": "19a173cb130843d9f4f0cd01695881965147a465a8fed43289725f7c609fb3e6",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "ergic",
+        "ergolgi",
+        "trafficking"
+      ],
+      "title": "ERGIC vesicular-tubular cluster",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_430": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_430",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 236B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 51.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 51.5,
+          "y": 115.5
+        },
+        {
+          "name": "west",
+          "x": 44.5,
+          "y": 68.5
+        },
+        {
+          "name": "east",
+          "x": 61.5,
+          "y": 68.5
         },
         {
           "name": "extracellular",
-          "x": 7.5,
-          "y": 13.5
+          "x": 69.5,
+          "y": 21.5
         },
         {
           "name": "membrane_mid",
-          "x": 63.5,
-          "y": 63.5
+          "x": 51.5,
+          "y": 68.5
         },
         {
           "name": "intracellular",
-          "x": 120.5,
-          "y": 114.5
+          "x": 51.5,
+          "y": 115.5
         }
       ],
-      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
-      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
-      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_norm": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
+      "sha256_raw": "6bdef30934c13e0b753920284f32088d1a8e716696a7e1acd885fae376b71247",
+      "sha256_verbatim": "9b81485b9c46da81bd4780a33ca4b31c0ecaddd7e4acac24784d384f3d2be48b",
       "source": "niaid_bioart",
-      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/430",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
         "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "NHEJ",
-        "PD-1",
-        "PD-L1",
-        "RT-qPCR",
-        "RTK",
-        "SO:0000352",
-        "TCR"
+        "receptor",
+        "signaling"
       ],
       "title": "Receptor Protein",
       "viewBox": [
@@ -1091,6 +1070,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 82
     },
     "a_lbl_6hb": {
@@ -1381,9 +1361,9 @@
     },
     "a_rec_tmprss2": {
       "creditIds": [
-        "niaid_651"
+        "niaid_430"
       ],
-      "iconId": "niaid_651",
+      "iconId": "niaid_430",
       "id": "a_rec_tmprss2",
       "locked": false,
       "name": "TMPRSS2 Serine Protease",
@@ -1555,6 +1535,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 79
     },
     "b_hdr_rule": {
@@ -1577,6 +1558,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 82
     },
     "b_lbl_c1": {
@@ -1875,12 +1857,12 @@
     },
     "c_cgas": {
       "creditIds": [
-        "fs_ed_imm2_prr_cgas_sting_cgamp_axis"
+        "fs_ed_imm2_prr_mda5_long_dsrna_mavs"
       ],
-      "iconId": "fs_ed_imm2_prr_cgas_sting_cgamp_axis",
+      "iconId": "fs_ed_imm2_prr_mda5_long_dsrna_mavs",
       "id": "c_cgas",
       "locked": false,
-      "name": "cGAS-STING Sensor",
+      "name": "MDA5 Long dsRNA Sensor",
       "opacity": 1,
       "originMm": [
         10.5,
@@ -1914,6 +1896,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 82
     },
     "c_hub": {
@@ -1936,6 +1919,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 21
     },
     "c_hub_t1": {
@@ -2044,7 +2028,7 @@
       "name": "Pathway Connector",
       "opacity": 1,
       "route": "orthogonal",
-      "stroke": "slot4",
+      "stroke": "#9E1B52",
       "strokePt": 0.85,
       "to": {
         "nodeId": "c_hub",
@@ -2065,7 +2049,7 @@
       "name": "Pathway Connector",
       "opacity": 1,
       "route": "straight",
-      "stroke": "slot4",
+      "stroke": "#9E1B52",
       "strokePt": 0.85,
       "to": {
         "nodeId": "c_hub",
@@ -2086,7 +2070,7 @@
       "name": "Pathway Connector",
       "opacity": 1,
       "route": "orthogonal",
-      "stroke": "slot4",
+      "stroke": "#9E1B52",
       "strokePt": 0.85,
       "to": {
         "nodeId": "c_hub",
@@ -2177,7 +2161,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "cGAS-STING"
+          "text": "MDA5/MAVS"
         }
       ],
       "scale": 1,
@@ -2380,12 +2364,12 @@
     },
     "d_bud": {
       "creditIds": [
-        "fs_ed_mic2_escrt_viral_budding"
+        "fs_ed_org_er_ergic_intermediate"
       ],
-      "iconId": "fs_ed_mic2_escrt_viral_budding",
+      "iconId": "fs_ed_org_er_ergic_intermediate",
       "id": "d_bud",
       "locked": false,
-      "name": "ESCRT-III Virion Budding & Egress",
+      "name": "ERGIC Virion Assembly & Egress",
       "opacity": 1,
       "originMm": [
         129.5,
@@ -2485,6 +2469,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 82
     },
     "d_lbl_c1": {
@@ -2636,7 +2621,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": false,
-          "text": "bnAbs block budding & entry spikes."
+          "text": "bnAbs neutralize spike & block entry."
         }
       ],
       "scale": 1,
@@ -2752,7 +2737,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "ESCRT Budding"
+          "text": "ERGIC Egress"
         }
       ],
       "scale": 1,
@@ -2830,7 +2815,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "ESCRT Budding & Antiviral Blockade"
+          "text": "Antiviral Blockade: RTC & Entry"
         }
       ],
       "scale": 1,
@@ -2878,7 +2863,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": true,
-          "text": "Nature Microbiology 2-col plate: receptor fusion, DMV RdRp factory, PRR-IFN signaling & therapeutic checkpoints"
+          "text": "Receptor fusion, DMV RdRp factory, RNA PRR-IFN signaling & antiviral checkpoints"
         }
       ],
       "scale": 1,

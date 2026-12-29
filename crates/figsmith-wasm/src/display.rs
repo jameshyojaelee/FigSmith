@@ -1,9 +1,11 @@
 //! Ordered world display list: the single lowering result consumed by both the SVG writer
 //! (export) and the §5 `Frame` serializer, so screen and print share one geometry.
 
+use std::collections::BTreeMap;
+
 use figsmith_core::appearance::RichFill;
 use figsmith_core::schema::{
-    Baseline, BlendMode, HashHex, Id, Mime, PathLineCap, PathLineJoin, TextAlign,
+    Baseline, BlendMode, HashHex, Id, Mime, MotionHook, PathLineCap, PathLineJoin, TextAlign,
 };
 use figsmith_core::spatial::Affine;
 
@@ -157,6 +159,13 @@ pub enum Item {
         blend: Option<BlendMode>,
     },
     Pop,
+    /// Start of a semantic `motionHooks` group emitted on SVG export (no-op in Canvas2D `Frame`).
+    MotionStart {
+        id: Id,
+        hook: MotionHook,
+    },
+    /// End of a semantic `motionHooks` group.
+    MotionEnd,
     Path {
         id: Id,
         m: Affine,
@@ -193,7 +202,10 @@ impl Item {
             | Item::Text { id, .. }
             | Item::Icon { id, .. }
             | Item::Image { id, .. } => Some(id),
-            Item::Push { .. } | Item::Pop => None,
+            Item::Push { .. }
+            | Item::Pop
+            | Item::MotionStart { .. }
+            | Item::MotionEnd => None,
         }
     }
     pub fn id_mut(&mut self) -> Option<&mut Id> {
@@ -202,7 +214,10 @@ impl Item {
             | Item::Text { id, .. }
             | Item::Icon { id, .. }
             | Item::Image { id, .. } => Some(id),
-            Item::Push { .. } | Item::Pop => None,
+            Item::Push { .. }
+            | Item::Pop
+            | Item::MotionStart { .. }
+            | Item::MotionEnd => None,
         }
     }
 }
@@ -213,5 +228,6 @@ pub struct DisplayList {
     pub height_mm: f64,
     pub bleed_mm: f64,
     pub background: String,
+    pub motion_hooks: BTreeMap<Id, MotionHook>,
     pub items: Vec<Item>,
 }

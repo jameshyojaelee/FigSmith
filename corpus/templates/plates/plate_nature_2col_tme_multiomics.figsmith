@@ -45,7 +45,6 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Oncology/Servier/cancerous-cell-1.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "Oncology",
         "Servier"
       ],
       "title": "cancerous cell 1",
@@ -94,21 +93,12 @@
       "spdx": "CC-BY-3.0",
       "tags": [
         "Blood_Immunology",
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
         "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
         "MESH:D013601",
         "Servier",
         "T cell",
         "T lymphocyte",
-        "TIL",
-        "Th1",
-        "Th17",
-        "Treg",
-        "killer T cell"
+        "lymphocyte"
       ],
       "title": "t lymphocyte",
       "viewBox": [
@@ -232,11 +222,11 @@
     },
     "b_flow": {
       "creditIds": [],
-      "fontSizePt": 7,
+      "fontSizePt": 7.5,
       "heightMm": 58,
       "id": "b_flow",
       "locked": false,
-      "name": "TIL Intracellular Cytokine Gate",
+      "name": "TIL Cytokine Gate (Synthetic)",
       "opacity": 1,
       "originMm": [
         96,
@@ -245,11 +235,11 @@
       "plotKind": "scatter",
       "referenceLines": [
         {
-          "axis": "x",
+          "axis": "y",
           "color": "#475569",
           "dashed": true,
-          "label": "Gate",
-          "value": 2.7
+          "label": "IFN-γ+ gate",
+          "value": 2.6
         }
       ],
       "rotationDeg": 0,
@@ -261,36 +251,72 @@
           "label": "CD8+ IFN-γ+ (68%)",
           "points": [
             {
-              "x": 3.4,
-              "y": 3.6
+              "x": 3.29,
+              "y": 3.62
             },
             {
-              "x": 3.8,
-              "y": 4.1
+              "x": 3.21,
+              "y": 3.55
             },
             {
-              "x": 4.2,
-              "y": 3.9
+              "x": 4.25,
+              "y": 4.21
             },
             {
-              "x": 4,
-              "y": 4.5
+              "x": 3.86,
+              "y": 4.31
             },
             {
-              "x": 3.6,
-              "y": 4.3
+              "x": 3.83,
+              "y": 4.48
             },
             {
-              "x": 4.4,
-              "y": 4.2
+              "x": 4.05,
+              "y": 3.32
             },
             {
-              "x": 3.9,
-              "y": 3.7
+              "x": 3.99,
+              "y": 3.86
             },
             {
-              "x": 4.5,
-              "y": 4.6
+              "x": 3.95,
+              "y": 3.44
+            },
+            {
+              "x": 4.17,
+              "y": 3.4
+            },
+            {
+              "x": 3.62,
+              "y": 3.48
+            },
+            {
+              "x": 3.57,
+              "y": 3.39
+            },
+            {
+              "x": 4.25,
+              "y": 4.16
+            },
+            {
+              "x": 3.24,
+              "y": 4.02
+            },
+            {
+              "x": 3.31,
+              "y": 4.13
+            },
+            {
+              "x": 3.77,
+              "y": 3.96
+            },
+            {
+              "x": 4.27,
+              "y": 4.35
+            },
+            {
+              "x": 4.16,
+              "y": 3.57
             }
           ],
           "shape": "circle"
@@ -298,39 +324,39 @@
         {
           "color": "#D55E00",
           "id": "background",
-          "label": "CD8+ Resting",
+          "label": "CD8+ Resting (32%)",
           "points": [
             {
-              "x": 1.1,
-              "y": 1.2
+              "x": 3.32,
+              "y": 1.7
             },
             {
-              "x": 1.4,
-              "y": 1.6
+              "x": 3.89,
+              "y": 2.07
             },
             {
-              "x": 1.8,
-              "y": 1.3
+              "x": 4.35,
+              "y": 1.23
             },
             {
-              "x": 2,
-              "y": 1.9
+              "x": 3.73,
+              "y": 1.85
             },
             {
-              "x": 1.5,
-              "y": 2.1
+              "x": 3.74,
+              "y": 2.16
             },
             {
-              "x": 2.2,
+              "x": 3.22,
               "y": 1.5
             },
             {
-              "x": 1.3,
-              "y": 1.8
+              "x": 4.3,
+              "y": 2.14
             },
             {
-              "x": 1.9,
-              "y": 2.2
+              "x": 3.86,
+              "y": 1.3
             }
           ],
           "shape": "triangle"
@@ -339,7 +365,7 @@
       "showIndividuals": true,
       "showLegend": true,
       "showTrend": false,
-      "title": "TIL Intracellular Cytokine Gate",
+      "title": "TIL Cytokine Gate (Synthetic)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 80,
@@ -360,7 +386,7 @@
       "fontPt": 7,
       "id": "c_cap",
       "locked": false,
-      "name": "Label: Spatial Immunofluorescen",
+      "name": "Label: Spatial IF: DAPI / PanCK",
       "opacity": 1,
       "originMm": [
         6,
@@ -373,132 +399,58 @@
           "bold": true,
           "ink": "stroke",
           "italic": false,
-          "text": "Spatial Immunofluorescence (CD8 / PanCK)"
+          "text": "Spatial IF: DAPI / PanCK / CD8+ TILs (Synthetic)"
         }
       ],
       "scale": 1,
       "type": "text",
       "visible": true
     },
-    "c_cd8": {
-      "creditIds": [
-        "bioicons_servier_servier_t_lymphocyte"
-      ],
-      "iconId": "bioicons_servier_servier_t_lymphocyte",
-      "id": "c_cd8",
-      "locked": false,
-      "name": "CD8+ Infiltrate",
-      "opacity": 1,
-      "originMm": [
-        48,
-        94
-      ],
-      "overrides": {},
-      "rotationDeg": 0,
-      "scale": 1,
-      "style": "studio",
-      "type": "icon",
-      "visible": true,
-      "widthMm": 18
-    },
     "c_fov": {
       "creditIds": [],
-      "fill": "#0F172A",
       "heightMm": 54,
       "id": "c_fov",
-      "kind": "rect",
       "locked": false,
-      "name": "Spatial IF Field",
+      "name": "Spatial IF Micrograph (Synthetic)",
       "opacity": 1,
       "originMm": [
         6,
         82
       ],
-      "radiusMm": 1.5,
       "rotationDeg": 0,
       "scale": 1,
-      "stroke": "stroke",
-      "strokePt": 0.6,
-      "type": "shape",
+      "sourceId": "c_fov",
+      "type": "linked_panel",
       "visible": true,
       "widthMm": 80
     },
     "c_sbar": {
+      "corner": "br",
       "creditIds": [],
-      "fill": null,
-      "heightMm": 0,
+      "fontPt": 7,
       "id": "c_sbar",
-      "kind": "line",
-      "locked": false,
-      "name": "50 um Scale Bar",
-      "opacity": 1,
-      "originMm": [
-        64,
-        130
+      "ink": "#FFFFFF",
+      "insetMm": [
+        3,
+        2.5
       ],
-      "radiusMm": 0,
-      "rotationDeg": 0,
-      "scale": 1,
-      "stroke": "#FFFFFF",
+      "lengthUm": 50,
+      "locked": false,
+      "name": "Scale Bar (50.0 µm)",
+      "opacity": 1,
+      "panelId": "c_fov",
       "strokePt": 1.5,
-      "type": "shape",
-      "visible": true,
-      "widthMm": 16
-    },
-    "c_slbl": {
-      "align": "left",
-      "creditIds": [],
-      "fontPt": 6.5,
-      "id": "c_slbl",
-      "locked": false,
-      "name": "Label: 50 µm (Spatial IF)",
-      "opacity": 1,
-      "originMm": [
-        52,
-        128
-      ],
-      "rotationDeg": 0,
-      "runs": [
-        {
-          "baseline": "normal",
-          "bold": true,
-          "ink": "#FFFFFF",
-          "italic": false,
-          "text": "50 µm (Spatial IF)"
-        }
-      ],
-      "scale": 1,
-      "type": "text",
+      "type": "scale_bar",
+      "unit": "µm",
       "visible": true
-    },
-    "c_t1": {
-      "creditIds": [
-        "bioicons_servier_servier_cancerous_cell_1"
-      ],
-      "iconId": "bioicons_servier_servier_cancerous_cell_1",
-      "id": "c_t1",
-      "locked": false,
-      "name": "Tumor Nest",
-      "opacity": 1,
-      "originMm": [
-        14,
-        92
-      ],
-      "overrides": {},
-      "rotationDeg": 0,
-      "scale": 1,
-      "style": "studio",
-      "type": "icon",
-      "visible": true,
-      "widthMm": 20
     },
     "d_curve": {
       "creditIds": [],
-      "fontSizePt": 7,
+      "fontSizePt": 7.5,
       "heightMm": 60,
       "id": "d_curve",
       "locked": false,
-      "name": "Checkpoint Blockade 4PL Potency",
+      "name": "Checkpoint Blockade Viability (Synthetic)",
       "opacity": 1,
       "originMm": [
         96,
@@ -524,57 +476,111 @@
           "points": [
             {
               "x": -10,
-              "y": 99.74,
-              "yHigh": 105,
-              "yLow": 92.26
+              "y": 99.06
+            },
+            {
+              "x": -10,
+              "y": 97.42
+            },
+            {
+              "x": -10,
+              "y": 95.94
             },
             {
               "x": -9.5,
-              "y": 99.04,
-              "yHigh": 105,
-              "yLow": 91.6
+              "y": 93.9
+            },
+            {
+              "x": -9.5,
+              "y": 100.97
+            },
+            {
+              "x": -9.5,
+              "y": 98.95
             },
             {
               "x": -9,
-              "y": 96.48,
-              "yHigh": 103.77,
-              "yLow": 89.19
+              "y": 92.11
+            },
+            {
+              "x": -9,
+              "y": 90.94
+            },
+            {
+              "x": -9,
+              "y": 95.14
             },
             {
               "x": -8.5,
-              "y": 87.93,
-              "yHigh": 94.71,
-              "yLow": 81.15
+              "y": 84.06
+            },
+            {
+              "x": -8.5,
+              "y": 87.6
+            },
+            {
+              "x": -8.5,
+              "y": 87.79
             },
             {
               "x": -8,
-              "y": 65.97,
-              "yHigh": 71.43,
-              "yLow": 60.51
+              "y": 62.65
+            },
+            {
+              "x": -8,
+              "y": 67.26
+            },
+            {
+              "x": -8,
+              "y": 71.23
             },
             {
               "x": -7.5,
-              "y": 34.03,
-              "yHigh": 37.57,
-              "yLow": 30.49
+              "y": 37.73
+            },
+            {
+              "x": -7.5,
+              "y": 37.55
+            },
+            {
+              "x": -7.5,
+              "y": 38.71
             },
             {
               "x": -7,
-              "y": 12.07,
-              "yHigh": 14.29,
-              "yLow": 9.85
+              "y": 18.4
+            },
+            {
+              "x": -7,
+              "y": 17.63
+            },
+            {
+              "x": -7,
+              "y": 19.27
             },
             {
               "x": -6.5,
-              "y": 3.52,
-              "yHigh": 5.32,
-              "yLow": 1.72
+              "y": 8.36
+            },
+            {
+              "x": -6.5,
+              "y": 8.02
+            },
+            {
+              "x": -6.5,
+              "y": 11.06
             },
             {
               "x": -6,
-              "y": 0.96,
-              "yHigh": 2.76,
-              "yLow": 0
+              "y": 6.41
+            },
+            {
+              "x": -6,
+              "y": 7.7
+            },
+            {
+              "x": -6,
+              "y": 3.79
             }
           ],
           "shape": "circle"
@@ -586,57 +592,111 @@
           "points": [
             {
               "x": -10,
-              "y": 97,
-              "yHigh": 99.5,
-              "yLow": 94.5
+              "y": 94.63
+            },
+            {
+              "x": -10,
+              "y": 98.22
+            },
+            {
+              "x": -10,
+              "y": 92.77
             },
             {
               "x": -9.5,
-              "y": 96.6,
-              "yHigh": 99.1,
-              "yLow": 94.1
+              "y": 98.96
+            },
+            {
+              "x": -9.5,
+              "y": 97.8
+            },
+            {
+              "x": -9.5,
+              "y": 99.48
             },
             {
               "x": -9,
-              "y": 96.2,
-              "yHigh": 98.7,
-              "yLow": 93.7
+              "y": 94.47
+            },
+            {
+              "x": -9,
+              "y": 96.42
+            },
+            {
+              "x": -9,
+              "y": 97.93
             },
             {
               "x": -8.5,
-              "y": 95.8,
-              "yHigh": 98.3,
-              "yLow": 93.3
+              "y": 97.44
+            },
+            {
+              "x": -8.5,
+              "y": 96.22
+            },
+            {
+              "x": -8.5,
+              "y": 98.28
             },
             {
               "x": -8,
-              "y": 95.4,
-              "yHigh": 97.9,
-              "yLow": 92.9
+              "y": 97.21
+            },
+            {
+              "x": -8,
+              "y": 97.11
+            },
+            {
+              "x": -8,
+              "y": 94.09
             },
             {
               "x": -7.5,
-              "y": 95,
-              "yHigh": 97.5,
-              "yLow": 92.5
+              "y": 95.69
+            },
+            {
+              "x": -7.5,
+              "y": 97.49
+            },
+            {
+              "x": -7.5,
+              "y": 95.72
             },
             {
               "x": -7,
-              "y": 94.6,
-              "yHigh": 97.1,
-              "yLow": 92.1
+              "y": 97.01
+            },
+            {
+              "x": -7,
+              "y": 94.72
+            },
+            {
+              "x": -7,
+              "y": 95.82
             },
             {
               "x": -6.5,
-              "y": 94.2,
-              "yHigh": 96.7,
-              "yLow": 91.7
+              "y": 94.69
+            },
+            {
+              "x": -6.5,
+              "y": 99.62
+            },
+            {
+              "x": -6.5,
+              "y": 95.73
             },
             {
               "x": -6,
-              "y": 93.8,
-              "yHigh": 96.3,
-              "yLow": 91.3
+              "y": 96.06
+            },
+            {
+              "x": -6,
+              "y": 97.35
+            },
+            {
+              "x": -6,
+              "y": 95.15
             }
           ],
           "shape": "square"
@@ -645,11 +705,11 @@
       "showIndividuals": true,
       "showLegend": true,
       "showTrend": false,
-      "title": "Checkpoint Blockade 4PL Potency",
+      "title": "Checkpoint Blockade Viability (Synthetic)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 80,
-      "xLabel": "log10 [Antibody] (M)",
+      "xLabel": "log10 [Drug] (M)",
       "xRange": [
         -10.2,
         -5.8
@@ -730,10 +790,7 @@
     "panel_c": {
       "children": [
         "c_fov",
-        "c_t1",
-        "c_cd8",
         "c_sbar",
-        "c_slbl",
         "c_cap"
       ],
       "creditIds": [],
@@ -797,7 +854,44 @@
       "visible": true
     }
   },
-  "provenance": {},
+  "provenance": {
+    "c_fov": {
+      "history": [
+        {
+          "appVersion": "0.4.0",
+          "audit": [],
+          "media": {
+            "bytes": 363122,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              1200,
+              810
+            ],
+            "sha256": "931c9613123b74f5688fc497b5d055cf7faf8ed917c537a228f46c21ac59af92",
+            "umPerPx": 0.25
+          },
+          "modality": "spatial_if",
+          "rawInputSha256s": [],
+          "reproScriptSha256": "b1bacfa775939ad40cc6b195406f1881d3ae566ff3986e2b2806a190d768a8b3",
+          "sourceSha256": "931c9613123b74f5688fc497b5d055cf7faf8ed917c537a228f46c21ac59af92"
+        }
+      ],
+      "render": {
+        "dpi": 381,
+        "format": "png",
+        "heightMm": 54,
+        "preset": "nature-2col",
+        "widthMm": 80
+      },
+      "selector": {
+        "app": "local",
+        "file": "fixtures/tme_spatial_if.png",
+        "key": "c_fov",
+        "kind": "image"
+      }
+    }
+  },
   "schemaVersion": "figsmith-v1.0.0",
   "theme": {
     "paletteId": "editorial",

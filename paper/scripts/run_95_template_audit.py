@@ -4,13 +4,36 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
+
+DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def resolve_figsmith_bin(repo_root: Path, explicit: str | None = None) -> Path:
+    candidates: list[Path] = []
+    if explicit:
+        candidates.append(Path(explicit).expanduser())
+    if os.environ.get("FIGSMITH_BIN"):
+        candidates.append(Path(os.environ["FIGSMITH_BIN"]).expanduser())
+    candidates.extend([
+        repo_root / "target" / "release" / "figsmith",
+        repo_root / "target" / "debug" / "figsmith",
+    ])
+    wb = shutil.which("figsmith")
+    if wb:
+        candidates.append(Path(wb))
+    for c in candidates:
+        if c.exists() and os.access(c, os.X_OK):
+            return c.resolve()
+    return candidates[0].resolve() if candidates else (repo_root / "target" / "release" / "figsmith")
 
 
 V1_DIRS = {"pathways", "plates", "workflows"}
@@ -72,13 +95,15 @@ def audit_one(binary: str, repo_root: Path, rel_path: str) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--binary", required=True)
-    parser.add_argument("--repo-root", default="/scratch/jameslee/projects/FigSmith")
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--binary", default=None, help="FigSmith CLI binary (default: $FIGSMITH_BIN or target/release/figsmith)")
+    parser.add_argument("--repo-root", default=str(DEFAULT_REPO_ROOT))
+    parser.add_argument("--out", default=None, help="Output JSON path (default: <repo-root>/paper/data/templates_95_postfix.json)")
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4))
     args = parser.parse_args()
 
-    repo_root = Path(args.repo_root).resolve()
+    repo_root = Path(args.repo_root).expanduser().resolve()
+    binary_path = resolve_figsmith_bin(repo_root, args.binary)
+    out_path = Path(args.out).expanduser().resolve() if args.out else (repo_root / "paper" / "data" / "templates_95_postfix.json")
     templates_dir = repo_root / "corpus" / "templates"
     rel_paths = sorted(
         str(p.relative_to(templates_dir))
@@ -91,11 +116,15 @@ def main() -> int:
     commit_short = subprocess.check_output(
         ["git", "rev-parse", "--short=7", "HEAD"], cwd=str(repo_root), text=True
     ).strip()
+    git_dirty = bool(
+        subprocess.check_output(["git", "status", "--porcelain"], cwd=str(repo_root), text=True).strip()
+    )
+    binary_sha256 = hashlib.sha256(binary_path.read_bytes()).hexdigest() if binary_path.exists() else None
 
     results_by_file: dict[str, dict[str, Any]] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
         fut_map = {
-            ex.submit(audit_one, args.binary, repo_root, rp): rp for rp in rel_paths
+            ex.submit(audit_one, str(binary_path), repo_root, rp): rp for rp in rel_paths
         }
         for fut in concurrent.futures.as_completed(fut_map):
             rp = fut_map[fut]
@@ -112,6 +141,8 @@ def main() -> int:
     rule_warning_templates = Counter()
     rule_any_templates = Counter()
     rule_incomplete_templates = Counter()
+    rule_complete_templates = Counter()
+    rule_not_applicable_templates = Counter()
     rule_error_findings = Counter()
     rule_warning_findings = Counter()
 
@@ -147,15 +178,17 @@ def main() -> int:
             rule_warning_templates[r] += 1
         for r in rec["rule_codes"]:
             rule_any_templates[r] += 1
-        inc_rules = sorted(
-            {
-                c["rule"]
-                for c in rec["_raw_checks"]
-                if c.get("status") == "incomplete" and "rule" in c
-            }
-        )
-        for r in inc_rules:
-            rule_incomplete_templates[r] += 1
+        for c in rec["_raw_checks"]:
+            cr = c.get("rule")
+            cs = c.get("status")
+            if not cr:
+                continue
+            if cs == "complete":
+                rule_complete_templates[cr] += 1
+            elif cs == "not_applicable":
+                rule_not_applicable_templates[cr] += 1
+            elif cs == "incomplete":
+                rule_incomplete_templates[cr] += 1
 
         for e in rec["_raw_errors"]:
             if "rule" in e:
@@ -208,11 +241,59 @@ def main() -> int:
                 "warning_findings": rule_warning_findings[r],
             }
 
+    rule_applicability: dict[str, dict[str, int]] = {}
+    for r in all_rule_ids:
+        rule_applicability[r] = {
+            "complete": rule_complete_templates[r],
+            "not_applicable": rule_not_applicable_templates[r],
+            "incomplete": rule_incomplete_templates[r],
+        }
+
+    # Inventory corpus template composition directly from disk
+    total_nodes = 0
+    total_icons = 0
+    zero_attr_templates = 0
+    templates_with_linked_panel = 0
+    templates_with_scale_bar = 0
+    templates_with_provenance = 0
+    templates_with_data_plot = 0
+    templates_with_protein = 0
+    for rp in rel_paths:
+        d = json.loads((templates_dir / rp).read_text(encoding="utf-8"))
+        nodes = d.get("nodes", {})
+        total_nodes += len(nodes)
+        total_icons += sum(1 for n in nodes.values() if n.get("type") == "icon")
+        if any(n.get("type") == "linked_panel" for n in nodes.values()):
+            templates_with_linked_panel += 1
+        if any(n.get("type") == "scale_bar" for n in nodes.values()):
+            templates_with_scale_bar += 1
+        if any(n.get("type") == "data_plot" for n in nodes.values()):
+            templates_with_data_plot += 1
+        if any(n.get("type") == "parametric_protein" for n in nodes.values()):
+            templates_with_protein += 1
+        if d.get("provenance"):
+            templates_with_provenance += 1
+        attrs = d.get("attribution", {})
+        if all(bool(a.get("zero_attribution_eligible", False)) for a in attrs.values()):
+            zero_attr_templates += 1
+
     payload = {
         "commit_sha": commit_short,
         "commit_sha_full": commit_full,
-        "binary": str(Path(args.binary).resolve()),
+        "git_dirty": git_dirty,
+        "binary": str(binary_path),
+        "binary_sha256": binary_sha256,
         "total_templates": len(compact_templates),
+        "corpus_inventory": {
+            "total_nodes": total_nodes,
+            "total_icon_placements": total_icons,
+            "zero_attribution_templates": zero_attr_templates,
+            "templates_with_linked_panel": templates_with_linked_panel,
+            "templates_with_scale_bar": templates_with_scale_bar,
+            "templates_with_provenance": templates_with_provenance,
+            "templates_with_data_plot": templates_with_data_plot,
+            "templates_with_parametric_protein": templates_with_protein,
+        },
         "summary": {
             "by_status": {
                 "pass": status_counts["pass"],
@@ -224,11 +305,11 @@ def main() -> int:
             "by_category": dict(sorted(by_category.items())),
             "by_directory": dict(sorted(by_directory.items())),
             "by_rule_code": rule_summary,
+            "per_rule_applicability": rule_applicability,
         },
         "templates": compact_templates,
     }
 
-    out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {out_path} ({len(compact_templates)} templates)")

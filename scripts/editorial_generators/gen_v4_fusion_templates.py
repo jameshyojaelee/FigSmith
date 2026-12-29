@@ -95,6 +95,36 @@ ALLOWED_SHAPES = frozenset({"circle", "square", "triangle", "diamond"})
 class V4FusionBuilder(SceneBuilder):
     """Canonical V4 scene builder with editorial chrome and DataBoundPlotNode support."""
 
+    def add_text(
+        self,
+        nid: str,
+        text: str,
+        origin_mm: Tuple[float, float],
+        font_pt: Optional[float] = None,
+        layer_id: Optional[str] = None,
+        bold: bool = False,
+        italic: bool = False,
+        ink: str = "stroke",
+        align: str = "left",
+        runs: Optional[List[Dict[str, Any]]] = None,
+        bio_typeset: bool = False,
+    ) -> str:
+        nid_out = super().add_text(
+            nid=nid,
+            text=text,
+            origin_mm=origin_mm,
+            font_pt=font_pt,
+            layer_id=layer_id,
+            bold=bold,
+            italic=italic,
+            ink=ink,
+            align=align,
+            runs=runs,
+        )
+        if bio_typeset:
+            self.nodes[nid_out]["bioTypeset"] = True
+        return nid_out
+
     def add_icon(
         self,
         nid: str,
@@ -442,15 +472,18 @@ def _build_crispr_volcano_dataset() -> Tuple[
         ns_pts.append({"x": x, "y": y})
         csv_lines.append(f"GENE_BG_{126+i+1:03d},not_significant,{x:.3f},{y:.3f},false")
 
-    # Enriched resistance hits (x > 1.0, y > 1.301): organic 2D dispersion across top-right wing
+    # Enriched resistance hits (x > 1.0, y > 1.301): authentic IFN-gamma / MHC-I / death-receptor
+    # CTL resistance genes (Patel 2017 Nature, Kearney 2018 Sci Immunol, Lawson 2020 Nature)
     enriched_named = [
-        ("IFNGR1", 3.18, 7.12, True),
-        ("JAK1", 2.34, 6.45, True),
-        ("B2M", 2.92, 5.28, True),
+        ("IFNGR1", 3.12, 7.05, True),
+        ("JAK1", 2.28, 6.20, True),
+        ("B2M", 2.96, 5.05, True),
         ("STAT1", 1.82, 4.95, False),
+        ("CASP8", 2.05, 4.42, False),
         ("JAK2", 2.68, 4.18, False),
         ("IFNGR2", 1.58, 3.92, False),
         ("TAP1", 2.46, 3.58, False),
+        ("FADD", 1.68, 3.36, False),
         ("TAP2", 1.36, 3.18, False),
         ("HLA-A", 2.14, 2.86, False),
         ("IRF1", 1.28, 2.48, False),
@@ -465,9 +498,7 @@ def _build_crispr_volcano_dataset() -> Tuple[
         ("RFX5", 2.32, 3.14, False),
         ("RFXAP", 1.44, 3.56, False),
         ("RFXANK", 1.22, 2.84, False),
-        ("CIITA", 2.06, 1.44, False),
-        ("STUB1", 1.74, 3.24, False),
-        ("CMTM6", 2.78, 2.62, False),
+        ("PSME1", 2.06, 1.48, False),
         ("MYD88", 1.34, 1.48, False),
         ("STAT2", 1.12, 2.14, False),
     ]
@@ -481,28 +512,29 @@ def _build_crispr_volcano_dataset() -> Tuple[
         enriched_pts.append(pt)
         csv_lines.append(f"{gene},enriched,{x:.3f},{y:.3f},{str(hl).lower()}")
 
-    # Depleted sensitizer hits (x < -1.0, y > 1.301): organic 2D dispersion across top-left wing
+    # Depleted sensitizer hits (x < -1.0, y > 1.301): authentic CTL / IFN-gamma KO sensitizers
+    # (PTPN2, ADAR, SETDB1, TBK1, TRAF2, BIRC2, RNF31, RBCK1, STUB1, CMTM6, CFLAR, SOCS1)
     depleted_named = [
-        ("TP53", -2.98, 6.82, True),
-        ("CDKN2A", -2.12, 5.62, True),
-        ("PTPN2", -2.64, 4.58, False),
+        ("PTPN2", -3.08, 6.75, True),
+        ("ADAR", -2.38, 5.45, True),
+        ("SETDB1", -2.64, 4.58, False),
         ("RBCK1", -1.42, 4.28, False),
         ("RNF31", -1.68, 3.74, False),
-        ("ADAR", -2.28, 3.42, False),
+        ("TBK1", -2.28, 3.42, False),
+        ("STUB1", -1.78, 3.24, False),
         ("BIRC2", -1.86, 2.88, False),
         ("TRAF2", -2.44, 2.68, False),
+        ("CMTM6", -2.68, 2.62, False),
         ("OTULIN", -1.28, 2.64, False),
-        ("CASP8", -2.05, 2.12, False),
-        ("FADD", -1.54, 1.94, False),
+        ("FITM2", -2.05, 2.12, False),
+        ("ATG12", -1.54, 1.94, False),
         ("PRMT1", -1.18, 1.82, False),
-        ("SETDB1", -2.36, 1.74, False),
         ("KDM1A", -1.38, 1.54, False),
         ("CFLAR", -2.74, 2.94, False),
         ("SHARPIN", -1.64, 2.38, False),
-        ("TBK1", -1.94, 3.28, False),
         ("IKBKG", -1.24, 3.16, False),
         ("RELA", -1.48, 2.74, False),
-        ("NFKBIA", -2.18, 1.56, False),
+        ("SOCS3", -2.18, 1.56, False),
         ("SOCS1", -1.78, 1.62, False),
         ("ARID2", -2.56, 2.04, False),
         ("PBRM1", -1.82, 2.26, False),
@@ -526,13 +558,17 @@ def _build_crispr_volcano_dataset() -> Tuple[
 
 
 def _build_crispr_validation_dataset() -> Tuple[List[Dict[str, Any]], str, str]:
-    """Construct orthogonal sgRNA validation dataset (n = 6 biological replicates per sgRNA)."""
+    """Construct orthogonal sgRNA validation dataset (n = 6 biological replicates per sgRNA).
+
+    Ordered resistance -> control -> sensitizer so the right-hand space above y = 50% stays open
+    for the '50% sgNTC' dashed baseline label with zero bar/label collision.
+    """
     conditions = [
-        ("sg_ntc", "sgNTC", OKABE_SKY, "circle", 1.0, [47.2, 49.6, 51.4, 48.5, 52.8, 50.5]),
-        ("sg_tp53", "sgTP53", OKABE_BLUE, "square", 2.0, [19.4, 21.8, 24.1, 20.6, 25.3, 23.2]),
-        ("sg_cdkn2a", "sgCDKN2A", OKABE_GREEN, "diamond", 3.0, [25.2, 27.6, 30.4, 26.8, 29.5, 28.5]),
-        ("sg_ifngr1", "sgIFNGR1", OKABE_VERMILION, "triangle", 4.0, [85.8, 88.4, 91.2, 87.6, 93.4, 90.6]),
-        ("sg_jak1", "sgJAK1", OKABE_ORANGE, "circle", 5.0, [78.4, 81.2, 84.6, 79.8, 85.2, 82.8]),
+        ("sg_ifngr1", "sgIFNGR1", OKABE_VERMILION, "triangle", 1.0, [85.8, 88.4, 91.2, 87.6, 93.4, 90.6]),
+        ("sg_jak1", "sgJAK1", OKABE_ORANGE, "circle", 2.0, [78.4, 81.2, 84.6, 79.8, 85.2, 82.8]),
+        ("sg_ntc", "sgNTC", OKABE_SKY, "circle", 3.0, [47.2, 49.6, 51.4, 48.5, 52.8, 50.5]),
+        ("sg_adar", "sgADAR", OKABE_GREEN, "diamond", 4.0, [25.2, 27.6, 30.4, 26.8, 29.5, 28.5]),
+        ("sg_ptpn2", "sgPTPN2", OKABE_BLUE, "square", 5.0, [19.4, 21.8, 24.1, 20.6, 25.3, 23.2]),
     ]
     series_list: List[Dict[str, Any]] = []
     csv_lines = ["condition,replicate,x_index,relative_survival_pct,group_mean,group_sd"]
@@ -544,7 +580,7 @@ def _build_crispr_validation_dataset() -> Tuple[List[Dict[str, Any]], str, str]:
         y_hi = round(min(115.0, mean_v + sd_v), 3)
         pts: List[Dict[str, Any]] = []
         # Exact shared x_pos per condition so render_bar_points groups all n=6 biological
-        # replicates into one summary bar + SEM error bar + deterministically jittered dots.
+        # replicates into one summary bar + mean +/- SD error bar + deterministically jittered dots.
         for r_idx, v in enumerate(vals, start=1):
             pt: Dict[str, Any] = {
                 "x": round(x_pos, 3),
@@ -567,11 +603,28 @@ def _build_crispr_validation_dataset() -> Tuple[List[Dict[str, Any]], str, str]:
     return series_list, csv_text, sha_hex
 
 
+def _km_loglog_ci_pct(surv: float, greenwood_sum: float) -> Optional[Tuple[float, float]]:
+    """Kalbfleisch-Prentice complementary log-log 95% CI in percent (strictly bounded in (0, 100))."""
+    if surv >= 1.0:
+        return (100.0, 100.0)
+    if surv <= 0.0:
+        return None
+    if greenwood_sum <= 0.0:
+        p = round(surv * 100.0, 3)
+        return (p, p)
+    ln_s = math.log(surv)
+    se_ll = math.sqrt(greenwood_sum) / abs(ln_s)
+    z = 1.959963984540054
+    lo = (surv ** math.exp(z * se_ll)) * 100.0
+    hi = (surv ** math.exp(-z * se_ll)) * 100.0
+    return (round(max(0.0, lo), 3), round(min(100.0, hi), 3))
+
+
 def _km_curve_from_events(
     event_times: List[Tuple[float, int]],
     max_day: float = 90.0,
 ) -> List[Dict[str, Any]]:
-    """Compute exact Kaplan-Meier step survival + Greenwood 95% CI (%) with censoring ticks.
+    """Compute exact Kaplan-Meier step survival + Kalbfleisch-Prentice log-log 95% CI (%) with censoring ticks.
 
     Emits one point per unique event/censor time because `render_kaplan_meier` draws the
     right-continuous horizontal-then-vertical step segments automatically and renders
@@ -598,32 +651,25 @@ def _km_curve_from_events(
             if n_at_risk > d:
                 greenwood_sum += d / (n_at_risk * (n_at_risk - d))
             surv *= (n_at_risk - d) / n_at_risk
-            se = surv * math.sqrt(greenwood_sum) if surv > 0 else 0.0
-            pts.append({
-                "x": round(t, 3),
-                "y": round(surv * 100.0, 3),
-                "yLow": round(max(0.0, (surv - 1.96 * se) * 100.0), 3),
-                "yHigh": round(min(100.0, (surv + 1.96 * se) * 100.0), 3),
-            })
+            pt: Dict[str, Any] = {"x": round(t, 3), "y": round(surv * 100.0, 3)}
+            ci = _km_loglog_ci_pct(surv, greenwood_sum)
+            if ci is not None:
+                pt["yLow"], pt["yHigh"] = ci[0], ci[1]
+            pts.append(pt)
         elif c > 0 and surv > 0:
-            se = surv * math.sqrt(greenwood_sum) if greenwood_sum > 0 else 0.0
-            pts.append({
-                "highlight": True,
-                "x": round(t, 3),
-                "y": round(surv * 100.0, 3),
-                "yLow": round(max(0.0, (surv - 1.96 * se) * 100.0), 3),
-                "yHigh": round(min(100.0, (surv + 1.96 * se) * 100.0), 3),
-            })
+            pt = {"highlight": True, "x": round(t, 3), "y": round(surv * 100.0, 3)}
+            ci = _km_loglog_ci_pct(surv, greenwood_sum)
+            if ci is not None:
+                pt["yLow"], pt["yHigh"] = ci[0], ci[1]
+            pts.append(pt)
         n_at_risk -= (d + c)
 
     if pts[-1]["x"] < max_day and surv > 0:
-        se = surv * math.sqrt(greenwood_sum) if greenwood_sum > 0 else 0.0
-        pts.append({
-            "x": round(max_day, 3),
-            "y": round(surv * 100.0, 3),
-            "yLow": round(max(0.0, (surv - 1.96 * se) * 100.0), 3),
-            "yHigh": round(min(100.0, (surv + 1.96 * se) * 100.0), 3),
-        })
+        pt = {"x": round(max_day, 3), "y": round(surv * 100.0, 3)}
+        ci = _km_loglog_ci_pct(surv, greenwood_sum)
+        if ci is not None:
+            pt["yLow"], pt["yHigh"] = ci[0], ci[1]
+        pts.append(pt)
     return pts
 
 
@@ -672,34 +718,36 @@ def _build_cart_km_dataset() -> Tuple[List[Dict[str, Any]], str, str]:
 
 
 def _build_cart_dose_response_dataset() -> Tuple[List[Dict[str, Any]], str, str]:
-    """Construct ex vivo cytotoxicity dose-response curves across E:T ratios (n = 4 donors)."""
+    """Construct ex vivo cytotoxicity dose-response curves with real n = 4 human donor replicate rows."""
     et_ratios = [0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0]
+    rng = random.Random(20260403)
 
     def hill(et: float, bottom: float, top: float, ec50: float, slope: float) -> float:
         return bottom + (top - bottom) / (1.0 + (ec50 / et) ** slope)
 
     arm_specs = [
-        ("logic_ab_pos", "Logic CAR-T (Ag A+B+)", OKABE_BLUE, "circle", 3.5, 95.5, 0.48, 1.45, 3.6, True),
-        ("conv_ab_pos", "Conv. CAR-T (Ag A+B+)", OKABE_GREEN, "square", 3.0, 86.0, 1.25, 1.30, 4.1, False),
-        ("logic_self_pos", "Logic CAR-T (Self+ spared)", OKABE_PURPLE, "triangle", 2.0, 11.0, 4.50, 0.90, 1.8, False),
+        ("logic_ab_pos", "Logic CAR-T (Ag A+B+)", OKABE_BLUE, "circle", 3.5, 95.5, 0.48, 1.45, 3.4),
+        ("conv_ab_pos", "Conv. CAR-T (Ag A+B+)", OKABE_GREEN, "square", 3.0, 86.0, 1.25, 1.30, 3.8),
+        ("logic_self_pos", "Logic CAR-T (Self+ spared)", OKABE_PURPLE, "triangle", 2.0, 11.0, 4.50, 0.90, 1.6),
     ]
 
+    # Realistic zero-mean donor random effects across 4 human donors so SD varies biologically
+    # with signal level (heteroscedastic binomial-like variance) rather than constant scalar SD.
+    donor_shifts = [-1.15, -0.35, +0.45, +1.05]
+
     series_list: List[Dict[str, Any]] = []
-    csv_lines = ["arm,et_ratio,log10_et,mean_lysis_pct,ci_low_pct,ci_high_pct"]
-    for sid, label, color, shape, bot, top, ec50, slp, sd, mark_ec50 in arm_specs:
+    csv_lines = ["arm,donor_id,et_ratio,log10_et,lysis_pct"]
+    for sid, label, color, shape, bot, top, ec50, slp, base_sd in arm_specs:
         pts: List[Dict[str, Any]] = []
         for et in et_ratios:
             lx = round(math.log10(et), 3)
-            y = round(hill(et, bot, top, ec50, slp), 3)
-            ylo = round(max(0.0, y - sd), 3)
-            yhi = round(min(100.0, y + sd), 3)
-            pt: Dict[str, Any] = {"x": lx, "y": y, "yLow": ylo, "yHigh": yhi}
-            if mark_ec50 and abs(et - 0.5) < 1e-6:
-                pt["highlight"] = True
-                pt["label"] = "EC50 = 0.48:1"
-                pt["size"] = 3.2
-            pts.append(pt)
-            csv_lines.append(f"{sid},{et:.2f},{lx:.3f},{y:.3f},{ylo:.3f},{yhi:.3f}")
+            mu = hill(et, bot, top, ec50, slp)
+            # Variance peaks near EC50 (~50% lysis) and tightens near 0% and 100% floors/ceilings
+            local_sd = base_sd * (0.55 + 0.90 * math.sqrt(max(0.02, (mu / 100.0) * (1.0 - mu / 100.0)) * 4.0))
+            for d_idx, d_shift in enumerate(donor_shifts, start=1):
+                y_val = round(max(0.5, min(99.5, mu + d_shift * local_sd + rng.gauss(0.0, 0.45))), 3)
+                pts.append({"x": lx, "y": y_val})
+                csv_lines.append(f"{sid},D{d_idx:02d},{et:.2f},{lx:.3f},{y_val:.3f}")
         series_list.append({
             "color": color,
             "id": sid,
@@ -728,15 +776,15 @@ def build_plate_01(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
     )
     lyr = b.add_layer("content", "Nature 2-Col Data-Schematic Fusion")
 
-    # Panel a (4, 4, 175, 42): 3 CD8+ T-cell functional states schematic
+    # Panel a (4, 4, 175, 42): 3 CD8+ T-cell functional states stratified comparison (NO inverted lineage arrows)
     fa = (4.0, 4.0, 175.0, 42.0)
-    ca = b.add_panel_chrome("a", fa, "CD8+ T-cell functional state stratification", title_pt=8.5, title_dx=8.0, header_h=8.5)
+    ca = b.add_panel_chrome("a", fa, "CD8+ T-cell functional state stratification (independent cohort subsets)", title_pt=8.5, title_dx=8.0, header_h=8.5)
     ca += [
         # Card 1: Effector CD8+ T cell
         b.add_shape("a_card_eff", "rect", (7.5, 14.5), 50.0, 29.0, name="Effector CD8+ card", radius_mm=1.8, fill="#F8FAFC", stroke=OKABE_GREEN, stroke_pt=1.0),
         b.add_icon("a_ic_eff", "fs_ed_cd8_t_cell", (10.5, 18.0), 13.0, name="Effector CD8+ T cell"),
         b.add_text("a_t_eff_1", "Effector (Teff)", (26.0, 21.5), 8.0, bold=True, ink="#0F172A", align="left"),
-        b.add_text("a_t_eff_2", "GZMB+ · PRF1+", (26.0, 26.8), 7.5, ink="#334155", align="left"),
+        b.add_text("a_t_eff_2", "GZMB · PRF1 high", (26.0, 26.8), 7.5, ink="#334155", align="left", bio_typeset=True),
         b.add_text("a_t_eff_3", "High basal lysis", (26.0, 32.0), 7.5, ink="#0F172A", align="left"),
         b.add_text("a_t_eff_4", "Within r = +0.78", (32.5, 40.5), 7.5, bold=True, ink=OKABE_GREEN_TEXT, align="center"),
 
@@ -744,7 +792,7 @@ def build_plate_01(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
         b.add_shape("a_card_scm", "rect", (66.5, 14.5), 50.0, 29.0, name="Stem-like Memory card", radius_mm=1.8, fill="#F8FAFC", stroke=OKABE_BLUE, stroke_pt=1.0),
         b.add_icon("a_ic_scm", "fs_ed_imm2_tex_tscm_stem_cell_memory", (69.5, 18.0), 13.0, name="Stem-like Memory CD8+ T cell"),
         b.add_text("a_t_scm_1", "Stem-like (Tscm)", (85.0, 21.5), 8.0, bold=True, ink="#0F172A", align="left"),
-        b.add_text("a_t_scm_2", "TCF1+ · CCR7+", (85.0, 26.8), 7.5, ink="#334155", align="left"),
+        b.add_text("a_t_scm_2", "TCF7 · CCR7 high", (85.0, 26.8), 7.5, ink="#334155", align="left", bio_typeset=True),
         b.add_text("a_t_scm_3", "Mid basal lysis", (85.0, 32.0), 7.5, ink="#0F172A", align="left"),
         b.add_text("a_t_scm_4", "Within r = +0.81", (91.5, 40.5), 7.5, bold=True, ink=OKABE_BLUE, align="center"),
 
@@ -752,13 +800,9 @@ def build_plate_01(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
         b.add_shape("a_card_tex", "rect", (125.5, 14.5), 50.0, 29.0, name="Exhausted Tex card", radius_mm=1.8, fill="#F8FAFC", stroke=OKABE_VERMILION, stroke_pt=1.0),
         b.add_icon("a_ic_tex", "fs_ed_imm2_tex_terminal_tox_pd1_tim3", (128.5, 18.0), 13.0, name="Terminally Exhausted CD8+ T cell"),
         b.add_text("a_t_tex_1", "Exhausted (Tex)", (144.0, 21.5), 8.0, bold=True, ink="#0F172A", align="left"),
-        b.add_text("a_t_tex_2", "TOX+ · PD-1hi", (144.0, 26.8), 7.5, ink="#334155", align="left"),
+        b.add_text("a_t_tex_2", "TOX · PDCD1 high", (144.0, 26.8), 7.5, ink="#334155", align="left", bio_typeset=True),
         b.add_text("a_t_tex_3", "Low basal lysis", (144.0, 32.0), 7.5, ink="#0F172A", align="left"),
         b.add_text("a_t_tex_4", "Within r = +0.74", (150.5, 40.5), 7.5, bold=True, ink=OKABE_VERMILION_TEXT, align="center"),
-
-        # Clean horizontal state-transition connectors
-        b.add_connector("a_c1", "a_card_eff", "east", "a_card_scm", "west", "activation", "straight", "#111827", 0.9),
-        b.add_connector("a_c2", "a_card_scm", "east", "a_card_tex", "west", "activation", "straight", "#111827", 0.9),
     ]
     b.add_panel_group("panel_a", "a", fa, ca, lyr, name="Panel a: CD8+ T-Cell Functional States")
 
@@ -770,7 +814,7 @@ def build_plate_01(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
 
     # Panel b (4, 50, 85.5, 64): Pooled negative association (r = −0.64)
     fb = (4.0, 50.0, 85.5, 64.0)
-    cb = b.add_panel_chrome("b", fb, "Pooled association (r = −0.64)", title_pt=8.0, title_dx=8.0, header_h=8.5)
+    cb = b.add_panel_chrome("b", fb, "Pooled association (r = −0.64, synthetic)", title_pt=8.0, title_dx=8.0, header_h=8.5)
     cb.append(
         b.add_data_plot(
             nid="b_plot_pooled",
@@ -778,8 +822,8 @@ def build_plate_01(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             width_mm=80.5,
             height_mm=51.0,
             plot_kind="scatter",
-            title="Pooled CD8+ Cohort (n = 54, r = −0.64)",
-            x_label="Activation Stress Score (a.u.)",
+            title="Pooled CD8+ Cohort (Synthetic, n = 54, r = −0.64)",
+            x_label="Chronic Antigen Exposure Score (a.u.)",
             y_label="Cytolytic Potency Index (a.u.)",
             series=[
                 {
@@ -814,7 +858,7 @@ def build_plate_01(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
 
     # Panel c (93.5, 50, 85.5, 64): Stratified positive associations (r = +0.78, +0.81, +0.74)
     fc = (93.5, 50.0, 85.5, 64.0)
-    cc = b.add_panel_chrome("c", fc, "Within-subtype stratification (r > 0)", title_pt=8.0, title_dx=8.0, header_h=8.5)
+    cc = b.add_panel_chrome("c", fc, "Subtype stratification (r > 0, synth.)", title_pt=8.0, title_dx=8.0, header_h=8.5)
     cc.append(
         b.add_data_plot(
             nid="c_plot_stratified",
@@ -822,8 +866,8 @@ def build_plate_01(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             width_mm=80.5,
             height_mm=51.0,
             plot_kind="scatter",
-            title="Subtype-Stratified CD8+ States (n = 18/state)",
-            x_label="Activation Stress Score (a.u.)",
+            title="Subtype-Stratified CD8+ States (Synthetic, n = 18/state)",
+            x_label="Chronic Antigen Exposure Score (a.u.)",
             y_label="Cytolytic Potency Index (a.u.)",
             series=[
                 {
@@ -871,10 +915,10 @@ def build_plate_01(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
     b.add_panel_group("panel_c", "c", fc, cc, lyr, name="Panel c: Stratified Subtypes")
 
     caption = (
-        "Simpson's paradox across CD8+ T-cell functional states. "
-        "(a) Schematic comparison of Effector (Teff; GZMB+ PRF1+), Stem-like Memory (Tscm; TCF1+ CCR7+), and Terminally Exhausted (Tex; TOX+ PD-1hi) CD8+ T-cell subsets with distinct basal cytolytic setpoints. "
-        "(b) Empirical pooled scatter plot across n = 54 samples showing an apparent negative association between activation stress score and cytolytic potency (Pearson r = -0.64) before accounting for lineage state. "
-        "(c) Within-subtype stratification across the same n = 54 samples (n = 18 per subset; Okabe-Ito color and shape encoding) reverses the association slope in every functional state (Effector r = +0.78, Stem-like Memory r = +0.81, Exhausted r = +0.74)."
+        "Simpson's paradox across CD8+ T-cell functional states (synthetic demonstration dataset). "
+        "(a) Stratified cohort overview comparing Effector (Teff; GZMB, PRF1), Stem-like Memory (Tscm; TCF7, CCR7), and Terminally Exhausted (Tex; TOX, PDCD1) CD8+ T-cell subsets with distinct basal cytolytic setpoints. "
+        "(b) Synthetic pooled scatter plot across n = 54 observations showing an apparent negative association between chronic antigen exposure score and cytolytic potency (Pearson r = -0.64) before stratifying by functional subset. "
+        "(c) Within-subtype stratification across the same n = 54 synthetic observations (n = 18 per subset; Okabe-Ito color and shape encoding) reverses the association slope in every functional state (Effector r = +0.78, Stem-like Memory r = +0.81, Exhausted r = +0.74)."
     )
     csv_map = {"simpson_cd8_subtypes_data.csv": simpson_csv}
     return ("v4_fusion_simpson_cell_subtypes.figsmith", "manuscript-plate", caption, b.build(), csv_map)
@@ -919,10 +963,11 @@ def build_plate_02(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
     ]
     b.add_panel_group("panel_a", "A", fa, ca, lyr, name="Panel A: Pooled CRISPR Screen Workflow")
 
-    # Panel B (4, 50, 92, 70): Publication-grade Volcano DataBoundPlotNode
+    # Panel B (4, 50, 92, 70): Publication-grade Volcano DataBoundPlotNode (fontSizePt=8.6 for cell-2col >=7 pt floor!)
     ns_pts, enr_pts, dep_pts, vol_csv, vol_sha = _build_crispr_volcano_dataset()
     fb = (4.0, 50.0, 92.0, 70.0)
-    cb = b.add_panel_chrome("b", fb, "CRISPR-Cas9 screen volcano (MAGeCK)", title_pt=8.0, title_dx=9.5, header_h=8.5)
+    cb = b.add_panel_chrome("b", fb, "CRISPR volcano: PTPN2, ADAR, IFNGR1, JAK1", title_pt=7.5, title_dx=9.5, header_h=8.5)
+    b.nodes["b_title"]["bioTypeset"] = True
     cb.append(
         b.add_data_plot(
             nid="b_plot_volcano",
@@ -930,7 +975,7 @@ def build_plate_02(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             width_mm=87.0,
             height_mm=57.0,
             plot_kind="volcano",
-            title="Genome-Wide Perturbation Hits (BH FDR < 0.05)",
+            title="Perturbation Hits (Synthetic, BH FDR < 0.05)",
             x_label="log2 Fold Change (Selected / Input)",
             y_label="-log10(BH-adjusted FDR)",
             series=[
@@ -968,14 +1013,14 @@ def build_plate_02(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
                     "axis": "x",
                     "color": REF_SLATE,
                     "dashed": True,
-                    "label": "log2FC = -1",
+                    "label": "FC = -1",
                     "value": -1.0,
                 },
                 {
                     "axis": "x",
                     "color": REF_SLATE,
                     "dashed": True,
-                    "label": "log2FC = +1",
+                    "label": "FC = +1",
                     "value": 1.0,
                 },
             ],
@@ -986,13 +1031,13 @@ def build_plate_02(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             show_individuals=True,
             show_legend=True,
             show_trend=False,
-            font_size_pt=7.5,
+            font_size_pt=8.6,
             name="CRISPR Screen Volcano Plot",
         )
     )
     b.add_panel_group("panel_b", "B", fb, cb, lyr, name="Panel B: CRISPR Screen Volcano")
 
-    # Panel C (100, 50, 70, 70): Orthogonal sgRNA Validation (bar_points, n = 6/sgRNA)
+    # Panel C (100, 50, 70, 70): Orthogonal sgRNA Validation (bar_points, n = 6/sgRNA, mean +/- SD)
     val_series, val_csv, val_sha = _build_crispr_validation_dataset()
     fc = (100.0, 50.0, 70.0, 70.0)
     cc = b.add_panel_chrome("c", fc, "Orthogonal sgRNA validation", title_pt=8.0, title_dx=9.5, header_h=8.5)
@@ -1003,7 +1048,7 @@ def build_plate_02(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             width_mm=65.0,
             height_mm=57.0,
             plot_kind="bar_points",
-            title="Targeted Knockout Survival (n = 6 / sgRNA)",
+            title="KO Survival (Synthetic, n = 6 / sgRNA)",
             x_label="sgRNA Condition",
             y_label="Relative Survival (%)",
             series=val_series,
@@ -1012,7 +1057,7 @@ def build_plate_02(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
                     "axis": "y",
                     "color": REF_SLATE,
                     "dashed": True,
-                    "label": "50% baseline",
+                    "label": "50% sgNTC",
                     "value": 50.0,
                 }
             ],
@@ -1023,17 +1068,17 @@ def build_plate_02(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             show_individuals=True,
             show_legend=False,
             show_trend=False,
-            font_size_pt=7.5,
+            font_size_pt=8.6,
             name="Orthogonal sgRNA Validation Bar-Points Plot",
         )
     )
     b.add_panel_group("panel_c", "C", fc, cc, lyr, name="Panel C: Orthogonal Validation")
 
     caption = (
-        "Genome-wide CRISPR-Cas9 pooled perturbation screen and orthogonal hit validation. "
+        "Genome-wide CRISPR-Cas9 pooled perturbation screen and orthogonal hit validation (synthetic dataset). "
         "(A) End-to-end pooled screening pipeline from 76,000-guide sgRNA plasmid library through lentiviral transduction (MOI 0.3, 500x representation), 14-day CTL/IFN-gamma phenotypic selection, and NGS sgRNA readout analyzed by MAGeCK. "
-        "(B) Publication volcano plot displaying log2 fold change versus -log10(BH-adjusted FDR) with FDR = 0.05 (y = 1.301) and |log2FC| = 1.0 reference thresholds, highlighting resistance hits (IFNGR1, JAK1, B2M; Okabe-Ito vermilion) and sensitizer hits (TP53, CDKN2A; Okabe-Ito blue) over muted background genes. "
-        "(C) Orthogonal single-guide validation across n = 6 biological replicates per sgRNA showing individual replicate points and mean +/- SD error bars confirming sensitizer depletion (sgTP53, sgCDKN2A) and resistance enrichment (sgIFNGR1, sgJAK1) relative to non-targeting control (sgNTC)."
+        "(B) Publication volcano plot displaying synthetic log2 fold change versus -log10(BH-adjusted FDR) with FDR = 0.05 (y = 1.301) and |log2FC| = 1.0 reference thresholds, highlighting CTL/IFN-gamma resistance hits (IFNGR1, JAK1, B2M, plus CASP8/FADD; Okabe-Ito vermilion) and sensitizer hits (PTPN2, ADAR, plus STUB1/CMTM6/SETDB1; Okabe-Ito blue) over muted background genes. "
+        "(C) Orthogonal single-guide validation across n = 6 synthetic biological replicates per sgRNA showing individual replicate points and mean +/- SD error bars confirming resistance enrichment (sgIFNGR1, sgJAK1) and sensitizer depletion (sgADAR, sgPTPN2) relative to non-targeting control (sgNTC)."
     )
     csv_map = {
         "crispr_screen_volcano_mageck.csv": vol_csv,
@@ -1057,27 +1102,23 @@ def build_plate_03(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
     )
     lyr = b.add_layer("content", "Nature 2-Col CAR-T Fusion Plate")
 
-    # Panel a (4, 4, 175, 46): Logic-gated AND/NOT CAR-T immune synapse schematic
-    # Includes parametric lipid bilayer membrane + 3 real membrane_mid docked receptors
+    # Panel a (4, 4, 175, 46): Biologically faithful AND/NOT CAR-T immune synapse schematic
+    # Ag A + Ag B -> AND-gate ITAM activation -> Tumor lysis; Self-Ag -> NOT iCAR (PDCD1 ITIM) -| Tumor lysis
+    # Zero connectors cross the lipid bilayer!
     fa = (4.0, 4.0, 175.0, 46.0)
     ca = b.add_panel_chrome("a", fa, "Logic-gated AND/NOT CAR-T immune synapse mechanism", title_pt=8.5, title_dx=8.0, header_h=8.5)
     ca += [
-        # Left conceptual input: Dual-antigen AND-gate CAR circuit icon
-        b.add_icon("a_and_gate", "fs_ed_imm2_car_and_gate_dual_antigen", (12.0, 16.5), 14.0, name="Dual-antigen AND-gate CAR"),
-        b.add_text("a_and_t1", "AND-gate CAR", (19.0, 35.5), 7.5, bold=True, ink=OKABE_BLUE, align="center"),
-        b.add_text("a_and_t2", "Ag A + Ag B", (19.0, 40.5), 7.5, ink="#334155", align="center"),
-
-        # Center membrane zone: Parametric lipid bilayer with 3 docked US-Gov-PD receptors (all have membrane_mid port)
+        # Left membrane zone: CAR-T lipid bilayer with 3 docked US-Gov-PD receptors (all have membrane_mid)
         b.add_membrane(
             "a_bilayer",
-            origin_mm=(45.0, 31.0),
+            origin_mm=(10.0, 32.5),
             span_x=78.0,
             curve_y=0.0,
             name="CAR-T plasma membrane lipid bilayer",
             docks=[
-                {"iconId": "a_rec_and1", "t": 0.20, "gapMm": 7.0, "side": "left"},
+                {"iconId": "a_rec_and1", "t": 0.18, "gapMm": 7.0, "side": "left"},
                 {"iconId": "a_rec_and2", "t": 0.50, "gapMm": 7.0, "side": "left"},
-                {"iconId": "a_rec_not", "t": 0.80, "gapMm": 7.0, "side": "left"},
+                {"iconId": "a_rec_not", "t": 0.82, "gapMm": 7.0, "side": "left"},
             ],
             head=OKABE_BLUE,
             tail=OKABE_SKY,
@@ -1085,35 +1126,42 @@ def build_plate_03(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             head_radius_mm=0.5,
             spacing_mm=1.35,
         ),
-        b.add_icon("a_rec_and1", "niaid_510", (56.6, 27.0), 8.0, name="Priming Ag A receptor (AND input 1)"),
-        b.add_icon("a_rec_and2", "niaid_430", (80.0, 27.0), 8.0, name="Activating Ag B CAR (AND input 2)"),
-        b.add_icon("a_rec_not", "niaid_945", (103.4, 27.0), 8.0, name="Inhibitory Self-Ag iCAR (NOT gate)"),
+        b.add_icon("a_rec_and1", "niaid_510", (20.0, 28.5), 8.0, name="Priming Ag A receptor (AND input 1)"),
+        b.add_icon("a_rec_and2", "niaid_430", (45.0, 28.5), 8.0, name="Activating Ag B CAR (AND input 2)"),
+        b.add_icon("a_rec_not", "niaid_945", (70.0, 28.5), 8.0, name="Inhibitory Self-Ag iCAR (NOT gate)"),
 
-        b.add_text("a_r1_lbl", "Ag A (AND)", (60.6, 21.5), 7.5, bold=True, ink=OKABE_BLUE, align="center"),
-        b.add_text("a_r2_lbl", "Ag B (CAR)", (84.0, 21.5), 7.5, bold=True, ink=OKABE_GREEN_TEXT, align="center"),
-        b.add_text("a_r3_lbl", "Self (NOT)", (107.4, 21.5), 7.5, bold=True, ink=OKABE_PURPLE_TEXT, align="center"),
-        b.add_text("a_mem_cap", "CAR-T lipid bilayer · ITAM activation vs PD-1 ITIM veto", (84.0, 44.5), 7.5, ink="#334155", align="center"),
+        b.add_text("a_r1_lbl", "Ag A (AND)", (24.0, 22.0), 7.5, bold=True, ink=OKABE_BLUE, align="center"),
+        b.add_text("a_r2_lbl", "Ag B (CAR)", (49.0, 22.0), 7.5, bold=True, ink=OKABE_GREEN_TEXT, align="center"),
+        b.add_text("a_r3_lbl", "Self (NOT)", (74.0, 22.0), 7.5, bold=True, ink=OKABE_PURPLE_TEXT, align="center"),
+        b.add_text("a_mem_cap", "CAR-T lipid bilayer · CD247 ITAM vs PDCD1 ITIM veto", (49.0, 44.5), 7.5, ink="#334155", align="center", bio_typeset=True),
 
-        # Right outcome zone: NOT-gate iCAR & selective tumor lysis icons
-        b.add_icon("a_not_gate", "fs_ed_imm2_car_not_gate_icar_pd1", (132.0, 16.5), 14.0, name="NOT-gate inhibitory CAR"),
-        b.add_text("a_not_t1", "NOT iCAR", (139.0, 35.5), 7.5, bold=True, ink=OKABE_PURPLE_TEXT, align="center"),
-        b.add_text("a_not_t2", "Spares healthy", (139.0, 40.5), 7.5, ink="#334155", align="center"),
+        # Right logic gate circuit: AND-gate (upper) drives lysis; NOT iCAR (lower) inhibits lysis!
+        b.add_icon("a_and_gate", "fs_ed_imm2_car_and_gate_dual_antigen", (102.0, 14.5), 11.0, name="Dual-antigen AND-gate CAR"),
+        b.add_text("a_and_t1", "AND-gate", (124.5, 19.2), 7.5, bold=True, ink=OKABE_BLUE, align="center"),
+        b.add_text("a_and_t2", "Ag A + Ag B", (124.5, 24.0), 7.5, ink="#334155", align="center"),
 
-        b.add_icon("a_lysis", "fs_ed_apoptotic_cell", (159.0, 16.5), 14.0, name="Selective tumor target lysis"),
-        b.add_text("a_lys_t1", "Tumor lysis", (166.0, 35.5), 7.5, bold=True, ink=OKABE_GREEN_TEXT, align="center"),
-        b.add_text("a_lys_t2", "Ag A+ B+ only", (166.0, 40.5), 7.5, ink="#334155", align="center"),
+        b.add_icon("a_not_gate", "fs_ed_imm2_car_not_gate_icar_pd1", (102.0, 31.5), 11.0, name="NOT-gate inhibitory CAR"),
+        b.add_text("a_not_t1", "NOT iCAR", (124.5, 36.2), 7.5, bold=True, ink=OKABE_PURPLE_TEXT, align="center"),
+        b.add_text("a_not_t2", "Spares healthy", (124.5, 41.0), 7.5, ink="#334155", align="center"),
 
-        # Non-crossing connectors linking left circuit -> membrane -> right outcomes
-        b.add_connector("a_c1", "a_and_gate", "east", "a_rec_and1", "west", "activation", "straight", OKABE_BLUE, 0.9),
-        b.add_connector("a_c2", "a_rec_not", "east", "a_not_gate", "west", "inhibition", "straight", OKABE_PURPLE, 0.9),
-        b.add_connector("a_c3", "a_not_gate", "east", "a_lysis", "west", "activation", "straight", OKABE_GREEN, 0.9),
+        b.add_icon("a_lysis", "fs_ed_apoptotic_cell", (157.0, 18.0), 13.0, name="Selective tumor target lysis"),
+        b.add_text("a_lys_t1", "Tumor lysis", (163.5, 36.2), 7.5, bold=True, ink=OKABE_GREEN_TEXT, align="center"),
+        b.add_text("a_lys_t2", "Ag A+ B+ only", (163.5, 41.0), 7.5, ink="#334155", align="center"),
+
+        # Biologically accurate non-crossing connectors (zero bilayer crossings!):
+        # Ag B CAR (above/east) -> AND-gate (west); Self-Ag iCAR (east, exiting right of bilayer) -> NOT iCAR (west)
+        # AND-gate -> Tumor lysis (activation); NOT iCAR -| Tumor lysis (inhibition!)
+        b.add_connector("a_c1", "a_rec_and2", "north", "a_and_gate", "west", "activation", "curve", OKABE_BLUE, 0.9, bend_mm=-7.0),
+        b.add_connector("a_c2", "a_rec_not", "east", "a_not_gate", "west", "activation", "straight", OKABE_PURPLE, 0.9),
+        b.add_connector("a_c3", "a_and_gate", "east", "a_lysis", "west", "activation", "curve", OKABE_GREEN, 0.9, bend_mm=-4.0),
+        b.add_connector("a_c4", "a_not_gate", "east", "a_lysis", "west", "inhibition", "curve", OKABE_PURPLE, 0.9, bend_mm=5.0),
     ]
     b.add_panel_group("panel_a", "a", fa, ca, lyr, name="Panel a: Logic-Gated CAR-T Immune Synapse")
 
     # Panel b (4, 54, 85.5, 64): Preclinical Kaplan-Meier Survival DataBoundPlotNode
     km_series, km_csv, km_sha = _build_cart_km_dataset()
     fb = (4.0, 54.0, 85.5, 64.0)
-    cb = b.add_panel_chrome("b", fb, "Preclinical survival (Kaplan-Meier)", title_pt=8.0, title_dx=8.0, header_h=8.5)
+    cb = b.add_panel_chrome("b", fb, "Preclinical survival (KM, synthetic)", title_pt=8.0, title_dx=8.0, header_h=8.5)
     cb.append(
         b.add_data_plot(
             nid="b_plot_km",
@@ -1121,7 +1169,7 @@ def build_plate_03(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             width_mm=80.5,
             height_mm=51.0,
             plot_kind="kaplan_meier",
-            title="Xenograft Overall Survival (n = 12 / arm)",
+            title="Xenograft Survival (Synthetic, n = 12 / arm)",
             x_label="Days Post CAR-T Infusion",
             y_label="Survival Probability (%)",
             series=km_series,
@@ -1147,10 +1195,10 @@ def build_plate_03(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
     )
     b.add_panel_group("panel_b", "b", fb, cb, lyr, name="Panel b: Kaplan-Meier Survival")
 
-    # Panel c (93.5, 54, 85.5, 64): Ex vivo Cytotoxicity Dose-Response DataBoundPlotNode
+    # Panel c (93.5, 54, 85.5, 64): Ex vivo Cytotoxicity Dose-Response DataBoundPlotNode (real 4-donor replicates)
     dr_series, dr_csv, dr_sha = _build_cart_dose_response_dataset()
     fc = (93.5, 54.0, 85.5, 64.0)
-    cc = b.add_panel_chrome("c", fc, "Ex vivo cytotoxicity (E:T dose-response)", title_pt=8.0, title_dx=8.0, header_h=8.5)
+    cc = b.add_panel_chrome("c", fc, "Ex vivo cytotoxicity (E:T, synthetic)", title_pt=8.0, title_dx=8.0, header_h=8.5)
     cc.append(
         b.add_data_plot(
             nid="c_plot_dose_response",
@@ -1158,7 +1206,7 @@ def build_plate_03(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
             width_mm=80.5,
             height_mm=51.0,
             plot_kind="dose_response",
-            title="Specific Lysis vs E:T Ratio (n = 4 donors)",
+            title="Specific Lysis vs E:T (Synthetic, n = 4 donors)",
             x_label="log10(Effector : Target Ratio)",
             y_label="Specific Tumor Lysis (%)",
             series=dr_series,
@@ -1169,7 +1217,14 @@ def build_plate_03(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
                     "dashed": True,
                     "label": "50% lysis",
                     "value": 50.0,
-                }
+                },
+                {
+                    "axis": "x",
+                    "color": OKABE_BLUE,
+                    "dashed": True,
+                    "label": "EC50 = 0.48:1",
+                    "value": -0.319,
+                },
             ],
             x_range=(-1.2, 1.2),
             y_range=(0.0, 105.0),
@@ -1185,10 +1240,10 @@ def build_plate_03(cat: Dict[str, Dict[str, Any]]) -> Tuple[str, str, str, Dict[
     b.add_panel_group("panel_c", "c", fc, cc, lyr, name="Panel c: Ex Vivo Cytotoxicity")
 
     caption = (
-        "Logic-gated AND/NOT CAR-T immune synapse mechanism, preclinical survival, and ex vivo cytotoxicity. "
-        "(a) Schematic of the AND/NOT CAR-T lipid bilayer displaying docked priming (Ag A) and activating (Ag B) receptors paired with a PD-1 ITIM inhibitory NOT-gate receptor (iCAR) that vetoes cytolysis on healthy self-antigen tissues while driving selective lysis of Ag A+ B+ tumor cells. "
-        "(b) Kaplan-Meier overall survival in tumor xenograft mice (n = 12 per arm) comparing Vehicle (median 24 days), Conventional CAR-T (median 46 days), and Logic-Gated CAR-T (median not reached at day 90; 83% survival) with right-continuous step curves, Greenwood 95% confidence bands, and 50% median survival reference line. "
-        "(c) Ex vivo specific tumor lysis across effector-to-target (E:T) ratios from 0.1:1 to 10:1 (n = 4 human donors, mean +/- SD error bars) showing potent Ag A+ B+ killing (EC50 = 0.48:1) alongside sparing of healthy Self+ targets (<11% lysis)."
+        "Logic-gated AND/NOT CAR-T immune synapse mechanism, preclinical survival, and ex vivo cytotoxicity (synthetic dataset). "
+        "(a) Schematic of the AND/NOT CAR-T lipid bilayer displaying docked priming (Ag A) and activating (Ag B) receptors driving AND-gate CD247 ITAM activation of tumor lysis, paired with a Self-antigen-engaged PDCD1 ITIM inhibitory NOT-gate receptor (iCAR) that vetoes cytolysis on healthy self-antigen tissues. "
+        "(b) Synthetic Kaplan-Meier overall survival in tumor xenograft mice (n = 12 per arm) comparing Vehicle (median 24 days), Conventional CAR-T (median 46 days), and Logic-Gated CAR-T (median not reached at day 90; 83% survival) with right-continuous step curves, Kalbfleisch-Prentice log-log 95% confidence bands, and 50% median survival reference line. "
+        "(c) Synthetic ex vivo specific tumor lysis across effector-to-target (E:T) ratios from 0.1:1 to 10:1 (n = 4 human donor replicates per ratio, mean +/- SD error bars) showing potent Ag A+ B+ killing (EC50 = 0.48:1) alongside sparing of healthy Self+ targets (<11% lysis)."
     )
     csv_map = {
         "cart_xenograft_survival_km.csv": km_csv,
@@ -1411,7 +1466,7 @@ def validate_v4_fusion(
         else:
             assert t in NODE_SCHEMAS, f"{path.name}: invalid node type {t}"
             req_k = NODE_SCHEMAS[t]
-            allow_k = req_k | OPTIONAL_NODE_KEYS[t]
+            allow_k = req_k | OPTIONAL_NODE_KEYS[t] | ({"bioTypeset", "speciesMode"} if t == "text" else set())
             assert not (req_k - set(n.keys())) and not (set(n.keys()) - allow_k), f"{path.name}/{nid}: key mismatch"
             if t == "icon":
                 iid = n["iconId"]
@@ -1564,6 +1619,8 @@ def main() -> int:
 
         canonical_bytes = to_canonical_bytes(doc)
         out_path.write_bytes(canonical_bytes)
+        for csv_name, csv_text in csv_map.items():
+            (OUT_DIR / csv_name).write_text(csv_text, encoding="utf-8")
 
         credits = list(doc["attribution"].values())
         zero_attr = all(c["zero_attribution_eligible"] for c in credits)

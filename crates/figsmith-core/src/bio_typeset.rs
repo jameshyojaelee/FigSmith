@@ -44,8 +44,18 @@ pub enum SpeciesMode {
     /// Mouse/rat MGI: TitleCase italic genes/alleles (*Trp53*<sup>fl/fl</sup>, *Kras*<sup>LSL-G12D/+</sup>),
     /// upright proteins (TRP53, p53).
     MouseMgi,
-    /// Bacterial/prokaryotic: lowercase 3-letter + optional capital locus italic (*recA*, *lacZ*<sup>+</sup>).
+    /// Bacterial/prokaryotic: lowercase 3-letter + optional capital locus italic (*recA*, *lacZ*<sup>+</sup>, *dnaK*).
     Bacterial,
+    /// Zebrafish ZFIN: lowercase italic genes (*tp53*, *sox9a*, *gata1a*), upright TitleCase proteins (Tp53).
+    ZebrafishZfin,
+    /// *Drosophila* FlyBase: italic genes (*dpp*, *Notch*, *wg*, *ey*), upright proteins.
+    DrosophilaFlybase,
+    /// *C. elegans* WormBase: 3-4 lowercase + hyphen + digits italic genes (*unc-54*, *daf-2*, *let-7*),
+    /// ALL-CAPS upright proteins (UNC-54, DAF-2).
+    WormbaseCelegans,
+    /// *S. cerevisiae* SGD: italic uppercase wild-type (*RAD51*) / lowercase mutant (*rad51Δ*),
+    /// upright TitleCase + `p` proteins (Rad51p).
+    YeastSgd,
     /// Infer species conventions from symbol casing, canonical allele syntax, and surrounding context.
     #[default]
     Auto,
@@ -290,14 +300,52 @@ impl NomenclatureOverrides {
     /// Parse a `.figsmith-kit/nomenclature.toml` document without external TOML dependencies.
     ///
     /// Supports `[nomenclature]` / `[replacements]` sections, `#` comments, double- or
-    /// single-quoted string scalars, and flat string arrays (`["A", "B"]`).
+    /// single-quoted string scalars, and single- or multi-line string arrays (`["A", "B"]`).
     pub fn from_toml_str(src: &str) -> Result<Self, NomenclatureParseError> {
         let mut cfg = Self::default();
         let mut section = String::new();
 
+        // Pre-join multiline bracketed arrays (`key = [\n "A",\n "B"\n]`) into logical lines.
+        let mut logical_lines: Vec<(usize, String)> = Vec::new();
+        let mut pending: Option<(usize, String, i32)> = None;
         for (idx, raw_line) in src.lines().enumerate() {
             let line_no = idx + 1;
-            let line = strip_toml_comment(raw_line).trim();
+            let stripped = strip_toml_comment(raw_line).trim();
+            if let Some((start_line, mut acc, mut depth)) = pending.take() {
+                if !stripped.is_empty() {
+                    if !acc.is_empty() {
+                        acc.push(' ');
+                    }
+                    acc.push_str(stripped);
+                    depth += toml_bracket_delta(stripped);
+                }
+                if depth <= 0 {
+                    logical_lines.push((start_line, acc));
+                } else {
+                    pending = Some((start_line, acc, depth));
+                }
+            } else {
+                if stripped.is_empty() {
+                    continue;
+                }
+                if stripped.starts_with('[') && stripped.ends_with(']') && !stripped.contains('=') {
+                    logical_lines.push((line_no, stripped.to_owned()));
+                    continue;
+                }
+                let depth = toml_bracket_delta(stripped);
+                if depth > 0 {
+                    pending = Some((line_no, stripped.to_owned(), depth));
+                } else {
+                    logical_lines.push((line_no, stripped.to_owned()));
+                }
+            }
+        }
+        if let Some((start_line, acc, _)) = pending {
+            logical_lines.push((start_line, acc));
+        }
+
+        for (line_no, line) in logical_lines {
+            let line = line.as_str();
             if line.is_empty() {
                 continue;
             }
@@ -331,6 +379,14 @@ impl NomenclatureOverrides {
                         "human" | "human_hgnc" | "hgnc" => SpeciesMode::HumanHgnc,
                         "mouse" | "mouse_mgi" | "mgi" => SpeciesMode::MouseMgi,
                         "bacterial" | "bacteria" | "prokaryote" => SpeciesMode::Bacterial,
+                        "zebrafish" | "zebrafish_zfin" | "zfin" => SpeciesMode::ZebrafishZfin,
+                        "drosophila" | "drosophila_flybase" | "flybase" => {
+                            SpeciesMode::DrosophilaFlybase
+                        }
+                        "celegans" | "c_elegans" | "wormbase" | "wormbase_celegans" => {
+                            SpeciesMode::WormbaseCelegans
+                        }
+                        "yeast" | "yeast_sgd" | "sgd" => SpeciesMode::YeastSgd,
                         "auto" => SpeciesMode::Auto,
                         _ => {
                             return Err(NomenclatureParseError::UnknownSpecies {
@@ -359,6 +415,28 @@ impl NomenclatureOverrides {
         }
         Ok(cfg)
     }
+}
+
+fn toml_bracket_delta(line: &str) -> i32 {
+    let mut in_double = false;
+    let mut in_single = false;
+    let mut escaped = false;
+    let mut delta = 0i32;
+    for c in line.chars() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        match c {
+            '\\' if in_double => escaped = true,
+            '"' if !in_single => in_double = !in_double,
+            '\'' if !in_double => in_single = !in_single,
+            '[' if !in_double && !in_single => delta += 1,
+            ']' if !in_double && !in_single => delta -= 1,
+            _ => {}
+        }
+    }
+    delta
 }
 
 fn strip_toml_comment(line: &str) -> &str {
@@ -561,6 +639,10 @@ impl BioTypesetLexer {
         if input.is_empty() {
             return Vec::new();
         }
+        let effective_species = match self.species {
+            SpeciesMode::Auto => detect_species_from_text(input).unwrap_or(SpeciesMode::Auto),
+            other => other,
+        };
         let raw_tokens = split_preserving_whitespace(input);
         let word_indices: Vec<usize> = raw_tokens
             .iter()
@@ -618,6 +700,7 @@ impl BioTypesetLexer {
 
                 let frags = self.typeset_core_token(
                     effective_core,
+                    effective_species,
                     local_ctx,
                     prev_word,
                     next_word,
@@ -793,12 +876,95 @@ impl BioTypesetLexer {
                 return SymbolContext::Gene;
             }
         }
-        SymbolContext::Auto
+
+        // Extended window for comma-separated / coordinated gene lists
+        // (e.g. "Expression of TP53, BRCA1, SOX9, and PTEN" or "TP53, BRCA1, SOX9, and PTEN mRNA").
+        let is_clause_break = |raw: &str, core: &str| {
+            raw.ends_with('.')
+                || raw.ends_with(';')
+                || matches!(
+                    core.to_ascii_lowercase().as_str(),
+                    "vs" | "vs." | "versus" | "whereas" | "while" | "but" | "not"
+                )
+        };
+        let is_list_link = |raw: &str, core: &str| {
+            raw.ends_with(',')
+                || matches!(
+                    core.to_ascii_lowercase().as_str(),
+                    "and" | "or" | "of" | "for" | "in" | "&" | "/"
+                )
+                || is_known_human_gene(core)
+                || is_known_mouse_gene(core)
+                || is_extended_hgnc_symbol(core)
+                || is_generic_hgnc_symbol(core)
+                || is_wormbase_gene(core)
+                || is_zebrafish_gene(core)
+                || is_yeast_mutant(core)
+        };
+
+        // Walk left up to 12 words across coordinated list items.
+        let mut left_ctx = SymbolContext::Auto;
+        for step in 1..=12usize {
+            let Some(lp) = pos.checked_sub(step) else {
+                break;
+            };
+            let raw = tokens[word_indices[lp]].text;
+            let (_, c, _) = peel_punctuation(raw);
+            if is_clause_break(raw, c) {
+                break;
+            }
+            if is_protein_context_cue(c) {
+                left_ctx = SymbolContext::Protein;
+                break;
+            }
+            if is_gene_context_cue(c) {
+                left_ctx = SymbolContext::Gene;
+                break;
+            }
+            if !is_list_link(raw, c) {
+                break;
+            }
+        }
+        // Walk right up to 12 words across coordinated list items.
+        let mut right_ctx = SymbolContext::Auto;
+        for step in 1..=12usize {
+            let rp = pos + step;
+            if rp >= word_indices.len() {
+                break;
+            }
+            let raw = tokens[word_indices[rp]].text;
+            let (_, c, _) = peel_punctuation(raw);
+            if is_clause_break(raw, c) {
+                break;
+            }
+            if is_protein_context_cue(c) {
+                right_ctx = SymbolContext::Protein;
+                break;
+            }
+            if is_gene_context_cue(c) {
+                right_ctx = SymbolContext::Gene;
+                break;
+            }
+            if !is_list_link(raw, c) {
+                break;
+            }
+        }
+        match (left_ctx, right_ctx) {
+            (SymbolContext::Gene, SymbolContext::Auto)
+            | (SymbolContext::Auto, SymbolContext::Gene)
+            | (SymbolContext::Gene, SymbolContext::Gene) => SymbolContext::Gene,
+            (SymbolContext::Protein, SymbolContext::Auto)
+            | (SymbolContext::Auto, SymbolContext::Protein)
+            | (SymbolContext::Protein, SymbolContext::Protein) => SymbolContext::Protein,
+            _ => SymbolContext::Auto,
+        }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn typeset_core_token(
         &self,
         core: &str,
+        effective_species: SpeciesMode,
         local_ctx: SymbolContext,
         prev_word: Option<&str>,
         next_word: Option<&str>,
@@ -810,12 +976,39 @@ impl BioTypesetLexer {
             return vec![(core.to_owned(), false, Baseline::Normal)];
         }
 
+        // 0b. Amino-acid substitutions / protein variants (e.g., V600E, G12D, L858R, R175H,
+        //     T790M, C797S, Q61R, H1047R, E746_A750del, V600Efs*12) are NEVER italicized.
+        if is_protein_variant(core) {
+            return vec![(core.to_owned(), false, Baseline::Normal)];
+        }
+
+        // 0c. Post-2003 upright restriction endonucleases (Roberts et al., NAR 2003):
+        //     EcoRI, HindIII, BamHI, etc. are NEVER italicized.
+        if is_restriction_enzyme(core) {
+            return vec![(core.to_owned(), false, Baseline::Normal)];
+        }
+
+        // 0d. Yeast proteins (TitleCase + trailing 'p', e.g., Rad51p, Ura3p, Cdc28p) are always upright.
+        if is_yeast_protein(core) {
+            return vec![(core.to_owned(), false, Baseline::Normal)];
+        }
+
         // 1. Standalone SI unit following a number or numeric range (normalize `u` -> `µ`).
         if prev_word.is_some_and(looks_like_number_or_range) && is_si_unit(core) {
             return vec![(normalize_micro_unit(core), false, Baseline::Normal)];
         }
 
-        // 2. Attached number/range + SI unit (e.g. "50um", "50µm", "10mM", "1.4nM", "10-20uM", "-12.1kcal/mol").
+        // 1b. IUPAC stable/radioactive isotopes (13C, 15N, 32P, 14C, 3H, 35S, 13C-glucose).
+        if let Some(frags) = try_format_isotope(core) {
+            return frags;
+        }
+
+        // 1c. Caret exponents on numbers or SI units (10^6, 10^-3, cm^2, s^-1, M^-1, um^2).
+        if let Some(frags) = try_format_caret_exponent(core) {
+            return frags;
+        }
+
+        // 2. Attached number/range + multi-char SI unit (e.g. "50um", "50µm", "10mM", "1.4nM", "10-20uM", "-12.1kcal/mol").
         if let Some(frags) = try_split_number_and_unit(core, prev_word, next_word) {
             return frags;
         }
@@ -842,31 +1035,36 @@ impl BioTypesetLexer {
             return frags;
         }
 
-        // 6. Statistical and biophysical symbols (p < 0.001, n = 12, R^2, Kd, Ki, Km, IC50, EC50, etc.).
+        // 6. Statistical and biophysical symbols (p < 0.001, n = 12, R^2, Kd, Ki, Km, kcat/Km, IC50, EC50, etc.).
         if let Some(frags) = try_format_stat_or_biophysical(core, next_word, prev_word) {
             return frags;
         }
 
-        // 7. Chemical ions, isotopes, and stoichiometric formulas (Ca2+, Mg2+, H+, CO2, O2, H2O, PO4^3-, H2PO4-).
+        // 6b. Epigenetic nucleotide marks (m6A -> m⁶A, m5C -> m⁵C, m1A, m7G) & surface markers (CD8+ -> CD8⁺).
+        if let Some(frags) = try_format_epigenetic_or_surface_marker(core) {
+            return frags;
+        }
+
+        // 7. Chemical ions, radicals (O2•-), and stoichiometric formulas (Ca2+, Mg2+, H+, CO2, O2, H2O, PO4^3-, H2SO4).
         if let Some(frags) = try_format_chemical(core) {
             return frags;
         }
 
-        // 8. Restriction endonucleases (EcoRI, BamHI, HindIII).
-        if let Some(frags) = try_format_restriction_enzyme(core) {
+        // 8. Canonical mouse/rat/human/yeast allele syntax (Trp53fl/fl, KrasLSL-G12D/+, Trp53-/-, rad51Δ).
+        if let Some(frags) = self.try_format_allele(core, effective_species, local_ctx) {
             return frags;
         }
 
-        // 9. Canonical mouse/rat allele syntax (Trp53fl/fl, Trp53^fl/fl, KrasLSL-G12D/+, Kras^LSL-G12D/+, CreERT2, Trp53-/-).
-        if let Some(frags) = self.try_format_allele(core) {
-            return frags;
+        // 9. Clinical, assay, pathway, and reagent acronyms are NEVER italicized as genes.
+        if is_non_gene_acronym(core) {
+            return vec![(core.to_owned(), false, Baseline::Normal)];
         }
 
-        // 10. Bacterial gene locus syntax (recA, lacZ+, gyrA, cas9) in Bacterial or Auto mode.
-        if matches!(self.species, SpeciesMode::Bacterial | SpeciesMode::Auto)
+        // 10. Bacterial gene locus syntax (recA, lacZ+, gyrA, dnaK, ompF, groEL, cas9).
+        if matches!(effective_species, SpeciesMode::Bacterial | SpeciesMode::Auto)
             && local_ctx != SymbolContext::Protein
         {
-            if let Some(frags) = try_format_bacterial_gene(core) {
+            if let Some(frags) = try_format_bacterial_gene(core, effective_species, local_ctx) {
                 return frags;
             }
         }
@@ -885,8 +1083,27 @@ impl BioTypesetLexer {
             return vec![(core.to_owned(), true, Baseline::Normal)];
         }
 
+        // 12b. Slash-joined gene pairs (e.g., TP53/RB1, BRCA1/2, Myh9/10) in gene context.
+        if core.contains('/') && local_ctx != SymbolContext::Protein {
+            if let Some(frags) = self.try_format_slash_genes(
+                core,
+                effective_species,
+                local_ctx,
+                lead,
+                in_all_caps_phrase,
+            ) {
+                return frags;
+            }
+        }
+
         // 13. Species-aware gene vs protein disambiguation.
-        if self.should_italicize_gene_symbol(core, local_ctx, lead, in_all_caps_phrase) {
+        if self.should_italicize_gene_symbol(
+            core,
+            effective_species,
+            local_ctx,
+            lead,
+            in_all_caps_phrase,
+        ) {
             return vec![(core.to_owned(), true, Baseline::Normal)];
         }
 
@@ -894,7 +1111,57 @@ impl BioTypesetLexer {
         vec![(core.to_owned(), false, Baseline::Normal)]
     }
 
-    fn try_format_allele(&self, core: &str) -> Option<Vec<Frag>> {
+    fn try_format_slash_genes(
+        &self,
+        core: &str,
+        effective_species: SpeciesMode,
+        local_ctx: SymbolContext,
+        lead: &str,
+        in_all_caps_phrase: bool,
+    ) -> Option<Vec<Frag>> {
+        let parts: Vec<&str> = core.split('/').collect();
+        if parts.len() != 2 || parts[0].is_empty() || parts[1].is_empty() {
+            return None;
+        }
+        let first_is_gene = self.should_italicize_gene_symbol(
+            parts[0],
+            effective_species,
+            local_ctx,
+            lead,
+            in_all_caps_phrase,
+        );
+        if !first_is_gene {
+            return None;
+        }
+        let second_is_gene = self.should_italicize_gene_symbol(
+            parts[1],
+            effective_species,
+            local_ctx,
+            "",
+            in_all_caps_phrase,
+        );
+        let second_is_num_suffix = parts[1].bytes().all(|b| b.is_ascii_digit());
+        if second_is_gene || second_is_num_suffix {
+            return Some(vec![
+                (parts[0].to_owned(), true, Baseline::Normal),
+                ("/".to_owned(), false, Baseline::Normal),
+                (parts[1].to_owned(), true, Baseline::Normal),
+            ]);
+        }
+        None
+    }
+
+    fn try_format_allele(
+        &self,
+        core: &str,
+        effective_species: SpeciesMode,
+        local_ctx: SymbolContext,
+    ) -> Option<Vec<Frag>> {
+        // Yeast deletion mutant alleles (e.g. `rad51Δ`, `ura3Δ0`, `his3Δ1`) are unambiguously italic.
+        if local_ctx != SymbolContext::Protein && is_yeast_deletion_allele(core) {
+            return Some(vec![(core.to_owned(), true, Baseline::Normal)]);
+        }
+
         // Canonical standalone recombinase transgenes (e.g. CreERT2, FlpO).
         if matches!(core, "CreERT2" | "CreER" | "Cre-ERT2") {
             return Some(vec![(core.to_owned(), true, Baseline::Normal)]);
@@ -902,7 +1169,11 @@ impl BioTypesetLexer {
 
         // Explicit caret allele syntax: `Trp53^fl/fl`, `Kras^LSL-G12D/+`, `TP53^-/-`, `lacZ^+`.
         if let Some((stem, allele)) = core.split_once('^') {
-            if !stem.is_empty() && !allele.is_empty() && is_gene_stem_candidate(stem) {
+            if !stem.is_empty()
+                && !allele.is_empty()
+                && !is_non_gene_acronym(stem)
+                && is_gene_stem_candidate(stem, effective_species)
+            {
                 return Some(vec![
                     (stem.to_owned(), true, Baseline::Normal),
                     (format_allele_superscript(allele), false, Baseline::Super),
@@ -950,12 +1221,18 @@ impl BioTypesetLexer {
     fn should_italicize_gene_symbol(
         &self,
         core: &str,
+        effective_species: SpeciesMode,
         local_ctx: SymbolContext,
         lead: &str,
         in_all_caps_phrase: bool,
     ) -> bool {
-        // Explicit protein context or upright-only cytokine/protein patterns (e.g. IL-6, p53, p-ERK1/2).
-        if local_ctx == SymbolContext::Protein || is_always_upright_protein(core) {
+        // Explicit protein context, protein variants, clinical acronyms, or upright-only cytokines/proteins.
+        if local_ctx == SymbolContext::Protein
+            || is_always_upright_protein(core)
+            || is_protein_variant(core)
+            || is_non_gene_acronym(core)
+            || is_yeast_protein(core)
+        {
             return false;
         }
         // Skip ALL-CAPS phrases/headers (e.g. "DIFFERENTIAL GENE EXPRESSION", "CELL TYPE PROFILE")
@@ -968,10 +1245,11 @@ impl BioTypesetLexer {
             return false;
         }
 
-        match self.species {
+        match effective_species {
             SpeciesMode::HumanHgnc => {
                 if local_ctx == SymbolContext::Gene {
                     return is_known_human_gene(core)
+                        || is_extended_hgnc_symbol(core)
                         || (!in_all_caps_phrase && is_generic_hgnc_symbol(core));
                 }
                 false
@@ -980,17 +1258,58 @@ impl BioTypesetLexer {
                 if local_ctx == SymbolContext::Gene {
                     return is_known_mouse_gene(core) || is_generic_mgi_symbol(core);
                 }
-                // Known MGI genes are distinct from ALL-CAPS mouse proteins, so only italicize
-                // bare MGI names when in explicit/inferred gene context.
                 false
             }
             SpeciesMode::Bacterial => {
-                local_ctx == SymbolContext::Gene && is_bacterial_gene_stem(core)
+                local_ctx == SymbolContext::Gene
+                    && is_bacterial_gene_stem(core, SpeciesMode::Bacterial, local_ctx)
+            }
+            SpeciesMode::ZebrafishZfin => {
+                // ZFIN: lowercase italic genes (tp53, sox9a, gata1a); upright TitleCase proteins (Tp53).
+                if is_zebrafish_gene(core) {
+                    return local_ctx == SymbolContext::Gene || KNOWN_ZEBRAFISH_GENES.contains(&core);
+                }
+                false
+            }
+            SpeciesMode::DrosophilaFlybase => {
+                // FlyBase: italic genes (dpp, Notch, wg, ey) in gene context.
+                if local_ctx == SymbolContext::Gene {
+                    return is_drosophila_gene(core);
+                }
+                false
+            }
+            SpeciesMode::WormbaseCelegans => {
+                // WormBase: lowercase hyphenated genes (unc-54, daf-2, let-7, lin-12);
+                // ALL-CAPS UNC-54 / DAF-2 are proteins and stay upright.
+                is_wormbase_gene(core)
+            }
+            SpeciesMode::YeastSgd => {
+                // SGD: italic ALL-CAPS wild-type (RAD51) & lowercase mutant (rad51, rad51Δ, rad51-1);
+                // upright TitleCase + 'p' proteins (Rad51p) already rejected above.
+                if is_yeast_mutant(core) {
+                    return true;
+                }
+                if local_ctx == SymbolContext::Gene {
+                    return is_known_yeast_gene(core)
+                        || (!in_all_caps_phrase && is_generic_hgnc_symbol(core));
+                }
+                false
             }
             SpeciesMode::Auto => {
+                // Unambiguous cross-species patterns in Auto mode:
+                // - WormBase known/cued lowercase hyphenated genes (unc-54, daf-2, let-7, lin-12)
+                if is_wormbase_gene(core)
+                    && (local_ctx == SymbolContext::Gene || is_known_wormbase_prefix_gene(core))
+                {
+                    return true;
+                }
+                // - Yeast deletion mutants (rad51Δ) already caught in try_format_allele;
                 if local_ctx == SymbolContext::Gene {
                     return is_known_human_gene(core)
                         || is_known_mouse_gene(core)
+                        || is_extended_hgnc_symbol(core)
+                        || is_known_zebrafish_gene(core)
+                        || is_drosophila_gene(core)
                         || (!in_all_caps_phrase && is_generic_hgnc_symbol(core));
                 }
                 false
@@ -1012,8 +1331,15 @@ pub fn runs_to_unicode_string(runs: &[Run]) -> String {
                 }
             }
             Baseline::Super => {
-                for c in r.text.chars() {
-                    out.push(to_unicode_super(c).unwrap_or(c));
+                if !r.text.is_empty() && r.text.chars().all(|c| to_unicode_super(c).is_some()) {
+                    for c in r.text.chars() {
+                        out.push(to_unicode_super(c).unwrap_or(c));
+                    }
+                } else if !r.text.is_empty() {
+                    // Preserve clean caret notation on complex alleles (e.g. Apc^Min/+, Kras^G12D/+)
+                    // rather than half-superscripted gibberish like `ApcMⁱⁿ/⁺`.
+                    out.push('^');
+                    out.push_str(&r.text);
                 }
             }
         }
@@ -1078,6 +1404,7 @@ fn to_unicode_super(c: char) -> Option<char> {
         ')' => Some('⁾'),
         'n' => Some('ⁿ'),
         'i' => Some('ⁱ'),
+        '•' => Some('•'),
         _ => None,
     }
 }
@@ -1362,6 +1689,20 @@ fn is_figure_or_panel_cue(word: &str) -> bool {
             | "supp."
             | "supplementary"
             | "extended"
+            | "subunit"
+            | "subunits"
+            | "stage"
+            | "stages"
+            | "group"
+            | "groups"
+            | "lane"
+            | "lanes"
+            | "well"
+            | "wells"
+            | "clone"
+            | "clones"
+            | "cohort"
+            | "cohorts"
     )
 }
 
@@ -1573,12 +1914,11 @@ fn try_split_number_and_unit(
     if !is_si_unit(unit_part) {
         return None;
     }
-    // Do NOT split single-letter units (`1d`, `1g`, `1h`, `1A`, `50K`, `10M`) when preceded by
-    // `Fig.`/`Figure`/`Figs.`/`Panel` or followed by count nouns (`cells`, `reads`, `nuclei`, ...).
-    if unit_part.chars().count() == 1
-        && (prev_word.is_some_and(is_figure_or_panel_cue)
-            || next_word.is_some_and(is_count_noun))
-    {
+    // Never auto-split attached single-letter units (`16s rRNA`, `40K`, `Subunit 1A`, `Stage 3d`,
+    // `Group 2g`, `Fig. 1d`, `50K cells`, `10M reads`) — only multi-char or compound units (`50um`,
+    // `10mM`, `1.4nM`, `10-20uM`, `mg/mL`, `°C`) are split when attached without whitespace.
+    if unit_part.chars().count() == 1 {
+        let _ = (prev_word, next_word);
         return None;
     }
     let num_formatted = range_num.unwrap_or_else(|| {
@@ -1725,6 +2065,15 @@ fn try_format_stat_or_biophysical(
             return Some(vec![
                 ("k".to_owned(), true, Baseline::Normal),
                 ("cat".to_owned(), false, Baseline::Sub),
+            ]);
+        }
+        "kcat/Km" | "kcat/KM" | "Kcat/Km" => {
+            return Some(vec![
+                ("k".to_owned(), true, Baseline::Normal),
+                ("cat".to_owned(), false, Baseline::Sub),
+                ("/".to_owned(), false, Baseline::Normal),
+                ("K".to_owned(), true, Baseline::Normal),
+                ("m".to_owned(), false, Baseline::Sub),
             ]);
         }
         "kon" => {
@@ -1923,6 +2272,67 @@ fn try_format_chemical(core: &str) -> Option<Vec<Frag>> {
         ],
         "CaCl2" => vec![("CaCl", Baseline::Normal), ("2", Baseline::Sub)],
         "MgCl2" => vec![("MgCl", Baseline::Normal), ("2", Baseline::Sub)],
+        "H2SO4" => vec![
+            ("H", Baseline::Normal),
+            ("2", Baseline::Sub),
+            ("SO", Baseline::Normal),
+            ("4", Baseline::Sub),
+        ],
+        "H3PO4" => vec![
+            ("H", Baseline::Normal),
+            ("3", Baseline::Sub),
+            ("PO", Baseline::Normal),
+            ("4", Baseline::Sub),
+        ],
+        "HNO3" => vec![("HNO", Baseline::Normal), ("3", Baseline::Sub)],
+        "Na2HPO4" => vec![
+            ("Na", Baseline::Normal),
+            ("2", Baseline::Sub),
+            ("HPO", Baseline::Normal),
+            ("4", Baseline::Sub),
+        ],
+        "KH2PO4" => vec![
+            ("KH", Baseline::Normal),
+            ("2", Baseline::Sub),
+            ("PO", Baseline::Normal),
+            ("4", Baseline::Sub),
+        ],
+        "K2HPO4" => vec![
+            ("K", Baseline::Normal),
+            ("2", Baseline::Sub),
+            ("HPO", Baseline::Normal),
+            ("4", Baseline::Sub),
+        ],
+        "NaHCO3" => vec![("NaHCO", Baseline::Normal), ("3", Baseline::Sub)],
+        "Na2CO3" => vec![
+            ("Na", Baseline::Normal),
+            ("2", Baseline::Sub),
+            ("CO", Baseline::Normal),
+            ("3", Baseline::Sub),
+        ],
+        "NH4Cl" => vec![
+            ("NH", Baseline::Normal),
+            ("4", Baseline::Sub),
+            ("Cl", Baseline::Normal),
+        ],
+        "CH3COOH" => vec![
+            ("CH", Baseline::Normal),
+            ("3", Baseline::Sub),
+            ("COOH", Baseline::Normal),
+        ],
+        "C6H12O6" => vec![
+            ("C", Baseline::Normal),
+            ("6", Baseline::Sub),
+            ("H", Baseline::Normal),
+            ("12", Baseline::Sub),
+            ("O", Baseline::Normal),
+            ("6", Baseline::Sub),
+        ],
+        "O2•-" | "O2•\u{2212}" | "O2.-" | "O2^•-" | "O2•^-" => vec![
+            ("O", Baseline::Normal),
+            ("2", Baseline::Sub),
+            ("•\u{2212}", Baseline::Super),
+        ],
         "NAD+" | "NAD^+" => vec![("NAD", Baseline::Normal), ("+", Baseline::Super)],
         "NADP+" | "NADP^+" => vec![("NADP", Baseline::Normal), ("+", Baseline::Super)],
         "FADH2" => vec![("FADH", Baseline::Normal), ("2", Baseline::Sub)],
@@ -1936,22 +2346,316 @@ fn try_format_chemical(core: &str) -> Option<Vec<Frag>> {
     )
 }
 
-fn try_format_restriction_enzyme(core: &str) -> Option<Vec<Frag>> {
-    for &(prefix, suffix) in RESTRICTION_ENZYMES {
-        if core.len() == prefix.len() + suffix.len()
-            && core.starts_with(prefix)
-            && core.ends_with(suffix)
-        {
-            return Some(vec![
-                (prefix.to_owned(), true, Baseline::Normal),
-                (suffix.to_owned(), false, Baseline::Normal),
-            ]);
+fn try_format_isotope(core: &str) -> Option<Vec<Frag>> {
+    // Canonical IUPAC biological stable & radioactive isotopes (standalone or compound-prefixed,
+    // e.g. `13C`, `15N`, `32P`, `14C`, `3H`, `35S`, `13C-glucose`, `15N-labeled`).
+    const ISOTOPES: &[(&str, &str)] = &[
+        ("13", "C"),
+        ("14", "C"),
+        ("15", "N"),
+        ("18", "O"),
+        ("18", "F"),
+        ("2", "H"),
+        ("3", "H"),
+        ("32", "P"),
+        ("33", "P"),
+        ("35", "S"),
+        ("45", "Ca"),
+        ("51", "Cr"),
+        ("125", "I"),
+        ("131", "I"),
+    ];
+    for &(mass, elem) in ISOTOPES {
+        if let Some(after_mass) = core.strip_prefix(mass) {
+            if let Some(rest) = after_mass.strip_prefix(elem) {
+                if rest.is_empty() || rest.starts_with('-') {
+                    return Some(vec![
+                        (mass.to_owned(), false, Baseline::Super),
+                        (format!("{elem}{rest}"), false, Baseline::Normal),
+                    ]);
+                }
+            }
         }
     }
     None
 }
 
-fn try_format_bacterial_gene(core: &str) -> Option<Vec<Frag>> {
+fn try_format_caret_exponent(core: &str) -> Option<Vec<Frag>> {
+    // Support numeric & SI-unit caret exponents: `10^6`, `10^-3`, `cm^2`, `s^-1`, `M^-1`, `um^2`.
+    let (base, exp_raw) = core.split_once('^')?;
+    if base.is_empty() || exp_raw.is_empty() {
+        return None;
+    }
+    let (neg, digits) = if let Some(d) = exp_raw.strip_prefix('-') {
+        (true, d)
+    } else if let Some(d) = exp_raw.strip_prefix(UNICODE_MINUS) {
+        (true, d)
+    } else if let Some(d) = exp_raw.strip_prefix('+') {
+        (false, d)
+    } else {
+        (false, exp_raw)
+    };
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let valid_base = looks_like_number(base) || is_si_unit(base);
+    if !valid_base {
+        return None;
+    }
+    let formatted_base = if is_si_unit(base) {
+        normalize_micro_unit(base)
+    } else {
+        try_format_negative_number(base).unwrap_or_else(|| base.to_owned())
+    };
+    let formatted_exp = if neg {
+        format!("{UNICODE_MINUS}{digits}")
+    } else {
+        digits.to_owned()
+    };
+    Some(vec![
+        (formatted_base, false, Baseline::Normal),
+        (formatted_exp, false, Baseline::Super),
+    ])
+}
+
+fn try_format_epigenetic_or_surface_marker(core: &str) -> Option<Vec<Frag>> {
+    // Epigenetic nucleotide modifications (`m6A` -> `m⁶A`, `m5C` -> `m⁵C`, `m1A`, `m7G`, `m6Am`).
+    match core {
+        "m6A" => {
+            return Some(vec![
+                ("m".to_owned(), false, Baseline::Normal),
+                ("6".to_owned(), false, Baseline::Super),
+                ("A".to_owned(), false, Baseline::Normal),
+            ]);
+        }
+        "m6Am" => {
+            return Some(vec![
+                ("m".to_owned(), false, Baseline::Normal),
+                ("6".to_owned(), false, Baseline::Super),
+                ("Am".to_owned(), false, Baseline::Normal),
+            ]);
+        }
+        "m5C" => {
+            return Some(vec![
+                ("m".to_owned(), false, Baseline::Normal),
+                ("5".to_owned(), false, Baseline::Super),
+                ("C".to_owned(), false, Baseline::Normal),
+            ]);
+        }
+        "m1A" => {
+            return Some(vec![
+                ("m".to_owned(), false, Baseline::Normal),
+                ("1".to_owned(), false, Baseline::Super),
+                ("A".to_owned(), false, Baseline::Normal),
+            ]);
+        }
+        "m7G" => {
+            return Some(vec![
+                ("m".to_owned(), false, Baseline::Normal),
+                ("7".to_owned(), false, Baseline::Super),
+                ("G".to_owned(), false, Baseline::Normal),
+            ]);
+        }
+        _ => {}
+    }
+
+    // Explicit caret surface markers (`CD8^+`, `CD4^+`, `HER2^+`, `CD8^-`).
+    if let Some((stem, sign)) = core.split_once('^') {
+        if is_surface_marker_stem(stem) && matches!(sign, "+" | "-" | "\u{2212}") {
+            let sup = if sign == "+" {
+                "+".to_owned()
+            } else {
+                UNICODE_MINUS.to_string()
+            };
+            return Some(vec![
+                (stem.to_owned(), false, Baseline::Normal),
+                (sup, false, Baseline::Super),
+            ]);
+        }
+    }
+
+    // Single or chained surface markers (`CD8+`, `CD8-`, `CD4+CD25+Foxp3+`, `CD4+CD8-`, `HER2+`).
+    if core.ends_with('+') || core.ends_with('-') {
+        let mut frags: Vec<Frag> = Vec::new();
+        let mut rest = core;
+        let mut matched_any = false;
+        while !rest.is_empty() {
+            let pos = rest.find(['+', '-'])?;
+            let stem = &rest[..pos];
+            let ch = rest.as_bytes()[pos] as char;
+            // Allow hyphen inside `PD-L1+` by advancing past internal `-` when followed by non-end.
+            if ch == '-' && stem == "PD" && rest[pos + 1..].starts_with("L1") {
+                if let Some(next_pos) = rest[pos + 1..].find(['+', '-']) {
+                    let full_pos = pos + 1 + next_pos;
+                    let full_stem = &rest[..full_pos];
+                    let sign_ch = rest.as_bytes()[full_pos] as char;
+                    frags.push((full_stem.to_owned(), false, Baseline::Normal));
+                    frags.push((
+                        if sign_ch == '+' {
+                            "+".to_owned()
+                        } else {
+                            UNICODE_MINUS.to_string()
+                        },
+                        false,
+                        Baseline::Super,
+                    ));
+                    rest = &rest[full_pos + 1..];
+                    matched_any = true;
+                    continue;
+                }
+            }
+            if !is_surface_marker_stem(stem) {
+                return None;
+            }
+            frags.push((stem.to_owned(), false, Baseline::Normal));
+            frags.push((
+                if ch == '+' {
+                    "+".to_owned()
+                } else {
+                    UNICODE_MINUS.to_string()
+                },
+                false,
+                Baseline::Super,
+            ));
+            rest = &rest[pos + 1..];
+            matched_any = true;
+        }
+        if matched_any {
+            return Some(frags);
+        }
+    }
+
+    None
+}
+
+fn is_surface_marker_stem(stem: &str) -> bool {
+    if let Some(rest) = stem.strip_prefix("CD") {
+        let b = rest.as_bytes();
+        if !b.is_empty() && b[0].is_ascii_digit() && b.len() <= 6 {
+            return b.iter().all(|c| c.is_ascii_alphanumeric());
+        }
+    }
+    matches!(
+        stem,
+        "HER2" | "ER" | "PR" | "PD-L1" | "PDL1" | "Ki67" | "Foxp3" | "FOXP3" | "EpCAM" | "MHC" | "HLA" | "NK1.1" | "Ly6G" | "Ly6C" | "F4/80" | "Gr1" | "c-Kit" | "Sca1"
+    )
+}
+
+fn is_restriction_enzyme(core: &str) -> bool {
+    RESTRICTION_ENZYMES
+        .iter()
+        .any(|&(prefix, suffix)| core.len() == prefix.len() + suffix.len() && core.starts_with(prefix) && core.ends_with(suffix))
+}
+
+fn is_amino_acid_letter(b: u8) -> bool {
+    matches!(
+        b,
+        b'A' | b'C'
+            | b'D'
+            | b'E'
+            | b'F'
+            | b'G'
+            | b'H'
+            | b'I'
+            | b'K'
+            | b'L'
+            | b'M'
+            | b'N'
+            | b'P'
+            | b'Q'
+            | b'R'
+            | b'S'
+            | b'T'
+            | b'V'
+            | b'W'
+            | b'Y'
+    )
+}
+
+/// Detect HGVS / protein amino-acid substitutions and frameshift/indel variants that MUST stay
+/// upright (never italicized as HGNC genes): e.g. `V600E`, `G12D`, `L858R`, `R175H`, `T790M`,
+/// `C797S`, `Q61R`, `H1047R`, `Q61*`, `V600Efs*12`, `E746_A750del`, `p.V600E`.
+fn is_protein_variant(core: &str) -> bool {
+    if core.starts_with("p.") && core.len() >= 4 {
+        return true;
+    }
+    // Range indels like `E746_A750del` or `L747_P753delinsS`.
+    if let Some((lhs, rhs)) = core.split_once('_') {
+        if lhs.len() >= 2
+            && is_amino_acid_letter(lhs.as_bytes()[0])
+            && lhs.as_bytes()[1..].iter().all(u8::is_ascii_digit)
+            && (rhs.contains("del") || rhs.contains("ins") || rhs.contains("dup"))
+        {
+            return true;
+        }
+    }
+    let b = core.as_bytes();
+    if b.len() < 3 || !is_amino_acid_letter(b[0]) {
+        return false;
+    }
+    let mut i = 1usize;
+    while i < b.len() && b[i].is_ascii_digit() {
+        i += 1;
+    }
+    let num_digits = i - 1;
+    if !(1..=5).contains(&num_digits) || i >= b.len() {
+        return false;
+    }
+    let tail = &core[i..];
+    // Single amino-acid substitution or nonsense stop (`V600E`, `G12D`, `L858R`, `R175H`, `Q61*`).
+    if tail.len() == 1 && (is_amino_acid_letter(tail.as_bytes()[0]) || tail == "*") {
+        return true;
+    }
+    // Frameshift / indel suffixes (`V600fs`, `V600Efs*12`, `F508del`, `A775ins`, `Y772dup`).
+    if tail == "fs"
+        || tail == "del"
+        || tail == "ins"
+        || tail == "dup"
+        || tail.starts_with("fs*")
+        || (tail.len() >= 3
+            && is_amino_acid_letter(tail.as_bytes()[0])
+            && (tail[1..].starts_with("fs") || tail[1..].starts_with("del")))
+    {
+        return true;
+    }
+    false
+}
+
+fn detect_species_from_text(input: &str) -> Option<SpeciesMode> {
+    let lower = input.to_ascii_lowercase();
+    if lower.contains("danio rerio") || lower.contains("d. rerio") || lower.contains("zebrafish") {
+        return Some(SpeciesMode::ZebrafishZfin);
+    }
+    if lower.contains("drosophila melanogaster")
+        || lower.contains("d. melanogaster")
+        || lower.contains("drosophila")
+    {
+        return Some(SpeciesMode::DrosophilaFlybase);
+    }
+    if lower.contains("caenorhabditis elegans") || lower.contains("c. elegans") {
+        return Some(SpeciesMode::WormbaseCelegans);
+    }
+    if lower.contains("saccharomyces cerevisiae")
+        || lower.contains("s. cerevisiae")
+        || lower.contains("budding yeast")
+    {
+        return Some(SpeciesMode::YeastSgd);
+    }
+    if lower.contains("escherichia coli")
+        || lower.contains("e. coli")
+        || lower.contains("bacillus subtilis")
+        || lower.contains("b. subtilis")
+    {
+        return Some(SpeciesMode::Bacterial);
+    }
+    None
+}
+
+fn try_format_bacterial_gene(
+    core: &str,
+    effective_species: SpeciesMode,
+    local_ctx: SymbolContext,
+) -> Option<Vec<Frag>> {
     // Match optional trailing '+' or '-' (e.g., `lacZ+`, `recA-`).
     let (stem, charge) = if let Some(s) = core.strip_suffix('+') {
         (s, Some("+"))
@@ -1960,7 +2664,7 @@ fn try_format_bacterial_gene(core: &str) -> Option<Vec<Frag>> {
     } else {
         (core, None)
     };
-    if !is_bacterial_gene_stem(stem) {
+    if !is_bacterial_gene_stem(stem, effective_species, local_ctx) {
         return None;
     }
     let mut frags = vec![(stem.to_owned(), true, Baseline::Normal)];
@@ -1970,19 +2674,200 @@ fn try_format_bacterial_gene(core: &str) -> Option<Vec<Frag>> {
     Some(frags)
 }
 
-fn is_bacterial_gene_stem(s: &str) -> bool {
-    // 3 lowercase letters + 1 uppercase locus letter or digit (e.g., `recA`, `lacZ`, `gyrA`, `rpoB`, `cas9`).
+fn is_bacterial_gene_stem(
+    s: &str,
+    effective_species: SpeciesMode,
+    local_ctx: SymbolContext,
+) -> bool {
+    if KNOWN_BACTERIAL_GENES.contains(&s) {
+        return true;
+    }
+    // General E. coli 3-lowercase + 1-2 uppercase locus pattern (`dnaK`, `ompF`, `groEL`, `secY`)
+    // in Bacterial mode or explicit/inferred gene context, excluding bioinformatic false positives.
+    if !(effective_species == SpeciesMode::Bacterial || local_ctx == SymbolContext::Gene) {
+        return false;
+    }
+    if NON_BACTERIAL_CAMEL_TOKENS.contains(&s) {
+        return false;
+    }
     let b = s.as_bytes();
-    b.len() == 4
+    (b.len() == 4 || b.len() == 5)
         && b[0..3].iter().all(u8::is_ascii_lowercase)
-        && (b[3].is_ascii_uppercase() || b[3].is_ascii_digit())
-        && KNOWN_BACTERIAL_GENES.contains(&s)
+        && b[3..].iter().all(u8::is_ascii_uppercase)
 }
 
-fn is_gene_stem_candidate(stem: &str) -> bool {
+fn is_zebrafish_gene(s: &str) -> bool {
+    if KNOWN_ZEBRAFISH_GENES.contains(&s) {
+        return true;
+    }
+    let b = s.as_bytes();
+    if !(3..=10).contains(&b.len()) || !b[0].is_ascii_lowercase() {
+        return false;
+    }
+    let all_lower_or_digit = b.iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit());
+    let has_digit = b.iter().any(u8::is_ascii_digit);
+    let letters = b.iter().filter(|c| c.is_ascii_lowercase()).count();
+    all_lower_or_digit && has_digit && letters >= 2
+}
+
+fn is_known_zebrafish_gene(s: &str) -> bool {
+    KNOWN_ZEBRAFISH_GENES.contains(&s)
+}
+
+fn is_drosophila_gene(s: &str) -> bool {
+    KNOWN_DROSOPHILA_GENES.contains(&s)
+}
+
+fn is_wormbase_gene(s: &str) -> bool {
+    // 3-4 lowercase ASCII letters + '-' + 1-4 digits (+ optional single lowercase isoform letter):
+    // e.g. `unc-54`, `daf-2`, `let-7`, `lin-12`, `ced-3`.
+    let Some((prefix, suffix)) = s.split_once('-') else {
+        return false;
+    };
+    let pb = prefix.as_bytes();
+    let sb = suffix.as_bytes();
+    if !(3..=4).contains(&pb.len()) || !pb.iter().all(u8::is_ascii_lowercase) {
+        return false;
+    }
+    if sb.is_empty() || sb.len() > 5 || !sb[0].is_ascii_digit() {
+        return false;
+    }
+    let digits_ok = sb.iter().all(u8::is_ascii_digit)
+        || (sb.len() >= 2
+            && sb[..sb.len() - 1].iter().all(u8::is_ascii_digit)
+            && sb[sb.len() - 1].is_ascii_lowercase());
+    if !digits_ok {
+        return false;
+    }
+    !matches!(
+        prefix,
+        "cis" | "pre" | "pro" | "sub" | "non" | "iso" | "bis" | "tri" | "fig" | "day" | "hrs"
+            | "min" | "sec" | "log" | "col" | "row" | "set" | "run" | "arm" | "box" | "rep"
+            | "exp" | "pos" | "neg" | "top" | "mid" | "low" | "all" | "one" | "two" | "six"
+            | "ten" | "anti" | "post" | "meta" | "para" | "semi" | "over" | "step" | "part"
+    )
+}
+
+fn is_known_wormbase_prefix_gene(s: &str) -> bool {
+    let Some((prefix, _)) = s.split_once('-') else {
+        return false;
+    };
+    KNOWN_WORMBASE_PREFIXES.contains(&prefix)
+}
+
+fn is_yeast_protein(s: &str) -> bool {
+    // SGD protein convention: TitleCase gene name + trailing 'p' (`Rad51p`, `Ura3p`, `Cdc28p`).
+    let Some(stem) = s.strip_suffix('p') else {
+        return false;
+    };
+    let b = stem.as_bytes();
+    b.len() >= 4
+        && b[0].is_ascii_uppercase()
+        && b[1..3].iter().all(u8::is_ascii_lowercase)
+        && b[3..].iter().all(u8::is_ascii_digit)
+}
+
+fn is_yeast_deletion_allele(s: &str) -> bool {
+    // e.g. `rad51Δ`, `ura3Δ0`, `his3Δ1`, `leu2Δ0`.
+    let Some((stem, tail)) = s.split_once('Δ') else {
+        return false;
+    };
+    let b = stem.as_bytes();
+    b.len() >= 4
+        && b[0..3].iter().all(u8::is_ascii_lowercase)
+        && b[3..].iter().all(u8::is_ascii_digit)
+        && tail.bytes().all(|c| c.is_ascii_digit())
+}
+
+fn is_yeast_mutant(s: &str) -> bool {
+    if is_yeast_deletion_allele(s) {
+        return true;
+    }
+    let stem = s.split_once('-').map(|(a, _)| a).unwrap_or(s);
+    let b = stem.as_bytes();
+    b.len() >= 4
+        && b[0..3].iter().all(u8::is_ascii_lowercase)
+        && b[3..].iter().all(u8::is_ascii_digit)
+}
+
+fn is_known_yeast_gene(s: &str) -> bool {
+    KNOWN_YEAST_GENES.contains(&s)
+}
+
+/// Extended HGNC symbols with `orf`, mitochondrial `MT-*`, `HLA-*` (with optional `*allele`),
+/// hyphenated loci (`NKX2-1`, `NKX3-1`), or dotted histone loci (`H2A.Z`).
+fn is_extended_hgnc_symbol(s: &str) -> bool {
+    if is_always_upright_protein(s) || is_non_gene_acronym(s) {
+        return false;
+    }
+    // Chromosome open reading frames: `C9orf72`, `C19orf12`, `CXorf21`.
+    if let Some((prefix, suffix)) = s.split_once("orf") {
+        let pb = prefix.as_bytes();
+        let sb = suffix.as_bytes();
+        if pb.len() >= 2
+            && pb[0] == b'C'
+            && pb[1..].iter().all(|c| c.is_ascii_digit() || *c == b'X' || *c == b'Y')
+            && !sb.is_empty()
+            && sb.iter().all(u8::is_ascii_digit)
+        {
+            return true;
+        }
+    }
+    // Mitochondrial genes: `MT-ND1`, `MT-CO1`, `MT-ATP6`, `MT-CYB`, `MT-RNR1`.
+    if let Some(rest) = s.strip_prefix("MT-") {
+        if (2..=8).contains(&rest.len())
+            && rest.bytes().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+        {
+            return true;
+        }
+    }
+    // HLA locus genes & alleles: `HLA-A`, `HLA-B`, `HLA-DRA`, `HLA-DRB1`, `HLA-A*02:01`.
+    if let Some(rest) = s.strip_prefix("HLA-") {
+        let locus = rest.split_once('*').map(|(a, _)| a).unwrap_or(rest);
+        if (1..=6).contains(&locus.len())
+            && locus.bytes().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+        {
+            return true;
+        }
+    }
+    // Dotted histone/variant symbols like `H2A.Z`, `H2A.X`.
+    if matches!(s, "H2A.Z" | "H2A.X" | "H2AFX" | "H2AFZ") {
+        return true;
+    }
+    // Hyphenated HGNC loci like `NKX2-1`, `NKX3-1`, `HLA-E`, `KRTAP1-1`, `RTEL1-TNFRSF6B`.
+    if let Some((lhs, rhs)) = s.split_once('-') {
+        if !lhs.is_empty()
+            && !rhs.is_empty()
+            && lhs.len() <= 8
+            && rhs.len() <= 8
+            && lhs.bytes().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+            && rhs.bytes().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+            && lhs.bytes().any(|c| c.is_ascii_uppercase())
+            && !matches!(lhs, "IL" | "IFN" | "TNF" | "TGF" | "PD" | "COVID" | "SARS" | "RNA" | "DNA" | "RT")
+            && (lhs.bytes().any(|c| c.is_ascii_digit()) || rhs.bytes().any(|c| c.is_ascii_digit()))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn is_non_gene_acronym(s: &str) -> bool {
+    if MIXED_CASE_NON_GENE_ACRONYMS.contains(&s) {
+        return true;
+    }
+    // Do NOT block lowercase `cas9` (bacterial gene) via case-insensitive match.
+    if s == "cas9" {
+        return false;
+    }
+    NON_GENE_ACRONYMS.contains(&s)
+}
+
+fn is_gene_stem_candidate(stem: &str, effective_species: SpeciesMode) -> bool {
     is_known_mouse_gene(stem)
         || is_known_human_gene(stem)
-        || is_bacterial_gene_stem(stem)
+        || is_extended_hgnc_symbol(stem)
+        || is_bacterial_gene_stem(stem, effective_species, SymbolContext::Gene)
         || is_generic_mgi_symbol(stem)
 }
 
@@ -2042,7 +2927,11 @@ fn is_always_upright_protein(s: &str) -> bool {
 }
 
 fn is_generic_hgnc_symbol(s: &str) -> bool {
-    // 2..=10 ASCII uppercase letters/digits starting with uppercase letter, excluding common acronyms/units/cues.
+    // 2..=10 ASCII uppercase letters/digits starting with uppercase letter, excluding protein
+    // variants, clinical/assay acronyms, units, and context cues.
+    if is_protein_variant(s) || is_non_gene_acronym(s) {
+        return false;
+    }
     let b = s.as_bytes();
     if !(2..=10).contains(&b.len()) || !b[0].is_ascii_uppercase() {
         return false;
@@ -2050,11 +2939,7 @@ fn is_generic_hgnc_symbol(s: &str) -> bool {
     if !b.iter().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()) {
         return false;
     }
-    if NON_GENE_ACRONYMS.contains(&s)
-        || SI_UNITS.contains(&s)
-        || is_gene_context_cue(s)
-        || is_protein_context_cue(s)
-    {
+    if SI_UNITS.contains(&s) || is_gene_context_cue(s) || is_protein_context_cue(s) {
         return false;
     }
     // Require at least 2 letters and either >=3 chars or a digit.
@@ -2216,9 +3101,9 @@ const KNOWN_HUMAN_GENES: &[&str] = &[
     "BRAF", "MYC", "MYCN", "PTEN", "PIK3CA", "RB1", "APC", "VEGFA", "HIF1A", "STAT3", "FOXP3",
     "GATA3", "ACTB", "GAPDH", "MKI67", "CASP3", "BCL2", "BAX", "MDM2", "ATM", "ATR", "CHEK2",
     "ERBB2", "HER2", "ALK", "MET", "RET", "ROS1", "IDH1", "IDH2", "TERT", "ESR1", "CD274",
-    "PDCD1", "CTLA4", "LAG3", "TIGIT", "CTNNB1", "SMAD4", "NOTCH1", "JAK2", "MTOR", "AKT1",
-    "MAPK1", "MAPK3", "NFKB1", "RELA", "TNF", "IFNG", "IL6", "IL2", "IL1B", "CCL2", "CXCL10",
-    "LGR5", "POU5F1", "NANOG", "KLF4", "TET2", "DNMT3A", "ASXL1", "NPM1", "FLT3", "RUNX1",
+    "PDCD1", "CTLA4", "LAG3", "TIGIT", "CTNNB1", "SMAD4", "NOTCH1", "JAK2", "AKT1", "MAPK1",
+    "MAPK3", "NFKB1", "RELA", "IFNG", "IL6", "IL2", "IL1B", "CCL2", "CXCL10", "LGR5", "POU5F1",
+    "NANOG", "KLF4", "TET2", "DNMT3A", "ASXL1", "NPM1", "FLT3", "RUNX1",
 ];
 
 const KNOWN_MOUSE_GENES: &[&str] = &[
@@ -2226,12 +3111,50 @@ const KNOWN_MOUSE_GENES: &[&str] = &[
     "Apc", "Myc", "Braf", "Egfr", "Rosa26", "Vegfa", "Hif1a", "Stat3", "Foxp3", "Gata3", "Actb",
     "Gapdh", "Mki67", "Casp3", "Bcl2", "Bax", "Mdm2", "Ctnnb1", "Smad4", "Lgr5", "Olfm4", "Il6",
     "Tnf", "Ifng", "Notch1", "Jak2", "Mtor", "Akt1", "Pou5f1", "Nanog", "Klf4", "Tet2", "Dnmt3a",
-    "Rb1", "Pik3ca", "Cd274", "Pdcd1", "Ctla4", "Cre",
+    "Rb1", "Pik3ca", "Cd274", "Pdcd1", "Ctla4", "Cre", "Myh9",
 ];
 
 const KNOWN_BACTERIAL_GENES: &[&str] = &[
-    "recA", "lacZ", "lacI", "lacY", "dnaA", "gyrA", "gyrB", "rpoB", "rpoS", "ampR", "kanR", "tetR",
-    "araC", "trpE", "galK", "hisG", "ompA", "ftsZ", "uvrA", "lexA", "cheY", "fliC", "cas9",
+    "recA", "recB", "recC", "recD", "lacZ", "lacI", "lacY", "lacA", "dnaA", "dnaB", "dnaE",
+    "dnaG", "dnaJ", "dnaK", "gyrA", "gyrB", "rpoA", "rpoB", "rpoC", "rpoD", "rpoH", "rpoS",
+    "ampR", "kanR", "tetR", "tetA", "araB", "araC", "trpA", "trpE", "galK", "hisD", "hisG",
+    "ompA", "ompC", "ompF", "ompR", "ftsA", "ftsI", "ftsZ", "uvrA", "uvrB", "uvrC", "lexA",
+    "cheY", "fliC", "groEL", "groES", "secY", "malE", "phoA", "mutS", "polA", "ligA", "tolC",
+    "acrA", "acrB", "cas9",
+];
+
+const NON_BACTERIAL_CAMEL_TOKENS: &[&str] = &[
+    "adjP", "logP", "rawP", "figA", "figB", "figC", "figD", "colA", "colB", "rowA", "rowB",
+    "preB", "proB", "subA", "subB", "setA", "setB", "armA", "armB", "boxA", "boxB", "dayA",
+    "grpA", "tagA", "runA", "expA",
+];
+
+const KNOWN_ZEBRAFISH_GENES: &[&str] = &[
+    "tp53", "sox9a", "sox9b", "gata1a", "gata1b", "shha", "shhb", "kdrl", "fli1a", "myod1",
+    "pax2a", "tbxta", "ntl", "fgf8a", "bmp2b", "bmp4", "vegfaa", "notch1a", "rag1", "rag2",
+    "myl7", "cmlc2", "runx1", "cmyb", "ptena", "ptenb", "kras", "braf", "myca", "her4",
+];
+
+const KNOWN_DROSOPHILA_GENES: &[&str] = &[
+    "dpp", "wg", "ey", "en", "hh", "ubx", "Ubx", "abd-A", "Abd-B", "Notch", "Delta", "Toll",
+    "white", "eyeless", "wingless", "decapentaplegic", "hedgehog", "engrailed", "armadillo",
+    "smoothened", "patched", "cactus", "dorsal", "twist", "snail", "eve", "ftz", "kr", "hb",
+    "bcd", "nos", "osk", "hid", "rpr", "grim", "diap1", "yki", "wts", "hpo", "sav", "bantam",
+    "elav", "repo", "pros", "ase", "dpn",
+];
+
+const KNOWN_WORMBASE_PREFIXES: &[&str] = &[
+    "unc", "daf", "let", "lin", "ced", "egl", "glp", "pie", "par", "skn", "pha", "hlh", "mec",
+    "eat", "age", "rol", "dpy", "lon", "sma", "bli", "sqt", "mig", "vab", "mab", "him", "fog",
+    "fem", "tra", "her", "xol", "sdc", "mex", "oma", "gld", "fbf", "nos", "pgl", "ama", "nhr",
+    "elt", "end", "med", "tbx", "ceh", "snb", "snt", "rab", "cat", "tph", "ser", "dop", "dat",
+    "acr", "lev", "gar", "avr", "glr", "nmr", "osm", "che", "odr", "tax", "dyf", "ins", "akt",
+    "sgk", "pdk", "mpk", "mek", "sek", "pmk", "jnk", "tir", "tol", "dbl",
+];
+
+const KNOWN_YEAST_GENES: &[&str] = &[
+    "RAD51", "RAD52", "URA3", "LEU2", "HIS3", "TRP1", "CDC28", "GAL1", "GAL4", "ACT1", "TUB1",
+    "SNF2", "HOG1", "TOR1", "TOR2", "GCN4", "YFG1", "ADE2", "LYS2", "MET15", "CAN1", "CYC1",
 ];
 
 const RESTRICTION_ENZYMES: &[(&str, &str)] = &[
@@ -2275,19 +3198,37 @@ const SI_UNITS: &[&str] = &[
     "Gy", "Sv",
 ];
 
+const MIXED_CASE_NON_GENE_ACRONYMS: &[&str] = &[
+    "DEGs", "PBMCs", "ChIP", "tSNE", "EGFP", "mCherry", "Cas9", "Cas12a", "Cas13", "sgRNA",
+    "shRNA", "siRNA", "mRNA", "miRNA", "lncRNA", "rRNA", "tRNA", "cDNA", "gDNA", "ssDNA",
+    "dsDNA", "IgG", "IgM", "IgA", "IgE", "cGAS", "mTOR", "mTORC1", "mTORC2",
+];
+
 const NON_GENE_ACRONYMS: &[&str] = &[
-    "DNA", "RNA", "PCR", "QPCR", "RTQPCR", "PBS", "BSA", "GFP", "RFP", "YFP", "CFP", "BFP", "DAPI",
-    "ATP", "ADP", "AMP", "GTP", "GDP", "NAD", "FAD", "DMSO", "EDTA", "SDS", "PAGE", "ELISA",
-    "FACS", "MACS", "CYTOF", "IHC", "SEM", "TEM", "AFM", "MRI", "PET", "SPECT", "CT", "FDA", "NIH",
-    "NSF", "CDC", "WHO", "USA", "WT", "KO", "KD", "KI", "KM", "OE", "CTRL", "PFA", "FBS", "DMEM",
-    "RPMI", "HEPES", "TRIS", "HCL", "NACL", "LNP", "AAV", "HIV", "CRISPR", "CAS9", "HDR", "NHEJ",
+    // Clinical oncology, disease, tissue & cohort acronyms
+    "PDAC", "GBM", "AML", "ALL", "CLL", "CML", "HCC", "NSCLC", "SCLC", "CRC", "TNBC", "FFPE",
+    "DEG", "DEGS", "ICU", "OS", "PFS", "DFS", "ORR", "DCR", "CR", "PR", "SD", "PD", "BMI", "ECG",
+    // Assays, methods, buffers, dyes, reporters & CRISPR reagents
+    "DNA", "RNA", "PCR", "QPCR", "RTQPCR", "PBS", "TBS", "BSA", "GFP", "RFP", "YFP", "CFP", "BFP",
+    "EGFP", "MCHERRY", "DAPI", "ATP", "ADP", "AMP", "GTP", "GDP", "NAD", "FAD", "DMSO", "EDTA",
+    "SDS", "PAGE", "ELISA", "FACS", "MACS", "CYTOF", "IHC", "SEM", "TEM", "AFM", "MRI", "PET",
+    "SPECT", "CT", "FDA", "NIH", "NSF", "CDC", "WHO", "USA", "WT", "KO", "KD", "KI", "KM", "OE",
+    "CTRL", "PFA", "FBS", "DMEM", "RPMI", "HEPES", "TRIS", "HCL", "NACL", "LNP", "AAV", "HIV",
+    "CRISPR", "CAS9", "CAS12A", "CAS13", "HDR", "NHEJ", "QC", "FC", "LFC",
+    // Genomics, single-cell, stats & cell lines
     "GWAS", "QTL", "EQTL", "PQTL", "SNP", "SNPS", "CNV", "CNVS", "UMI", "UMIS", "TPM", "FPKM",
     "RPKM", "CPM", "PBMC", "PBMCS", "HEK", "HEK293", "HEK293T", "CHO", "IPSC", "IPSCS", "ESC",
-    "ESCS", "MSC", "HSC", "NPC", "CAR", "TCR", "BCR", "MHC", "HLA", "NK", "DC", "TME", "ECM",
-    "ROS", "UPR", "EMT", "MET", "ANOVA", "FDR", "AUC", "ROC", "PCA", "UMAP", "TSNE", "GO", "KEGG",
-    "GSEA", "ATAC", "SCATAC", "SCRNA", "SNRNA", "CHIP", "WGS", "WES", "WGBS", "RRBS", "MRNA",
-    "TRNA", "RRNA", "CDNA", "GDNA", "SSDNA", "DSDNA", "SIRNA", "SHRNA", "SGRNA", "GRNA", "RNAI",
-    "ORF", "UTR", "TSS", "TES", "TAD", "LAD", "FIG", "FIGS", "PANEL", "TABLE", "SUPP", "DATA",
+    "ESCS", "MSC", "HSC", "NPC", "CAR", "TCR", "BCR", "MHC", "HLA", "IGG", "IGM", "IGA", "IGE",
+    "NK", "DC", "TME", "ECM", "ROS", "UPR", "EMT", "MET", "ANOVA", "FDR", "AUC", "ROC", "PCA",
+    "UMAP", "TSNE", "GO", "KEGG", "GSEA", "ATAC", "SCATAC", "SCRNA", "SNRNA", "CHIP", "WGS",
+    "WES", "WGBS", "RRBS", "MRNA", "MIRNA", "LNCRNA", "TRNA", "RRNA", "CDNA", "GDNA", "SSDNA",
+    "DSDNA", "SIRNA", "SHRNA", "SGRNA", "GRNA", "RNAI", "ORF", "UTR", "TSS", "TES", "TAD", "LAD",
+    "FIG", "FIGS", "PANEL", "TABLE", "SUPP", "DATA",
+    // Pathway / signaling / complex / family acronyms
+    "IL", "IFN", "TNF", "TGF", "VEGF", "PDGF", "EGF", "FGF", "NGF", "BDNF", "NF", "MAPK", "ERK",
+    "AKT", "PI3K", "JAK", "STAT", "WNT", "SHH", "BMP", "TLR", "NLR", "RIG", "STING", "CGAS",
+    "AMPK", "MTOR", "MTORC1", "MTORC2", "PINK1", "PARP", "HDAC", "DNMT", "TET", "PRC2", "SWI",
+    "SNF",
 ];
 
 #[cfg(test)]
@@ -2352,14 +3293,13 @@ mod tests {
         assert!(has_run(&r13, "Trp53", true, Baseline::Normal), "{r13:?}");
         assert!(has_run(&r13, "\u{2212}/\u{2212}", false, Baseline::Super), "{r13:?}");
 
-        // 14-15: Bacterial loci & restriction enzyme
+        // 14-15: Bacterial loci & post-2003 upright restriction enzymes (Roberts et al., NAR 2003)
         let r14 = lexer(SpeciesMode::Bacterial, SymbolContext::Auto).typeset("lacZ+");
         assert!(has_run(&r14, "lacZ", true, Baseline::Normal), "{r14:?}");
         assert!(has_run(&r14, "+", false, Baseline::Super), "{r14:?}");
 
-        let r15 = lexer(SpeciesMode::Auto, SymbolContext::Auto).typeset("EcoRI");
-        assert!(has_run(&r15, "Eco", true, Baseline::Normal), "{r15:?}");
-        assert!(has_run(&r15, "RI", false, Baseline::Normal), "{r15:?}");
+        let r15 = lexer(SpeciesMode::Auto, SymbolContext::Auto).typeset("EcoRI and HindIII");
+        assert!(r15.iter().all(|r| !r.italic), "restriction enzymes must stay upright: {r15:?}");
 
         // 16-22: Latin binomials & phrases
         for latin in [

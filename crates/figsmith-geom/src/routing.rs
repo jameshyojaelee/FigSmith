@@ -19,7 +19,7 @@ use crate::{check_finite_scalar, GeomError, GeomResult};
 
 const INTERIOR_EPS: f64 = 1e-7;
 const COORD_DEDUP_EPS: f64 = 1e-5;
-const CLEARANCE_PENALTY_FACTOR: f64 = 400.0;
+const CLEARANCE_PENALTY_FACTOR: f64 = 40.0;
 
 /// Maximum visibility-graph grid cells (`nx * ny`) permitted before rejecting as unroutable.
 pub const MAX_GRID_CELLS: usize = 250_000;
@@ -102,7 +102,8 @@ pub struct ObstacleRect {
 }
 
 impl ObstacleRect {
-    /// Construct a new obstacle rectangle (normalizing `min <= max`).
+    /// Construct a new obstacle rectangle (normalizing `min <= max` while preserving `NaN`
+    /// so validation rejects non-finite inputs instead of silently dropping `NaN`).
     pub fn new(
         id: impl Into<String>,
         min_x: f64,
@@ -111,12 +112,22 @@ impl ObstacleRect {
         max_y: f64,
         clearance_mm: f64,
     ) -> Self {
+        let (lo_x, hi_x) = if max_x < min_x {
+            (max_x, min_x)
+        } else {
+            (min_x, max_x)
+        };
+        let (lo_y, hi_y) = if max_y < min_y {
+            (max_y, min_y)
+        } else {
+            (min_y, max_y)
+        };
         Self {
             id: id.into(),
-            min_x: min_x.min(max_x),
-            min_y: min_y.min(max_y),
-            max_x: min_x.max(max_x),
-            max_y: min_y.max(max_y),
+            min_x: lo_x,
+            min_y: lo_y,
+            max_x: hi_x,
+            max_y: hi_y,
             clearance_mm,
         }
     }
@@ -343,9 +354,6 @@ impl ObstacleIndex {
         let mut w_max_y = f64::NEG_INFINITY;
         let mut max_clr = grid_clearance_mm;
 
-        let mut x_walls: Vec<f64> = Vec::with_capacity(obstacles.len() * 2);
-        let mut y_walls: Vec<f64> = Vec::with_capacity(obstacles.len() * 2);
-
         for obs in obstacles {
             obs.validate()?;
             let norm = ObstacleRect::new(
@@ -369,13 +377,10 @@ impl ObstacleIndex {
             ys.push(norm.min_y - c);
             ys.push(norm.max_y + c);
 
-            x_walls.push(norm.min_x);
-            x_walls.push(norm.max_x);
-            y_walls.push(norm.min_y);
-            y_walls.push(norm.max_y);
-
-            let expanded_aabb =
-                AABB::from_corners([norm.min_x - c, norm.min_y - c], [norm.max_x + c, norm.max_y + c]);
+            let expanded_aabb = AABB::from_corners(
+                [norm.min_x - c, norm.min_y - c],
+                [norm.max_x + c, norm.max_y + c],
+            );
             entries.push(IndexedObstacle {
                 rect: norm.clone(),
                 eff_clearance: c,
@@ -384,19 +389,39 @@ impl ObstacleIndex {
             normalized.push(norm);
         }
 
-        // Insert centered alley channels for any tight gap narrower than 2 * max_clr.
-        x_walls.sort_by(f64::total_cmp);
-        for w in x_walls.windows(2) {
-            let gap = w[1] - w[0];
-            if gap > 1e-4 && gap < 2.0 * max_clr + 1e-3 {
-                xs.push(0.5 * (w[0] + w[1]));
+        let tree = RTree::bulk_load(entries);
+
+        // Insert centered alley channels ONLY between obstacle pairs that actually
+        // overlap in the orthogonal axis and form a tight gap (< 2 * max_clr).
+        let alley_span = 2.0 * max_clr + 1e-3;
+        for obs in &normalized {
+            // Neighbors to the East overlapping in Y.
+            let qx = AABB::from_corners(
+                [obs.max_x, obs.min_y],
+                [obs.max_x + alley_span, obs.max_y],
+            );
+            for nb in tree.locate_in_envelope_intersecting(qx) {
+                let r = &nb.rect;
+                if r.max_y > obs.min_y + INTERIOR_EPS && r.min_y < obs.max_y - INTERIOR_EPS {
+                    let gap = r.min_x - obs.max_x;
+                    if gap > 1e-4 && gap < alley_span {
+                        xs.push(0.5 * (obs.max_x + r.min_x));
+                    }
+                }
             }
-        }
-        y_walls.sort_by(f64::total_cmp);
-        for w in y_walls.windows(2) {
-            let gap = w[1] - w[0];
-            if gap > 1e-4 && gap < 2.0 * max_clr + 1e-3 {
-                ys.push(0.5 * (w[0] + w[1]));
+            // Neighbors to the South overlapping in X.
+            let qy = AABB::from_corners(
+                [obs.min_x, obs.max_y],
+                [obs.max_x, obs.max_y + alley_span],
+            );
+            for nb in tree.locate_in_envelope_intersecting(qy) {
+                let r = &nb.rect;
+                if r.max_x > obs.min_x + INTERIOR_EPS && r.min_x < obs.max_x - INTERIOR_EPS {
+                    let gap = r.min_y - obs.max_y;
+                    if gap > 1e-4 && gap < alley_span {
+                        ys.push(0.5 * (obs.max_y + r.min_y));
+                    }
+                }
             }
         }
 
@@ -416,7 +441,7 @@ impl ObstacleIndex {
 
         Ok(Self {
             obstacles: normalized,
-            tree: RTree::bulk_load(entries),
+            tree,
             base_xs: xs,
             base_ys: ys,
             world_bounds,
@@ -446,34 +471,37 @@ impl ObstacleIndex {
             .any(|w| self.segment_intersects_any_interior(w[0], w[1]))
     }
 
-    /// Test whether a cubic Bézier curve intersects any obstacle's hard interior.
+    /// Test whether a straight segment intersects any obstacle's expanded clearance box.
+    pub(crate) fn segment_intersects_any_expanded(&self, a: Point, b: Point) -> bool {
+        let query = AABB::from_corners(
+            [a.x.min(b.x) - INTERIOR_EPS, a.y.min(b.y) - INTERIOR_EPS],
+            [a.x.max(b.x) + INTERIOR_EPS, a.y.max(b.y) + INTERIOR_EPS],
+        );
+        self.tree.locate_in_envelope_intersecting(query).any(|entry| {
+            let c = entry.eff_clearance;
+            let expanded = ObstacleRect {
+                id: String::new(),
+                min_x: entry.rect.min_x - c,
+                min_y: entry.rect.min_y - c,
+                max_x: entry.rect.max_x + c,
+                max_y: entry.rect.max_y + c,
+                clearance_mm: 0.0,
+            };
+            expanded.intersects_segment_interior(a, b)
+        })
+    }
+
+    /// Test whether a cubic Bézier curve intersects any obstacle's hard interior
+    /// using exact algebraic cubic–AABB root finding (zero sampling blind spots).
     pub fn cubic_intersects_any_interior(&self, c: CubicBez) -> bool {
         let bb = c.bounding_box();
         let query = AABB::from_corners(
             [bb.x0 - INTERIOR_EPS, bb.y0 - INTERIOR_EPS],
             [bb.x1 + INTERIOR_EPS, bb.y1 + INTERIOR_EPS],
         );
-        let candidates: Vec<&ObstacleRect> = self
-            .tree
+        self.tree
             .locate_in_envelope_intersecting(query)
-            .map(|e| &e.rect)
-            .collect();
-        if candidates.is_empty() {
-            return false;
-        }
-        // Sample 24 sub-chords along the cubic and test against candidate interiors.
-        let steps = 24usize;
-        let mut prev = c.eval(0.0);
-        for k in 1..=steps {
-            let p = c.eval(k as f64 / steps as f64);
-            for obs in &candidates {
-                if obs.contains_interior_point(p) || obs.intersects_segment_interior(prev, p) {
-                    return true;
-                }
-            }
-            prev = p;
-        }
-        false
+            .any(|e| cubic_intersects_rect_interior(c, &e.rect))
     }
 
     /// Cast an axis-aligned ray from `origin` along cardinal `dir` and return
@@ -682,12 +710,12 @@ fn route_batch_with_index(
     let mut out = Vec::with_capacity(specs.len());
     for (idx, spec) in specs.iter().enumerate() {
         let wps = std::mem::take(&mut waypoints_list[idx]);
-        let jumps = std::mem::take(&mut jumps_per_connector[idx]);
-        let path = match spec.style {
+        let candidate_jumps = std::mem::take(&mut jumps_per_connector[idx]);
+        let (path, jumps) = match spec.style {
             RouteStyle::AutoOrthogonal => {
-                emit_orthogonal_path(&wps, &jumps, index, options.crossing_jump_radius_mm)
+                emit_orthogonal_path(&wps, &candidate_jumps, index, options.crossing_jump_radius_mm)
             }
-            RouteStyle::AutoOrganic => emit_organic_corridor_path(&wps, index),
+            RouteStyle::AutoOrganic => (emit_organic_corridor_path(&wps, index), Vec::new()),
         };
         let bend_count = wps.len().saturating_sub(2);
         let length_mm = path_arclen(&path);
@@ -702,6 +730,133 @@ fn route_batch_with_index(
     }
 
     Ok(out)
+}
+
+/// Exact algebraic test for whether `c([0, 1])` intersects the open interior of `obs`.
+///
+/// Finds all exact real roots of `cx(t) = x0/x1` and `cy(t) = y0/y1` in `(0, 1)`,
+/// partitions `[0, 1]` at those roots, and tests interval midpoints. Because the curve
+/// cannot cross any interior box boundary inside an open sub-interval, this test has
+/// zero sagitta or chord-sampling blind spots.
+fn cubic_intersects_rect_interior(c: CubicBez, obs: &ObstacleRect) -> bool {
+    let x0 = obs.min_x + INTERIOR_EPS;
+    let x1 = obs.max_x - INTERIOR_EPS;
+    let y0 = obs.min_y + INTERIOR_EPS;
+    let y1 = obs.max_y - INTERIOR_EPS;
+    if x0 >= x1 || y0 >= y1 {
+        return false;
+    }
+    if obs.contains_interior_point(c.p0) || obs.contains_interior_point(c.p3) {
+        return true;
+    }
+    let bb = c.bounding_box();
+    if bb.x1 <= x0 || bb.x0 >= x1 || bb.y1 <= y0 || bb.y0 >= y1 {
+        return false;
+    }
+
+    // Power-basis coefficients for cx(t) and cy(t).
+    let ax = c.p3.x - 3.0 * c.p2.x + 3.0 * c.p1.x - c.p0.x;
+    let bx = 3.0 * (c.p2.x - 2.0 * c.p1.x + c.p0.x);
+    let cx = 3.0 * (c.p1.x - c.p0.x);
+    let dx = c.p0.x;
+
+    let ay = c.p3.y - 3.0 * c.p2.y + 3.0 * c.p1.y - c.p0.y;
+    let by = 3.0 * (c.p2.y - 2.0 * c.p1.y + c.p0.y);
+    let cy = 3.0 * (c.p1.y - c.p0.y);
+    let dy = c.p0.y;
+
+    let mut ts = Vec::with_capacity(16);
+    ts.push(0.0_f64);
+    solve_cubic_roots_unit(ax, bx, cx, dx - x0, &mut ts);
+    solve_cubic_roots_unit(ax, bx, cx, dx - x1, &mut ts);
+    solve_cubic_roots_unit(ay, by, cy, dy - y0, &mut ts);
+    solve_cubic_roots_unit(ay, by, cy, dy - y1, &mut ts);
+    ts.push(1.0_f64);
+    ts.sort_by(f64::total_cmp);
+
+    for w in ts.windows(2) {
+        if w[1] - w[0] > 1e-12 {
+            let mid = 0.5 * (w[0] + w[1]);
+            if obs.contains_interior_point(c.eval(mid)) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn solve_cubic_roots_unit(a: f64, b: f64, c: f64, d: f64, out: &mut Vec<f64>) {
+    let eval = |t: f64| ((a * t + b) * t + c) * t + d;
+    let mut breaks = [0.0_f64, 1.0, 1.0, 1.0];
+    let mut nb = 1usize;
+
+    // Bracket using real roots of derivative 3*a*t^2 + 2*b*t + c = 0.
+    let qa = 3.0 * a;
+    let qb = 2.0 * b;
+    let qc = c;
+    if qa.abs() < 1e-14 {
+        if qb.abs() > 1e-14 {
+            let r = -qc / qb;
+            if r > 1e-9 && r < 1.0 - 1e-9 {
+                breaks[nb] = r;
+                nb += 1;
+            }
+        }
+    } else {
+        let disc = qb * qb - 4.0 * qa * qc;
+        if disc >= 0.0 {
+            let sq = disc.sqrt();
+            let mut r1 = (-qb - sq) / (2.0 * qa);
+            let mut r2 = (-qb + sq) / (2.0 * qa);
+            if r1 > r2 {
+                std::mem::swap(&mut r1, &mut r2);
+            }
+            if r1 > 1e-9 && r1 < 1.0 - 1e-9 {
+                breaks[nb] = r1;
+                nb += 1;
+            }
+            if r2 > 1e-9 && r2 < 1.0 - 1e-9 && (r2 - r1).abs() > 1e-12 {
+                breaks[nb] = r2;
+                nb += 1;
+            }
+        }
+    }
+    breaks[nb] = 1.0;
+    nb += 1;
+
+    for i in 0..(nb - 1) {
+        let mut lo = breaks[i];
+        let mut hi = breaks[i + 1];
+        let ylo = eval(lo);
+        let yhi = eval(hi);
+        if ylo.abs() < 1e-13 {
+            if lo > 1e-9 && lo < 1.0 - 1e-9 {
+                out.push(lo);
+            }
+            continue;
+        }
+        if (ylo < 0.0 && yhi > 0.0) || (ylo > 0.0 && yhi < 0.0) {
+            let inc = yhi > ylo;
+            for _ in 0..52 {
+                let mid = 0.5 * (lo + hi);
+                let ym = eval(mid);
+                if ym.abs() < 1e-14 || (hi - lo) < 1e-13 {
+                    lo = mid;
+                    hi = mid;
+                    break;
+                }
+                if (ym < 0.0) == inc {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            let r = 0.5 * (lo + hi);
+            if r > 1e-9 && r < 1.0 - 1e-9 {
+                out.push(r);
+            }
+        }
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -785,6 +940,29 @@ fn route_orthogonal_single(
 ) -> GeomResult<Vec<Point>> {
     let sp = source.point();
     let tp = target.point();
+
+    // Reject trapped endpoints even when source == target.
+    if index
+        .obstacles()
+        .iter()
+        .any(|o| o.contains_interior_point(sp))
+    {
+        return Err(GeomError::Unroutable(format!(
+            "source port at ({:.3}, {:.3}) is trapped inside an obstacle interior",
+            sp.x, sp.y
+        )));
+    }
+    if index
+        .obstacles()
+        .iter()
+        .any(|o| o.contains_interior_point(tp))
+    {
+        return Err(GeomError::Unroutable(format!(
+            "target port at ({:.3}, {:.3}) is trapped inside an obstacle interior",
+            tp.x, tp.y
+        )));
+    }
+
     if sp.distance(tp) < 1e-7 {
         return Ok(vec![sp]);
     }
@@ -794,67 +972,106 @@ fn route_orthogonal_single(
     let (dst_esc, dst_dir) =
         choose_escape_point(target, source, index, options.grid_clearance_mm)?;
 
-    // Fast path: directly facing unobstructed straight line.
+    // Fast path: directly facing unobstructed straight line that ALSO respects obstacle clearances.
     if (sp.x - tp.x).abs() < 1e-6 || (sp.y - tp.y).abs() < 1e-6 {
         let seg_dir_vec = (tp - sp).normalize();
         let src_ok = source.dir == PortDir::Auto || source.dir.unit_vec().dot(seg_dir_vec) > 0.99;
         let dst_ok =
             target.dir == PortDir::Auto || target.dir.unit_vec().dot(-seg_dir_vec) > 0.99;
-        if src_ok && dst_ok && !index.segment_intersects_any_interior(sp, tp) {
+        if src_ok && dst_ok && !index.segment_intersects_any_expanded(sp, tp) {
             return Ok(vec![sp, tp]);
         }
     }
 
-    // Build per-connector sorted X/Y visibility grid coordinates.
-    let mut xs = index.base_xs.clone();
-    let mut ys = index.base_ys.clone();
+    let try_solve_on_grid =
+        |xs: &[f64], ys: &[f64], max_exact_expansions: usize| -> GeomResult<Vec<Point>> {
+            let nx = xs.len();
+            let ny = ys.len();
+            if nx.saturating_mul(ny) > MAX_GRID_CELLS {
+                return Err(GeomError::Unroutable(format!(
+                    "visibility grid ({nx}x{ny} = {} cells) exceeds MAX_GRID_CELLS ({MAX_GRID_CELLS})",
+                    nx.saturating_mul(ny)
+                )));
+            }
+            let src_ix = nearest_index(xs, src_esc.x);
+            let src_iy = nearest_index(ys, src_esc.y);
+            let dst_ix = nearest_index(xs, dst_esc.x);
+            let dst_iy = nearest_index(ys, dst_esc.y);
+            let (h_cost, v_cost) = build_grid_edge_costs(xs, ys, index);
 
-    let extra_x = [sp.x, src_esc.x, tp.x, dst_esc.x];
-    let extra_y = [sp.y, src_esc.y, tp.y, dst_esc.y];
-    xs.extend_from_slice(&extra_x);
-    ys.extend_from_slice(&extra_y);
+            match run_astar_grid(
+                xs,
+                ys,
+                &h_cost,
+                &v_cost,
+                (src_ix, src_iy),
+                (dst_ix, dst_iy),
+                src_dir,
+                dst_dir,
+                options.bend_penalty,
+                1.0,
+                max_exact_expansions,
+            ) {
+                Ok(pts) => Ok(pts),
+                Err(_) if max_exact_expansions < MAX_ASTAR_EXPANSIONS => {
+                    // Fallback to weighted A* (still strictly forbids hard obstacle interiors).
+                    run_astar_grid(
+                        xs,
+                        ys,
+                        &h_cost,
+                        &v_cost,
+                        (src_ix, src_iy),
+                        (dst_ix, dst_iy),
+                        src_dir,
+                        dst_dir,
+                        options.bend_penalty,
+                        1.5,
+                        MAX_ASTAR_EXPANSIONS - max_exact_expansions,
+                    )
+                }
+                Err(e) => Err(e),
+            }
+        };
 
-    // Ensure outer bounding frame encloses both ports with margin.
-    let min_x = xs.iter().copied().fold(f64::INFINITY, f64::min);
-    let max_x = xs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let min_y = ys.iter().copied().fold(f64::INFINITY, f64::min);
-    let max_y = ys.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let pad = index.frame_pad;
-    xs.push(min_x - pad);
-    xs.push(max_x + pad);
-    ys.push(min_y - pad);
-    ys.push(max_y + pad);
+    let mut grid_pts_opt: Option<Vec<Point>> = None;
 
-    sort_and_dedup(&mut xs, COORD_DEDUP_EPS);
-    sort_and_dedup(&mut ys, COORD_DEDUP_EPS);
-
-    let nx = xs.len();
-    let ny = ys.len();
-    if nx.saturating_mul(ny) > MAX_GRID_CELLS {
-        return Err(GeomError::Unroutable(format!(
-            "visibility grid ({nx}x{ny} = {} cells) exceeds MAX_GRID_CELLS ({MAX_GRID_CELLS})",
-            nx.saturating_mul(ny)
-        )));
+    // Stage 1: Fast local ROI visibility grid for dense scenes (> 40 obstacles).
+    if index.obstacles().len() > 40 {
+        let dist = sp.distance(tp);
+        let roi_margin = (dist * 0.35).clamp(25.0, 120.0);
+        let (xs, ys) = build_grid_coords(
+            index,
+            sp,
+            src_esc,
+            tp,
+            dst_esc,
+            Some(roi_margin),
+            160,
+        );
+        if let Ok(pts) = try_solve_on_grid(&xs, &ys, 30_000) {
+            grid_pts_opt = Some(pts);
+        }
     }
-    let src_ix = nearest_index(&xs, src_esc.x);
-    let src_iy = nearest_index(&ys, src_esc.y);
-    let dst_ix = nearest_index(&xs, dst_esc.x);
-    let dst_iy = nearest_index(&ys, dst_esc.y);
 
-    // Precompute horizontal and vertical cell edge traversal costs using rstar.
-    let (h_cost, v_cost) = build_grid_edge_costs(&xs, &ys, index);
+    // Stage 2: Exact full-canvas Hanan grid whenever it fits comfortably within 80k cells.
+    if grid_pts_opt.is_none() && index.base_xs.len().saturating_mul(index.base_ys.len()) <= 80_000 {
+        let (xs, ys) = build_grid_coords(index, sp, src_esc, tp, dst_esc, None, usize::MAX);
+        match try_solve_on_grid(&xs, &ys, 50_000) {
+            Ok(pts) => grid_pts_opt = Some(pts),
+            Err(e) => {
+                // If full exact grid failed with exact+weighted A*, no need to compress further.
+                return Err(e);
+            }
+        }
+    }
 
-    let grid_pts = run_astar_grid(
-        &xs,
-        &ys,
-        &h_cost,
-        &v_cost,
-        (src_ix, src_iy),
-        (dst_ix, dst_iy),
-        src_dir,
-        dst_dir,
-        options.bend_penalty,
-    )?;
+    // Stage 3: Adaptive coordinate-compressed full-canvas grid for 115-500+ staggered obstacles.
+    if grid_pts_opt.is_none() {
+        let (xs, ys) = build_grid_coords(index, sp, src_esc, tp, dst_esc, None, 180);
+        grid_pts_opt = Some(try_solve_on_grid(&xs, &ys, 40_000)?);
+    }
+
+    let grid_pts = grid_pts_opt.unwrap();
 
     let mut full = Vec::with_capacity(grid_pts.len() + 2);
     full.push(sp);
@@ -884,8 +1101,146 @@ fn route_orthogonal_single(
         }
     }
 
-    let _ = (nx, ny);
     Ok(full)
+}
+
+/// Build sorted X/Y grid lines for a connector, optionally restricted to an ROI
+/// window around `(sp, tp)` and adaptively compressed to at most `max_axis_lines`
+/// while preserving pinned port/escape/frame coordinates verbatim.
+fn build_grid_coords(
+    index: &ObstacleIndex,
+    sp: Point,
+    src_esc: Point,
+    tp: Point,
+    dst_esc: Point,
+    roi_margin: Option<f64>,
+    max_axis_lines: usize,
+) -> (Vec<f64>, Vec<f64>) {
+    let mut xs: Vec<f64>;
+    let mut ys: Vec<f64>;
+
+    if let Some(margin) = roi_margin {
+        let bx0 = sp.x.min(src_esc.x).min(tp.x).min(dst_esc.x) - margin;
+        let bx1 = sp.x.max(src_esc.x).max(tp.x).max(dst_esc.x) + margin;
+        let by0 = sp.y.min(src_esc.y).min(tp.y).min(dst_esc.y) - margin;
+        let by1 = sp.y.max(src_esc.y).max(tp.y).max(dst_esc.y) + margin;
+        let query = AABB::from_corners([bx0, by0], [bx1, by1]);
+
+        xs = Vec::with_capacity(64);
+        ys = Vec::with_capacity(64);
+        let mut roi_obs: Vec<(&ObstacleRect, f64)> = Vec::new();
+        for entry in index.tree.locate_in_envelope_intersecting(query) {
+            let r = &entry.rect;
+            let c = entry.eff_clearance;
+            xs.push(r.min_x - c);
+            xs.push(r.max_x + c);
+            ys.push(r.min_y - c);
+            ys.push(r.max_y + c);
+            roi_obs.push((r, c));
+        }
+        // Include tight-alley midpoints within the ROI.
+        for &(r, c) in &roi_obs {
+            let alley = 2.0 * c + 1e-3;
+            let qx = AABB::from_corners([r.max_x, r.min_y], [r.max_x + alley, r.max_y]);
+            for nb in index.tree.locate_in_envelope_intersecting(qx) {
+                let nr = &nb.rect;
+                if nr.max_y > r.min_y + INTERIOR_EPS && nr.min_y < r.max_y - INTERIOR_EPS {
+                    let gap = nr.min_x - r.max_x;
+                    if gap > 1e-4 && gap < alley {
+                        xs.push(0.5 * (r.max_x + nr.min_x));
+                    }
+                }
+            }
+            let qy = AABB::from_corners([r.min_x, r.max_y], [r.max_x, r.max_y + alley]);
+            for nb in index.tree.locate_in_envelope_intersecting(qy) {
+                let nr = &nb.rect;
+                if nr.max_x > r.min_x + INTERIOR_EPS && nr.min_x < r.max_x - INTERIOR_EPS {
+                    let gap = nr.min_y - r.max_y;
+                    if gap > 1e-4 && gap < alley {
+                        ys.push(0.5 * (r.max_y + nr.min_y));
+                    }
+                }
+            }
+        }
+        xs.push(bx0);
+        xs.push(bx1);
+        ys.push(by0);
+        ys.push(by1);
+    } else {
+        xs = index.base_xs.clone();
+        ys = index.base_ys.clone();
+    }
+
+    let pinned_x = [sp.x, src_esc.x, tp.x, dst_esc.x];
+    let pinned_y = [sp.y, src_esc.y, tp.y, dst_esc.y];
+    xs.extend_from_slice(&pinned_x);
+    ys.extend_from_slice(&pinned_y);
+
+    let min_x = xs.iter().copied().fold(f64::INFINITY, f64::min);
+    let max_x = xs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let min_y = ys.iter().copied().fold(f64::INFINITY, f64::min);
+    let max_y = ys.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let pad = index.frame_pad;
+    let frame_x0 = min_x - pad;
+    let frame_x1 = max_x + pad;
+    let frame_y0 = min_y - pad;
+    let frame_y1 = max_y + pad;
+    xs.push(frame_x0);
+    xs.push(frame_x1);
+    ys.push(frame_y0);
+    ys.push(frame_y1);
+
+    sort_and_dedup(&mut xs, COORD_DEDUP_EPS);
+    sort_and_dedup(&mut ys, COORD_DEDUP_EPS);
+
+    if xs.len() > max_axis_lines {
+        let mut pins = Vec::from(pinned_x);
+        pins.push(frame_x0);
+        pins.push(frame_x1);
+        xs = compress_axis_coords(&xs, &pins, max_axis_lines);
+    }
+    if ys.len() > max_axis_lines {
+        let mut pins = Vec::from(pinned_y);
+        pins.push(frame_y0);
+        pins.push(frame_y1);
+        ys = compress_axis_coords(&ys, &pins, max_axis_lines);
+    }
+
+    (xs, ys)
+}
+
+/// Compress a sorted coordinate vector to at most `max_len` entries while preserving
+/// every pinned coordinate (ports, escapes, outer frame) verbatim.
+fn compress_axis_coords(sorted: &[f64], pins: &[f64], max_len: usize) -> Vec<f64> {
+    if sorted.len() <= max_len {
+        return sorted.to_vec();
+    }
+    let span = (*sorted.last().unwrap() - sorted[0]).max(1.0);
+    let budget = max_len.saturating_sub(pins.len() + 2).max(16);
+    let mut eps = span / budget as f64;
+
+    let mut out = Vec::with_capacity(max_len);
+    for _ in 0..8 {
+        out.clear();
+        let mut last_kept = f64::NEG_INFINITY;
+        for &v in sorted {
+            let is_pinned = pins.iter().any(|&p| (v - p).abs() <= COORD_DEDUP_EPS * 2.0);
+            if is_pinned || (v - last_kept) >= eps {
+                out.push(v);
+                last_kept = v;
+            }
+        }
+        // Re-ensure every pin is present.
+        for &p in pins {
+            out.push(p);
+        }
+        sort_and_dedup(&mut out, COORD_DEDUP_EPS);
+        if out.len() <= max_len {
+            return out;
+        }
+        eps *= 1.35;
+    }
+    out
 }
 
 fn build_grid_edge_costs(xs: &[f64], ys: &[f64], index: &ObstacleIndex) -> (Vec<f64>, Vec<f64>) {
@@ -1038,6 +1393,8 @@ fn run_astar_grid(
     src_dir: PortDir,
     dst_dir: PortDir,
     bend_penalty: f64,
+    h_weight: f64,
+    max_expansions: usize,
 ) -> GeomResult<Vec<Point>> {
     let nx = xs.len();
     let ny = ys.len();
@@ -1059,7 +1416,13 @@ fn run_astar_grid(
     let goal_x = xs[goal.0];
     let goal_y = ys[goal.1];
     let heuristic = |ix: usize, iy: usize| -> f64 {
-        (xs[ix] - goal_x).abs() + (ys[iy] - goal_y).abs()
+        let manhattan = (xs[ix] - goal_x).abs() + (ys[iy] - goal_y).abs();
+        let min_bend = if ix != goal.0 && iy != goal.1 {
+            bend_penalty
+        } else {
+            0.0
+        };
+        h_weight * (manhattan + min_bend)
     };
 
     let mut g_best = vec![f64::INFINITY; num_states];
@@ -1068,6 +1431,7 @@ fn run_astar_grid(
 
     // Seed initial directional states at `start`.
     let preferred_arrival = dst_dir.opposite().cardinal_index();
+    let forbidden_backtrack_arrival = dst_dir.cardinal_index();
     let seed_dirs: Vec<usize> = match src_dir.cardinal_index() {
         Some(d) => vec![d],
         None => vec![0, 1, 2, 3],
@@ -1084,6 +1448,8 @@ fn run_astar_grid(
 
     let mut best_goal_state: Option<usize> = None;
     let mut best_goal_cost = f64::INFINITY;
+    let mut best_backtrack_state: Option<usize> = None;
+    let mut best_backtrack_cost = f64::INFINITY;
     let mut expansions: usize = 0;
 
     while let Some(node) = heap.pop() {
@@ -1094,18 +1460,25 @@ fn run_astar_grid(
             continue;
         }
         expansions += 1;
-        if expansions > MAX_ASTAR_EXPANSIONS {
+        if expansions > max_expansions {
             return Err(GeomError::Unroutable(format!(
-                "A* search exceeded MAX_ASTAR_EXPANSIONS ({MAX_ASTAR_EXPANSIONS})"
+                "A* search exceeded MAX_ASTAR_EXPANSIONS ({max_expansions})"
             )));
         }
         let (ix, iy, d_cur) = decode(node.state);
         if (ix, iy) == goal {
+            // Forbid 180-degree backtracking arrival (`d_cur == dst_dir`) whenever any
+            // clean non-backtracking arrival exists, preventing hairpin overshoot spikes.
+            if forbidden_backtrack_arrival == Some(d_cur) {
+                let total = node.g_cost + bend_penalty * 2.0;
+                if total < best_backtrack_cost {
+                    best_backtrack_cost = total;
+                    best_backtrack_state = Some(node.state);
+                }
+                continue;
+            }
             let arrival_pen = match preferred_arrival {
                 Some(pref) if pref == d_cur => 0.0,
-                Some(pref) if PortDir::from_cardinal_index(pref).opposite().cardinal_index() == Some(d_cur) => {
-                    bend_penalty * 2.0
-                }
                 Some(_) => bend_penalty,
                 None => 0.0,
             };
@@ -1152,7 +1525,7 @@ fn run_astar_grid(
         }
     }
 
-    let Some(mut cur) = best_goal_state else {
+    let Some(mut cur) = best_goal_state.or(best_backtrack_state) else {
         return Err(GeomError::Unroutable(format!(
             "no collision-free orthogonal path from ({:.2},{:.2}) to ({:.2},{:.2})",
             xs[start.0], ys[start.1], xs[goal.0], ys[goal.1]
@@ -1179,7 +1552,150 @@ struct MovableSeg {
     coord: f64,
     span_lo: f64,
     span_hi: f64,
+    /// Direction (`-1`, `0`, `+1`) of the adjacent perpendicular leg at `span_lo`.
+    side_lo: i8,
+    /// Direction (`-1`, `0`, `+1`) of the adjacent perpendicular leg at `span_hi`.
+    side_hi: i8,
     guide_key: f64,
+}
+
+/// Count exact local crossings introduced if `above` is placed at a smaller transverse
+/// coordinate than `below` (`coord(above) < coord(below)`).
+fn local_pair_crossings(above: &MovableSeg, below: &MovableSeg) -> usize {
+    let mut c = 0usize;
+    let eps = 1e-4;
+    // `above`'s legs going +1 (downward/rightward) cross `below`'s bar if inside `below`'s span.
+    if above.side_lo > 0 && above.span_lo > below.span_lo + eps && above.span_lo < below.span_hi - eps
+    {
+        c += 1;
+    }
+    if above.side_hi > 0 && above.span_hi > below.span_lo + eps && above.span_hi < below.span_hi - eps
+    {
+        c += 1;
+    }
+    // `below`'s legs going -1 (upward/leftward) cross `above`'s bar if inside `above`'s span.
+    if below.side_lo < 0 && below.span_lo > above.span_lo + eps && below.span_lo < above.span_hi - eps
+    {
+        c += 1;
+    }
+    if below.side_hi < 0 && below.span_hi > above.span_lo + eps && below.span_hi < above.span_hi - eps
+    {
+        c += 1;
+    }
+    c
+}
+
+/// Order segments in a parallel bus cluster to minimize avoidable crossings
+/// (e.g., nesting outer arches cleanly outside inner arches).
+fn order_cluster_min_crossings(cluster: &mut [MovableSeg]) {
+    // Deterministic topological initial ordering:
+    // segments with both legs going -1 (up/left) prefer lower coord,
+    // segments with both legs going +1 (down/right) put WIDER spans at lower coord (outer arch above inner!).
+    cluster.sort_by(|a, b| {
+        let sa = a.side_lo + a.side_hi;
+        let sb = b.side_lo + b.side_hi;
+        let len_a = a.span_hi - a.span_lo;
+        let len_b = b.span_hi - b.span_lo;
+        sa.cmp(&sb)
+            .then_with(|| {
+                if sa > 0 {
+                    len_b.total_cmp(&len_a)
+                } else if sa < 0 {
+                    len_a.total_cmp(&len_b)
+                } else {
+                    a.guide_key.total_cmp(&b.guide_key)
+                }
+            })
+            .then_with(|| a.conn_idx.cmp(&b.conn_idx))
+    });
+
+    let m = cluster.len();
+    if m <= 1 || m > 32 {
+        return;
+    }
+
+    let total_crossings = |ord: &[MovableSeg]| -> usize {
+        let mut sum = 0usize;
+        for i in 0..ord.len() {
+            for j in (i + 1)..ord.len() {
+                sum += local_pair_crossings(&ord[i], &ord[j]);
+            }
+        }
+        sum
+    };
+
+    // Local adjacent-swap & pairwise-swap descent until a minimum-crossing order is reached.
+    let mut best_cost = total_crossings(cluster);
+    if best_cost == 0 {
+        return;
+    }
+    for _pass in 0..m {
+        let mut improved = false;
+        for i in 0..m {
+            for j in (i + 1)..m {
+                cluster.swap(i, j);
+                let cost = total_crossings(cluster);
+                if cost < best_cost {
+                    best_cost = cost;
+                    improved = true;
+                } else {
+                    cluster.swap(i, j);
+                }
+            }
+        }
+        if !improved || best_cost == 0 {
+            break;
+        }
+    }
+}
+
+/// Verify that nudging segment `seg_idx` preserves adjacent leg orientations,
+/// positive stub lengths, and both requested `source.dir` and `target.dir`.
+fn nudged_candidate_preserves_geometry(
+    orig: &[Point],
+    cand: &[Point],
+    seg_idx: usize,
+    spec: &ConnectorSpec,
+    index: &ObstacleIndex,
+) -> bool {
+    if index.polyline_intersects_any_interior(cand) {
+        return false;
+    }
+    let n = cand.len();
+    if n < 4 || seg_idx == 0 || seg_idx + 2 >= n {
+        return false;
+    }
+    // Check both legs adjacent to the nudged segment do not collapse or reverse direction.
+    for leg in [seg_idx - 1, seg_idx + 1] {
+        let ov = orig[leg + 1] - orig[leg];
+        let cv = cand[leg + 1] - cand[leg];
+        let olen = ov.hypot();
+        let clen = cv.hypot();
+        let min_len = (olen * 0.25).clamp(1e-4, 0.1);
+        if clen < min_len {
+            return false;
+        }
+        if olen > 1e-6 && ov.dot(cv) <= 0.0 {
+            return false;
+        }
+    }
+    // Explicitly enforce requested source port exit direction on leg 0.
+    if spec.source.dir != PortDir::Auto {
+        let v0 = cand[1] - cand[0];
+        let l0 = v0.hypot();
+        if l0 < 1e-4 || (v0 / l0).dot(spec.source.dir.unit_vec()) < 0.99 {
+            return false;
+        }
+    }
+    // Explicitly enforce requested target port arrival direction on last leg.
+    if spec.target.dir != PortDir::Auto {
+        let vn = cand[n - 1] - cand[n - 2];
+        let ln = vn.hypot();
+        if ln < 1e-4 || (vn / ln).dot(-spec.target.dir.unit_vec()) < 0.99 {
+            return false;
+        }
+    }
+    true
 }
 
 fn apply_parallel_bus_nudging(
@@ -1191,6 +1707,16 @@ fn apply_parallel_bus_nudging(
     // Collect movable interior orthogonal segments (1 ..= len - 3).
     let mut buckets: BTreeMap<(bool, i64), Vec<MovableSeg>> = BTreeMap::new();
     let quant = 1e-3;
+
+    let dir_sign = |d: f64| -> i8 {
+        if d > 1e-5 {
+            1
+        } else if d < -1e-5 {
+            -1
+        } else {
+            0
+        }
+    };
 
     for (conn_idx, wps) in waypoints_list.iter().enumerate() {
         if specs[conn_idx].style != RouteStyle::AutoOrthogonal || wps.len() < 4 {
@@ -1207,14 +1733,22 @@ fn apply_parallel_bus_nudging(
                     .round()
                     .clamp(-4_000_000_000_000_000_000.0, 4_000_000_000_000_000_000.0)
                     as i64;
-                // Guide key: mean perpendicular coordinate of adjacent legs (minimizes crossings).
+                let s_prev = dir_sign(wps[seg_idx - 1].y - coord);
+                let s_next = dir_sign(wps[seg_idx + 2].y - coord);
+                let (span_lo, span_hi, side_lo, side_hi) = if p0.x <= p1.x {
+                    (p0.x, p1.x, s_prev, s_next)
+                } else {
+                    (p1.x, p0.x, s_next, s_prev)
+                };
                 let guide = 0.5 * (wps[seg_idx - 1].y + wps[seg_idx + 2].y);
                 buckets.entry((true, q)).or_default().push(MovableSeg {
                     conn_idx,
                     seg_idx,
                     coord,
-                    span_lo: p0.x.min(p1.x),
-                    span_hi: p0.x.max(p1.x),
+                    span_lo,
+                    span_hi,
+                    side_lo,
+                    side_hi,
                     guide_key: guide,
                 });
             } else if dy > 1e-4 && dx < 1e-5 {
@@ -1223,13 +1757,22 @@ fn apply_parallel_bus_nudging(
                     .round()
                     .clamp(-4_000_000_000_000_000_000.0, 4_000_000_000_000_000_000.0)
                     as i64;
+                let s_prev = dir_sign(wps[seg_idx - 1].x - coord);
+                let s_next = dir_sign(wps[seg_idx + 2].x - coord);
+                let (span_lo, span_hi, side_lo, side_hi) = if p0.y <= p1.y {
+                    (p0.y, p1.y, s_prev, s_next)
+                } else {
+                    (p1.y, p0.y, s_next, s_prev)
+                };
                 let guide = 0.5 * (wps[seg_idx - 1].x + wps[seg_idx + 2].x);
                 buckets.entry((false, q)).or_default().push(MovableSeg {
                     conn_idx,
                     seg_idx,
                     coord,
-                    span_lo: p0.y.min(p1.y),
-                    span_hi: p0.y.max(p1.y),
+                    span_lo,
+                    span_hi,
+                    side_lo,
+                    side_hi,
                     guide_key: guide,
                 });
             }
@@ -1272,11 +1815,7 @@ fn apply_parallel_bus_nudging(
                 continue;
             }
 
-            cluster.sort_by(|a, b| {
-                a.guide_key
-                    .total_cmp(&b.guide_key)
-                    .then_with(|| a.conn_idx.cmp(&b.conn_idx))
-            });
+            order_cluster_min_crossings(&mut cluster);
 
             let m = cluster.len();
             let base_coord = cluster[0].coord;
@@ -1291,13 +1830,33 @@ fn apply_parallel_bus_nudging(
 
             let desired_width = (m - 1) as f64 * options.bus_spacing_mm;
             let search = (desired_width + options.grid_clearance_mm * 2.0).max(4.0);
-            let (neg_lim, pos_lim) =
-                index.transverse_clearance_bounds(horizontal, base_coord, union_lo, union_hi, search);
+            let (neg_lim, pos_lim) = index.transverse_clearance_bounds(
+                horizontal, base_coord, union_lo, union_hi, search,
+            );
 
             // Leave a small safety margin from obstacle walls.
             let safety = (options.bus_spacing_mm * 0.25).min(0.25);
-            let lo_safe = (neg_lim + safety).min(0.0);
-            let hi_safe = (pos_lim - safety).max(0.0);
+            let mut lo_safe = (neg_lim + safety).min(0.0);
+            let mut hi_safe = (pos_lim - safety).max(0.0);
+
+            // Also bound lo_safe / hi_safe so no segment in the cluster reverses its port stub!
+            for seg in &cluster {
+                let wps = &waypoints_list[seg.conn_idx];
+                if seg.seg_idx == 0 || seg.seg_idx + 2 >= wps.len() {
+                    continue;
+                }
+                for adj_pt in [wps[seg.seg_idx - 1], wps[seg.seg_idx + 2]] {
+                    let adj_c = if horizontal { adj_pt.y } else { adj_pt.x };
+                    let diff = adj_c - base_coord;
+                    let keep_stub = (diff.abs() * 0.25).min(0.15);
+                    if diff > 1e-4 {
+                        hi_safe = hi_safe.min((diff - keep_stub).max(0.0));
+                    } else if diff < -1e-4 {
+                        lo_safe = lo_safe.max((diff + keep_stub).min(0.0));
+                    }
+                }
+            }
+
             let avail = (hi_safe - lo_safe).max(0.0);
             if avail < 1e-3 {
                 continue;
@@ -1322,10 +1881,11 @@ fn apply_parallel_bus_nudging(
                 if delta.abs() < 1e-5 {
                     continue;
                 }
-                let mut candidate = waypoints_list[seg.conn_idx].clone();
-                if seg.seg_idx + 1 >= candidate.len() {
+                let orig = &waypoints_list[seg.conn_idx];
+                if seg.seg_idx + 1 >= orig.len() {
                     continue;
                 }
+                let mut candidate = orig.clone();
                 if horizontal {
                     candidate[seg.seg_idx].y += delta;
                     candidate[seg.seg_idx + 1].y += delta;
@@ -1333,8 +1893,14 @@ fn apply_parallel_bus_nudging(
                     candidate[seg.seg_idx].x += delta;
                     candidate[seg.seg_idx + 1].x += delta;
                 }
-                // Commit ONLY if the nudged path remains 100% obstacle-interior free.
-                if !index.polyline_intersects_any_interior(&candidate) {
+                // Commit ONLY if obstacle-interior free AND all port/leg directions are preserved.
+                if nudged_candidate_preserves_geometry(
+                    orig,
+                    &candidate,
+                    seg.seg_idx,
+                    &specs[seg.conn_idx],
+                    index,
+                ) {
                     waypoints_list[seg.conn_idx] = candidate;
                 }
             }
@@ -1417,14 +1983,15 @@ fn emit_orthogonal_path(
     jumps: &[CrossingJump],
     index: &ObstacleIndex,
     jump_radius: f64,
-) -> BezPath {
+) -> (BezPath, Vec<CrossingJump>) {
     let mut path = BezPath::new();
+    let mut emitted_jumps: Vec<CrossingJump> = Vec::new();
     if wps.is_empty() {
-        return path;
+        return (path, emitted_jumps);
     }
     path.move_to(wps[0]);
     if wps.len() == 1 {
-        return path;
+        return (path, emitted_jumps);
     }
 
     let k_arc = (4.0 / 3.0) * (std::f64::consts::FRAC_PI_4 * 0.5).tan();
@@ -1443,14 +2010,14 @@ fn emit_orthogonal_path(
         }
 
         let dir = d / seg_len;
-        let mut seg_jumps: Vec<(f64, Point)> = Vec::new();
+        let mut seg_jumps: Vec<(f64, Point, &CrossingJump)> = Vec::new();
         for j in jumps {
             let jp = Point::new(j.x, j.y);
             let rel = jp - a;
             let along = rel.dot(dir);
             let perp = rel.cross(dir).abs();
             if perp < 1e-4 && along > 1e-3 && along < seg_len - 1e-3 {
-                seg_jumps.push((along, jp));
+                seg_jumps.push((along, jp, j));
             }
         }
         if seg_jumps.is_empty() {
@@ -1460,58 +2027,74 @@ fn emit_orthogonal_path(
         seg_jumps.sort_by(|u, v| u.0.total_cmp(&v.0));
 
         let mut cursor_s = 0.0_f64;
-        for (idx, &(s_center, center)) in seg_jumps.iter().enumerate() {
+        for (idx, &(s_center, center, meta)) in seg_jumps.iter().enumerate() {
             let next_limit = if idx + 1 < seg_jumps.len() {
                 0.5 * (seg_jumps[idx + 1].0 - s_center)
             } else {
                 seg_len - s_center
             };
             let prev_limit = s_center - cursor_s;
-            let r = jump_radius.min(prev_limit * 0.9).min(next_limit * 0.9);
-            if r < 1e-3 {
+            let max_r = jump_radius.min(prev_limit * 0.9).min(next_limit * 0.9);
+            if max_r < 1e-3 {
                 continue;
             }
-            let p_enter = a + dir * (s_center - r);
-            let p_exit = a + dir * (s_center + r);
             let normal = Vec2::new(-dir.y, dir.x);
-            let apex_pos = center + normal * r;
-            let apex_neg = center - normal * r;
 
-            // Pick a bridge side that stays clear of obstacles.
-            let bulge = if !index.segment_intersects_any_interior(p_enter, apex_pos)
-                && !index.segment_intersects_any_interior(apex_pos, p_exit)
-            {
-                normal
-            } else if !index.segment_intersects_any_interior(p_enter, apex_neg)
-                && !index.segment_intersects_any_interior(apex_neg, p_exit)
-            {
-                -normal
-            } else {
-                continue;
-            };
+            // Construct the EXACT bridge cubics before selecting bulge side, shrinking `r`
+            // if an adjacent obstacle corner sits inside the crescent of the full arc.
+            let mut chosen: Option<(f64, Point, CubicBez, CubicBez)> = None;
+            let mut r = max_r;
+            for _ in 0..8 {
+                if r < 0.05 && r < max_r {
+                    break;
+                }
+                let p_enter = a + dir * (s_center - r);
+                let p_exit = a + dir * (s_center + r);
+                for bulge in [normal, -normal] {
+                    let apex = center + bulge * r;
+                    let c1 = CubicBez::new(
+                        p_enter,
+                        p_enter + bulge * (r * k_arc),
+                        apex - dir * (r * k_arc),
+                        apex,
+                    );
+                    let c2 = CubicBez::new(
+                        apex,
+                        apex + dir * (r * k_arc),
+                        p_exit + bulge * (r * k_arc),
+                        p_exit,
+                    );
+                    if !index.cubic_intersects_any_interior(c1)
+                        && !index.cubic_intersects_any_interior(c2)
+                    {
+                        chosen = Some((r, p_enter, c1, c2));
+                        break;
+                    }
+                }
+                if chosen.is_some() {
+                    break;
+                }
+                r *= 0.65;
+            }
 
-            let apex = center + bulge * r;
-            path.line_to(p_enter);
-            let c1 = CubicBez::new(
-                p_enter,
-                p_enter + bulge * (r * k_arc),
-                apex - dir * (r * k_arc),
-                apex,
-            );
-            let c2 = CubicBez::new(
-                apex,
-                apex + dir * (r * k_arc),
-                p_exit + bulge * (r * k_arc),
-                p_exit,
-            );
-            path.curve_to(c1.p1, c1.p2, c1.p3);
-            path.curve_to(c2.p1, c2.p2, c2.p3);
-            cursor_s = s_center + r;
+            if let Some((used_r, p_enter, c1, c2)) = chosen {
+                path.line_to(p_enter);
+                path.curve_to(c1.p1, c1.p2, c1.p3);
+                path.curve_to(c2.p1, c2.p2, c2.p3);
+                cursor_s = s_center + used_r;
+                emitted_jumps.push(CrossingJump {
+                    x: meta.x,
+                    y: meta.y,
+                    over_connector: meta.over_connector.clone(),
+                    under_connector: meta.under_connector.clone(),
+                    radius_mm: used_r,
+                });
+            }
         }
         path.line_to(b);
     }
 
-    path
+    (path, emitted_jumps)
 }
 
 /// Convert a verified collision-free orthogonal corridor into a smooth
@@ -1552,6 +2135,15 @@ fn emit_organic_corridor_path(wps: &[Point], index: &ObstacleIndex) -> BezPath {
         }
         let u_in = v_in / len_in;
         let u_out = v_out / len_out;
+
+        // Guard against 180° reversals producing degenerate zero-area cusp needles (`p_start == p_end`).
+        if u_in.dot(u_out) < -0.999 {
+            if cur_pt.distance(corner) > 1e-6 {
+                path.line_to(corner);
+            }
+            cur_pt = corner;
+            continue;
+        }
 
         // Maximum fillet arm lengths leaving room for neighboring corners.
         let avail_in = if k == 1 { len_in * 0.85 } else { len_in * 0.48 };
@@ -1707,7 +2299,9 @@ mod p0_regression_tests {
 
     #[test]
     fn routing_grid_cell_cap_returns_unroutable_without_dos() {
-        // 300 staggered diagonal obstacles generate > 600 unique X and > 600 unique Y (> 360k cells > MAX_GRID_CELLS).
+        // 300 staggered diagonal obstacles previously blew up the dense Cartesian Hanan grid
+        // (> 360k cells > MAX_GRID_CELLS). Adaptive ROI + coordinate compression must route
+        // cleanly and quickly with zero obstacle interior intersections and zero DoS.
         let obstacles: Vec<ObstacleRect> = (0..300)
             .map(|i| {
                 let x = (i as f64) * 10.0;
@@ -1723,10 +2317,9 @@ mod p0_regression_tests {
             RouteStyle::AutoOrthogonal,
             &obstacles,
             &RouteOptions::default(),
-        );
-        assert!(
-            matches!(res, Err(GeomError::Unroutable(_))),
-            "expected Err(GeomError::Unroutable) when grid exceeds MAX_GRID_CELLS, got {res:?}"
-        );
+        )
+        .expect("300 staggered obstacles must route cleanly via adaptive compressed grid");
+        let idx = ObstacleIndex::build(&obstacles, 2.0).unwrap();
+        assert!(!idx.polyline_intersects_any_interior(&res.waypoints));
     }
 }

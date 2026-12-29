@@ -365,8 +365,8 @@
       "name": "Tumor Microenvironment & PD-1/PD-L1 Checkpoint Blockade",
       "roots": [
         "panel_a",
-        "panel_b",
-        "panel_c"
+        "panel_c",
+        "panel_b"
       ],
       "visible": true
     }
@@ -970,7 +970,7 @@
     },
     "b_nfat_pill": {
       "creditIds": [],
-      "fill": "#009E73",
+      "fill": "#56B4E9",
       "heightMm": 5.4,
       "id": "b_nfat_pill",
       "kind": "rect",
@@ -1288,7 +1288,7 @@
       "kind": "rect",
       "locked": false,
       "name": "blk mean bar",
-      "opacity": 0.25,
+      "opacity": 1,
       "originMm": [
         148.93,
         39.763
@@ -1304,13 +1304,13 @@
     },
     "c_bar_iso": {
       "creditIds": [],
-      "fill": "#56B4E9",
+      "fill": "#9E9E9E",
       "heightMm": 17.155,
       "id": "c_bar_iso",
       "kind": "rect",
       "locked": false,
       "name": "iso mean bar",
-      "opacity": 0.3,
+      "opacity": 1,
       "originMm": [
         130.07,
         77.845

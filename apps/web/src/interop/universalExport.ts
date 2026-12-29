@@ -1191,7 +1191,8 @@ export async function exportCanvasToHighDpiJpeg(
   opts: { dpi?: number; quality?: number } = {},
 ): Promise<Blob> {
   const dpi = opts.dpi ?? 300;
-  const quality = clamp(opts.quality ?? 0.95, 0.1, 1);
+  const rawQ = opts.quality ?? 0.95;
+  const quality = clamp(rawQ > 1 ? rawQ / 100 : rawQ, 0.1, 1);
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("JPEG canvas encoding failed"))), "image/jpeg", quality);
   });
@@ -1214,7 +1215,7 @@ export async function exportSvgToHighDpiJpeg(
 
 /** Export a rendered HTMLCanvasElement to Static WebP (default q=0.92). */
 export async function exportCanvasToWebp(canvas: HTMLCanvasElement, quality = 0.92): Promise<Blob> {
-  const q = clamp(quality, 0.1, 1);
+  const q = clamp(quality > 1 ? quality / 100 : quality, 0.1, 1);
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("WebP canvas encoding failed"))), "image/webp", q);
   });

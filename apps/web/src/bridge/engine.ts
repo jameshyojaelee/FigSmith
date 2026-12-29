@@ -1,5 +1,5 @@
 // Unified engine bridge: Dedicated Web Worker hosting pure-Rust figsmith-wasm
-// (all 13 §5 WorkerOps + Two-Stage OPFS streaming for 77,020 icons across
+// (all 13 §5 WorkerOps + Two-Stage OPFS streaming for 76,934 icons across
 // `pack-core-hero.fspack` + lazy `pack-editorial-v3.fspack` + krilla Type-42 PDF
 // + PLOS LZW TIFF + Arimo/STIX-shaped FIG-001..015) with graceful fallback to
 // TypeScriptEngine in Node/Vitest or environments where WASM Workers are unavailable.
@@ -9,6 +9,7 @@ import {
   applyIconCredits,
   ensureIconSvg,
   getV4SearchIndex,
+  hydrateV4SearchIndex,
   inlineIconSvg,
   onPackReady,
   packIdForIcon,
@@ -23,6 +24,19 @@ import { recolorSpec } from "../color/recolor";
 import type { EvaluatedFrame } from "../motion/types";
 import { buildDisplayList, type LocalDraw } from "../render/displayList";
 import { encodeCanonical, parseStrict } from "../scene/canonical";
+import {
+  bioTypesetRuns,
+  DEFAULT_PROTEIN_SIZE_MM,
+  setProteinProjectionCache,
+} from "../scene/geometry";
+import type {
+  DataBoundPlotNode,
+  ParametricProteinNode,
+  ProjectedProteinPath,
+  ProjectedResiduePort,
+  Run,
+  SpeciesMode,
+} from "../scene/types";
 import { validateDoc } from "../scene/validate";
 import { assets } from "./assets";
 import {
@@ -310,7 +324,12 @@ class WasmWorkerClient {
         this.worker = w;
 
         const baseUrl = new URL(import.meta.env.BASE_URL ?? "./", window.location.href).href;
-        // On Open Science Infra iOS/iPadOS, lazily load the full 57,020-icon pack from
+        // Wait briefly for in-flight Stage-1 index hydration so the worker reuses the exact
+        // `packs-manifest.json` payload without double-fetching (R15-MAJOR-6).
+        if (!opfsPackStream.getManifestPayload()) {
+          await hydrateV4SearchIndex(baseUrl).catch(() => 0);
+        }
+        // On Open Science Infra iOS/iPadOS, lazily load the full 56,934-icon pack from
         // Apple On-Demand Resources (ODR) if mounted; fall back cleanly to bundled packs.
         let odrPackBytes: Uint8Array | undefined;
         if (isOsiMobileHost()) {
@@ -561,7 +580,7 @@ class WasmWorkerClient {
   }
 
   async search(query: string, zeroOnly: boolean, limit: number): Promise<Hit[]> {
-    // Main thread owns the single Stage-1 inverted search index across all 77,020 icons (P1-1).
+    // Main thread owns the single Stage-1 inverted search index across all 76,934 icons (P1-1).
     if (getV4SearchIndex()) {
       return searchIcons(query, { zeroOnly, limit }).map((s) => toHit(s.icon));
     }
@@ -652,6 +671,205 @@ class WasmWorkerClient {
       return result;
     } catch {
       return null;
+    }
+  }
+
+  /** Export pure-Rust EPSF-3.0 Level 2 bytes via `WasmSession.export_eps_bytes(cmyk)` (C1-F05). */
+  async exportEps(doc: FigSmithDocV1, cmyk = false): Promise<Uint8Array> {
+    await this.init();
+    if (!this.isReady()) throw new Error("WASM EPS export unavailable");
+    const reconciled = await reconcileDocumentAttribution(doc);
+    const extraAssets = await this.collectExtraAssets(reconciled);
+    const { buffer } = await this.call<{ byteLength: number }>({
+      op: "sync_and_export_eps",
+      docJson: encodeCanonical(reconciled),
+      docId: reconciled.documentId,
+      cmyk,
+      extraAssets,
+      packHints: this.buildPackHintsForDoc(reconciled),
+    });
+    if (!buffer) throw new Error("WASM EPS export returned empty buffer");
+    return new Uint8Array(buffer);
+  }
+
+  /** Export pure-Rust physical-mm SVG via `WasmSession.export_svg()`. */
+  async exportWasmSvg(doc: FigSmithDocV1): Promise<string> {
+    await this.init();
+    if (!this.isReady()) throw new Error("WASM SVG export unavailable");
+    const reconciled = await reconcileDocumentAttribution(doc);
+    const extraAssets = await this.collectExtraAssets(reconciled);
+    const { result } = await this.call<string>({
+      op: "sync_and_export_svg",
+      docJson: encodeCanonical(reconciled),
+      docId: reconciled.documentId,
+      extraAssets,
+      packHints: this.buildPackHintsForDoc(reconciled),
+    });
+    return result;
+  }
+
+  /** Project a 3D PDB / mmCIF structure via pure-Rust `project_protein_json`. */
+  async projectProtein(
+    spec: Record<string, unknown>,
+    wMm: number,
+    hMm: number,
+  ): Promise<{
+    paths: ProjectedProteinPath[];
+    ports: ProjectedResiduePort[];
+    stats: Record<string, unknown>;
+    svg: string;
+  } | null> {
+    await this.init();
+    if (!this.isReady()) return null;
+    const { result } = await this.call<{
+      paths: ProjectedProteinPath[];
+      ports: ProjectedResiduePort[];
+      stats: Record<string, unknown>;
+      svg: string;
+    }>({
+      op: "project_protein",
+      specJson: JSON.stringify(spec),
+      wMm,
+      hMm,
+    });
+    return result;
+  }
+
+  /** Hydrate `proteinProjectionCache` for a `ParametricProteinNode` from Rust WASM so Canvas & connectors use exact 3D projection. */
+  async hydrateProteinProjection(node: ParametricProteinNode): Promise<boolean> {
+    const wMm = node.widthMm ?? DEFAULT_PROTEIN_SIZE_MM;
+    const hMm = node.heightMm ?? wMm;
+    try {
+      const projected = await this.projectProtein(
+        {
+          pdbOrCif: node.pdbOrCif,
+          renderStyle: node.renderStyle ?? "cartoon_ribbon",
+          colorMode: node.colorMode ?? "secondary_structure",
+          cameraQuat: node.cameraQuat ?? [1, 0, 0, 0],
+          zoom: node.zoom ?? 1,
+          pinnedResidues: node.pinnedResidues ?? [],
+        },
+        wMm,
+        hMm,
+      );
+      if (!projected) return false;
+      setProteinProjectionCache(node, {
+        paths: projected.paths,
+        ports: projected.ports,
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Render a `DataBoundPlotNode` via pure-Rust `render_data_plot_svg_json`. */
+  async renderDataPlotSvg(node: DataBoundPlotNode): Promise<string | null> {
+    await this.init();
+    if (!this.isReady()) return null;
+    const { result } = await this.call<string>({
+      op: "render_data_plot_svg",
+      nodeJson: JSON.stringify(node),
+    });
+    return result;
+  }
+
+  /** Route connectors around obstacle AABBs via pure-Rust `route_connectors_json` (`rstar`). */
+  async routeConnectors(req: Record<string, unknown>): Promise<{ routed: unknown[] } | null> {
+    await this.init();
+    if (!this.isReady()) return null;
+    const { result } = await this.call<{ routed: unknown[] }>({
+      op: "route_connectors",
+      reqJson: JSON.stringify(req),
+    });
+    return result;
+  }
+
+  /** Perform curve-preserving 2D boolean ops via pure-Rust `boolean_op_svg_paths`. */
+  async booleanOpPaths(
+    paths: string[],
+    op: "unite" | "subtract" | "intersect" | "exclude",
+    fillRule?: "nonzero" | "evenodd",
+  ): Promise<{ svgD: string; areaMm2: number } | null> {
+    await this.init();
+    if (!this.isReady()) return null;
+    const payload = fillRule ? { paths, fillRule } : paths;
+    const { result } = await this.call<{ svgD: string; areaMm2: number }>({
+      op: "boolean_op_paths",
+      pathsJson: JSON.stringify(payload),
+      opStr: op,
+    });
+    return result;
+  }
+
+  /** Typeset biological nomenclature via pure-Rust `bio_typeset_json` with synchronous TS fallback. */
+  async bioTypeset(
+    text: string,
+    species: SpeciesMode | string = "auto",
+    context: "auto" | "gene" | "protein" = "auto",
+  ): Promise<{ runs: Run[]; unicodeText: string }> {
+    await this.init();
+    if (this.isReady()) {
+      try {
+        const { result } = await this.call<{ runs: Run[]; unicodeText: string }>({
+          op: "bio_typeset",
+          text,
+          species,
+          context,
+        });
+        return result;
+      } catch {
+        // Fall through to synchronous TS bioTypesetRuns
+      }
+    }
+    const runs = bioTypesetRuns(
+      [{ text, bold: false, italic: false, baseline: "normal", ink: "stroke" }],
+      species as SpeciesMode,
+      context,
+    );
+    return { runs, unicodeText: runs.map((r) => r.text).join("") };
+  }
+
+  /** Compute 80/15/5 OKLab focal salience & 1-Click Spotlight Mechanism plan via pure-Rust `spotlight_salience_json`. */
+  async spotlightSalience(doc: FigSmithDocV1, heroIds: string[] = []): Promise<unknown | null> {
+    await this.init();
+    if (!this.isReady()) return null;
+    const docJson = heroIds.length > 0 ? JSON.stringify({ doc, heroIds }) : encodeCanonical(doc);
+    const { result } = await this.call<unknown>({
+      op: "spotlight_salience",
+      docJson,
+    });
+    return result;
+  }
+
+  /** Produce Rust-authoritative canonical `.figsmith` JSON with synchronous TS fallback. */
+  async canonicalJsonWasm(doc: FigSmithDocV1): Promise<string> {
+    await this.init();
+    if (this.isReady()) {
+      const { result } = await this.call<string>({
+        op: "canonical_json",
+        docJson: encodeCanonical(doc),
+      });
+      return result;
+    }
+    return encodeCanonical(doc);
+  }
+
+  /** Validate a document against Rust `validate_doc_json` with synchronous TS fallback. */
+  async validateDocWasm(doc: FigSmithDocV1): Promise<{ ok: boolean; error?: unknown }> {
+    await this.init();
+    if (this.isReady()) {
+      const { result } = await this.call<{ ok: boolean; error?: unknown }>({
+        op: "validate_doc",
+        docJson: encodeCanonical(doc),
+      });
+      return result;
+    }
+    try {
+      validateDoc(doc);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
     }
   }
 }

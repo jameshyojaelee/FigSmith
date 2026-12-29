@@ -12,23 +12,28 @@ use std::fmt::Write as _;
 
 use base64::Engine as _;
 use figsmith_bio::membrane::{build_bilayer, DockInterval, MembraneParams};
+use figsmith_bio::microplate::{row_label, PlateFormat, PLATE_HEIGHT_MM, PLATE_WIDTH_MM};
 use figsmith_bio::nucleic::{build_bdna, DnaParams};
 use figsmith_bio::{BioTheme, Rgb};
-use figsmith_core::auditor::{EncodedOutput, Report, Target, TargetFormat};
-use figsmith_core::color::{hex_to_linear, linear_to_srgb, simulate_linear, CvdMode};
 use figsmith_core::appearance::{
     bezpath_to_segs, crop_placement, panel_clip, rich_fill, segs_to_bezpath, zoom_marks,
 };
+use figsmith_core::auditor::{EncodedOutput, Report, Target, TargetFormat};
 use figsmith_core::bio_typeset::sub_sup_metrics;
+use figsmith_core::color::{hex_to_linear, linear_to_srgb, oklab_lerp_hex, simulate_linear, CvdMode};
 use figsmith_core::editorial_shaders::{
-    ambient_contact_shadow, bridson_blue_noise_stipple, directional_rim_bevel,
+    ambient_contact_shadow, bridson_blue_noise_stipple, bridson_blue_noise_stipple_in_ellipse,
+    directional_rim_bevel, directional_rim_bevel_ellipse, directional_rim_bevel_for_outline,
+    DEFAULT_LIGHT_ANGLE_DEG,
 };
-use figsmith_core::outline::{line, map, node_outline, shape_segs, svg_d, vector_path_segs, Seg};
+use figsmith_core::outline::{
+    line, map, node_outline, rounded_rect, shape_segs, svg_d, vector_path_segs, Seg,
+};
 use figsmith_core::schema::{
     Baseline, BoxMm, ConnectorKind, Corner, ExtraStroke, FigSmithDocV1, FillGradient, FillPattern,
-    GroupNode, HexColor, Id, LabwareKind, LinkedPanelNode, Mime, Paint, PaletteId, PathAnchor,
-    PathLineCap, PathLineJoin, SceneNode, ShapeKind, Spine, StrokeDash, StrokeMarker, TextAlign,
-    TextNode, Theme, WellStatus, MM_PER_PT, PLATE_ASPECT,
+    GroupNode, HexColor, Id, LabwareKind, LinkedPanelNode, MicroplateColorEncoding, Mime, Paint,
+    PaletteId, PathAnchor, PathLineCap, PathLineJoin, Preset, SceneNode, ShapeKind, Spine,
+    StrokeDash, StrokeMarker, TextAlign, TextNode, Theme, WellStatus, MM_PER_PT,
 };
 use figsmith_core::spatial::{scale_bar_local_box, Affine, SceneGeometry};
 use figsmith_core::typeset::{explicit_lines, path_runs, LineRun};
@@ -209,6 +214,90 @@ fn recolor_icon(svg: &str, doc: &FigSmithDocV1, overrides: &BTreeMap<String, Str
                     out.push_str(to);
                     i += from.len();
                     continue 'outer;
+                }
+            }
+        }
+        let ch = svg[i..].chars().next().expect("char boundary");
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    out
+}
+
+/// Optional 0–25% chroma-only Oklab tint for catalog icon artwork (`IconNode.tint_hex` / `tint_amount`).
+/// Preserves lightness, white highlights (`L > 0.96`), and dark ink outlines (`L < 0.22`), matching
+/// Web Studio (`apps/web/src/render/displayList.ts::tintSvg`).
+fn tint_icon_svg(svg: &str, tint_hex: &str, amount: f64) -> String {
+    use figsmith_core::figsmith_svg::color_oklab::{oklab_to_rgb, rgb_to_oklab, Oklab, Rgb8};
+
+    let amt = amount.clamp(0.0, 0.25);
+    if amt <= 1e-4 {
+        return svg.to_owned();
+    }
+    let Some(tint_c) = HexColor::new(tint_hex.to_ascii_uppercase()).ok() else {
+        return svg.to_owned();
+    };
+    let [tr, tg, tb] = tint_c.rgb8();
+    let tint_lab = rgb_to_oklab(Rgb8::new(tr, tg, tb));
+
+    let blend_hex = |raw: &str| -> Option<String> {
+        let b = raw.as_bytes();
+        let hex6 = if b.len() == 7 && b[0] == b'#' && b[1..].iter().all(|c| c.is_ascii_hexdigit()) {
+            raw.to_ascii_uppercase()
+        } else if b.len() == 4 && b[0] == b'#' && b[1..].iter().all(|c| c.is_ascii_hexdigit()) {
+            format!(
+                "#{}{}{}{}{}{}",
+                b[1] as char, b[1] as char, b[2] as char, b[2] as char, b[3] as char, b[3] as char
+            )
+            .to_ascii_uppercase()
+        } else {
+            return None;
+        };
+        let orig = HexColor::new(hex6).ok()?;
+        let [r, g, bl] = orig.rgb8();
+        let lab = rgb_to_oklab(Rgb8::new(r, g, bl));
+        if lab.l > 0.96 || lab.l < 0.22 {
+            return None;
+        }
+        let mixed = Oklab {
+            l: lab.l,
+            a: lab.a * (1.0 - amt) + tint_lab.a * amt,
+            b: lab.b * (1.0 - amt) + tint_lab.b * amt,
+        };
+        Some(oklab_to_rgb(mixed).to_hex())
+    };
+
+    // Rewrite hex colors inside `fill`, `stop-color`, `stroke` attributes without touching `<text>`.
+    let mut out = String::with_capacity(svg.len());
+    let bytes = svg.as_bytes();
+    let mut i = 0usize;
+    let mut in_tag = false;
+    while i < bytes.len() {
+        if bytes[i] == b'<' {
+            in_tag = true;
+            out.push('<');
+            i += 1;
+            continue;
+        }
+        if bytes[i] == b'>' {
+            in_tag = false;
+            out.push('>');
+            i += 1;
+            continue;
+        }
+        if in_tag && bytes[i] == b'#' {
+            let mut end = i + 1;
+            while end < bytes.len() && bytes[end].is_ascii_hexdigit() {
+                end += 1;
+            }
+            let raw = &svg[i..end];
+            if (raw.len() == 7 || raw.len() == 4)
+                && !matches!(bytes.get(end), Some(c) if c.is_ascii_alphanumeric() || *c == b'_')
+            {
+                if let Some(replaced) = blend_hex(raw) {
+                    out.push_str(&replaced);
+                    i = end;
+                    continue;
                 }
             }
         }
@@ -410,31 +499,190 @@ fn scope_css_block(css: &str, scope_id: &str, id_prefix: &str) -> String {
     out
 }
 
-fn scope_svg_style_blocks(body: &str, scope_id: &str, id_prefix: &str) -> String {
-    if scope_id.is_empty() || !body.to_ascii_lowercase().contains("<style") {
-        return body.to_owned();
+/// Collect all actual XML `id` attribute values from `svg` via `roxmltree` (never scanning `<text>`).
+fn collect_svg_element_ids(svg: &str) -> Vec<String> {
+    let Ok(doc) = roxmltree::Document::parse(svg) else {
+        return Vec::new();
+    };
+    doc.descendants()
+        .filter(|n| n.is_element())
+        .filter_map(|el| el.attribute("id").filter(|s| !s.is_empty()).map(str::to_owned))
+        .collect()
+}
+
+/// Prefix fragment references inside CSS `url(#id)`, `url("#id")`, and `url('#id')` values
+/// (case-insensitive `url(`, whitespace-tolerant, idempotent).
+fn prefix_css_urls(input: &str, prefix: &str) -> String {
+    if prefix.is_empty() {
+        return input.to_owned();
     }
-    let lower = body.to_ascii_lowercase();
-    let mut out = String::with_capacity(body.len() + 64);
-    let mut cursor = 0usize;
-    while let Some(rel) = lower[cursor..].find("<style") {
-        let tag_start = cursor + rel;
-        let Some(open_end_rel) = lower[tag_start..].find('>') else {
-            break;
-        };
-        let content_start = tag_start + open_end_rel + 1;
-        let Some(close_rel) = lower[content_start..].find("</style>") else {
-            break;
-        };
-        let content_end = content_start + close_rel;
-        out.push_str(&body[cursor..content_start]);
-        let scoped = scope_css_block(&body[content_start..content_end], scope_id, id_prefix);
-        out.push_str(&scoped);
-        out.push_str(&body[content_end..content_end + 8]);
-        cursor = content_end + 8;
+    let lower = input.to_ascii_lowercase();
+    if !lower.contains("url(") {
+        return input.to_owned();
     }
-    out.push_str(&body[cursor..]);
+    let bytes = input.as_bytes();
+    let mut out = String::with_capacity(input.len() + 32);
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if i + 4 <= bytes.len() && lower[i..i + 4].eq("url(") {
+            out.push_str(&input[i..i + 4]);
+            i += 4;
+            while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+                out.push(bytes[i] as char);
+                i += 1;
+            }
+            let quote = if i < bytes.len() && (bytes[i] == b'"' || bytes[i] == b'\'') {
+                let q = bytes[i];
+                out.push(q as char);
+                i += 1;
+                Some(q)
+            } else {
+                None
+            };
+            if i < bytes.len() && bytes[i] == b'#' {
+                out.push('#');
+                i += 1;
+                if !input[i..].starts_with(prefix) {
+                    out.push_str(prefix);
+                }
+            }
+            // Copy up to matching closing quote or `)`
+            while i < bytes.len() {
+                let b = bytes[i];
+                let ch = input[i..].chars().next().expect("char boundary");
+                out.push(ch);
+                i += ch.len_utf8();
+                if let Some(q) = quote {
+                    if b == q {
+                        break;
+                    }
+                } else if b == b')' {
+                    break;
+                }
+            }
+        } else {
+            let ch = input[i..].chars().next().expect("char boundary");
+            out.push(ch);
+            i += ch.len_utf8();
+        }
+    }
     out
+}
+
+/// Escape `<style>` text for safe XML emission without mangling CSS quotes `"` / `'`.
+fn esc_style_text(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut prev2 = ('\0', '\0');
+    for ch in s.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' if prev2 == (']', ']') => out.push_str("&gt;"),
+            _ => out.push(ch),
+        }
+        prev2 = (prev2.1, ch);
+    }
+    out
+}
+
+/// Emit one XML child node of an embedded `<svg>`, prefixing ONLY element `id` attributes,
+/// `#fragment` `href`/`xlink:href`/`aria-*` attributes, and CSS `url(#...)` references —
+/// leaving `<text>` / `<tspan>` character data strictly untouched (`C2-MAJOR-8`).
+fn emit_prefixed_svg_node(
+    node: roxmltree::Node<'_, '_>,
+    scope_id: &str,
+    prefix: &str,
+    in_style: bool,
+    out: &mut String,
+) {
+    match node.node_type() {
+        roxmltree::NodeType::Text => {
+            if let Some(text) = node.text() {
+                if in_style {
+                    let urls_fixed = prefix_css_urls(text, prefix);
+                    let scoped = if scope_id.is_empty() {
+                        urls_fixed
+                    } else {
+                        scope_css_block(&urls_fixed, scope_id, prefix)
+                    };
+                    out.push_str(&esc_style_text(&scoped));
+                } else {
+                    out.push_str(&esc(text));
+                }
+            }
+        }
+        roxmltree::NodeType::Element => {
+            let tag = node.tag_name().name();
+            let is_style = tag.eq_ignore_ascii_case("style");
+            out.push('<');
+            out.push_str(tag);
+            let mut has_href = false;
+            for attr in node.attributes() {
+                if attr.name() == "href" && attr.namespace().is_none() {
+                    has_href = true;
+                    break;
+                }
+            }
+            for attr in node.attributes() {
+                let local = attr.name();
+                let ns = attr.namespace();
+                let qname = match ns {
+                    None => local.to_owned(),
+                    Some("http://www.w3.org/1999/xlink") if local == "href" => {
+                        if has_href {
+                            continue;
+                        }
+                        "href".to_owned()
+                    }
+                    Some("http://www.w3.org/XML/1998/namespace") => format!("xml:{local}"),
+                    Some("http://www.w3.org/2000/svg") => local.to_owned(),
+                    Some(_) => continue,
+                };
+                let val = attr.value();
+                let rewritten = if qname == "id" {
+                    if !val.is_empty() && !prefix.is_empty() && !val.starts_with(prefix) {
+                        format!("{prefix}{val}")
+                    } else {
+                        val.to_owned()
+                    }
+                } else if qname == "href" {
+                    if let Some(frag) = val.strip_prefix('#') {
+                        if !frag.is_empty() && !prefix.is_empty() && !frag.starts_with(prefix) {
+                            format!("#{prefix}{frag}")
+                        } else {
+                            val.to_owned()
+                        }
+                    } else {
+                        val.to_owned()
+                    }
+                } else if matches!(qname.as_str(), "aria-labelledby" | "aria-describedby") {
+                    val.split_whitespace()
+                        .map(|tok| {
+                            if !prefix.is_empty() && !tok.starts_with(prefix) {
+                                format!("{prefix}{tok}")
+                            } else {
+                                tok.to_owned()
+                            }
+                        })
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                } else {
+                    prefix_css_urls(val, prefix)
+                };
+                let _ = write!(out, " {qname}=\"{}\"", esc(&rewritten));
+            }
+            if node.first_child().is_none() {
+                out.push_str("/>");
+            } else {
+                out.push('>');
+                for child in node.children() {
+                    emit_prefixed_svg_node(child, scope_id, prefix, is_style, out);
+                }
+                let _ = write!(out, "</{tag}>");
+            }
+        }
+        _ => {}
+    }
 }
 
 /// Hands out the element IDs of one SVG document in emission order. `figsmith-*` and `layer-*`
@@ -466,11 +714,7 @@ impl ElementIds {
     /// Prefix for the IDs inside `svg`, embedded under element `scope`, that keeps them apart
     /// from every ID emitted so far or still to come (`nodes`).
     fn content(&mut self, scope: &str, svg: &str, nodes: &BTreeMap<Id, SceneNode>) -> String {
-        let inner: Vec<&str> = svg
-            .split("id=\"")
-            .skip(1)
-            .filter_map(|s| s.split('"').next())
-            .collect();
+        let inner = collect_svg_element_ids(svg);
         let taken = |p: &str| {
             inner.iter().any(|i| {
                 let id = format!("{p}{i}");
@@ -488,36 +732,30 @@ impl ElementIds {
     }
 }
 
-/// Inner content and viewBox of a (sanitized) SVG document, with element IDs prefixed and
-/// `<style>` blocks scoped to `#<scope_id>` so repeated/linked placements never collide or leak.
+/// Inner content and viewBox of a (sanitized) SVG document, with element IDs prefixed via XML AST
+/// (preserving `<text>` content verbatim) and `<style>` blocks scoped to `#<scope_id>`.
 fn svg_inner(svg: &str, scope_id: &str, prefix: &str) -> Option<(String, [f64; 4])> {
-    let start = svg.find("<svg")?;
-    let open_end = start + svg[start..].find('>')?;
-    let head = &svg[start..open_end];
-    let close = svg.rfind("</svg>")?;
-    if close < open_end {
+    let doc = roxmltree::Document::parse(svg).ok()?;
+    let root = doc.root_element();
+    if !root.tag_name().name().eq_ignore_ascii_case("svg") {
         return None;
     }
-    let vb = head
-        .find("viewBox=\"")
-        .and_then(|p| {
-            let rest = &head[p + 9..];
-            let q = rest.find('"')?;
-            let nums: Vec<f64> = rest[..q]
-                .split([' ', ','])
+    let vb = root
+        .attribute("viewBox")
+        .and_then(|raw| {
+            let nums: Vec<f64> = raw
+                .split(|c: char| c.is_ascii_whitespace() || c == ',')
                 .filter(|s| !s.is_empty())
-                .filter_map(|s| s.parse().ok())
+                .filter_map(|s| s.parse::<f64>().ok())
                 .collect();
-            (nums.len() == 4 && nums[2] > 0.0 && nums[3] > 0.0)
+            (nums.len() == 4 && nums.iter().all(|v| v.is_finite()) && nums[2] > 0.0 && nums[3] > 0.0)
                 .then(|| [nums[0], nums[1], nums[2], nums[3]])
         })
         .unwrap_or([0.0, 0.0, 128.0, 128.0]);
-    let body = &svg[open_end + 1..close];
-    let body = body
-        .replace("id=\"", &format!("id=\"{prefix}"))
-        .replace("url(#", &format!("url(#{prefix}"))
-        .replace("href=\"#", &format!("href=\"#{prefix}"));
-    let body = scope_svg_style_blocks(&body, scope_id, prefix);
+    let mut body = String::with_capacity(svg.len() + 64);
+    for child in root.children() {
+        emit_prefixed_svg_node(child, scope_id, prefix, false, &mut body);
+    }
     Some((body, vb))
 }
 
@@ -1007,6 +1245,170 @@ fn emit_vector_marker(
     }
 }
 
+/// Split a `kurbo::BezPath` contour along arc length into visible dash sub-paths
+/// `(dash_path, t_start, t_end)` matching SVG `stroke-dasharray` semantics.
+fn dash_bezpath(bp: &kurbo::BezPath, raw_dash: &[f64]) -> Vec<(kurbo::BezPath, f64, f64)> {
+    use kurbo::{ParamCurve, ParamCurveArclen, PathEl, PathSeg};
+
+    let mut pattern: Vec<f64> = raw_dash
+        .iter()
+        .copied()
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .collect();
+    if pattern.is_empty() {
+        return vec![(bp.clone(), 0.0, 1.0)];
+    }
+    if pattern.len() % 2 == 1 {
+        let dup = pattern.clone();
+        pattern.extend(dup);
+    }
+
+    let segs: Vec<(PathSeg, f64)> = bp
+        .segments()
+        .map(|s| {
+            let l = s.arclen(1e-3);
+            (s, l)
+        })
+        .filter(|(_, l)| *l > 1e-9)
+        .collect();
+    let total_len: f64 = segs.iter().map(|(_, l)| *l).sum();
+    if total_len <= 1e-9 {
+        return vec![(bp.clone(), 0.0, 1.0)];
+    }
+
+    // Build visible `[s0, s1]` intervals along `[0, total_len]`.
+    let mut intervals: Vec<(f64, f64)> = Vec::new();
+    let mut s = 0.0_f64;
+    let mut idx = 0usize;
+    let mut draw = true;
+    while s < total_len - 1e-9 && intervals.len() < 2048 {
+        let step = pattern[idx % pattern.len()];
+        let next = (s + step).min(total_len);
+        if draw && next - s > 1e-6 {
+            intervals.push((s, next));
+        }
+        s = next;
+        draw = !draw;
+        idx += 1;
+    }
+
+    let mut out = Vec::with_capacity(intervals.len());
+    for (s0, s1) in intervals {
+        let mut sub = kurbo::BezPath::new();
+        let mut started = false;
+        let mut acc = 0.0_f64;
+        for &(seg, slen) in &segs {
+            let seg_end = acc + slen;
+            if seg_end <= s0 + 1e-9 {
+                acc = seg_end;
+                continue;
+            }
+            if acc >= s1 - 1e-9 {
+                break;
+            }
+            let u0 = ((s0 - acc) / slen).clamp(0.0, 1.0);
+            let u1 = ((s1 - acc) / slen).clamp(0.0, 1.0);
+            if u1 > u0 + 1e-9 {
+                let piece = seg.subsegment(u0..u1);
+                if !started {
+                    sub.push(PathEl::MoveTo(piece.start()));
+                    started = true;
+                }
+                match piece {
+                    PathSeg::Line(l) => sub.push(PathEl::LineTo(l.p1)),
+                    PathSeg::Quad(q) => sub.push(PathEl::QuadTo(q.p1, q.p2)),
+                    PathSeg::Cubic(c) => sub.push(PathEl::CurveTo(c.p1, c.p2, c.p3)),
+                }
+            }
+            acc = seg_end;
+        }
+        if started {
+            out.push((sub, (s0 / total_len).clamp(0.0, 1.0), (s1 / total_len).clamp(0.0, 1.0)));
+        }
+    }
+    out
+}
+
+/// Slice a `WidthProfile` onto sub-interval `[t0, t1]` reparameterized to `[0.0, 1.0]`.
+fn slice_width_profile(
+    prof: &figsmith_geom::WidthProfile,
+    t0: f64,
+    t1: f64,
+) -> Option<figsmith_geom::WidthProfile> {
+    const SAMPLES: usize = 9;
+    let mut stops = Vec::with_capacity(SAMPLES);
+    for i in 0..SAMPLES {
+        let u = i as f64 / (SAMPLES - 1) as f64;
+        let t = t0 + u * (t1 - t0);
+        let (l, r) = prof.eval(t);
+        stops.push(figsmith_geom::WidthStop {
+            t: u,
+            left_mm: l.max(0.0),
+            right_mm: r.max(0.0),
+        });
+    }
+    figsmith_geom::WidthProfile::new(stops).ok()
+}
+
+/// Midpoint along a connector route (for placing `Connector.badge`).
+fn route_midpoint(segs: Option<&[Seg]>, fallback: &[[f64; 2]], is_curve: bool) -> [f64; 2] {
+    if let Some(segs) = segs {
+        let bp = segs_to_bezpath(segs);
+        let parts: Vec<(kurbo::PathSeg, f64)> = bp
+            .segments()
+            .map(|s| {
+                let l = kurbo::ParamCurveArclen::arclen(&s, 1e-3);
+                (s, l)
+            })
+            .filter(|(_, l)| *l > 1e-9)
+            .collect();
+        let total: f64 = parts.iter().map(|(_, l)| *l).sum();
+        if total > 1e-9 {
+            let half = total * 0.5;
+            let mut acc = 0.0;
+            for (seg, len) in parts {
+                if acc + len >= half {
+                    let u = ((half - acc) / len).clamp(0.0, 1.0);
+                    let pt = kurbo::ParamCurve::eval(&seg, u);
+                    return [pt.x, pt.y];
+                }
+                acc += len;
+            }
+        }
+    }
+    if is_curve && fallback.len() == 4 {
+        return figsmith_core::schema::cubic_point(
+            fallback[0],
+            fallback[1],
+            fallback[2],
+            fallback[3],
+            0.5,
+        );
+    }
+    let mut total = 0.0;
+    for w in fallback.windows(2) {
+        total += (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1]);
+    }
+    if total > 1e-9 {
+        let half = total * 0.5;
+        let mut acc = 0.0;
+        for w in fallback.windows(2) {
+            let len = (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1]);
+            if acc + len >= half && len > 1e-9 {
+                let u = (half - acc) / len;
+                return [
+                    w[0][0] + u * (w[1][0] - w[0][0]),
+                    w[0][1] + u * (w[1][1] - w[0][1]),
+                ];
+            }
+            acc += len;
+        }
+    }
+    let a = fallback[0];
+    let b = fallback[fallback.len() - 1];
+    [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5]
+}
+
 struct Emitter<'a> {
     doc: &'a FigSmithDocV1,
     geom: &'a SceneGeometry,
@@ -1150,8 +1552,9 @@ impl<'a> Emitter<'a> {
         let Some(SceneNode::LinkedPanel(src)) = self.doc.nodes.get(&zoom.panel_id) else {
             return;
         };
-        let m = self.world(nid);
-        let z = zoom_marks(zoom, src, &self.world(&zoom.panel_id), p, &m);
+        let m = self.world_flipped(nid, &SceneNode::LinkedPanel(p.clone()));
+        let src_m = self.world_flipped(&zoom.panel_id, &SceneNode::LinkedPanel(src.clone()));
+        let z = zoom_marks(zoom, src, &src_m, p, &m);
         let ink = match &zoom.stroke {
             Some(c) => self.paint(c),
             None => self.doc.theme.stroke.as_str().to_owned(),
@@ -1181,7 +1584,7 @@ impl<'a> Emitter<'a> {
 
     fn media_bytes(&mut self, nid: &Id, hash: &figsmith_core::schema::HashHex) -> Option<Vec<u8>> {
         let ws = self.inputs.workspace?;
-        match ws.cache_get(hash) {
+        match ws.media_get(self.doc, hash) {
             CacheRead::Ok(b) => Some(b),
             CacheRead::Missing => {
                 self.unavailable.insert(nid.clone());
@@ -1203,11 +1606,26 @@ impl<'a> Emitter<'a> {
         }
     }
 
-    /// Emit pure-vector filter-free editorial shader AFTER node artwork (rim bevel or stipple).
-    fn emit_shader_over(&mut self, out: &mut String, node: &SceneNode, bounds: BoxMm, radius_mm: f64) {
+    /// Emit pure-vector filter-free editorial shader AFTER node artwork (rim bevel or stipple),
+    /// using the canonical 45° top-left key light and silhouette clipping (`R05-M03`, `R14-M6`).
+    fn emit_shader_over(
+        &mut self,
+        out: &mut String,
+        node: &SceneNode,
+        bounds: BoxMm,
+        radius_mm: f64,
+        outline: Option<&[Seg]>,
+    ) {
+        let is_ellipse = matches!(node, SceneNode::Shape(s) if s.kind == ShapeKind::Ellipse);
         match node.editorial_shader() {
             Some("rim_bevel") => {
-                let bevel = directional_rim_bevel(bounds, radius_mm, 135.0);
+                let bevel = if let Some(segs) = outline.filter(|s| !s.is_empty()) {
+                    directional_rim_bevel_for_outline(segs, bounds, DEFAULT_LIGHT_ANGLE_DEG)
+                } else if is_ellipse {
+                    directional_rim_bevel_ellipse(bounds, DEFAULT_LIGHT_ANGLE_DEG)
+                } else {
+                    directional_rim_bevel(bounds, radius_mm, DEFAULT_LIGHT_ANGLE_DEG)
+                };
                 let cid = self.clip_path(&bevel.clip_path, false);
                 let _ = write!(
                     out,
@@ -1222,9 +1640,24 @@ impl<'a> Emitter<'a> {
             }
             Some("stipple") => {
                 let min_dist = (bounds.w.min(bounds.h) * 0.08).clamp(0.45, 2.0);
-                let mut field = bridson_blue_noise_stipple(bounds, min_dist, 0x05EE_D571);
-                field.modulate_by_light(135.0, 0.08, 0.28);
-                out.push_str(&field.to_svg("#2E3540", 0.22));
+                let mut field = if is_ellipse {
+                    bridson_blue_noise_stipple_in_ellipse(bounds, min_dist, 0x05EE_D571)
+                } else {
+                    bridson_blue_noise_stipple(bounds, min_dist, 0x05EE_D571)
+                };
+                field.modulate_by_light(DEFAULT_LIGHT_ANGLE_DEG, 0.08, 0.28);
+                let clip_segs = match outline.filter(|s| !s.is_empty()) {
+                    Some(segs) => segs.to_vec(),
+                    None => rounded_rect(bounds.x, bounds.y, bounds.w, bounds.h, radius_mm),
+                };
+                let cid = self.clip_path(&clip_segs, false);
+                let dots_d = field.to_svg_path_d();
+                if !dots_d.is_empty() {
+                    let _ = write!(
+                        out,
+                        "<g data-shader=\"blue-noise-stipple\" clip-path=\"url(#{cid})\"><path d=\"{dots_d}\" fill=\"#2E3540\" fill-opacity=\"0.22\"/></g>"
+                    );
+                }
             }
             _ => {}
         }
@@ -1232,8 +1665,9 @@ impl<'a> Emitter<'a> {
 
     /// Try evaluating a live curve-preserving boolean group (`GroupNode.boolean_op`).
     /// Returns `true` when >= 2 closed path/shape children were combined into a boolean result,
-    /// while preserving `clip_child_id` masking and rendering all non-path/open-path children
-    /// (such as text labels) normally in z-order.
+    /// while preserving `clip_child_id` masking, lead-operand styling (`opacity`, `blend_mode`,
+    /// `dash`/`stroke_dash`, `extra_strokes`, `shadow`, `editorial_shader`), and rendering all
+    /// non-path/open-path children normally in z-order.
     fn try_emit_boolean_group(&mut self, out: &mut String, g: &GroupNode) -> bool {
         let Some(op) = g.boolean_op else {
             return false;
@@ -1295,32 +1729,86 @@ impl<'a> Emitter<'a> {
         }
         let segs = bezpath_to_segs(&acc);
         let d = svg_d(&segs);
-        let lead = operands[0].2;
-        let first_op_id = operands[0].0;
+        let lead = operands[0].2.clone();
+        let first_op_id = operands[0].0.clone();
         let bbox = self.geom.bounds.get(&g.id).copied();
-        let (fill, stroke, sw) = match lead {
-            SceneNode::Shape(s) => (
-                self.fill(&s.fill, &s.fill_gradient, &s.fill_pattern, bbox, &Affine::IDENTITY),
-                if s.stroke_pt > 0.0 {
-                    s.stroke.as_ref().map(|p| self.paint(p))
+        let (fill, stroke, sw, dash_attr, extra_strokes, caps) = match &lead {
+            SceneNode::Shape(s) => {
+                let sw = s.stroke_pt * MM_PER_PT;
+                let dash = if let Some(da) = s.dash.as_ref().filter(|d| !d.is_empty()) {
+                    let parts: Vec<String> = da.iter().map(|v| n(*v)).collect();
+                    format!(" stroke-dasharray=\"{}\"", parts.join(" "))
                 } else {
-                    None
-                },
-                s.stroke_pt * MM_PER_PT,
-            ),
-            SceneNode::VectorPath(vp) => (
-                self.fill(&vp.fill, &vp.fill_gradient, &vp.fill_pattern, bbox, &Affine::IDENTITY),
-                if vp.stroke_pt > 0.0 {
-                    vp.stroke.as_ref().map(|p| self.paint(p))
+                    match s.stroke_dash {
+                        Some(StrokeDash::Dashed) => {
+                            format!(" stroke-dasharray=\"{} {}\"", n(sw * 3.0), n(sw * 2.0))
+                        }
+                        Some(StrokeDash::Dotted) => {
+                            format!(" stroke-dasharray=\"{} {}\"", n(sw), n(sw * 2.0))
+                        }
+                        Some(StrokeDash::Solid) | None => String::new(),
+                    }
+                };
+                (
+                    self.fill(&s.fill, &s.fill_gradient, &s.fill_pattern, bbox, &Affine::IDENTITY),
+                    if s.stroke_pt > 0.0 {
+                        s.stroke.as_ref().map(|p| self.paint(p))
+                    } else {
+                        None
+                    },
+                    sw,
+                    dash,
+                    s.extra_strokes.clone(),
+                    ("round", "round"),
+                )
+            }
+            SceneNode::VectorPath(vp) => {
+                let sw = vp.stroke_pt * MM_PER_PT;
+                let dash = if let Some(da) = vp.dash.as_ref().filter(|d| !d.is_empty()) {
+                    let parts: Vec<String> = da.iter().map(|v| n(*v)).collect();
+                    format!(" stroke-dasharray=\"{}\"", parts.join(" "))
                 } else {
-                    None
-                },
-                vp.stroke_pt * MM_PER_PT,
-            ),
-            _ => ("none".into(), None, 0.0),
+                    String::new()
+                };
+                (
+                    self.fill(&vp.fill, &vp.fill_gradient, &vp.fill_pattern, bbox, &Affine::IDENTITY),
+                    if vp.stroke_pt > 0.0 {
+                        vp.stroke.as_ref().map(|p| self.paint(p))
+                    } else {
+                        None
+                    },
+                    sw,
+                    dash,
+                    vp.extra_strokes.clone(),
+                    (
+                        vp.line_cap.map_or("round", |x| x.as_str()),
+                        vp.line_join.map_or("round", |x| x.as_str()),
+                    ),
+                )
+            }
+            _ => ("none".into(), None, 0.0, String::new(), None, ("round", "round")),
+        };
+        let mut lead_attrs = String::new();
+        if lead.opacity() < 1.0 {
+            let _ = write!(lead_attrs, " opacity=\"{}\"", fmt6(lead.opacity()));
+        }
+        if let Some(bm) = lead.blend_mode() {
+            let _ = write!(lead_attrs, " style=\"mix-blend-mode:{}\"", bm.as_str());
+        }
+        let shader_node = if lead.shadow() || lead.editorial_shader().is_some() {
+            lead.clone()
+        } else {
+            SceneNode::Group(g.clone())
         };
         let mut bool_svg = String::new();
         if !d.is_empty() {
+            if !lead_attrs.is_empty() {
+                let _ = write!(bool_svg, "<g{lead_attrs}>");
+            }
+            if let Some(bb) = bbox {
+                self.emit_shader_under(&mut bool_svg, &shader_node, bb, 0.5);
+            }
+            self.extra_strokes(&mut bool_svg, &d, &extra_strokes, true, caps);
             let _ = write!(
                 bool_svg,
                 "<path data-boolean-op=\"{}\" d=\"{d}\" fill=\"{fill}\"",
@@ -1328,15 +1816,23 @@ impl<'a> Emitter<'a> {
             );
             match stroke {
                 Some(c) => {
+                    let (cap, join) = caps;
                     let _ = write!(
                         bool_svg,
-                        " stroke=\"{c}\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"",
+                        " stroke=\"{c}\" stroke-width=\"{}\" stroke-linecap=\"{cap}\" stroke-linejoin=\"{join}\"{dash_attr}",
                         n(sw)
                     );
                 }
                 None => bool_svg.push_str(" stroke=\"none\""),
             }
             bool_svg.push_str("/>");
+            self.extra_strokes(&mut bool_svg, &d, &extra_strokes, false, caps);
+            if let Some(bb) = bbox {
+                self.emit_shader_over(&mut bool_svg, &shader_node, bb, 0.5, Some(&segs));
+            }
+            if !lead_attrs.is_empty() {
+                bool_svg.push_str("</g>");
+            }
         }
 
         let clip_mask = clip_id.and_then(|c| {
@@ -1352,7 +1848,7 @@ impl<'a> Emitter<'a> {
             if Some(cid) == clip_id {
                 continue;
             }
-            if cid == first_op_id {
+            if *cid == first_op_id {
                 out.push_str(&bool_svg);
             } else if operand_ids.contains(cid) {
                 continue;
@@ -1415,16 +1911,29 @@ impl<'a> Emitter<'a> {
                     clip = format!(" clip-path=\"url(#{cid})\"");
                 }
                 let _ = write!(out, "<g id=\"{}\"{op}>", esc(&eid));
+                let group_bounds = self.geom.bounds.get(nid).copied();
+                let is_bool = g.boolean_op.is_some();
+                if !is_bool {
+                    if let Some(gb) = group_bounds {
+                        self.emit_shader_under(out, &node, gb, 1.0);
+                    }
+                }
                 let _ = write!(out, "<g{clip}>");
                 let outer = self.opacity;
                 self.opacity *= opacity;
                 self.frames += usize::from(g.panel.is_some());
-                if !self.try_emit_boolean_group(out, g) {
+                let emitted_bool = self.try_emit_boolean_group(out, g);
+                if !emitted_bool {
                     self.children(out, g);
                 }
                 self.frames -= usize::from(g.panel.is_some());
                 self.opacity = outer;
                 out.push_str("</g>");
+                if !emitted_bool {
+                    if let Some(gb) = group_bounds {
+                        self.emit_shader_over(out, &node, gb, 1.0, None);
+                    }
+                }
                 if self.frames == 0 {
                     out.push_str(&std::mem::take(&mut self.marks));
                 }
@@ -1444,7 +1953,8 @@ impl<'a> Emitter<'a> {
                 out.push_str("</g>");
             }
             SceneNode::Icon(ic) => {
-                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&world));
+                let wf = self.world_flipped(nid, &node);
+                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&wf));
                 let h = figsmith_core::spatial::icon_height(self.doc, &ic.icon_id, ic.width_mm);
                 let icon_local = BoxMm {
                     x: 0.0,
@@ -1463,12 +1973,19 @@ impl<'a> Emitter<'a> {
                             .map(|(k, v)| (k.as_str().to_owned(), v.as_str().to_owned()))
                             .collect();
                         let is_editorial_flat = ic.icon_id.as_str().starts_with("fs_ed_");
-                        let verbatim = (matches!(
+                        let is_protected_verbatim = matches!(
                             cat.tier,
                             figsmith_core::schema::NormalizationTier::PreserveVerbatimSanitized
-                        ) && !(is_editorial_flat && is_dark_surface(self.doc)))
+                        ) && !(is_editorial_flat && is_dark_surface(self.doc));
+                        let verbatim = is_protected_verbatim
                             || ic.style == figsmith_core::schema::IconStyle::Original;
-                        let svg = recolor_icon(&svg, self.doc, &overrides, verbatim);
+                        let mut svg = recolor_icon(&svg, self.doc, &overrides, verbatim);
+                        if !is_protected_verbatim {
+                            if let Some(tint_hex) = ic.tint_hex.as_deref() {
+                                let amt = ic.tint_amount.unwrap_or(0.2).clamp(0.0, 0.25);
+                                svg = tint_icon_svg(&svg, tint_hex, amt);
+                            }
+                        }
                         let prefix = self.ids.content(&eid, &svg, &self.doc.nodes);
                         match svg_inner(&svg, &eid, &prefix) {
                             Some((body, vb)) => {
@@ -1494,10 +2011,16 @@ impl<'a> Emitter<'a> {
                         self.placeholder(out, ic.width_mm, h);
                     }
                 }
+                self.emit_shader_over(out, &node, icon_local, 1.0, None);
                 out.push_str("</g>");
             }
             SceneNode::Membrane(m) => {
-                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&world));
+                let wf = self.world_flipped(nid, &node);
+                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&wf));
+                let mem_local = self.geom.local.get(nid).copied();
+                if let Some(lb) = mem_local {
+                    self.emit_shader_under(out, &node, lb, 1.0);
+                }
                 if let Some(sp) = core_spine_to_bio(&m.spine, PX_PER_MM) {
                     let params = MembraneParams {
                         half_thickness: PX_PER_MM * m.thickness_mm / 2.0,
@@ -1537,10 +2060,18 @@ impl<'a> Emitter<'a> {
                         let _ = write!(out, "<g transform=\"scale({})\">{frag}</g>", fmt6(1.0 / PX_PER_MM));
                     }
                 }
+                if let Some(lb) = mem_local {
+                    self.emit_shader_over(out, &node, lb, 1.0, None);
+                }
                 out.push_str("</g>");
             }
             SceneNode::Dna(d) => {
-                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&world));
+                let wf = self.world_flipped(nid, &node);
+                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&wf));
+                let dna_local = self.geom.local.get(nid).copied();
+                if let Some(lb) = dna_local {
+                    self.emit_shader_under(out, &node, lb, 1.0);
+                }
                 if let Some(sp) = core_spine_to_bio(&d.spine, PX_PER_MM) {
                     let params = DnaParams {
                         amplitude: d.amplitude_mm * PX_PER_MM,
@@ -1572,6 +2103,9 @@ impl<'a> Emitter<'a> {
                     {
                         let _ = write!(out, "<g transform=\"scale({})\">{frag}</g>", fmt6(1.0 / PX_PER_MM));
                     }
+                }
+                if let Some(lb) = dna_local {
+                    self.emit_shader_over(out, &node, lb, 1.0, None);
                 }
                 out.push_str("</g>");
             }
@@ -1627,7 +2161,7 @@ impl<'a> Emitter<'a> {
                         self.placeholder(out, prot.width_mm, prot.height_mm);
                     }
                 }
-                self.emit_shader_over(out, &node, local, 1.5);
+                self.emit_shader_over(out, &node, local, 1.5, None);
                 out.push_str("</g>");
             }
             SceneNode::DataPlot(plot) => {
@@ -1646,108 +2180,339 @@ impl<'a> Emitter<'a> {
                 };
                 self.emit_shader_under(out, &node, local, 1.0);
                 out.push_str(&figsmith_core::data_plot::render_data_plot_svg(plot));
-                self.emit_shader_over(out, &node, local, 1.0);
+                self.emit_shader_over(out, &node, local, 1.0, None);
                 out.push_str("</g>");
             }
             SceneNode::Microplate(p) => {
-                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&world));
+                let wf = self.world_flipped(nid, &node);
+                let fmt = PlateFormat::from_well_count(p.format as usize).unwrap_or(PlateFormat::W96);
+                let scale = p.width_mm / PLATE_WIDTH_MM;
                 let w = p.width_mm;
-                let h = w / PLATE_ASPECT;
-                let (rows, cols) = match p.format {
-                    6 => (2, 3),
-                    12 => (3, 4),
-                    24 => (4, 6),
-                    48 => (6, 8),
-                    96 => (8, 12),
-                    _ => (16, 24),
-                };
-                let stroke = self.doc.theme.stroke.as_str().to_owned();
+                let h = PLATE_HEIGHT_MM * scale;
+                let local = BoxMm { x: 0.0, y: 0.0, w, h };
                 let _ = write!(
                     out,
-                    "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"#FFFFFF\" stroke=\"{stroke}\" stroke-width=\"{}\"/>",
-                    n(w),
-                    n(h),
-                    n(w * 0.03),
-                    n(0.5 * MM_PER_PT)
+                    "<g id=\"{}\" transform=\"{}\"{op} data-bio-kind=\"microplate\" data-bio-format=\"{}\">",
+                    esc(&eid),
+                    matrix(&wf),
+                    fmt.well_count()
                 );
-                let mx = w * 0.08;
-                let my = h * 0.1;
-                let cw = (w - 2.0 * mx) / cols as f64;
-                let chh = (h - 2.0 * my) / rows as f64;
-                let r = cw.min(chh) * 0.4;
-                let slot1 = self.doc.theme.slots[0].as_str().to_owned();
-                for (i, well) in p.wells.iter().enumerate() {
-                    let (row, col) = (i / cols, i % cols);
-                    let cx = mx + (col as f64 + 0.5) * cw;
-                    let cy = my + (row as f64 + 0.5) * chh;
-                    let fill = match (well.status, &well.fill) {
-                        (WellStatus::Ok, Some(f)) => self.paint(f),
-                        (WellStatus::Ok, None) => slot1.clone(),
-                        _ => "#FFFFFF".to_owned(),
-                    };
+                self.emit_shader_under(out, &node, local, 2.5 * scale);
+                let stroke = self.doc.theme.stroke.as_str().to_owned();
+                let ch = 4.0 * scale;
+                let rr = 2.5 * scale;
+                // ANSI/SLAS 1-2004 footprint with chamfered A1 corner (`figsmith_bio::microplate`).
+                let _ = write!(
+                    out,
+                    "<path d=\"M{ch} 0L{wrr} 0Q{w} 0 {w} {rr}L{w} {hrr}Q{w} {h} {wrr} {h}L{rr} {h}Q0 {h} 0 {hrr}L0 {ch}Z\" fill=\"#FBFCFD\" stroke=\"{stroke}\" stroke-width=\"{}\"/>",
+                    n(0.5 * MM_PER_PT),
+                    ch = n(ch),
+                    wrr = n(w - rr),
+                    w = n(w),
+                    rr = n(rr),
+                    hrr = n(h - rr),
+                    h = n(h),
+                );
+
+                // Row (A..H / A..P) and column (1..12 / 1..24) headers using SLAS offsets.
+                let well_size = fmt.well_size_mm() * scale;
+                let rad = well_size / 2.0;
+                let fs = (0.42 * fmt.pitch_mm()).min(3.4) * scale;
+                let (a1x, a1y) = fmt.a1_offset_mm();
+                let lx = (a1x * scale - rad) * 0.5;
+                let ly = (a1y * scale - rad) * 0.5;
+                let rows = fmt.rows();
+                let cols = fmt.cols();
+                for r_idx in 0..rows {
+                    let (_, cy_mm) = fmt.well_center_mm(r_idx, 0);
                     let _ = write!(
                         out,
-                        "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{fill}\" stroke=\"{stroke}\" stroke-width=\"{}\"/>",
-                        n(cx),
-                        n(cy),
-                        n(r),
-                        n(0.25 * MM_PER_PT)
+                        "<text x=\"{}\" y=\"{}\" font-family=\"{DEFAULT_FONT_STACK}\" font-weight=\"bold\" font-size=\"{}\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"{stroke}\">{}</text>",
+                        n(lx),
+                        n(cy_mm * scale),
+                        n(fs),
+                        esc(&row_label(r_idx))
                     );
+                }
+                for c_idx in 0..cols {
+                    let (cx_mm, _) = fmt.well_center_mm(0, c_idx);
+                    let _ = write!(
+                        out,
+                        "<text x=\"{}\" y=\"{}\" font-family=\"{DEFAULT_FONT_STACK}\" font-weight=\"bold\" font-size=\"{}\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"{stroke}\">{}</text>",
+                        n(cx_mm * scale),
+                        n(ly),
+                        n(fs),
+                        c_idx + 1
+                    );
+                }
+
+                // Resolve continuous OKLab color ramp (`colorEncoding == Continuous` or `colorRamp`).
+                let is_continuous = p.color_encoding == Some(MicroplateColorEncoding::Continuous)
+                    || (p.color_ramp.is_some()
+                        && p.wells.iter().any(|w| w.status == WellStatus::Ok && w.value.is_some()));
+                let (obs_min, obs_max) = p
+                    .wells
+                    .iter()
+                    .filter(|w| w.status == WellStatus::Ok)
+                    .filter_map(|w| w.value.filter(|v| v.is_finite()))
+                    .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
+                        (lo.min(v), hi.max(v))
+                    });
+                let low_hex = p
+                    .color_ramp
+                    .as_ref()
+                    .map(|r| r.low.clone())
+                    .unwrap_or_else(|| HexColor::new("#FFFFFF").expect("hex"));
+                let high_hex = p
+                    .color_ramp
+                    .as_ref()
+                    .map(|r| r.high.clone())
+                    .unwrap_or_else(|| self.doc.theme.slots[0].clone());
+                let vmin = p
+                    .color_ramp
+                    .as_ref()
+                    .and_then(|r| r.min)
+                    .or_else(|| obs_min.is_finite().then_some(obs_min))
+                    .unwrap_or(0.0);
+                let vmax = p
+                    .color_ramp
+                    .as_ref()
+                    .and_then(|r| r.max)
+                    .or_else(|| obs_max.is_finite().then_some(obs_max))
+                    .unwrap_or(1.0);
+                let (vmin, vmax) = if vmin <= vmax { (vmin, vmax) } else { (vmax, vmin) };
+
+                let slot1 = self.doc.theme.slots[0].as_str().to_owned();
+                let well_sw = n(0.25 * MM_PER_PT);
+                let is_square = fmt.square_wells();
+                for (i, well) in p.wells.iter().enumerate() {
+                    let (row, col) = (i / cols, i % cols);
+                    if row >= rows || col >= cols {
+                        break;
+                    }
+                    let (cx_mm, cy_mm) = fmt.well_center_mm(row, col);
+                    let cx = cx_mm * scale;
+                    let cy = cy_mm * scale;
+                    let fill = match (well.status, &well.fill) {
+                        (WellStatus::Ok, Some(f)) => self.paint(f),
+                        (WellStatus::Ok, None) if is_continuous => {
+                            if let Some(val) = well.value.filter(|v| v.is_finite()) {
+                                let t = if (vmax - vmin).abs() > 1e-12 {
+                                    ((val - vmin) / (vmax - vmin)).clamp(0.0, 1.0)
+                                } else {
+                                    0.5
+                                };
+                                oklab_lerp_hex(&low_hex, &high_hex, t).as_str().to_owned()
+                            } else {
+                                "#F3F5F7".to_owned()
+                            }
+                        }
+                        (WellStatus::Ok, None) => slot1.clone(),
+                        (WellStatus::Overflow, _) => "#F6C343".to_owned(),
+                        _ => "#FFFFFF".to_owned(),
+                    };
+                    if is_square {
+                        let _ = write!(
+                            out,
+                            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{fill}\" stroke=\"{stroke}\" stroke-width=\"{well_sw}\"/>",
+                            n(cx - rad),
+                            n(cy - rad),
+                            n(well_size),
+                            n(well_size),
+                            n(0.25 * well_size),
+                        );
+                    } else {
+                        let _ = write!(
+                            out,
+                            "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{fill}\" stroke=\"{stroke}\" stroke-width=\"{well_sw}\"/>",
+                            n(cx),
+                            n(cy),
+                            n(rad),
+                        );
+                    }
                     match well.status {
                         WellStatus::Overflow => {
-                            let _ = write!(out, "<path d=\"M{} {}L{} {}M{} {}L{} {}\" stroke=\"{stroke}\" stroke-width=\"{}\" fill=\"none\"/>",
-                                n(cx - r * 0.7), n(cy + r * 0.2), n(cx - r * 0.2), n(cy - r * 0.7),
-                                n(cx - r * 0.2), n(cy + r * 0.7), n(cx + r * 0.7), n(cy - r * 0.2), n(0.25 * MM_PER_PT));
+                            let _ = write!(
+                                out,
+                                "<path d=\"M{} {}L{} {}M{} {}L{} {}\" stroke=\"{stroke}\" stroke-width=\"{well_sw}\" fill=\"none\"/>",
+                                n(cx - rad * 0.7),
+                                n(cy + rad * 0.2),
+                                n(cx - rad * 0.2),
+                                n(cy - rad * 0.7),
+                                n(cx - rad * 0.2),
+                                n(cy + rad * 0.7),
+                                n(cx + rad * 0.7),
+                                n(cy - rad * 0.2),
+                            );
                         }
                         WellStatus::Undetermined => {
-                            let _ = write!(out, "<path d=\"M{} {}L{} {}M{} {}L{} {}\" stroke=\"{stroke}\" stroke-width=\"{}\" fill=\"none\"/>",
-                                n(cx - r * 0.6), n(cy - r * 0.6), n(cx + r * 0.6), n(cy + r * 0.6),
-                                n(cx - r * 0.6), n(cy + r * 0.6), n(cx + r * 0.6), n(cy - r * 0.6), n(0.25 * MM_PER_PT));
+                            let _ = write!(
+                                out,
+                                "<path d=\"M{} {}L{} {}M{} {}L{} {}\" stroke=\"{stroke}\" stroke-width=\"{well_sw}\" fill=\"none\"/>",
+                                n(cx - rad * 0.6),
+                                n(cy - rad * 0.6),
+                                n(cx + rad * 0.6),
+                                n(cy + rad * 0.6),
+                                n(cx - rad * 0.6),
+                                n(cy + rad * 0.6),
+                                n(cx + rad * 0.6),
+                                n(cy - rad * 0.6),
+                            );
                         }
                         _ => {}
                     }
                 }
+
+                // Emit continuous OKLab colorbar + units legend when requested (`R14-M6`, `C1-M04`).
+                if p.show_colorbar == Some(true) && is_continuous {
+                    self.paint_seq += 1;
+                    let grad_id = format!("figsmith-paint-{}", self.paint_seq);
+                    let _ = write!(
+                        self.defs,
+                        "<linearGradient id=\"{grad_id}\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">"
+                    );
+                    const STOPS: usize = 8;
+                    for si in 0..=STOPS {
+                        let frac = si as f64 / STOPS as f64;
+                        let col = oklab_lerp_hex(&low_hex, &high_hex, 1.0 - frac);
+                        let _ = write!(
+                            self.defs,
+                            "<stop offset=\"{}%\" stop-color=\"{}\"/>",
+                            n(frac * 100.0),
+                            col.as_str()
+                        );
+                    }
+                    self.defs.push_str("</linearGradient>");
+                    let cb_x = w + (2.5 * scale).max(1.2);
+                    let cb_y = h * 0.14;
+                    let cb_w = (3.5 * scale).max(1.8);
+                    let cb_h = h * 0.72;
+                    let tick_fs = (fs * 0.95).max(1.4);
+                    let _ = write!(
+                        out,
+                        "<g data-microplate-colorbar=\"true\"><rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"url(#{grad_id})\" stroke=\"{stroke}\" stroke-width=\"{well_sw}\"/>",
+                        n(cb_x),
+                        n(cb_y),
+                        n(cb_w),
+                        n(cb_h),
+                    );
+                    if let Some(units) = p.units.as_deref().map(str::trim).filter(|u| !u.is_empty()) {
+                        let _ = write!(
+                            out,
+                            "<text x=\"{}\" y=\"{}\" font-family=\"{DEFAULT_FONT_STACK}\" font-weight=\"bold\" font-size=\"{}\" text-anchor=\"start\" fill=\"{stroke}\">{}</text>",
+                            n(cb_x),
+                            n((cb_y - tick_fs * 0.45).max(tick_fs)),
+                            n(tick_fs),
+                            esc(units)
+                        );
+                    }
+                    let tx = cb_x + cb_w + (1.0 * scale).max(0.6);
+                    let _ = write!(
+                        out,
+                        "<text x=\"{}\" y=\"{}\" font-family=\"{DEFAULT_FONT_STACK}\" font-size=\"{}\" text-anchor=\"start\" dominant-baseline=\"hanging\" fill=\"{stroke}\">{}</text>",
+                        n(tx),
+                        n(cb_y),
+                        n(tick_fs),
+                        esc(&trim_num(vmax))
+                    );
+                    let _ = write!(
+                        out,
+                        "<text x=\"{}\" y=\"{}\" font-family=\"{DEFAULT_FONT_STACK}\" font-size=\"{}\" text-anchor=\"start\" dominant-baseline=\"alphabetic\" fill=\"{stroke}\">{}</text></g>",
+                        n(tx),
+                        n(cb_y + cb_h),
+                        n(tick_fs),
+                        esc(&trim_num(vmin))
+                    );
+                }
+
+                self.emit_shader_over(out, &node, local, 2.5 * scale, None);
                 out.push_str("</g>");
             }
             SceneNode::Labware(l) => {
-                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&world));
+                let wf = self.world_flipped(nid, &node);
+                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&wf));
                 let (w, h) = (l.width_mm, l.height_mm);
+                let lab_local = BoxMm { x: 0.0, y: 0.0, w, h };
+                self.emit_shader_under(out, &node, lab_local, 1.0);
                 let stroke = self.doc.theme.stroke.as_str().to_owned();
                 let liquid = self.paint(&l.liquid);
                 let sw = n(0.5 * MM_PER_PT);
-                let level = h - h * l.fraction * 0.9;
+                let frac = l.fraction.clamp(0.0, 1.0);
+                // Keep Dish liquid fill strictly inside the dish bowl `[0.5*h, h]` (`R05-M07`).
+                let level = if l.kind == LabwareKind::Dish {
+                    h - (h * 0.5) * frac * 0.9
+                } else {
+                    h - h * frac * 0.9
+                };
+                // Clamp short-tube bottom arc start so `b >= 0.0` when `h < w/2` (`R05-M07`).
                 let outline = match l.kind {
                     LabwareKind::Tube => format!(
                         "M0 0L{w} 0L{w} {b}Q{w} {h} {cx} {h}Q0 {h} 0 {b}Z",
-                        w = n(w), b = n(h - w / 2.0), h = n(h), cx = n(w / 2.0)
+                        w = n(w),
+                        b = n((h - w / 2.0).max(0.0)),
+                        h = n(h),
+                        cx = n(w / 2.0)
                     ),
                     LabwareKind::Flask => format!(
                         "M{a} 0L{b} 0L{b} {neck}L{w} {h}L0 {h}L{a} {neck}Z",
-                        a = n(w * 0.35), b = n(w * 0.65), neck = n(h * 0.35), w = n(w), h = n(h)
+                        a = n(w * 0.35),
+                        b = n(w * 0.65),
+                        neck = n(h * 0.35),
+                        w = n(w),
+                        h = n(h)
                     ),
                     LabwareKind::Beaker => format!(
-                        "M0 0L{w} 0L{w} {h}L0 {h}Z", w = n(w), h = n(h)
+                        "M0 0L{w} 0L{w} {h}L0 {h}Z",
+                        w = n(w),
+                        h = n(h)
                     ),
                     LabwareKind::Syringe => format!(
                         "M{a} 0L{b} 0L{b} {bh}L{c} {bh}L{c} {h}L{d} {h}L{d} {bh}L{a} {bh}Z",
-                        a = n(w * 0.2), b = n(w * 0.8), bh = n(h * 0.85), c = n(w * 0.55), d = n(w * 0.45), h = n(h)
+                        a = n(w * 0.2),
+                        b = n(w * 0.8),
+                        bh = n(h * 0.85),
+                        c = n(w * 0.55),
+                        d = n(w * 0.45),
+                        h = n(h)
                     ),
                     LabwareKind::Dish => format!(
-                        "M0 {t}L{w} {t}L{w} {h}L0 {h}Z", t = n(h * 0.5), w = n(w), h = n(h)
+                        "M0 {t}L{w} {t}L{w} {h}L0 {h}Z",
+                        t = n(h * 0.5),
+                        w = n(w),
+                        h = n(h)
                     ),
                 };
                 self.clip_seq += 1;
                 let cid = format!("figsmith-clip-{}", self.clip_seq);
-                let _ = write!(self.defs, "<clipPath id=\"{cid}\"><path d=\"{outline}\" transform=\"{}\"/></clipPath>", matrix(&world));
+                // Referenced INSIDE `<g transform="matrix(&wf)">`, so `<clipPath>` MUST stay in
+                // local coordinates without applying `world` a second time (`R14-F2`, `R05-F-05`)!
+                let _ = write!(self.defs, "<clipPath id=\"{cid}\"><path d=\"{outline}\"/></clipPath>");
                 if l.kind == LabwareKind::Syringe {
-                    let travel = h * 0.85 * (1.0 - l.fraction);
-                    let _ = write!(out, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{liquid}\" clip-path=\"url(#{cid})\"/>",
-                        n(w * 0.2), n(travel), n(w * 0.6), n(h * 0.85 - travel));
-                } else if l.fraction > 0.0 {
-                    let _ = write!(out, "<g clip-path=\"url(#{cid})\"><rect x=\"0\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{liquid}\"/></g>",
-                        n(level), n(w), n(h - level));
+                    if frac > 0.0 {
+                        let travel = h * 0.85 * (1.0 - frac);
+                        let _ = write!(
+                            out,
+                            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{liquid}\" clip-path=\"url(#{cid})\"/>",
+                            n(w * 0.2),
+                            n(travel),
+                            n(w * 0.6),
+                            n(h * 0.85 - travel)
+                        );
+                    }
+                } else if frac > 0.0 {
+                    let _ = write!(
+                        out,
+                        "<g clip-path=\"url(#{cid})\"><rect x=\"0\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{liquid}\"/></g>",
+                        n(level),
+                        n(w),
+                        n(h - level)
+                    );
                 }
-                let _ = write!(out, "<path d=\"{outline}\" fill=\"none\" stroke=\"{stroke}\" stroke-width=\"{sw}\" stroke-linejoin=\"round\"/>");
+                let _ = write!(
+                    out,
+                    "<path d=\"{outline}\" fill=\"none\" stroke=\"{stroke}\" stroke-width=\"{sw}\" stroke-linejoin=\"round\"/>"
+                );
+                self.emit_shader_over(out, &node, lab_local, 1.0, None);
                 out.push_str("</g>");
             }
             SceneNode::Text(t) => {
@@ -1761,7 +2526,7 @@ impl<'a> Emitter<'a> {
                         let offset = t.path_offset.unwrap_or(0.0);
                         (Affine::IDENTITY, world.mean_scale(), Some(Guide { id, offset }))
                     }
-                    None => (world, 1.0, None),
+                    None => (self.world_flipped(nid, &node), 1.0, None),
                 };
                 let lines = match self.geom.text_lines.get(nid) {
                     _ if guide.is_some() => vec![path_runs(t)],
@@ -1779,7 +2544,17 @@ impl<'a> Emitter<'a> {
                     live
                 });
                 let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{op}>", esc(&eid), matrix(&m));
+                if guide.is_none() {
+                    if let Some(tb) = self.geom.local.get(nid).copied() {
+                        self.emit_shader_under(out, &node, tb, 0.5);
+                    }
+                }
                 out.push_str(&text);
+                if guide.is_none() {
+                    if let Some(tb) = self.geom.local.get(nid).copied() {
+                        self.emit_shader_over(out, &node, tb, 0.5, None);
+                    }
+                }
                 out.push_str("</g>");
             }
             SceneNode::Shape(s) => {
@@ -1900,7 +2675,12 @@ impl<'a> Emitter<'a> {
                     }
                 }
                 self.extra_strokes(out, &extra_d, &s.extra_strokes, false, ("round", "round"));
-                self.emit_shader_over(out, &node, local, shader_r);
+                let shape_outline = if !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) {
+                    Some(shape_segs(s))
+                } else {
+                    None
+                };
+                self.emit_shader_over(out, &node, local, shader_r, shape_outline.as_deref());
                 out.push_str("</g>");
             }
             SceneNode::VectorPath(vp) => {
@@ -1971,15 +2751,45 @@ impl<'a> Emitter<'a> {
                             nib_angle_deg: vp.nib_angle_deg,
                             ..figsmith_geom::StrokeOptions::default()
                         };
+                        let dash_slice = vp.dash.as_deref().filter(|da| !da.is_empty());
+                        let dash_attr = dash_slice.map(|da| {
+                            let parts: Vec<String> = da.iter().map(|v| n(*v)).collect();
+                            format!(" stroke-dasharray=\"{}\"", parts.join(" "))
+                        });
                         let mut expanded_any = false;
                         if let Ok(prof) = profile {
                             for (anchors, closed) in vp.contours() {
                                 let bp = segs_to_bezpath(&vector_path_segs(anchors, closed));
-                                if let Ok(expanded) = figsmith_geom::width::expand_stroke_with_profile(
-                                    &bp,
-                                    &prof,
-                                    &stroke_opts,
-                                ) {
+                                if let Some(dash) = dash_slice {
+                                    // Pure-vector dash splitting along arc length with sliced width profile (`R14-M6`).
+                                    let pieces = dash_bezpath(&bp, dash);
+                                    for (sub_bp, t0, t1) in pieces {
+                                        let sub_prof = slice_width_profile(&prof, t0, t1)
+                                            .unwrap_or_else(|| prof.clone());
+                                        if let Ok(expanded) =
+                                            figsmith_geom::width::expand_stroke_with_profile(
+                                                &sub_bp,
+                                                &sub_prof,
+                                                &stroke_opts,
+                                            )
+                                        {
+                                            let exp_d = svg_d(&bezpath_to_segs(&expanded));
+                                            if !exp_d.is_empty() {
+                                                let _ = write!(
+                                                    out,
+                                                    "<path data-variable-width=\"true\" data-dashed=\"true\" d=\"{exp_d}\" fill=\"{c}\" stroke=\"none\"/>"
+                                                );
+                                                expanded_any = true;
+                                            }
+                                        }
+                                    }
+                                } else if let Ok(expanded) =
+                                    figsmith_geom::width::expand_stroke_with_profile(
+                                        &bp,
+                                        &prof,
+                                        &stroke_opts,
+                                    )
+                                {
                                     let exp_d = svg_d(&bezpath_to_segs(&expanded));
                                     if !exp_d.is_empty() {
                                         let _ = write!(
@@ -1993,9 +2803,10 @@ impl<'a> Emitter<'a> {
                         }
                         if !expanded_any {
                             let (cap, join) = caps;
+                            let da = dash_attr.as_deref().unwrap_or("");
                             let _ = write!(
                                 out,
-                                "<path d=\"{d}\" fill=\"none\" stroke=\"{c}\" stroke-width=\"{}\" stroke-linecap=\"{cap}\" stroke-linejoin=\"{join}\"/>",
+                                "<path d=\"{d}\" fill=\"none\" stroke=\"{c}\" stroke-width=\"{}\" stroke-linecap=\"{cap}\" stroke-linejoin=\"{join}\"{da}/>",
                                 n(sw)
                             );
                         }
@@ -2072,7 +2883,8 @@ impl<'a> Emitter<'a> {
                     }
                 }
                 if let Some(lb) = vp_local {
-                    self.emit_shader_over(out, &node, lb, 0.5);
+                    let vp_outline = vp.closed.then(|| vector_path_segs(&vp.anchors, true));
+                    self.emit_shader_over(out, &node, lb, 0.5, vp_outline.as_deref());
                 }
                 out.push_str("</g>");
             }
@@ -2083,7 +2895,8 @@ impl<'a> Emitter<'a> {
                     let _ = write!(out, "<g{op}>");
                 }
                 let own = if marked { "" } else { op.as_str() };
-                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{own}>", esc(&eid), matrix(&world));
+                let wf = self.world_flipped(nid, &node);
+                let _ = write!(out, "<g id=\"{}\" transform=\"{}\"{own}>", esc(&eid), matrix(&wf));
                 let lp_local = BoxMm {
                     x: 0.0,
                     y: 0.0,
@@ -2162,6 +2975,13 @@ impl<'a> Emitter<'a> {
                 if clip.is_some() {
                     out.push_str("</g>");
                 }
+                self.emit_shader_over(
+                    out,
+                    &node,
+                    lp_local,
+                    p.clip_radius_mm.unwrap_or(0.0),
+                    clip.as_deref(),
+                );
                 out.push_str("</g>");
                 let outer = self.opacity;
                 self.opacity *= opacity;
@@ -2180,15 +3000,15 @@ impl<'a> Emitter<'a> {
                 }
                 let color = self.paint(&c.stroke);
                 let w = c.stroke_pt * MM_PER_PT;
+                let route_segs = self.geom.route_paths.get(nid).cloned();
+                let is_curve = c.route == figsmith_core::schema::Route::Curve && route.len() == 4;
                 let (d, first, start_dir, last, end_dir) =
-                    if let Some(segs) = self.geom.route_paths.get(nid) {
+                    if let Some(segs) = route_segs.as_deref() {
                         let (f, sd, l, ed) = route_seg_endpoints(segs, &route);
                         (svg_d(segs), f, sd, l, ed)
                     } else {
                         let mut d = format!("M{} {}", n(route[0][0]), n(route[0][1]));
-                        let curve =
-                            c.route == figsmith_core::schema::Route::Curve && route.len() == 4;
-                        if curve {
+                        if is_curve {
                             let _ = write!(
                                 d,
                                 "C{} {} {} {} {} {}",
@@ -2233,6 +3053,33 @@ impl<'a> Emitter<'a> {
                     ConnectorKind::NecessaryStimulation => {
                         tip(out, last, end_dir, "necessary_stimulation", w, &color)
                     }
+                }
+                // Render optional connector badge pill at path midpoint (`R14-M6`).
+                if let Some(badge) = c.badge.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+                    let mid = route_midpoint(route_segs.as_deref(), &route, is_curve);
+                    let em = 6.0 * MM_PER_PT;
+                    let bw = (badge.chars().count() as f64 * em * 0.62 + 1.8).max(3.6);
+                    let bh = em + 1.4;
+                    let bg = self
+                        .doc
+                        .artboard
+                        .background_hex
+                        .effective_hex(self.doc.theme.palette_id);
+                    let _ = write!(
+                        out,
+                        "<g data-connector-badge=\"true\"><rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{}\" stroke=\"{color}\" stroke-width=\"{}\"/><text x=\"{}\" y=\"{}\" font-family=\"{DEFAULT_FONT_STACK}\" font-weight=\"bold\" font-size=\"{}\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"{color}\">{}</text></g>",
+                        n(mid[0] - bw * 0.5),
+                        n(mid[1] - bh * 0.5),
+                        n(bw),
+                        n(bh),
+                        n(bh * 0.45),
+                        bg.as_str(),
+                        n(w.max(0.35 * MM_PER_PT)),
+                        n(mid[0]),
+                        n(mid[1]),
+                        n(em),
+                        esc(badge)
+                    );
                 }
                 out.push_str("</g>");
             }
@@ -2586,6 +3433,21 @@ impl ExportKind {
             TargetFormat::Tiff => ExportKind::Tiff,
         }
     }
+    /// Honest preset format policy check (`C1-M08`): PLOS-PACE accepts submission TIFF/EPS/PDF/SVG,
+    /// never PowerPoint (`pptx`) or lossy web rasters (`png`, `jpeg`, `webp`).
+    pub fn allowed_for_preset(self, preset: Preset) -> bool {
+        if preset == Preset::PlosPace {
+            return !matches!(
+                self,
+                ExportKind::Pptx
+                    | ExportKind::Png
+                    | ExportKind::Jpeg
+                    | ExportKind::JpegCmyk
+                    | ExportKind::Webp
+            );
+        }
+        true
+    }
 }
 
 /// One encoded figure.
@@ -2641,9 +3503,59 @@ fn verify_encoded(kind: ExportKind, bytes: &[u8]) -> bool {
     }
 }
 
+/// Find the byte offset right before the closing `>` or `/>` of an XML element's opening tag.
+fn start_tag_insert_pos(xml: &str, range: std::ops::Range<usize>) -> Option<usize> {
+    let slice = xml.get(range.start..range.end)?;
+    let bytes = slice.as_bytes();
+    let mut i = 0usize;
+    let mut quote: Option<u8> = None;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if let Some(q) = quote {
+            if b == q {
+                quote = None;
+            }
+        } else if b == b'"' || b == b'\'' {
+            quote = Some(b);
+        } else if b == b'>' {
+            let offset = if i > 0 && bytes[i - 1] == b'/' {
+                range.start + i - 1
+            } else {
+                range.start + i
+            };
+            return Some(offset);
+        }
+        i += 1;
+    }
+    None
+}
+
+fn element_has_visible_stroke(el: roxmltree::Node<'_, '_>) -> bool {
+    if let Some(st) = el.attribute("stroke") {
+        let t = st.trim();
+        if !t.is_empty() && !t.eq_ignore_ascii_case("none") {
+            return true;
+        }
+    }
+    if let Some(style) = el.attribute("style") {
+        for decl in style.split(';') {
+            if let Some((k, v)) = decl.split_once(':') {
+                if k.trim().eq_ignore_ascii_case("stroke") {
+                    let tv = v.trim();
+                    if !tv.is_empty() && !tv.eq_ignore_ascii_case("none") {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
 /// Preserve authored `motion_hooks` (`data-motion-key`, `data-motion-role`, optional
 /// `data-origin`, and `pathLength="1"` for `"flow"` / `"reveal"` roles) in clean SVG after
-/// `usvg` normalization strips custom `data-*` attributes.
+/// `usvg` normalization strips custom `data-*` attributes, using `roxmltree` depth-accurate
+/// matching (`C4-FATAL-01`, `R14-m4`).
 fn inject_motion_hooks(svg: &str, doc: &FigSmithDocV1) -> String {
     let Some(hooks) = &doc.motion_hooks else {
         return svg.to_owned();
@@ -2651,10 +3563,38 @@ fn inject_motion_hooks(svg: &str, doc: &FigSmithDocV1) -> String {
     if hooks.is_empty() {
         return svg.to_owned();
     }
-    let mut out = svg.to_owned();
+    let Ok(parsed) = roxmltree::Document::parse(svg) else {
+        return svg.to_owned();
+    };
+    let mut insertions: Vec<(usize, String)> = Vec::new();
     for (nid, hook) in hooks {
-        let needle = format!("id=\"{}\"", esc(nid.as_str()));
-        let Some(pos) = out.find(&needle) else {
+        let raw_id = nid.as_str();
+        let reserved = ElementIds::RESERVED
+            .iter()
+            .any(|r| raw_id.starts_with(r) || raw_id == r.trim_end_matches('-'));
+        let primary = if reserved {
+            format!("node-{raw_id}")
+        } else {
+            raw_id.to_owned()
+        };
+        let fallback = format!("node-{raw_id}");
+        let matched = parsed
+            .descendants()
+            .filter(|n| n.is_element())
+            .find(|el| {
+                el.attribute("id")
+                    .is_some_and(|id| !id.starts_with("layer-") && id == primary)
+            })
+            .or_else(|| {
+                parsed.descendants().filter(|n| n.is_element()).find(|el| {
+                    el.attribute("id")
+                        .is_some_and(|id| !id.starts_with("layer-") && id == fallback)
+                })
+            });
+        let Some(el) = matched else {
+            continue;
+        };
+        let Some(el_pos) = start_tag_insert_pos(svg, el.range()) else {
             continue;
         };
         let mut extra = format!(
@@ -2665,37 +3605,45 @@ fn inject_motion_hooks(svg: &str, doc: &FigSmithDocV1) -> String {
         if let Some([ox, oy]) = hook.origin_mm {
             let _ = write!(extra, " data-origin=\"{},{}\"", n(ox), n(oy));
         }
-        let insert_at = pos + needle.len();
-        out.insert_str(insert_at, &extra);
 
-        // For path-reveal / flow roles, attach `pathLength="1"` to the first `<path` inside
-        // this element's subtree (or on the element itself if `usvg` collapsed a single-path group).
         if matches!(hook.role.as_str(), "flow" | "reveal") {
-            let tag_start = out[..pos].rfind('<').unwrap_or(pos);
-            let is_path_self = out[tag_start..].starts_with("<path");
-            if is_path_self {
-                let tag_end = out[insert_at + extra.len()..]
-                    .find('>')
-                    .map(|d| insert_at + extra.len() + d);
-                if let Some(te) = tag_end {
-                    if !out[tag_start..te].contains("pathLength=") {
-                        out.insert_str(insert_at + extra.len(), " pathLength=\"1\"");
-                    }
+            if el.tag_name().name().eq_ignore_ascii_case("path") {
+                if !el.has_attribute("pathLength") {
+                    extra.push_str(" pathLength=\"1\"");
                 }
             } else {
-                // Find the matching `</g>` and annotate the first `<path ` inside it.
-                let search_from = insert_at + extra.len();
-                let close_g = out[search_from..].find("</g>").map(|d| search_from + d);
-                if let Some(end_g) = close_g {
-                    if let Some(rel_p) = out[search_from..end_g].find("<path ") {
-                        let p_at = search_from + rel_p + 5;
-                        let p_end = out[p_at..end_g].find('>').map(|d| p_at + d).unwrap_or(end_g);
-                        if !out[p_at..p_end].contains("pathLength=") {
-                            out.insert_str(p_at, " pathLength=\"1\"");
+                // Depth-aware subtree walk: prefer a stroked `<path>` over fill-only shapes.
+                let path_descendants: Vec<roxmltree::Node<'_, '_>> = el
+                    .descendants()
+                    .skip(1)
+                    .filter(|d| d.is_element() && d.tag_name().name().eq_ignore_ascii_case("path"))
+                    .collect();
+                let chosen = path_descendants
+                    .iter()
+                    .copied()
+                    .find(|p| element_has_visible_stroke(*p))
+                    .or_else(|| path_descendants.first().copied());
+                if let Some(p_el) = chosen {
+                    if !p_el.has_attribute("pathLength") {
+                        if let Some(p_pos) = start_tag_insert_pos(svg, p_el.range()) {
+                            insertions.push((p_pos, " pathLength=\"1\"".to_owned()));
                         }
                     }
                 }
             }
+        }
+        insertions.push((el_pos, extra));
+    }
+
+    if insertions.is_empty() {
+        return svg.to_owned();
+    }
+    // Sort descending by byte offset so earlier insertions remain valid.
+    insertions.sort_by_key(|a| std::cmp::Reverse(a.0));
+    let mut out = svg.to_owned();
+    for (pos, text) in insertions {
+        if pos <= out.len() {
+            out.insert_str(pos, &text);
         }
     }
     out
@@ -2781,11 +3729,38 @@ pub fn encode(
             let max = spec
                 .max_bytes
                 .unwrap_or(figsmith_export::journals::PLOS_MAX_TIFF_BYTES);
-            let r = exporter
-                .export_plos_tiff(svg, artboard, max)
-                .map_err(exp_err)?;
-            let o = r.output;
-            (o.bytes, Some(o.dpi), Some([o.width_px, o.height_px]))
+            match dpi {
+                None | Some(600) => {
+                    let r = exporter
+                        .export_plos_tiff(svg, artboard, max)
+                        .map_err(exp_err)?;
+                    let o = r.output;
+                    (o.bytes, Some(o.dpi), Some([o.width_px, o.height_px]))
+                }
+                Some(d) if (300..=600).contains(&d) => {
+                    // Honor requested DPI in [300, 600], stepping down only through strictly lower
+                    // PLOS rungs if the requested resolution exceeds `max_bytes` (`C1-M08`).
+                    let mut ladder = vec![d];
+                    for &rung in &figsmith_export::raster::PLOS_DPI_LADDER {
+                        if rung < d {
+                            ladder.push(rung);
+                        }
+                    }
+                    let mut chosen = None;
+                    for &cand in &ladder {
+                        let o = exporter
+                            .export_tiff(svg, &RasterOptions::new(artboard, RasterTarget::Dpi(cand)))
+                            .map_err(exp_err)?;
+                        if (o.bytes.len() as u64) <= max {
+                            chosen = Some(o);
+                            break;
+                        }
+                    }
+                    let o = chosen.ok_or_else(|| Failure::new(FailureCode::Limit, "/target"))?;
+                    (o.bytes, Some(o.dpi), Some([o.width_px, o.height_px]))
+                }
+                Some(_) => return Err(Failure::invalid("/target/dpi")),
+            }
         }
         ExportKind::Eps | ExportKind::EpsCmyk => {
             let md = metadata_for(doc);
@@ -2795,6 +3770,14 @@ pub fn encode(
             } else {
                 EpsColorSpace::Rgb
             };
+            if !doc.artboard.background_hex.is_transparent() {
+                opts.background = Some(
+                    doc.artboard
+                        .background_hex
+                        .effective_hex(doc.theme.palette_id)
+                        .rgb8(),
+                );
+            }
             opts.title = md.title;
             opts.attribution = md.attribution;
             let b = exporter.export_eps(svg, &opts).map_err(exp_err)?;
@@ -2851,7 +3834,7 @@ pub fn encode(
             (s.into_bytes(), None, None)
         }
     };
-    let format_ok = verify_encoded(kind, &bytes);
+    let format_ok = verify_encoded(kind, &bytes) && kind.allowed_for_preset(doc.journal_preset);
     Ok(Encoded {
         bytes,
         kind,

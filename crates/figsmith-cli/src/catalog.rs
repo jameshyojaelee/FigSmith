@@ -160,30 +160,38 @@ impl Catalog {
         self.packs.iter().find_map(|p| p.get(id))
     }
 
-    /// §7 `search_icons` across packs: each pack ranks by the core stages; results are merged
-    /// by (stage order preserved per pack) then deduplicated by ID, limit applied last.
+    /// §7 `search_icons` across packs: calls each pack's scored search and merges globally by
+    /// `(stage ASC, score DESC, icon_id ASC)` so weak Stage 4 fuzzy hits from an alphabetically
+    /// earlier pack never outrank exact Stage 0/1/2/3 hits from another pack (`C3-FATAL-4`).
     pub fn search(&self, query: &str, zero_only: bool, limit: usize) -> Vec<Hit> {
+        if limit == 0 || self.packs.is_empty() {
+            return Vec::new();
+        }
         if self.packs.len() == 1 {
             return self.packs[0].search(query, zero_only, limit);
         }
-        // Rank each pack's full result list, interleave by per-pack rank, dedupe by ID.
-        let lists: Vec<Vec<Hit>> = self
-            .packs
-            .iter()
-            .map(|p| p.search(query, zero_only, limit))
-            .collect();
-        let mut out: Vec<Hit> = Vec::new();
-        let max = lists.iter().map(Vec::len).max().unwrap_or(0);
-        for i in 0..max {
-            for l in &lists {
-                if let Some(h) = l.get(i) {
-                    if !out.iter().any(|o| o.icon_id == h.icon_id) {
-                        out.push(h.clone());
-                    }
+        let mut merged: Vec<(u8, f64, usize, Hit)> = Vec::new();
+        for (pack_idx, pack) in self.packs.iter().enumerate() {
+            for (stage, score, hit) in pack.search_scored(query, zero_only, limit) {
+                merged.push((stage, score, pack_idx, hit));
+            }
+        }
+        merged.sort_by(|a, b| {
+            a.0.cmp(&b.0)
+                .then_with(|| b.1.total_cmp(&a.1))
+                .then_with(|| a.3.icon_id.cmp(&b.3.icon_id))
+                .then_with(|| a.2.cmp(&b.2))
+        });
+        let mut seen = std::collections::BTreeSet::new();
+        let mut out = Vec::with_capacity(limit.min(merged.len()));
+        for (_, _, _, hit) in merged {
+            if seen.insert(hit.icon_id.clone()) {
+                out.push(hit);
+                if out.len() >= limit {
+                    break;
                 }
             }
         }
-        out.truncate(limit);
         out
     }
 }

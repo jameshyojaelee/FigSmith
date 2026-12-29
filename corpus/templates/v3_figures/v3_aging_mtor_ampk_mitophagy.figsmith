@@ -1118,6 +1118,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 77
     },
     "a_foot_txt": {
@@ -1478,7 +1479,7 @@
       "name": "v-ATPase / SLC38A9",
       "opacity": 1,
       "originMm": [
-        15.4,
+        14.5,
         30.3
       ],
       "overrides": {},
@@ -1487,7 +1488,7 @@
       "style": "studio",
       "type": "icon",
       "visible": true,
-      "widthMm": 4.2
+      "widthMm": 6
     },
     "b_auto": {
       "creditIds": [
@@ -1813,6 +1814,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 77
     },
     "b_foot_txt": {
@@ -2217,6 +2219,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 77
     },
     "c_foot_txt": {
@@ -2548,6 +2551,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 47
     },
     "d_dr_ic": {
@@ -2643,6 +2647,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 22.5
     },
     "d_hs_ic": {
@@ -2738,6 +2743,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 47
     },
     "d_nad_ic": {
@@ -2833,6 +2839,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 47
     },
     "d_rap_ic": {

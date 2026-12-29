@@ -658,7 +658,7 @@
     "b_dc50_callout": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 10,
       "id": "b_dc50_callout",
       "locked": false,
       "name": "DC50 callout",
@@ -698,7 +698,7 @@
     "b_footnote": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 10,
       "id": "b_footnote",
       "locked": false,
       "name": "Panel B footnote",

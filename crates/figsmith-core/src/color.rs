@@ -1,7 +1,7 @@
-//! FIG-004 / FIG-008 color math (§8 color reference): linear-RGB Viénot (1999) protan and
-//! deutan, Brettel (1997) two-half-plane tritan, Rec. 709 gray, D65 CIELAB, CIEDE2000 with
-//! unit weights, WCAG relative-luminance contrast, and the encoded red/green classifier.
-//! Coefficients are the numeric constants in `docs/research/05-…md` §2.2.
+//! FIG-004 / FIG-008 color math (§8 color reference): linear-RGB Machado, Oliveira & Fernandes
+//! (2009) protanopia and deuteranopia (severity 1.0), Brettel, Viénot & Mollon (1997)
+//! two-half-plane tritanopia, Rec. 709 gray, D65 CIELAB, CIEDE2000 with unit weights, WCAG 2.1
+//! relative-luminance contrast, and perceptual CIELAB red/green & neutral-backdrop classifiers.
 
 use crate::schema::HexColor;
 
@@ -14,16 +14,19 @@ pub enum CvdMode {
     Grayscale,
 }
 
+/// Machado, Oliveira & Fernandes (2009) IEEE TVCG linear-sRGB protanopia matrix (severity = 1.0).
 const PROTAN: [[f64; 3]; 3] = [
     [0.152286, 1.052583, -0.204868],
     [0.114503, 0.786281, 0.099216],
     [-0.003882, -0.048116, 1.051998],
 ];
+/// Machado, Oliveira & Fernandes (2009) IEEE TVCG linear-sRGB deuteranopia matrix (severity = 1.0).
 const DEUTAN: [[f64; 3]; 3] = [
     [0.367322, 0.860646, -0.227968],
     [0.280085, 0.672501, 0.047413],
     [-0.011820, 0.042940, 0.968881],
 ];
+/// Brettel, Viénot & Mollon (1997) two-half-plane linear-sRGB tritanopia matrices.
 const TRITAN_POS: [[f64; 3]; 3] = [
     [1.01354, 0.14268, -0.15622],
     [-0.01181, 0.87561, 0.13619],
@@ -217,16 +220,31 @@ pub fn contrast_ratio(a: &HexColor, b: &HexColor) -> f64 {
     (hi + 0.05) / (lo + 0.05)
 }
 
-/// Encoded R ≥ 0.70 and G, B ≤ 0.25.
+/// Perceptual CIELAB red hue-chroma wedge (catches pure reds, Matplotlib `#D62728`,
+/// ColorBrewer `#B2182B`, `#AA0000`, `#FF0045` while excluding muted coral `#E06A65`,
+/// Okabe-Ito vermilion `#D55E00`, and editorial magenta `#C9265E`).
 pub fn is_red(h: &HexColor) -> bool {
-    let s = hex_to_srgb(h);
-    s[0] >= 0.70 && s[1] <= 0.25 && s[2] <= 0.25
+    let [l, a, b] = linear_to_lab(hex_to_linear(h));
+    let c = a.hypot(b);
+    let hue = b.atan2(a).to_degrees().rem_euclid(360.0);
+    c >= 60.0 && (16.0..=46.0).contains(&hue) && (20.0..=68.0).contains(&l)
 }
 
-/// Encoded G ≥ 0.65 and R, B ≤ 0.25.
+/// Perceptual CIELAB green hue-chroma wedge (catches pure greens, Matplotlib `#2CA02C`,
+/// ColorBrewer `#1B7837`, `#00CC00`, `#00FF45` while excluding muted sage `#5EB386`,
+/// Okabe-Ito bluish green `#009E73`, and teal `#009988`).
 pub fn is_green(h: &HexColor) -> bool {
-    let s = hex_to_srgb(h);
-    s[1] >= 0.65 && s[0] <= 0.25 && s[2] <= 0.25
+    let [l, a, b] = linear_to_lab(hex_to_linear(h));
+    let c = a.hypot(b);
+    let hue = b.atan2(a).to_degrees().rem_euclid(360.0);
+    c >= 45.0 && (120.0..=153.0).contains(&hue) && (25.0..=92.0).contains(&l)
+}
+
+/// True for high-lightness neutral background tints (`L* >= 92`, `C* <= 6`) used for subtle
+/// container cards/backdrops that should not trigger categorical `COLOR_PAIR` conflicts.
+pub fn is_neutral_light_backdrop(h: &HexColor) -> bool {
+    let [l, a, b] = linear_to_lab(hex_to_linear(h));
+    l >= 92.0 && a.hypot(b) <= 6.0
 }
 
 /// Linear OKLab interpolation between two sRGB `#RRGGBB` endpoints (`t` clamped to `[0, 1]`).
@@ -322,6 +340,15 @@ mod tests {
         assert!((contrast_ratio(&hx("#777777"), &hx("#777777")) - 1.0).abs() < 1e-12);
         assert!(is_red(&hx("#E01010")) && !is_red(&hx("#E06A65")));
         assert!(is_green(&hx("#10C020")) && !is_green(&hx("#5EB386")));
+        // Perceptual CIELAB wedges catch Matplotlib, ColorBrewer, and vivid red/green pairs
+        // while keeping Okabe-Ito vermilion (#D55E00) and bluish green (#009E73) clear.
+        assert!(is_red(&hx("#D62728")) && is_green(&hx("#2CA02C")));
+        assert!(is_red(&hx("#B2182B")) && is_green(&hx("#1B7837")));
+        assert!(is_red(&hx("#AA0000")) && is_green(&hx("#00CC00")));
+        assert!(!is_red(&hx("#D55E00")) && !is_green(&hx("#009E73")));
+        assert!(is_neutral_light_backdrop(&hx("#F8FAFC")));
+        assert!(!is_neutral_light_backdrop(&hx("#FFE6E6")));
+        assert!(simulated_delta_e(&hx("#2060FF"), &hx("#209060"), CvdMode::Tritanopia) < 10.0);
         assert_eq!(
             simulate_hex(&hx("#FFFFFF"), CvdMode::Grayscale).as_str(),
             "#FFFFFF"

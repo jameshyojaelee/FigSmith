@@ -148,6 +148,52 @@ fn parse_length_user_units(raw: &str) -> Option<f64> {
     (uu.is_finite() && uu > 0.0).then_some(uu)
 }
 
+/// Convert an SVG `font-size` token into SVG user units, resolving relative `em`, `rem`, `ex`,
+/// and `%` sizes against the inherited parent/root computed font size (CSS default `16 uu`).
+fn parse_font_size_user_units(
+    raw: &str,
+    parent_font_uu: Option<f64>,
+    root_font_uu: Option<f64>,
+) -> Option<f64> {
+    if let Some(abs) = parse_length_user_units(raw) {
+        return Some(abs);
+    }
+    let (x, unit) = split_svg_number_and_unit(raw)?;
+    let base_parent = parent_font_uu.unwrap_or(16.0);
+    let base_root = root_font_uu.unwrap_or(16.0);
+    let uu = match unit.as_str() {
+        "em" => x * base_parent,
+        "rem" => x * base_root,
+        "ex" => x * 0.5 * base_parent,
+        "%" => (x / 100.0) * base_parent,
+        _ => return None,
+    };
+    (uu.is_finite() && uu > 0.0).then_some(uu)
+}
+
+/// True for standard CSS generic fallback family keywords that are not concrete font faces.
+pub fn is_generic_css_font_family(name: &str) -> bool {
+    matches!(
+        name.trim().to_ascii_lowercase().as_str(),
+        "sans-serif"
+            | "serif"
+            | "monospace"
+            | "cursive"
+            | "fantasy"
+            | "system-ui"
+            | "ui-sans-serif"
+            | "ui-serif"
+            | "ui-monospace"
+            | "ui-rounded"
+            | "emoji"
+            | "math"
+            | "fangsong"
+            | "inherit"
+            | "initial"
+            | "unset"
+    )
+}
+
 fn parse_svg_color(raw: &str) -> Option<HexColor> {
     let s = raw
         .trim()
@@ -291,20 +337,10 @@ fn selector_matches_node(selector: &str, node: roxmltree::Node<'_, '_>, tag_l: &
     true
 }
 
-/// Extract `(sx, sy)` magnification factors from an SVG `transform` attribute (`scale`, `matrix`,
-/// `rotate`, `translate`, `skewX`, `skewY`), composing left-to-right into a 2x2 linear matrix.
-fn parse_svg_transform_scales(raw: &str) -> (f64, f64) {
-    let (mut a, mut b, mut c, mut d) = (1.0_f64, 0.0_f64, 0.0_f64, 1.0_f64);
-    let mut mul = |na: f64, nb: f64, nc: f64, nd: f64| {
-        let ra = a * na + c * nb;
-        let rb = b * na + d * nb;
-        let rc = a * nc + c * nd;
-        let rd = b * nc + d * nd;
-        a = ra;
-        b = rb;
-        c = rc;
-        d = rd;
-    };
+/// Compose an SVG `transform` attribute left-to-right into a 2x2 linear matrix `[a, b, c, d]`
+/// representing `[[a, c], [b, d]]` (`x' = a*x + c*y`, `y' = b*x + d*y`).
+fn parse_svg_transform_matrix(raw: &str) -> [f64; 4] {
+    let mut m = [1.0_f64, 0.0_f64, 0.0_f64, 1.0_f64];
     let mut rest = raw;
     while let Some(open) = rest.find('(') {
         let fname = rest[..open].trim().to_ascii_lowercase();
@@ -325,39 +361,63 @@ fn parse_svg_transform_scales(raw: &str) -> (f64, f64) {
             "scale" => {
                 if let Some(&sx) = nums.first() {
                     let sy = nums.get(1).copied().unwrap_or(sx);
-                    mul(sx, 0.0, 0.0, sy);
+                    m = mat2_mul(m, [sx, 0.0, 0.0, sy]);
                 }
             }
             "matrix" if nums.len() >= 4 => {
-                mul(nums[0], nums[1], nums[2], nums[3]);
+                m = mat2_mul(m, [nums[0], nums[1], nums[2], nums[3]]);
             }
             "rotate" => {
                 if let Some(&deg) = nums.first() {
                     let rad = deg.to_radians();
                     let (s, co) = rad.sin_cos();
-                    mul(co, s, -s, co);
+                    m = mat2_mul(m, [co, s, -s, co]);
                 }
             }
             "skewx" => {
                 if let Some(&deg) = nums.first() {
-                    mul(1.0, 0.0, deg.to_radians().tan(), 1.0);
+                    m = mat2_mul(m, [1.0, 0.0, deg.to_radians().tan(), 1.0]);
                 }
             }
             "skewy" => {
                 if let Some(&deg) = nums.first() {
-                    mul(1.0, deg.to_radians().tan(), 0.0, 1.0);
+                    m = mat2_mul(m, [1.0, deg.to_radians().tan(), 0.0, 1.0]);
                 }
             }
             _ => {}
         }
         rest = &after[close + 1..];
     }
-    let sx = (a * a + b * b).sqrt();
-    let sy = (c * c + d * d).sqrt();
-    (
-        if sx.is_finite() && sx > 0.0 { sx } else { 1.0 },
-        if sy.is_finite() && sy > 0.0 { sy } else { 1.0 },
-    )
+    if m.iter().all(|v| v.is_finite()) {
+        m
+    } else {
+        [1.0, 0.0, 0.0, 1.0]
+    }
+}
+
+/// Multiply 2x2 matrices `p * q` in `[a, b, c, d]` column layout (`[[a, c], [b, d]]`).
+#[inline]
+fn mat2_mul(p: [f64; 4], q: [f64; 4]) -> [f64; 4] {
+    [
+        p[0] * q[0] + p[2] * q[1],
+        p[1] * q[0] + p[3] * q[1],
+        p[0] * q[2] + p[2] * q[3],
+        p[1] * q[2] + p[3] * q[3],
+    ]
+}
+
+/// Cancellation-free 2x2 singular values `(sigma_min, sigma_max)` of `[a, b, c, d]`.
+#[inline]
+fn mat2_singular_values(m: [f64; 4]) -> (f64, f64) {
+    let [a, b, c, d] = m;
+    let e = (a + d).hypot(b - c);
+    let f = (a - d).hypot(b + c);
+    let max = 0.5 * (e + f);
+    if !max.is_finite() || max == 0.0 {
+        return (0.0, 0.0);
+    }
+    let min = (((a / max) * d - (b / max) * c).abs()).min(max);
+    (min, max)
 }
 
 fn decode_base64_clean(input: &str) -> Option<Vec<u8>> {
@@ -542,6 +602,7 @@ where
     };
 
     let mut min_font: Option<f64> = None;
+    let mut min_font_fallback: Option<f64> = None;
     let mut min_stroke: Option<f64> = None;
     let mut colors: Vec<HexColor> = Vec::new();
     let mut families: Vec<String> = Vec::new();
@@ -549,41 +610,35 @@ where
     let mut embedded_rasters: Vec<[u32; 2]> = Vec::new();
     let mut embedded_raster_boxes: Vec<EmbeddedRasterBox> = Vec::new();
 
-    let mut record_prop = |k: &str, val: &str, ctm_min: f64| match k {
-        "font-size" => {
-            if let Some(uu) = parse_length_user_units(val) {
-                let eff = uu * pt_per_uu * ctm_min;
-                if eff.is_finite() && eff > 0.0 {
-                    min_font = Some(min_font.map_or(eff, |m| m.min(eff)));
-                }
+    let mut record_font_pt = |uu: f64, ctm_min: f64, on_text: bool| {
+        let eff = uu * pt_per_uu * ctm_min;
+        if eff.is_finite() && eff > 0.0 {
+            if on_text {
+                min_font = Some(min_font.map_or(eff, |m| m.min(eff)));
+            } else {
+                min_font_fallback = Some(min_font_fallback.map_or(eff, |m| m.min(eff)));
             }
         }
-        "stroke-width" => {
-            if let Some(uu) = parse_length_user_units(val) {
-                let eff = uu * pt_per_uu * ctm_min;
-                if eff.is_finite() && eff > 0.0 {
-                    min_stroke = Some(min_stroke.map_or(eff, |m| m.min(eff)));
-                }
+    };
+
+    let mut record_stroke_pt = |uu: f64, ctm_min: f64| {
+        let eff = uu * pt_per_uu * ctm_min;
+        if eff.is_finite() && eff > 0.0 {
+            min_stroke = Some(min_stroke.map_or(eff, |m| m.min(eff)));
+        }
+    };
+
+    let mut record_families = |val: &str| {
+        for f in val.split(',') {
+            let clean = f.trim().trim_matches('\'').trim_matches('"').trim();
+            if !clean.is_empty() && !is_generic_css_font_family(clean) {
+                families.push(clean.to_owned());
             }
         }
-        "fill" | "stroke" => {
-            if let Some(hex) = parse_svg_color(val) {
-                colors.push(hex);
-            }
-        }
-        "font-family" => {
-            for f in val.split(',') {
-                let clean = f.trim().trim_matches('\'').trim_matches('"').trim();
-                if !clean.is_empty() {
-                    families.push(clean.to_owned());
-                }
-            }
-        }
-        _ => {}
     };
 
     // Collect `<style>` rules before DFS so matching rules are evaluated with each element's
-    // cumulative CTM scale (`ctm_min`).
+    // cumulative 2x2 CTM matrix and inherited style cascade.
     let mut style_rules: Vec<StyleRule> = Vec::new();
     for node in doc.descendants().filter(|n| n.is_element()) {
         if node.tag_name().name().eq_ignore_ascii_case("style") {
@@ -597,17 +652,34 @@ where
         }
     }
 
-    // DFS with cumulative CTM scale `(sx, sy)` across SVG groups and elements.
-    let mut stack: Vec<(roxmltree::Node<'_, '_>, f64, f64, bool)> = vec![(root, 1.0, 1.0, false)];
-    while let Some((node, parent_sx, parent_sy, in_defs)) = stack.pop() {
+    #[derive(Clone, Copy, Default)]
+    struct InheritedStyle {
+        font_size_uu: Option<f64>,
+        root_font_uu: Option<f64>,
+        stroke_width_uu: Option<f64>,
+        stroke_none: bool,
+    }
+
+    // DFS with cumulative 2x2 CTM `[a, b, c, d]` and inherited font-size / stroke-width across groups.
+    let mut stack: Vec<(roxmltree::Node<'_, '_>, [f64; 4], InheritedStyle, bool)> = vec![(
+        root,
+        [1.0, 0.0, 0.0, 1.0],
+        InheritedStyle::default(),
+        false,
+    )];
+    while let Some((node, parent_ctm, parent_style, in_defs)) = stack.pop() {
         let tag_l = node.tag_name().name().to_ascii_lowercase();
-        let (own_sx, own_sy) = node
+        let own_ctm = node
             .attribute("transform")
-            .map(parse_svg_transform_scales)
-            .unwrap_or((1.0, 1.0));
-        let sx = parent_sx * own_sx;
-        let sy = parent_sy * own_sy;
-        let ctm_min = sx.min(sy);
+            .map(parse_svg_transform_matrix)
+            .unwrap_or([1.0, 0.0, 0.0, 1.0]);
+        let ctm = mat2_mul(parent_ctm, own_ctm);
+        let (sv_min, _sv_max) = mat2_singular_values(ctm);
+        let ctm_min = if sv_min.is_finite() && sv_min > 0.0 {
+            sv_min
+        } else {
+            1.0
+        };
         let next_in_defs = in_defs
             || matches!(
                 tag_l.as_str(),
@@ -618,7 +690,76 @@ where
             continue;
         }
 
+        let mut cur_style = parent_style;
+
         if !next_in_defs {
+            let mut explicit_font_uu: Option<f64> = None;
+            let mut explicit_stroke_uu: Option<f64> = None;
+
+            let mut apply_prop =
+                |k: &str,
+                 val: &str,
+                 cur: &mut InheritedStyle,
+                 exp_font: &mut Option<f64>,
+                 exp_stroke: &mut Option<f64>| match k {
+                    "font-size" => {
+                        if let Some(uu) = parse_font_size_user_units(
+                            val,
+                            parent_style.font_size_uu,
+                            parent_style.root_font_uu,
+                        ) {
+                            cur.font_size_uu = Some(uu);
+                            *exp_font = Some(uu);
+                        }
+                    }
+                    "stroke-width" => {
+                        if let Some(uu) = parse_length_user_units(val) {
+                            cur.stroke_width_uu = Some(uu);
+                            *exp_stroke = Some(uu);
+                        }
+                    }
+                    "stroke" => {
+                        let v = val
+                            .trim()
+                            .trim_end_matches(';')
+                            .trim()
+                            .split('!')
+                            .next()
+                            .unwrap_or("")
+                            .trim();
+                        if v.eq_ignore_ascii_case("none") || v.eq_ignore_ascii_case("transparent") {
+                            cur.stroke_none = true;
+                        } else if !v.is_empty() && !v.eq_ignore_ascii_case("inherit") {
+                            cur.stroke_none = false;
+                            if let Some(hex) = parse_svg_color(val) {
+                                colors.push(hex);
+                            }
+                        }
+                    }
+                    "fill" => {
+                        if let Some(hex) = parse_svg_color(val) {
+                            colors.push(hex);
+                        }
+                    }
+                    "font-family" => {
+                        record_families(val);
+                    }
+                    _ => {}
+                };
+
+            // Cascade order: presentation attributes -> matching <style> rules -> inline style="...".
+            for attr in node.attributes() {
+                let name_l = attr.name().to_ascii_lowercase();
+                if name_l != "style" {
+                    apply_prop(
+                        &name_l,
+                        attr.value(),
+                        &mut cur_style,
+                        &mut explicit_font_uu,
+                        &mut explicit_stroke_uu,
+                    );
+                }
+            }
             for rule in &mut style_rules {
                 if rule
                     .selectors
@@ -627,19 +768,59 @@ where
                 {
                     rule.matched_any = true;
                     for (k, v) in &rule.props {
-                        record_prop(k, v, ctm_min);
+                        apply_prop(
+                            k,
+                            v,
+                            &mut cur_style,
+                            &mut explicit_font_uu,
+                            &mut explicit_stroke_uu,
+                        );
                     }
                 }
             }
+            if let Some(inline_style) = node
+                .attributes()
+                .find(|a| a.name().eq_ignore_ascii_case("style"))
+                .map(|a| a.value())
+            {
+                for (k, v) in parse_inline_style_props(inline_style) {
+                    apply_prop(
+                        &k,
+                        &v,
+                        &mut cur_style,
+                        &mut explicit_font_uu,
+                        &mut explicit_stroke_uu,
+                    );
+                }
+            }
 
-            for attr in node.attributes() {
-                let name_l = attr.name().to_ascii_lowercase();
-                if name_l == "style" {
-                    for (k, v) in parse_inline_style_props(attr.value()) {
-                        record_prop(&k, &v, ctm_min);
+            if tag_l == "svg" && cur_style.root_font_uu.is_none() {
+                cur_style.root_font_uu = cur_style.font_size_uu;
+            }
+
+            let is_text_elem = matches!(tag_l.as_str(), "text" | "tspan" | "textpath");
+            let is_drawable_geom = matches!(
+                tag_l.as_str(),
+                "path" | "line" | "rect" | "circle" | "ellipse" | "polyline" | "polygon"
+            );
+
+            if is_text_elem {
+                if let Some(uu) = cur_style.font_size_uu {
+                    record_font_pt(uu, ctm_min, true);
+                }
+            } else if let Some(uu) = explicit_font_uu {
+                record_font_pt(uu, ctm_min, false);
+            }
+
+            if is_drawable_geom {
+                if !cur_style.stroke_none {
+                    if let Some(uu) = cur_style.stroke_width_uu {
+                        record_stroke_pt(uu, ctm_min);
                     }
-                } else {
-                    record_prop(&name_l, attr.value(), ctm_min);
+                }
+            } else if let Some(uu) = explicit_stroke_uu {
+                if !cur_style.stroke_none {
+                    record_stroke_pt(uu, ctm_min);
                 }
             }
 
@@ -669,8 +850,10 @@ where
                             .attribute("height")
                             .and_then(parse_length_user_units)
                             .unwrap_or(root_uu_h);
-                        let frac_w = ((img_w * sx) / root_uu_w).clamp(1e-6, 100.0);
-                        let frac_h = ((img_h * sy) / root_uu_h).clamp(1e-6, 100.0);
+                        let mapped_w = (ctm[0] * img_w).hypot(ctm[1] * img_w);
+                        let mapped_h = (ctm[2] * img_h).hypot(ctm[3] * img_h);
+                        let frac_w = (mapped_w / root_uu_w).clamp(1e-6, 100.0);
+                        let frac_h = (mapped_h / root_uu_h).clamp(1e-6, 100.0);
                         embedded_rasters.push(px);
                         embedded_raster_boxes.push(EmbeddedRasterBox {
                             px,
@@ -684,7 +867,7 @@ where
 
         let children: Vec<_> = node.children().filter(|c| c.is_element()).collect();
         for child in children.into_iter().rev() {
-            stack.push((child, sx, sy, next_in_defs));
+            stack.push((child, ctm, cur_style, next_in_defs));
         }
     }
 
@@ -692,10 +875,30 @@ where
     for rule in &style_rules {
         if !rule.matched_any {
             for (k, v) in &rule.props {
-                record_prop(k, v, 1.0);
+                match k.as_str() {
+                    "font-size" => {
+                        if let Some(uu) = parse_font_size_user_units(v, None, None) {
+                            record_font_pt(uu, 1.0, false);
+                        }
+                    }
+                    "stroke-width" => {
+                        if let Some(uu) = parse_length_user_units(v) {
+                            record_stroke_pt(uu, 1.0);
+                        }
+                    }
+                    "fill" | "stroke" => {
+                        if let Some(hex) = parse_svg_color(v) {
+                            colors.push(hex);
+                        }
+                    }
+                    "font-family" => record_families(v),
+                    _ => {}
+                }
             }
         }
     }
+
+    let final_min_font = min_font.or(min_font_fallback);
 
     colors.sort();
     colors.dedup();
@@ -703,7 +906,7 @@ where
     families.dedup();
 
     Some(LinkedArt {
-        min_font_pt: min_font,
+        min_font_pt: final_min_font,
         families,
         missing_glyphs,
         colors,

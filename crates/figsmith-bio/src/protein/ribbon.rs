@@ -12,7 +12,7 @@ use kurbo::{BezPath, Point};
 use crate::color::{Colormap, Oklab, Rgb, NATURE_PASTEL, OKABE_ITO};
 use crate::svg_emit::PathData;
 
-use super::parser::{Residue, SecondaryStructure, Structure};
+use super::parser::{PolymerKind, Residue, SecondaryStructure, Structure};
 use super::{
     CameraProjection, ProteinColorMode, ProteinError, ProteinRenderStyle, ProteinSpec,
     ProteinVectorShape, ResidueAnchorPort,
@@ -304,36 +304,52 @@ pub fn kyte_doolittle_unit(res_name: &str) -> f64 {
 pub fn residue_base_color(res: &Residue, mode: ProteinColorMode, cvd_safe: bool) -> Rgb {
     match mode {
         ProteinColorMode::AlphaFoldPlddt => plddt_color_and_band(res.b_factor).0,
-        ProteinColorMode::SecondaryStructure => match res.ss {
-            SecondaryStructure::AlphaHelix => {
-                if cvd_safe {
-                    Rgb::new(0xD5, 0x5E, 0x00)
+        ProteinColorMode::SecondaryStructure => {
+            if res.polymer_kind == PolymerKind::NucleicAcid {
+                return if cvd_safe {
+                    Rgb::new(0x00, 0x9E, 0x73)
                 } else {
-                    Rgb::new(0xC8, 0x5A, 0x53)
+                    Rgb::new(0x2A, 0x9D, 0x8F)
+                };
+            }
+            match res.ss {
+                SecondaryStructure::AlphaHelix => {
+                    if cvd_safe {
+                        Rgb::new(0xD5, 0x5E, 0x00)
+                    } else {
+                        Rgb::new(0xC8, 0x5A, 0x53)
+                    }
+                }
+                SecondaryStructure::Helix310 => {
+                    if cvd_safe {
+                        Rgb::new(0xE6, 0x9F, 0x00)
+                    } else {
+                        Rgb::new(0xD8, 0x84, 0x62)
+                    }
+                }
+                SecondaryStructure::PiHelix => {
+                    if cvd_safe {
+                        Rgb::new(0xCC, 0x79, 0xA7)
+                    } else {
+                        Rgb::new(0xB6, 0x48, 0x5A)
+                    }
+                }
+                SecondaryStructure::BetaStrand => {
+                    if cvd_safe {
+                        Rgb::new(0x00, 0x72, 0xB2)
+                    } else {
+                        Rgb::new(0x3B, 0x7E, 0xA1)
+                    }
+                }
+                SecondaryStructure::Coil => {
+                    if cvd_safe {
+                        Rgb::new(0x8C, 0x96, 0xA0)
+                    } else {
+                        Rgb::new(0x98, 0xA3, 0xAF)
+                    }
                 }
             }
-            SecondaryStructure::Helix310 => {
-                if cvd_safe {
-                    Rgb::new(0xE6, 0x9F, 0x00)
-                } else {
-                    Rgb::new(0xD8, 0x84, 0x62)
-                }
-            }
-            SecondaryStructure::BetaStrand => {
-                if cvd_safe {
-                    Rgb::new(0x00, 0x72, 0xB2)
-                } else {
-                    Rgb::new(0x3B, 0x7E, 0xA1)
-                }
-            }
-            SecondaryStructure::Coil => {
-                if cvd_safe {
-                    Rgb::new(0x8C, 0x96, 0xA0)
-                } else {
-                    Rgb::new(0x98, 0xA3, 0xAF)
-                }
-            }
-        },
+        }
         ProteinColorMode::Chain => {
             if cvd_safe {
                 OKABE_ITO[res.chain_idx % 7]
@@ -342,6 +358,13 @@ pub fn residue_base_color(res: &Residue, mode: ProteinColorMode, cvd_safe: bool)
             }
         }
         ProteinColorMode::Hydrophobicity => {
+            if res.polymer_kind == PolymerKind::NucleicAcid {
+                return if cvd_safe {
+                    Rgb::new(0x00, 0x9E, 0x73)
+                } else {
+                    Rgb::new(0x2A, 0x9D, 0x8F)
+                };
+            }
             let t = kyte_doolittle_unit(res.res_name.as_str());
             if cvd_safe {
                 Colormap::Viridis.sample(t)
@@ -377,6 +400,7 @@ struct BackboneSample {
     normal: [f64; 3],
     binormal: [f64; 3],
     ss: SecondaryStructure,
+    is_nucleic: bool,
     half_width: f64,
     residue_idx: usize,
     chain_id: String,
@@ -386,7 +410,26 @@ struct BackboneSample {
     is_arrowhead: bool,
 }
 
-/// Evaluate centripetal-safe uniform Catmull-Rom spline position and derivative.
+/// Spherical linear interpolation between two unit vectors along the direct `< 180°` arc
+/// (does NOT sign-flip `b` when `dot(a, b) < 0`, which is essential for `100°/res` α-helices).
+fn slerp_unit(a: [f64; 3], b: [f64; 3], t: f64) -> [f64; 3] {
+    let dot = v3_dot(a, b).clamp(-1.0, 1.0);
+    if dot > 0.9999 {
+        return v3_normalize(v3_add(v3_scale(a, 1.0 - t), v3_scale(b, t))).unwrap_or(a);
+    }
+    if dot < -0.9999 {
+        let ortho = any_orthogonal(a);
+        let ang = t * PI;
+        return v3_add(v3_scale(a, ang.cos()), v3_scale(ortho, ang.sin()));
+    }
+    let omega = dot.acos();
+    let sin_o = omega.sin();
+    let w0 = ((1.0 - t) * omega).sin() / sin_o;
+    let w1 = (t * omega).sin() / sin_o;
+    v3_normalize(v3_add(v3_scale(a, w0), v3_scale(b, w1))).unwrap_or(a)
+}
+
+/// Evaluate uniform Catmull-Rom spline position and derivative.
 fn catmull_rom_eval(p0: [f64; 3], p1: [f64; 3], p2: [f64; 3], p3: [f64; 3], t: f64) -> ([f64; 3], [f64; 3]) {
     let t2 = t * t;
     let t3 = t2 * t;
@@ -403,86 +446,200 @@ fn catmull_rom_eval(p0: [f64; 3], p1: [f64; 3], p2: [f64; 3], p3: [f64; 3], t: f
     (pos, deriv)
 }
 
-/// Build smooth carbonyl-locked Bishop parallel-transport backbone frames for all chains.
+/// Detect whether a covalent chain break exists between two consecutive protein residues.
+fn has_protein_chain_break(prev: &Residue, curr: &Residue) -> bool {
+    // 1. Covalent peptide bond C(i) - N(i+1) > 2.5 Å when both atoms are present
+    if let (Some(c_prev), Some(n_curr)) = (prev.c, curr.n) {
+        if v3_norm(v3_sub(c_prev, n_curr)) > 2.5 {
+            return true;
+        }
+    }
+    // 2. CA - CA distance > 4.2 Å (trans ~3.8 Å, cis ~2.9 Å)
+    if let (Some(ca_prev), Some(ca_curr)) = (prev.ca, curr.ca) {
+        let d_ca = v3_norm(v3_sub(ca_curr, ca_prev));
+        if d_ca > 4.2 {
+            return true;
+        }
+        // 3. Non-consecutive sequence gap without verified covalent C-N bond
+        if curr.seq_num > prev.seq_num + 1
+            && (prev.c.is_none() || curr.n.is_none())
+            && d_ca > 4.0
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Build smooth backbone frames for all protein and nucleic-acid chains, returning both
+/// sampled backbone runs and a map from `residue_idx` to its post-smoothing centerline 3D point.
 fn build_backbone_segments(
     structure: &Structure,
     spec: &ProteinSpec,
-) -> Vec<Vec<BackboneSample>> {
+) -> (Vec<Vec<BackboneSample>>, HashMap<usize, [f64; 3]>) {
     let subdiv = spec.subdivisions.clamp(2, 16);
     let mut segments: Vec<Vec<BackboneSample>> = Vec::new();
+    let mut smoothed_centers: HashMap<usize, [f64; 3]> = HashMap::with_capacity(structure.residues.len());
 
     for chain in &structure.chains {
-        // Gather residues with CA positions in this chain, split at peptide breaks (> 4.8 Å)
         let mut run: Vec<usize> = Vec::new();
+        let mut run_kind: Option<PolymerKind> = None;
+
         for ridx in chain.residue_range.clone() {
-            let Some(ca) = structure.residues[ridx].ca else {
+            let res = &structure.residues[ridx];
+            let pos_opt = match res.polymer_kind {
+                PolymerKind::Protein => res.ca,
+                PolymerKind::NucleicAcid => res.nucleic_backbone_pos(),
+            };
+            let Some(pos) = pos_opt else {
                 if run.len() >= 2 {
-                    segments.push(sample_chain_run(structure, &run, spec, subdiv));
+                    segments.push(sample_chain_run(
+                        structure,
+                        &run,
+                        run_kind.unwrap_or(PolymerKind::Protein),
+                        spec,
+                        subdiv,
+                        &mut smoothed_centers,
+                    ));
                 }
                 run.clear();
+                run_kind = None;
                 continue;
             };
-            if let Some(&prev_idx) = run.last() {
-                let prev_ca = structure.residues[prev_idx].ca.unwrap();
-                if v3_norm(v3_sub(ca, prev_ca)) > 4.8 {
-                    if run.len() >= 2 {
-                        segments.push(sample_chain_run(structure, &run, spec, subdiv));
+
+            let should_break = if let (Some(&prev_idx), Some(rk)) = (run.last(), run_kind) {
+                if rk != res.polymer_kind {
+                    true
+                } else {
+                    let prev = &structure.residues[prev_idx];
+                    match rk {
+                        PolymerKind::Protein => has_protein_chain_break(prev, res),
+                        PolymerKind::NucleicAcid => {
+                            let prev_pos = prev.nucleic_backbone_pos().unwrap();
+                            v3_norm(v3_sub(pos, prev_pos)) > 8.5
+                        }
                     }
-                    run.clear();
                 }
+            } else {
+                false
+            };
+
+            if should_break {
+                if run.len() >= 2 {
+                    segments.push(sample_chain_run(
+                        structure,
+                        &run,
+                        run_kind.unwrap_or(PolymerKind::Protein),
+                        spec,
+                        subdiv,
+                        &mut smoothed_centers,
+                    ));
+                }
+                run.clear();
             }
+
+            run_kind = Some(res.polymer_kind);
             run.push(ridx);
         }
+
         if run.len() >= 2 {
-            segments.push(sample_chain_run(structure, &run, spec, subdiv));
+            segments.push(sample_chain_run(
+                structure,
+                &run,
+                run_kind.unwrap_or(PolymerKind::Protein),
+                spec,
+                subdiv,
+                &mut smoothed_centers,
+            ));
         }
     }
 
-    segments
+    (segments, smoothed_centers)
+}
+
+#[inline]
+fn base_half_width(res: &Residue, style: ProteinRenderStyle) -> f64 {
+    if style == ProteinRenderStyle::BackboneTube {
+        return if res.polymer_kind == PolymerKind::NucleicAcid {
+            0.52
+        } else {
+            0.44
+        };
+    }
+    if res.polymer_kind == PolymerKind::NucleicAcid {
+        return 0.68;
+    }
+    match res.ss {
+        SecondaryStructure::AlphaHelix => 1.12,
+        SecondaryStructure::PiHelix => 1.18,
+        SecondaryStructure::Helix310 => 0.94,
+        SecondaryStructure::BetaStrand => 1.02,
+        SecondaryStructure::Coil => 0.34,
+    }
 }
 
 fn sample_chain_run(
     structure: &Structure,
     run: &[usize],
+    polymer_kind: PolymerKind,
     spec: &ProteinSpec,
     subdiv: usize,
+    smoothed_centers: &mut HashMap<usize, [f64; 3]>,
 ) -> Vec<BackboneSample> {
     let m = run.len();
+    let is_nucleic = polymer_kind == PolymerKind::NucleicAcid;
     let raw_ca: Vec<[f64; 3]> = run
         .iter()
-        .map(|&idx| structure.residues[idx].ca.unwrap())
+        .map(|&idx| {
+            let r = &structure.residues[idx];
+            if is_nucleic {
+                r.nucleic_backbone_pos().unwrap()
+            } else {
+                r.ca.unwrap()
+            }
+        })
         .collect();
 
     // Gentle pleated-sheet smoothing for interior beta-strand residues so strands
     // look crisp and flat instead of sawtooth zigzags.
     let mut ctrl_ca = raw_ca.clone();
-    for i in 1..(m - 1) {
-        if structure.residues[run[i]].ss == SecondaryStructure::BetaStrand
-            && structure.residues[run[i - 1]].ss == SecondaryStructure::BetaStrand
-            && structure.residues[run[i + 1]].ss == SecondaryStructure::BetaStrand
-        {
-            for c in 0..3 {
-                ctrl_ca[i][c] = 0.25 * raw_ca[i - 1][c] + 0.50 * raw_ca[i][c] + 0.25 * raw_ca[i + 1][c];
+    if !is_nucleic {
+        for i in 1..(m - 1) {
+            if structure.residues[run[i]].ss == SecondaryStructure::BetaStrand
+                && structure.residues[run[i - 1]].ss == SecondaryStructure::BetaStrand
+                && structure.residues[run[i + 1]].ss == SecondaryStructure::BetaStrand
+            {
+                for c in 0..3 {
+                    ctrl_ca[i][c] =
+                        0.25 * raw_ca[i - 1][c] + 0.50 * raw_ca[i][c] + 0.25 * raw_ca[i + 1][c];
+                }
             }
         }
+    }
+
+    // Record post-smoothing centerline coordinates so residue anchor pins sit directly
+    // on the rendered ribbon centerline (fixes floating beta-strand pins).
+    for (i, &ridx) in run.iter().enumerate() {
+        smoothed_centers.insert(ridx, ctrl_ca[i]);
     }
 
     // Identify C-terminal residue of each contiguous BetaStrand run (for tapered arrowhead).
     let mut strand_end = vec![false; m];
-    for i in 0..m {
-        if structure.residues[run[i]].ss == SecondaryStructure::BetaStrand {
-            let next_is_strand =
-                i + 1 < m && structure.residues[run[i + 1]].ss == SecondaryStructure::BetaStrand;
-            if !next_is_strand {
-                strand_end[i] = true;
+    if !is_nucleic {
+        for i in 0..m {
+            if structure.residues[run[i]].ss == SecondaryStructure::BetaStrand {
+                let next_is_strand =
+                    i + 1 < m && structure.residues[run[i + 1]].ss == SecondaryStructure::BetaStrand;
+                if !next_is_strand {
+                    strand_end[i] = true;
+                }
             }
         }
     }
 
-    // Compute per-residue carbonyl-locked guide normals `G_i` (sign-aligned along chain).
-    let mut guides: Vec<[f64; 3]> = Vec::with_capacity(m);
+    // Precompute per-residue unit tangents.
+    let mut tangents: Vec<[f64; 3]> = Vec::with_capacity(m);
     for i in 0..m {
-        let res = &structure.residues[run[i]];
         let tang = if i == 0 {
             v3_sub(ctrl_ca[1], ctrl_ca[0])
         } else if i + 1 == m {
@@ -490,41 +647,187 @@ fn sample_chain_run(
         } else {
             v3_sub(ctrl_ca[i + 1], ctrl_ca[i - 1])
         };
-        let t_hat = v3_normalize(tang).unwrap_or([1.0, 0.0, 0.0]);
-
-        let raw_guide = if res.ss.is_helix() && i > 0 && i + 1 < m {
-            // Radial outward vector from local helix axis
-            let bisector = v3_add(
-                v3_sub(raw_ca[i - 1], raw_ca[i]),
-                v3_sub(raw_ca[i + 1], raw_ca[i]),
-            );
-            v3_scale(bisector, -1.0)
-        } else if let (Some(c_pos), Some(o_pos)) = (res.c, res.o) {
-            // Carbonyl C=O vector locks beta-strand ribbon flat onto the pleated peptide plane
-            v3_sub(o_pos, c_pos)
-        } else if i > 0 && i + 1 < m {
-            v3_cross(
-                v3_sub(ctrl_ca[i], ctrl_ca[i - 1]),
-                v3_sub(ctrl_ca[i + 1], ctrl_ca[i]),
-            )
-        } else {
-            any_orthogonal(t_hat)
-        };
-
-        // Project orthogonal to local tangent
-        let proj = v3_sub(raw_guide, v3_scale(t_hat, v3_dot(raw_guide, t_hat)));
-        let mut g = v3_normalize(proj).unwrap_or_else(|| any_orthogonal(t_hat));
-
-        // Flip sign to prevent 180° alternating flips along beta-strands & loops
-        if let Some(&prev_g) = guides.last() {
-            if v3_dot(g, prev_g) < 0.0 {
-                g = v3_scale(g, -1.0);
-            }
-        }
-        guides.push(g);
+        tangents.push(v3_normalize(tang).unwrap_or([1.0, 0.0, 0.0]));
     }
 
-    // Evaluate Catmull-Rom samples + Bishop parallel transport
+    // Compute per-residue ribbon surface normal guides `G_i`:
+    //  * Helices: strictly OUTWARD radial normal from local helix axis (NO sign flipping,
+    //    preventing the 180° cos(100°) < 0 inversion!).
+    //  * BetaStrands: true sheet surface normal `T x (C=O)` perpendicular to both strand tangent
+    //    and in-plane carbonyl `C=O`, sign-aligned along the strand so alternating pleated `C=O`
+    //    flips cancel cleanly, ensuring ribbon width `b_hat = T x n_hat` lies FLAT in the sheet plane!
+    //  * NucleicAcid / Coil: smooth sign-aligned normal.
+    let mut guides: Vec<[f64; 3]> = vec![[0.0, 1.0, 0.0]; m];
+
+    // Pass 1: initial per-residue guide computation
+    for i in 0..m {
+        let res = &structure.residues[run[i]];
+        let t_hat = tangents[i];
+
+        if is_nucleic {
+            let raw_guide = if let Some(c1p) = res.c1p {
+                v3_cross(t_hat, v3_sub(c1p, raw_ca[i]))
+            } else if i > 0 && i + 1 < m {
+                v3_cross(
+                    v3_sub(ctrl_ca[i], ctrl_ca[i - 1]),
+                    v3_sub(ctrl_ca[i + 1], ctrl_ca[i]),
+                )
+            } else {
+                any_orthogonal(t_hat)
+            };
+            let proj = v3_sub(raw_guide, v3_scale(t_hat, v3_dot(raw_guide, t_hat)));
+            let mut g = v3_normalize(proj).unwrap_or_else(|| any_orthogonal(t_hat));
+            if i > 0 && v3_dot(g, guides[i - 1]) < 0.0 {
+                g = v3_scale(g, -1.0);
+            }
+            guides[i] = g;
+            continue;
+        }
+
+        if res.ss.is_helix() {
+            // Compute strictly outward radial normal for interior helix residues.
+            let prev_in_helix = i > 0 && structure.residues[run[i - 1]].ss.is_helix();
+            let next_in_helix = i + 1 < m && structure.residues[run[i + 1]].ss.is_helix();
+            let raw_guide = if prev_in_helix && next_in_helix {
+                // Outward radial vector from the local helix cylinder:
+                // 2*CA[i] - CA[i-1] - CA[i+1] points strictly OUTWARD from the helix axis!
+                v3_sub(
+                    v3_scale(raw_ca[i], 2.0),
+                    v3_add(raw_ca[i - 1], raw_ca[i + 1]),
+                )
+            } else if i > 0 && i + 1 < m {
+                v3_sub(
+                    v3_scale(raw_ca[i], 2.0),
+                    v3_add(raw_ca[i - 1], raw_ca[i + 1]),
+                )
+            } else if let (Some(c_pos), Some(o_pos)) = (res.c, res.o) {
+                v3_cross(t_hat, v3_sub(o_pos, c_pos))
+            } else {
+                any_orthogonal(t_hat)
+            };
+            let proj = v3_sub(raw_guide, v3_scale(t_hat, v3_dot(raw_guide, t_hat)));
+            guides[i] = v3_normalize(proj).unwrap_or_else(|| any_orthogonal(t_hat));
+        } else if res.ss == SecondaryStructure::BetaStrand {
+            // In a beta-sheet, C=O lies IN the sheet plane along the ribbon WIDTH direction.
+            // Therefore the ribbon SURFACE NORMAL is `T x (C=O)`, perpendicular to the sheet!
+            let raw_guide = if let (Some(c_pos), Some(o_pos)) = (res.c, res.o) {
+                v3_cross(t_hat, v3_sub(o_pos, c_pos))
+            } else if i > 0 && i + 1 < m {
+                v3_cross(
+                    v3_sub(ctrl_ca[i], ctrl_ca[i - 1]),
+                    v3_sub(ctrl_ca[i + 1], ctrl_ca[i]),
+                )
+            } else {
+                any_orthogonal(t_hat)
+            };
+            let proj = v3_sub(raw_guide, v3_scale(t_hat, v3_dot(raw_guide, t_hat)));
+            let mut g = v3_normalize(proj).unwrap_or_else(|| any_orthogonal(t_hat));
+            // Sign-align along contiguous BetaStrand so alternating pleated C=O flips cancel cleanly.
+            if i > 0
+                && structure.residues[run[i - 1]].ss == SecondaryStructure::BetaStrand
+                && v3_dot(g, guides[i - 1]) < 0.0
+            {
+                g = v3_scale(g, -1.0);
+            }
+            guides[i] = g;
+        } else {
+            let raw_guide = if let (Some(c_pos), Some(o_pos)) = (res.c, res.o) {
+                v3_cross(t_hat, v3_sub(o_pos, c_pos))
+            } else if i > 0 && i + 1 < m {
+                v3_cross(
+                    v3_sub(ctrl_ca[i], ctrl_ca[i - 1]),
+                    v3_sub(ctrl_ca[i + 1], ctrl_ca[i]),
+                )
+            } else {
+                any_orthogonal(t_hat)
+            };
+            let proj = v3_sub(raw_guide, v3_scale(t_hat, v3_dot(raw_guide, t_hat)));
+            let mut g = v3_normalize(proj).unwrap_or_else(|| any_orthogonal(t_hat));
+            if i > 0 && v3_dot(g, guides[i - 1]) < 0.0 {
+                g = v3_scale(g, -1.0);
+            }
+            guides[i] = g;
+        }
+    }
+
+    // Pass 2: refine helix endpoints from their interior cylinder center (so N/C-cap residues
+    // of a helix never get skewed by neighboring coil CA positions), and smooth interior
+    // beta-strand sheet normals to remove minor peptide-plane pleat rock.
+    if !is_nucleic {
+        let mut idx = 0usize;
+        while idx < m {
+            if structure.residues[run[idx]].ss.is_helix() {
+                let h0 = idx;
+                while idx + 1 < m && structure.residues[run[idx + 1]].ss.is_helix() {
+                    idx += 1;
+                }
+                let h1 = idx;
+                if h1 >= h0 + 2 {
+                    let r_hel = if structure.residues[run[h0]].ss == SecondaryStructure::Helix310 {
+                        1.9
+                    } else {
+                        2.3
+                    };
+                    // Exact local helix axis from two interior outward radials (g_a x g_b is
+                    // strictly parallel to the cylinder axis with zero chord-tilt error!).
+                    let axis0 = if h1 >= h0 + 3 {
+                        v3_normalize(v3_cross(guides[h0 + 1], guides[h0 + 2]))
+                    } else {
+                        v3_normalize(v3_sub(raw_ca[h1], raw_ca[h0]))
+                    };
+                    let c_next = v3_sub(raw_ca[h0 + 1], v3_scale(guides[h0 + 1], r_hel));
+                    let mut raw0 = v3_sub(raw_ca[h0], c_next);
+                    if let Some(ax) = axis0 {
+                        raw0 = v3_sub(raw0, v3_scale(ax, v3_dot(raw0, ax)));
+                    }
+                    let p0 = v3_sub(raw0, v3_scale(tangents[h0], v3_dot(raw0, tangents[h0])));
+                    if let Some(g0) = v3_normalize(p0) {
+                        guides[h0] = g0;
+                    }
+                    let axis1 = if h1 >= h0 + 3 {
+                        v3_normalize(v3_cross(guides[h1 - 2], guides[h1 - 1]))
+                    } else {
+                        v3_normalize(v3_sub(raw_ca[h1], raw_ca[h0]))
+                    };
+                    let c_prev = v3_sub(raw_ca[h1 - 1], v3_scale(guides[h1 - 1], r_hel));
+                    let mut raw1 = v3_sub(raw_ca[h1], c_prev);
+                    if let Some(ax) = axis1 {
+                        raw1 = v3_sub(raw1, v3_scale(ax, v3_dot(raw1, ax)));
+                    }
+                    let p1 = v3_sub(raw1, v3_scale(tangents[h1], v3_dot(raw1, tangents[h1])));
+                    if let Some(g1) = v3_normalize(p1) {
+                        guides[h1] = g1;
+                    }
+                }
+            } else if structure.residues[run[idx]].ss == SecondaryStructure::BetaStrand {
+                let s0 = idx;
+                while idx + 1 < m
+                    && structure.residues[run[idx + 1]].ss == SecondaryStructure::BetaStrand
+                {
+                    idx += 1;
+                }
+                let s1 = idx;
+                if s1 >= s0 + 2 {
+                    let orig = guides[s0..=s1].to_vec();
+                    for k in (s0 + 1)..s1 {
+                        let lo = k - s0;
+                        let avg = v3_add(
+                            v3_scale(orig[lo - 1], 0.25),
+                            v3_add(v3_scale(orig[lo], 0.50), v3_scale(orig[lo + 1], 0.25)),
+                        );
+                        let proj = v3_sub(avg, v3_scale(tangents[k], v3_dot(avg, tangents[k])));
+                        if let Some(g) = v3_normalize(proj) {
+                            guides[k] = g;
+                        }
+                    }
+                }
+            }
+            idx += 1;
+        }
+    }
+
+    // Evaluate Catmull-Rom samples with exact cylindrical normals in helices,
+    // sheet-locked normals in beta-strands, and Bishop parallel transport in coils.
     let total_samples = (m - 1) * subdiv + 1;
     let mut samples: Vec<BackboneSample> = Vec::with_capacity(total_samples);
 
@@ -537,8 +840,20 @@ fn sample_chain_run(
         let p2 = ctrl_ca[seg + 1];
         let p3 = ctrl_ca[(seg + 2).min(m - 1)];
 
+        let res1 = &structure.residues[run[seg]];
+        let res2 = &structure.residues[run[seg + 1]];
         let g1 = guides[seg];
         let g2 = guides[seg + 1];
+
+        let both_helix = !is_nucleic && res1.ss.is_helix() && res2.ss.is_helix();
+        let both_strand = !is_nucleic
+            && res1.ss == SecondaryStructure::BetaStrand
+            && res2.ss == SecondaryStructure::BetaStrand;
+        let w1 = base_half_width(res1, spec.style);
+        let w2 = base_half_width(res2, spec.style);
+        let is_arrow_seg = !is_nucleic
+            && strand_end[seg + 1]
+            && res1.ss == SecondaryStructure::BetaStrand;
 
         let steps = if seg + 1 == m - 1 { subdiv + 1 } else { subdiv };
         for s in 0..steps {
@@ -546,37 +861,60 @@ fn sample_chain_run(
             let (pos, deriv) = catmull_rom_eval(p0, p1, p2, p3, u);
             let t_hat = v3_normalize(deriv).unwrap_or(cur_t);
 
-            // Interpolate sign-aligned carbonyl guide vector
-            let g_interp = v3_add(v3_scale(g1, 1.0 - u), v3_scale(g2, u));
-            let g_proj = v3_sub(g_interp, v3_scale(t_hat, v3_dot(g_interp, t_hat)));
-            let g_hat = v3_normalize(g_proj);
-
-            let n_hat = if samples.is_empty() {
-                g_hat.unwrap_or_else(|| any_orthogonal(t_hat))
+            let n_hat = if both_helix {
+                // Exact outward radial normal slerped along the ~100° helical step —
+                // zero 180° flips and zero Bishop torsion drift!
+                let g_interp = slerp_unit(g1, g2, u);
+                let g_proj = v3_sub(g_interp, v3_scale(t_hat, v3_dot(g_interp, t_hat)));
+                v3_normalize(g_proj).unwrap_or_else(|| any_orthogonal(t_hat))
+            } else if both_strand {
+                // Exact sheet-plane normal: b_hat = t_hat x n_hat lies flat along ±(C=O) in sheet plane.
+                let g_interp = slerp_unit(g1, g2, u);
+                let g_proj = v3_sub(g_interp, v3_scale(t_hat, v3_dot(g_interp, t_hat)));
+                v3_normalize(g_proj).unwrap_or_else(|| any_orthogonal(t_hat))
+            } else if !is_nucleic && (res1.ss.is_helix() || res2.ss.is_helix()) {
+                // Transition between helix and coil/strand: lock strictly onto the helix's
+                // outward radial normal so helix cap samples never flip front/back shading!
+                let hel_g = if res1.ss.is_helix() { g1 } else { g2 };
+                let g_proj = v3_sub(hel_g, v3_scale(t_hat, v3_dot(hel_g, t_hat)));
+                v3_normalize(g_proj).unwrap_or_else(|| any_orthogonal(t_hat))
             } else {
-                // Bishop parallel transport eliminates inflection-point twists
-                let transported = parallel_transport(cur_n, cur_t, t_hat);
-                let mut n = v3_normalize(v3_sub(
-                    transported,
-                    v3_scale(t_hat, v3_dot(transported, t_hat)),
-                ))
-                .unwrap_or_else(|| any_orthogonal(t_hat));
+                // Coil / nucleic-acid / strand-coil transition: Bishop parallel transport
+                let gb = if v3_dot(g1, g2) < 0.0 {
+                    v3_scale(g2, -1.0)
+                } else {
+                    g2
+                };
+                let g_interp = v3_add(v3_scale(g1, 1.0 - u), v3_scale(gb, u));
+                let g_proj = v3_sub(g_interp, v3_scale(t_hat, v3_dot(g_interp, t_hat)));
+                let g_hat = v3_normalize(g_proj);
 
-                // Gently lock onto carbonyl guide without ever allowing a >90° flip
-                if let Some(mut g) = g_hat {
-                    if v3_dot(n, g) < 0.0 {
-                        g = v3_scale(g, -1.0);
+                if samples.is_empty() {
+                    g_hat.unwrap_or_else(|| any_orthogonal(t_hat))
+                } else {
+                    let transported = parallel_transport(cur_n, cur_t, t_hat);
+                    let mut n = v3_normalize(v3_sub(
+                        transported,
+                        v3_scale(t_hat, v3_dot(transported, t_hat)),
+                    ))
+                    .unwrap_or_else(|| any_orthogonal(t_hat));
+
+                    if let Some(mut g) = g_hat {
+                        if v3_dot(n, g) < 0.0 {
+                            g = v3_scale(g, -1.0);
+                        }
+                        let blended = v3_add(v3_scale(n, 0.72), v3_scale(g, 0.28));
+                        let b_proj = v3_sub(blended, v3_scale(t_hat, v3_dot(blended, t_hat)));
+                        if let Some(nb) = v3_normalize(b_proj) {
+                            n = nb;
+                        }
                     }
-                    let blended = v3_add(v3_scale(n, 0.72), v3_scale(g, 0.28));
-                    let b_proj = v3_sub(blended, v3_scale(t_hat, v3_dot(blended, t_hat)));
-                    if let Some(nb) = v3_normalize(b_proj) {
-                        n = nb;
-                    }
+                    n
                 }
-                n
             };
 
-            let b_hat = v3_normalize(v3_cross(t_hat, n_hat)).unwrap_or_else(|| any_orthogonal(t_hat));
+            let b_hat =
+                v3_normalize(v3_cross(t_hat, n_hat)).unwrap_or_else(|| any_orthogonal(t_hat));
             cur_t = t_hat;
             cur_n = n_hat;
 
@@ -586,27 +924,17 @@ fn sample_chain_run(
             let res = &structure.residues[res_idx];
             let base_color = residue_base_color(res, spec.color_mode, spec.cvd_safe);
 
-            // Determine ribbon half-width in Angstroms (including beta-strand arrowhead taper)
-            let is_arrow_seg = strand_end[seg + 1]
-                && structure.residues[run[seg]].ss == SecondaryStructure::BetaStrand;
+            // Ribbon half-width in Angstroms (flat-shoulder arrowhead + smooth SS width taper)
             let (half_width, is_arrowhead) = match spec.style {
-                ProteinRenderStyle::BackboneTube => (0.44, false),
+                ProteinRenderStyle::BackboneTube => (w1 * (1.0 - u) + w2 * u, false),
                 _ => {
                     if is_arrow_seg {
-                        // Crisp arrowhead: flares to 1.85x at u=0.05 then tapers linearly to 0.06 at tip
-                        let w = if u < 0.10 {
-                            1.05 + (u / 0.10) * 0.85
-                        } else {
-                            1.90 * (1.0 - (u - 0.10) / 0.90).max(0.03)
-                        };
+                        // Crisp arrowhead peaking right at shoulder u=0.0 so even low subdivisions
+                        // (e.g. subdiv=6) hit the full barb flare and taper cleanly to the tip.
+                        let w = 1.85 * (1.0 - u).max(0.03);
                         (w, true)
                     } else {
-                        match res.ss {
-                            SecondaryStructure::AlphaHelix => (1.12, false),
-                            SecondaryStructure::Helix310 => (0.94, false),
-                            SecondaryStructure::BetaStrand => (1.02, false),
-                            SecondaryStructure::Coil => (0.34, false),
-                        }
+                        (w1 * (1.0 - u) + w2 * u, false)
                     }
                 }
             };
@@ -617,6 +945,7 @@ fn sample_chain_run(
                 normal: n_hat,
                 binormal: b_hat,
                 ss: res.ss,
+                is_nucleic,
                 half_width,
                 residue_idx: res_idx,
                 chain_id: res.chain_id.clone(),
@@ -633,6 +962,52 @@ fn sample_chain_run(
 // ---------------------------------------------------------------------------
 // 2D Ribbon Quad Geometry, Exact Crossing Splitting & Topological Depth Sort
 // ---------------------------------------------------------------------------
+
+/// Perspective-correct 2-point depth interpolation: interpolates `1 / (d - z)` linearly
+/// in screen space when `persp_dist = Some(d)`, or `z` linearly under orthographic projection.
+#[inline]
+fn interp_z_2(za: f64, zb: f64, t: f64, persp_dist: Option<f64>) -> f64 {
+    match persp_dist {
+        Some(d) => {
+            let da = (d - za).max(0.25 * d);
+            let db = (d - zb).max(0.25 * d);
+            let inv = (1.0 - t) / da + t / db;
+            if inv > 1e-12 && inv.is_finite() {
+                d - 1.0 / inv
+            } else {
+                za + (zb - za) * t
+            }
+        }
+        None => za + (zb - za) * t,
+    }
+}
+
+/// Perspective-correct 3-point barycentric depth interpolation.
+#[inline]
+fn interp_z_3(
+    za: f64,
+    zb: f64,
+    zc: f64,
+    w1: f64,
+    w2: f64,
+    w3: f64,
+    persp_dist: Option<f64>,
+) -> f64 {
+    match persp_dist {
+        Some(d) => {
+            let da = (d - za).max(0.25 * d);
+            let db = (d - zb).max(0.25 * d);
+            let dc = (d - zc).max(0.25 * d);
+            let inv = w1 / da + w2 / db + w3 / dc;
+            if inv > 1e-12 && inv.is_finite() {
+                d - 1.0 / inv
+            } else {
+                w1 * za + w2 * zb + w3 * zc
+            }
+        }
+        None => w1 * za + w2 * zb + w3 * zc,
+    }
+}
 
 #[derive(Debug, Clone)]
 struct RibbonQuad {
@@ -660,6 +1035,14 @@ struct RibbonQuad {
     residue_idx: usize,
     /// Split recursion depth (prevents unbounded subdivision).
     split_depth: u8,
+    /// Outer silhouette edge flags (never stroke internal subdivision seams!).
+    draw_left_edge: bool,
+    draw_right_edge: bool,
+    draw_start_cap: bool,
+    draw_end_cap: bool,
+    /// Longitudinal bleed flags to prevent anti-aliasing hairline seams between filled quads.
+    bleed_start: bool,
+    bleed_end: bool,
 }
 
 impl RibbonQuad {
@@ -697,17 +1080,41 @@ impl RibbonQuad {
         }
     }
 
-    /// Exact bilinear/piecewise-linear Z depth at a 2D point `p` inside this quad.
-    fn depth_at(&self, p: Point) -> f64 {
-        if let Some(z) = tri_interp_z(p, self.p0_l, self.p0_r, self.p1_r, self.z0_l, self.z0_r, self.z1_r) {
+    /// Exact perspective-aware Z depth at a 2D point `p` inside this quad.
+    fn depth_at(&self, p: Point, persp_dist: Option<f64>) -> f64 {
+        if let Some(z) = tri_interp_z(
+            p,
+            self.p0_l,
+            self.p0_r,
+            self.p1_r,
+            self.z0_l,
+            self.z0_r,
+            self.z1_r,
+            persp_dist,
+        ) {
             return z;
         }
-        if let Some(z) = tri_interp_z(p, self.p0_l, self.p1_r, self.p1_l, self.z0_l, self.z1_r, self.z1_l) {
+        if let Some(z) = tri_interp_z(
+            p,
+            self.p0_l,
+            self.p1_r,
+            self.p1_l,
+            self.z0_l,
+            self.z1_r,
+            self.z1_l,
+            persp_dist,
+        ) {
             return z;
         }
         // Fallback: closest-parameter projection along centerline
-        let c0 = Point::new(0.5 * (self.p0_l.x + self.p0_r.x), 0.5 * (self.p0_l.y + self.p0_r.y));
-        let c1 = Point::new(0.5 * (self.p1_l.x + self.p1_r.x), 0.5 * (self.p1_l.y + self.p1_r.y));
+        let c0 = Point::new(
+            0.5 * (self.p0_l.x + self.p0_r.x),
+            0.5 * (self.p0_l.y + self.p0_r.y),
+        );
+        let c1 = Point::new(
+            0.5 * (self.p1_l.x + self.p1_r.x),
+            0.5 * (self.p1_l.y + self.p1_r.y),
+        );
         let dx = c1.x - c0.x;
         let dy = c1.y - c0.y;
         let len2 = dx * dx + dy * dy;
@@ -716,20 +1123,19 @@ impl RibbonQuad {
         } else {
             0.5
         };
-        let z0 = 0.5 * (self.z0_l + self.z0_r);
-        let z1 = 0.5 * (self.z1_l + self.z1_r);
-        z0 + (z1 - z0) * t
+        let z0 = interp_z_2(self.z0_l, self.z0_r, 0.5, persp_dist);
+        let z1 = interp_z_2(self.z1_l, self.z1_r, 0.5, persp_dist);
+        interp_z_2(z0, z1, t, persp_dist)
     }
 
     /// Split this quad along centerline parameter `t in (0.10, 0.90)` into two sub-quads.
-    fn split_u(&self, t: f64) -> (RibbonQuad, RibbonQuad) {
+    fn split_u(&self, t: f64, persp_dist: Option<f64>) -> (RibbonQuad, RibbonQuad) {
         let t = t.clamp(0.10, 0.90);
         let lerp_p = |a: Point, b: Point| Point::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
-        let lerp_z = |a: f64, b: f64| a + (b - a) * t;
         let pm_l = lerp_p(self.p0_l, self.p1_l);
         let pm_r = lerp_p(self.p0_r, self.p1_r);
-        let zm_l = lerp_z(self.z0_l, self.z1_l);
-        let zm_r = lerp_z(self.z0_r, self.z1_r);
+        let zm_l = interp_z_2(self.z0_l, self.z1_l, t, persp_dist);
+        let zm_r = interp_z_2(self.z0_r, self.z1_r, t, persp_dist);
         let u_mid = self.u_start + (self.u_end - self.u_start) * t;
 
         let mut q1 = self.clone();
@@ -738,6 +1144,8 @@ impl RibbonQuad {
         q1.z1_l = zm_l;
         q1.z1_r = zm_r;
         q1.u_end = u_mid;
+        q1.draw_end_cap = false;
+        q1.bleed_end = true;
         q1.split_depth = self.split_depth.saturating_add(1);
 
         let mut q2 = self.clone();
@@ -746,26 +1154,28 @@ impl RibbonQuad {
         q2.z0_l = zm_l;
         q2.z0_r = zm_r;
         q2.u_start = u_mid;
+        q2.draw_start_cap = false;
+        q2.bleed_start = true;
         q2.split_depth = self.split_depth.saturating_add(1);
 
         (q1, q2)
     }
 
     /// Split this quad across ribbon width parameter `s in (0.10, 0.90)` into left/right sub-strips.
-    fn split_v(&self, s: f64) -> (RibbonQuad, RibbonQuad) {
+    fn split_v(&self, s: f64, persp_dist: Option<f64>) -> (RibbonQuad, RibbonQuad) {
         let s = s.clamp(0.10, 0.90);
         let lerp_p = |a: Point, b: Point| Point::new(a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s);
-        let lerp_z = |a: f64, b: f64| a + (b - a) * s;
         let p0_m = lerp_p(self.p0_l, self.p0_r);
         let p1_m = lerp_p(self.p1_l, self.p1_r);
-        let z0_m = lerp_z(self.z0_l, self.z0_r);
-        let z1_m = lerp_z(self.z1_l, self.z1_r);
+        let z0_m = interp_z_2(self.z0_l, self.z0_r, s, persp_dist);
+        let z1_m = interp_z_2(self.z1_l, self.z1_r, s, persp_dist);
 
         let mut q_left = self.clone();
         q_left.p0_r = p0_m;
         q_left.p1_r = p1_m;
         q_left.z0_r = z0_m;
         q_left.z1_r = z1_m;
+        q_left.draw_right_edge = false;
         q_left.split_depth = self.split_depth.saturating_add(1);
 
         let mut q_right = self.clone();
@@ -773,6 +1183,7 @@ impl RibbonQuad {
         q_right.p1_l = p1_m;
         q_right.z0_l = z0_m;
         q_right.z1_l = z1_m;
+        q_right.draw_left_edge = false;
         q_right.split_depth = self.split_depth.saturating_add(1);
 
         (q_left, q_right)
@@ -797,34 +1208,278 @@ impl RibbonQuad {
         gap < 1.05
     }
 
-    fn to_vector_shape(&self) -> Option<ProteinVectorShape> {
-        let pts = [self.p0_l, self.p0_r, self.p1_r, self.p1_l];
+    /// Emit fill-only interior polygon (`stroke: None`, eliminating railroad-tie cross-seams!)
+    /// followed by crisp outer longitudinal silhouette strokes (and end caps where applicable).
+    fn emit_vector_shapes(
+        &self,
+        viewport_w_mm: f64,
+        viewport_h_mm: f64,
+        out: &mut Vec<ProteinVectorShape>,
+    ) {
+        let raw_pts = [self.p0_l, self.p0_r, self.p1_r, self.p1_l];
         let z_mean = self.z_mean();
-        if !pts.iter().all(|p| p.x.is_finite() && p.y.is_finite())
+        if !raw_pts.iter().all(|p| p.x.is_finite() && p.y.is_finite())
             || !z_mean.is_finite()
             || !self.stroke_width_mm.is_finite()
         {
-            return None;
+            return;
         }
-        let mut path = BezPath::new();
-        path.move_to(self.p0_l);
-        path.line_to(self.p0_r);
-        path.line_to(self.p1_r);
-        path.line_to(self.p1_l);
-        path.close_path();
-        let svg_d = PathData::from_bez(&path).to_svg_d();
-        Some(ProteinVectorShape {
-            path,
+
+        // Apply tiny longitudinal bleed (+/-0.018 mm) on interior seams of quads so
+        // adjacent stroke="none" fills never show anti-aliasing hairlines.
+        let mut f0_l = self.p0_l;
+        let mut f0_r = self.p0_r;
+        let mut f1_r = self.p1_r;
+        let mut f1_l = self.p1_l;
+        let bleed: f64 = 0.018;
+        let clamp_pt = |p: Point| {
+            Point::new(
+                p.x.clamp(0.0, viewport_w_mm),
+                p.y.clamp(0.0, viewport_h_mm),
+            )
+        };
+        if self.bleed_start {
+            let dl = self.p0_l - self.p1_l;
+            let len_l = dl.hypot();
+            if len_l > 0.05 {
+                let b = bleed.min(0.15 * len_l);
+                f0_l = clamp_pt(self.p0_l + dl * (b / len_l));
+            }
+            let dr = self.p0_r - self.p1_r;
+            let len_r = dr.hypot();
+            if len_r > 0.05 {
+                let b = bleed.min(0.15 * len_r);
+                f0_r = clamp_pt(self.p0_r + dr * (b / len_r));
+            }
+        }
+        if self.bleed_end {
+            let dl = self.p1_l - self.p0_l;
+            let len_l = dl.hypot();
+            if len_l > 0.05 {
+                let b = bleed.min(0.15 * len_l);
+                f1_l = clamp_pt(self.p1_l + dl * (b / len_l));
+            }
+            let dr = self.p1_r - self.p0_r;
+            let len_r = dr.hypot();
+            if len_r > 0.05 {
+                let b = bleed.min(0.15 * len_r);
+                f1_r = clamp_pt(self.p1_r + dr * (b / len_r));
+            }
+        }
+
+        // Deduplicate consecutive coinciding vertices (for triangles produced from concave splits)
+        let bled_candidates = [f0_l, f0_r, f1_r, f1_l];
+        let mut poly: Vec<Point> = Vec::with_capacity(4);
+        let use_bled = is_strictly_convex_quad(&bled_candidates)
+            && seg_intersect_params(f0_l, f0_r, f1_l, f1_r).is_none()
+            && seg_intersect_params(f0_l, f1_l, f0_r, f1_r).is_none();
+        let candidates = if use_bled { bled_candidates } else { raw_pts };
+        for &p in &candidates {
+            if poly.last().is_none_or(|&prev| prev.distance(p) > 1e-6) {
+                poly.push(p);
+            }
+        }
+        if poly.len() > 2 && poly.first().unwrap().distance(*poly.last().unwrap()) <= 1e-6 {
+            poly.pop();
+        }
+        if poly.len() < 3 || poly_signed_area(&poly).abs() < 1e-9 {
+            return;
+        }
+
+        let mut fill_path = BezPath::new();
+        fill_path.move_to(poly[0]);
+        for &p in &poly[1..] {
+            fill_path.line_to(p);
+        }
+        fill_path.close_path();
+        let svg_d = PathData::from_bez(&fill_path).to_svg_d();
+        out.push(ProteinVectorShape {
+            path: fill_path,
             svg_d,
             fill: Some(self.fill.to_hex()),
             fill_opacity: 1.0,
-            stroke: Some(self.stroke.to_hex()),
-            stroke_width_mm: self.stroke_width_mm,
+            stroke: None,
+            stroke_width_mm: 0.0,
             z_depth: z_mean,
             token: self.token.to_string(),
             chain_id: Some(self.chain_id.clone()),
             residue_seq: Some(self.residue_seq),
-        })
+        });
+
+        // Emit outer longitudinal silhouette edges & end-caps only (no cross-seams!)
+        if self.stroke_width_mm > 0.0 {
+            let stroke_hex = self.stroke.to_hex();
+            let mut emit_edge = |a: Point, b: Point| {
+                if a.distance(b) > 1e-4 {
+                    let mut p = BezPath::new();
+                    p.move_to(a);
+                    p.line_to(b);
+                    let d = PathData::from_bez(&p).to_svg_d();
+                    out.push(ProteinVectorShape {
+                        path: p,
+                        svg_d: d,
+                        fill: None,
+                        fill_opacity: 0.0,
+                        stroke: Some(stroke_hex.clone()),
+                        stroke_width_mm: self.stroke_width_mm,
+                        z_depth: z_mean,
+                        token: self.token.to_string(),
+                        chain_id: Some(self.chain_id.clone()),
+                        residue_seq: Some(self.residue_seq),
+                    });
+                }
+            };
+            if self.draw_left_edge {
+                emit_edge(self.p0_l, self.p1_l);
+            }
+            if self.draw_right_edge {
+                emit_edge(self.p0_r, self.p1_r);
+            }
+            if self.draw_start_cap {
+                emit_edge(self.p0_l, self.p0_r);
+            }
+            if self.draw_end_cap {
+                emit_edge(self.p1_l, self.p1_r);
+            }
+        }
+    }
+}
+
+fn is_strictly_convex_quad(pts: &[Point; 4]) -> bool {
+    let area = poly_signed_area(pts);
+    if area.abs() < 1e-8 {
+        return false;
+    }
+    let sgn = area.signum();
+    for i in 0..4 {
+        let a = pts[(i + 3) % 4];
+        let b = pts[i];
+        let c = pts[(i + 1) % 4];
+        if cross2(a, b, c) * sgn < -1e-9 {
+            return false;
+        }
+    }
+    true
+}
+
+/// Resolve any bowtie (longitudinal crossing), transverse-edge crossing, or concave reflex
+/// quad into strictly convex non-self-intersecting quads/triangles.
+fn push_convex_ribbon_quads(
+    mut q: RibbonQuad,
+    persp_dist: Option<f64>,
+    out: &mut Vec<RibbonQuad>,
+) {
+    // 1. Longitudinal crossing (bowtie twist): split cleanly at crossing parameter
+    if q.split_depth < 3 {
+        if let Some((t_cross, _)) = seg_intersect_params(q.p0_l, q.p1_l, q.p0_r, q.p1_r) {
+            let (qa, qb) = q.split_u(t_cross, persp_dist);
+            push_convex_ribbon_quads(qa, persp_dist, out);
+            push_convex_ribbon_quads(qb, persp_dist, out);
+            return;
+        }
+    }
+
+    // 2. Transverse crossing (inner curve edge folded backward so (p0_l,p0_r) crosses (p1_l,p1_r)):
+    //    clamp the folded inner edge to the exact intersection point, yielding a clean convex wedge.
+    if let Some((s0, _s1)) = seg_intersect_params(q.p0_l, q.p0_r, q.p1_l, q.p1_r) {
+        let px = Point::new(
+            q.p0_l.x + (q.p0_r.x - q.p0_l.x) * s0,
+            q.p0_l.y + (q.p0_r.y - q.p0_l.y) * s0,
+        );
+        let zx = interp_z_2(q.z0_l, q.z0_r, s0, persp_dist);
+        if s0 < 0.5 {
+            // Left edge folded
+            q.p0_l = px;
+            q.p1_l = px;
+            q.z0_l = zx;
+            q.z1_l = zx;
+            q.draw_left_edge = false;
+        } else {
+            // Right edge folded
+            q.p0_r = px;
+            q.p1_r = px;
+            q.z0_r = zx;
+            q.z1_r = zx;
+            q.draw_right_edge = false;
+        }
+    }
+
+    let pts = [q.p0_l, q.p0_r, q.p1_r, q.p1_l];
+    let zs = [q.z0_l, q.z0_r, q.z1_r, q.z1_l];
+    let area = poly_signed_area(&pts);
+    if area.abs() < 1e-8 {
+        return;
+    }
+
+    // 3. Check strict convexity: all 4 vertex turns must agree in sign with `area`
+    let sgn = if area > 0.0 { 1.0 } else { -1.0 };
+    let mut reflex_idx: Option<usize> = None;
+    for i in 0..4 {
+        let a = pts[(i + 3) % 4];
+        let b = pts[i];
+        let c = pts[(i + 1) % 4];
+        if cross2(a, b, c) * sgn < -1e-9 {
+            reflex_idx = Some(i);
+            break;
+        }
+    }
+
+    let Some(r) = reflex_idx else {
+        out.push(q);
+        return;
+    };
+
+    // Split concave quad along the interior diagonal (r, r+2) into two strictly convex triangles!
+    // Each edge index e in 0..4 corresponds to:
+    //   0: (p0_l -> p0_r) [start_cap]
+    //   1: (p0_r -> p1_r) [right_edge]
+    //   2: (p1_r -> p1_l) [end_cap]
+    //   3: (p1_l -> p0_l) [left_edge]
+    let edge_flags = [q.draw_start_cap, q.draw_right_edge, q.draw_end_cap, q.draw_left_edge];
+    let i0 = r;
+    let i1 = (r + 1) % 4;
+    let i2 = (r + 2) % 4;
+    let i3 = (r + 3) % 4;
+
+    // Triangle A: (i0, i1, i2) -> edges: (i0->i1) is edge_flags[i0], (i1->i2) is edge_flags[i1], diagonal (i2->i0) is unstroked
+    let mut ta = q.clone();
+    ta.p0_l = pts[i0];
+    ta.p0_r = pts[i1];
+    ta.p1_r = pts[i2];
+    ta.p1_l = pts[i2];
+    ta.z0_l = zs[i0];
+    ta.z0_r = zs[i1];
+    ta.z1_r = zs[i2];
+    ta.z1_l = zs[i2];
+    ta.draw_start_cap = edge_flags[i0];
+    ta.draw_right_edge = edge_flags[i1];
+    ta.draw_end_cap = false;
+    ta.draw_left_edge = false;
+    ta.bleed_start = false;
+    ta.bleed_end = false;
+
+    // Triangle B: (i0, i2, i3) -> diagonal (i0->i2) unstroked, (i2->i3) is edge_flags[i2], (i3->i0) is edge_flags[i3]
+    let mut tb = q;
+    tb.p0_l = pts[i0];
+    tb.p0_r = pts[i2];
+    tb.p1_r = pts[i3];
+    tb.p1_l = pts[i3];
+    tb.z0_l = zs[i0];
+    tb.z0_r = zs[i2];
+    tb.z1_r = zs[i3];
+    tb.z1_l = zs[i3];
+    tb.draw_start_cap = false;
+    tb.draw_right_edge = edge_flags[i2];
+    tb.draw_end_cap = false;
+    tb.draw_left_edge = edge_flags[i3];
+    tb.bleed_start = false;
+    tb.bleed_end = false;
+
+    if poly_signed_area(&[ta.p0_l, ta.p0_r, ta.p1_r]).abs() >= 1e-8 {
+        out.push(ta);
+    }
+    if poly_signed_area(&[tb.p0_l, tb.p0_r, tb.p1_r]).abs() >= 1e-8 {
+        out.push(tb);
     }
 }
 
@@ -857,6 +1512,7 @@ fn poly_centroid(pts: &[Point]) -> Point {
     Point::new(sx * inv, sy * inv)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn tri_interp_z(
     p: Point,
     a: Point,
@@ -865,6 +1521,7 @@ fn tri_interp_z(
     za: f64,
     zb: f64,
     zc: f64,
+    persp_dist: Option<f64>,
 ) -> Option<f64> {
     let denom = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
     if denom.abs() < 1e-12 {
@@ -874,7 +1531,7 @@ fn tri_interp_z(
     let w2 = ((c.y - a.y) * (p.x - c.x) + (a.x - c.x) * (p.y - c.y)) / denom;
     let w3 = 1.0 - w1 - w2;
     if w1 >= -1e-4 && w2 >= -1e-4 && w3 >= -1e-4 {
-        Some(w1 * za + w2 * zb + w3 * zc)
+        Some(interp_z_3(za, zb, zc, w1, w2, w3, persp_dist))
     } else {
         None
     }
@@ -1019,7 +1676,12 @@ fn find_aabb_overlap_pairs(aabbs: &[(f64, f64, f64, f64)], cell_size: f64) -> Ve
 
 /// Split crossing quads whose depth ordering changes across an overlap or disagrees
 /// with `z_mean`, then topologically order all quads back-to-front with zero Z-inversions.
-fn split_and_sort_quads(mut quads: Vec<RibbonQuad>, viewport_dim: f64) -> (Vec<RibbonQuad>, usize) {
+fn split_and_sort_quads(
+    mut quads: Vec<RibbonQuad>,
+    viewport_w: f64,
+    viewport_h: f64,
+    persp_dist: Option<f64>,
+) -> (Vec<RibbonQuad>, usize) {
     #[derive(Clone, Copy)]
     enum SplitChoice {
         U(f64),
@@ -1027,16 +1689,28 @@ fn split_and_sort_quads(mut quads: Vec<RibbonQuad>, viewport_dim: f64) -> (Vec<R
     }
 
     let mut crossing_splits = 0usize;
-    let cell_size = (viewport_dim / 24.0).max(1.0);
+    let max_quads = quads.len().saturating_mul(4).clamp(4_096, 120_000);
+    let viewport_area = (viewport_w * viewport_h).max(1.0);
+    let viewport_min = viewport_w.min(viewport_h).max(1.0);
 
     // Up to 8 biaxial (u along length, v across width) refinement passes to eliminate
-    // depth-order ambiguities and width-tilt Z-inversions at 2D crossings.
+    // depth-order ambiguities and width-tilt Z-inversions at 2D crossings, capped safely
+    // to prevent exponential split blowup on huge cryo-EM stacks.
     for _pass in 0..8 {
+        if quads.len() >= max_quads {
+            break;
+        }
+        let cell_size = ((viewport_area / quads.len().max(1) as f64).sqrt() * 2.0)
+            .clamp(0.5, (viewport_min / 6.0).max(1.0));
         let aabbs: Vec<(f64, f64, f64, f64)> = quads.iter().map(RibbonQuad::aabb).collect();
         let pairs = find_aabb_overlap_pairs(&aabbs, cell_size);
         let mut split_plan: HashMap<usize, SplitChoice> = HashMap::new();
+        let remaining_budget = max_quads.saturating_sub(quads.len());
 
         for (i, j) in pairs {
+            if split_plan.len() >= remaining_budget {
+                break;
+            }
             let qi = &quads[i];
             let qj = &quads[j];
             if qi.is_adjacent_to(qj) {
@@ -1061,12 +1735,12 @@ fn split_and_sort_quads(mut quads: Vec<RibbonQuad>, viewport_dim: f64) -> (Vec<R
             let mut min_dz = f64::INFINITY;
             let mut max_dz = f64::NEG_INFINITY;
             for &v in &inter {
-                let dz = qi.depth_at(v) - qj.depth_at(v);
+                let dz = qi.depth_at(v, persp_dist) - qj.depth_at(v, persp_dist);
                 min_dz = min_dz.min(dz);
                 max_dz = max_dz.max(dz);
             }
             let c = poly_centroid(&inter);
-            let dz_c = qi.depth_at(c) - qj.depth_at(c);
+            let dz_c = qi.depth_at(c, persp_dist) - qj.depth_at(c, persp_dist);
             let dz_mean = qi.z_mean() - qj.z_mean();
 
             let sign_flip = min_dz < -1e-3 && max_dz > 1e-3;
@@ -1080,7 +1754,7 @@ fn split_and_sort_quads(mut quads: Vec<RibbonQuad>, viewport_dim: f64) -> (Vec<R
                 let cj1 = Point::new(0.5 * (qj.p1_l.x + qj.p1_r.x), 0.5 * (qj.p1_l.y + qj.p1_r.y));
                 let (ti, tj) = seg_intersect_params(ci0, ci1, cj0, cj1).unwrap_or((0.5, 0.5));
 
-                if qi.split_depth < 8 {
+                if qi.split_depth < 8 && split_plan.len() < remaining_budget {
                     let choice = if qi.z_span_v() > qi.z_span_u() {
                         SplitChoice::V(0.5)
                     } else {
@@ -1088,7 +1762,7 @@ fn split_and_sort_quads(mut quads: Vec<RibbonQuad>, viewport_dim: f64) -> (Vec<R
                     };
                     split_plan.entry(i).or_insert(choice);
                 }
-                if qj.split_depth < 8 {
+                if qj.split_depth < 8 && split_plan.len() < remaining_budget {
                     let choice = if qj.z_span_v() > qj.z_span_u() {
                         SplitChoice::V(0.5)
                     } else {
@@ -1106,8 +1780,8 @@ fn split_and_sort_quads(mut quads: Vec<RibbonQuad>, viewport_dim: f64) -> (Vec<R
         for (idx, q) in quads.into_iter().enumerate() {
             if let Some(&choice) = split_plan.get(&idx) {
                 let (a, b) = match choice {
-                    SplitChoice::U(t) => q.split_u(t),
-                    SplitChoice::V(s) => q.split_v(s),
+                    SplitChoice::U(t) => q.split_u(t, persp_dist),
+                    SplitChoice::V(s) => q.split_v(s, persp_dist),
                 };
                 next_quads.push(a);
                 next_quads.push(b);
@@ -1121,6 +1795,8 @@ fn split_and_sort_quads(mut quads: Vec<RibbonQuad>, viewport_dim: f64) -> (Vec<R
 
     // Build exact overlap precedence DAG: edge `u -> v` means `u` is behind `v` at overlap.
     let n = quads.len();
+    let cell_size = ((viewport_area / n.max(1) as f64).sqrt() * 2.0)
+        .clamp(0.5, (viewport_min / 6.0).max(1.0));
     let aabbs: Vec<(f64, f64, f64, f64)> = quads.iter().map(RibbonQuad::aabb).collect();
     let pairs = find_aabb_overlap_pairs(&aabbs, cell_size);
 
@@ -1140,7 +1816,7 @@ fn split_and_sort_quads(mut quads: Vec<RibbonQuad>, viewport_dim: f64) -> (Vec<R
             continue;
         }
         let c = poly_centroid(&inter);
-        let dz = qj.depth_at(c) - qi.depth_at(c);
+        let dz = qj.depth_at(c, persp_dist) - qi.depth_at(c, persp_dist);
         let eff_dz = if dz.abs() > 1e-5 {
             dz
         } else {
@@ -1279,7 +1955,7 @@ pub(crate) fn project_ribbon_or_tube(
         spec.margin_fraction,
     )?;
 
-    let segments = build_backbone_segments(structure, spec);
+    let (segments, smoothed_centers) = build_backbone_segments(structure, spec);
     if segments.is_empty() {
         return Err(ProteinError::NoBackbone);
     }
@@ -1313,7 +1989,7 @@ pub(crate) fn project_ribbon_or_tube(
             pr: Point,
             zl: f64,
             zr: f64,
-            front_facing: bool,
+            n_z: f64,
             lighting: f64,
         }
         let mut edges: Vec<SampleEdge> = Vec::with_capacity(seg.len());
@@ -1324,8 +2000,9 @@ pub(crate) fn project_ribbon_or_tube(
             let cam_n = proj.rotate(s.normal);
             let cam_b = proj.rotate(s.binormal);
 
-            let use_screen_tube = is_tube_style || s.ss == SecondaryStructure::Coil;
-            let (p_left_3d, p_right_3d, front_facing, lighting) = if use_screen_tube {
+            let use_screen_tube =
+                is_tube_style || (!s.is_nucleic && s.ss == SecondaryStructure::Coil);
+            let (p_left_3d, p_right_3d, n_z, lighting) = if use_screen_tube {
                 // Camera-facing perpendicular so coils & backbone tubes never vanish edge-on
                 let len2d = (cam_t[0] * cam_t[0] + cam_t[1] * cam_t[1]).sqrt();
                 let side = if len2d > 1e-6 {
@@ -1334,28 +2011,35 @@ pub(crate) fn project_ribbon_or_tube(
                     [1.0, 0.0, 0.0]
                 };
                 let off = v3_scale(side, s.half_width);
-                (v3_sub(cam_p, off), v3_add(cam_p, off), true, 0.85)
+                (v3_sub(cam_p, off), v3_add(cam_p, off), 1.0, 0.85)
             } else {
-                // True 3D ribbon width along binormal `cam_b`, with minimum 2D edge thickness
-                // so edge-on ribbon segments stay cleanly visible instead of collapsing.
+                // True 3D ribbon width along binormal `cam_b`, with sign-aligned minimum 2D
+                // edge thickness so edge-on ribbon segments never pinch to zero width!
                 let mut off = v3_scale(cam_b, s.half_width);
                 let proj_w2d = (off[0] * off[0] + off[1] * off[1]).sqrt();
                 let min_edge = 0.24 * s.half_width;
                 if proj_w2d < min_edge {
-                    let len2d = (cam_t[0] * cam_t[0] + cam_t[1] * cam_t[1]).sqrt();
-                    let side = if len2d > 1e-6 {
-                        [-cam_t[1] / len2d, cam_t[0] / len2d, 0.0]
+                    let dir2d = if proj_w2d > 1e-4 {
+                        [off[0] / proj_w2d, off[1] / proj_w2d, 0.0]
                     } else {
-                        [1.0, 0.0, 0.0]
+                        let len2d = (cam_t[0] * cam_t[0] + cam_t[1] * cam_t[1]).sqrt();
+                        let mut side = if len2d > 1e-6 {
+                            [-cam_t[1] / len2d, cam_t[0] / len2d, 0.0]
+                        } else {
+                            [1.0, 0.0, 0.0]
+                        };
+                        if side[0] * off[0] + side[1] * off[1] < 0.0 {
+                            side = v3_scale(side, -1.0);
+                        }
+                        side
                     };
                     let boost = min_edge - proj_w2d;
-                    off = v3_add(off, v3_scale(side, boost));
+                    off = v3_add(off, v3_scale(dir2d, boost));
                 }
-                let front = cam_n[2] >= 0.0;
                 // Soft key-light shading (light from upper-front-left)
                 let light_dir = [0.25, 0.35, 0.90];
                 let ndl = v3_dot(cam_n, light_dir).abs().clamp(0.0, 1.0);
-                (v3_sub(cam_p, off), v3_add(cam_p, off), front, ndl)
+                (v3_sub(cam_p, off), v3_add(cam_p, off), cam_n[2], ndl)
             };
 
             let (pl, _) = proj.project_cam(p_left_3d);
@@ -1365,11 +2049,12 @@ pub(crate) fn project_ribbon_or_tube(
                 pr,
                 zl: p_left_3d[2],
                 zr: p_right_3d[2],
-                front_facing,
+                n_z,
                 lighting,
             });
         }
 
+        let last_k = seg.len().saturating_sub(2);
         for k in 0..(seg.len() - 1) {
             let s0 = &seg[k];
             let s1 = &seg[k + 1];
@@ -1379,12 +2064,25 @@ pub(crate) fn project_ribbon_or_tube(
             let z_mid = 0.25 * (e0.zl + e0.zr + e1.zl + e1.zr);
             let depth_t = ((z_max - z_mid) / z_span).clamp(0.0, 1.0);
 
-            let front_face = e0.front_facing || e1.front_facing;
+            let front_face = if s0.ss.is_helix() && !s1.ss.is_helix() {
+                e0.n_z >= 0.0
+            } else if !s0.ss.is_helix() && s1.ss.is_helix() {
+                e1.n_z >= 0.0
+            } else {
+                (e0.n_z + e1.n_z) >= 0.0
+            };
             let light = 0.5 * (e0.lighting + e1.lighting);
 
             // Shade front vs back face (classic alpha-helix inner/outer shading!)
             let shaded = if is_tube_style {
                 apply_depth_fog(s0.base_color, depth_t, fog_strength)
+            } else if s0.is_nucleic {
+                let dl = if fog_strength > 1e-6 {
+                    (light - 0.55) * 0.08
+                } else {
+                    0.0
+                };
+                apply_depth_fog(s0.base_color.shade(dl), depth_t, fog_strength)
             } else if s0.ss.is_helix() {
                 let dl = if front_face {
                     (light - 0.55) * 0.10
@@ -1409,18 +2107,28 @@ pub(crate) fn project_ribbon_or_tube(
             };
 
             let stroke = apply_depth_fog(
-                Oklab::from_rgb(shaded).lerp(Oklab::from_rgb(INK_DARK_RGB), 0.55).to_rgb(),
+                Oklab::from_rgb(shaded)
+                    .lerp(Oklab::from_rgb(INK_DARK_RGB), 0.55)
+                    .to_rgb(),
                 depth_t,
                 fog_strength * 0.7,
             );
 
-            let token: &'static str = if is_tube_style {
+            let token: &'static str = if s0.is_nucleic {
+                if is_tube_style {
+                    "protein.nucleic.backbone"
+                } else {
+                    "protein.nucleic.ribbon"
+                }
+            } else if is_tube_style {
                 "protein.backbone.tube"
             } else if s0.is_arrowhead || s1.is_arrowhead {
                 "protein.strand.arrowhead"
             } else {
                 match s0.ss {
-                    SecondaryStructure::AlphaHelix | SecondaryStructure::Helix310 => {
+                    SecondaryStructure::AlphaHelix
+                    | SecondaryStructure::Helix310
+                    | SecondaryStructure::PiHelix => {
                         if front_face {
                             "protein.helix.front"
                         } else {
@@ -1432,8 +2140,7 @@ pub(crate) fn project_ribbon_or_tube(
                 }
             };
 
-            // Guard against bowtie (self-intersecting edge-on twist) quads: split cleanly if edges cross
-            let mut base_quad = RibbonQuad {
+            let base_quad = RibbonQuad {
                 p0_l: e0.pl,
                 p0_r: e0.pr,
                 p1_r: e1.pr,
@@ -1453,22 +2160,86 @@ pub(crate) fn project_ribbon_or_tube(
                 residue_seq: s0.residue_seq,
                 residue_idx: s0.residue_idx,
                 split_depth: 0,
+                draw_left_edge: true,
+                draw_right_edge: true,
+                draw_start_cap: k == 0,
+                draw_end_cap: k == last_k,
+                bleed_start: k > 0,
+                bleed_end: k < last_k,
             };
 
-            if let Some((t_cross, _)) = seg_intersect_params(e0.pl, e1.pl, e0.pr, e1.pr) {
-                let (qa, qb) = base_quad.split_u(t_cross);
-                quads.push(qa);
-                quads.push(qb);
-            } else {
-                // Ensure non-degenerate area before pushing
-                if poly_signed_area(&[base_quad.p0_l, base_quad.p0_r, base_quad.p1_r, base_quad.p1_l]).abs()
-                    < 1e-9
-                {
-                    base_quad.p0_r.x += 0.01;
-                    base_quad.p1_r.x += 0.01;
-                }
-                quads.push(base_quad);
+            push_convex_ribbon_quads(base_quad, proj.persp_dist, &mut quads);
+        }
+    }
+
+    // Emit crisp base-ladder stubs (C4'/P -> C1') for nucleic-acid chains in CartoonRibbon mode
+    // so sgRNA/DNA complexes like 4OO8 render unmistakably as nucleic-acid ribbons with bases.
+    if !is_tube_style {
+        let mut base_seg_group = segments.len();
+        for (ridx, res) in structure.residues.iter().enumerate() {
+            if res.polymer_kind != PolymerKind::NucleicAcid {
+                continue;
             }
+            let (Some(bb), Some(c1p)) = (res.nucleic_backbone_pos(), res.c1p) else {
+                continue;
+            };
+            let cam0 = proj.rotate(bb);
+            let cam1 = proj.rotate(c1p);
+            let d2d = [cam1[0] - cam0[0], cam1[1] - cam0[1]];
+            let len2d = (d2d[0] * d2d[0] + d2d[1] * d2d[1]).sqrt();
+            if len2d < 1e-4 {
+                continue;
+            }
+            let half_w = 0.30;
+            let side = [-d2d[1] / len2d * half_w, d2d[0] / len2d * half_w, 0.0];
+            let p0_l3 = v3_sub(cam0, side);
+            let p0_r3 = v3_add(cam0, side);
+            let p1_l3 = v3_sub(cam1, side);
+            let p1_r3 = v3_add(cam1, side);
+            let (p0_l, _) = proj.project_cam(p0_l3);
+            let (p0_r, _) = proj.project_cam(p0_r3);
+            let (p1_l, _) = proj.project_cam(p1_l3);
+            let (p1_r, _) = proj.project_cam(p1_r3);
+            let z_mid = 0.5 * (cam0[2] + cam1[2]);
+            let depth_t = ((z_max - z_mid) / z_span).clamp(0.0, 1.0);
+            let base_col = residue_base_color(res, spec.color_mode, spec.cvd_safe).shade(0.08);
+            let fill = apply_depth_fog(base_col, depth_t, fog_strength);
+            let stroke = apply_depth_fog(
+                Oklab::from_rgb(fill)
+                    .lerp(Oklab::from_rgb(INK_DARK_RGB), 0.55)
+                    .to_rgb(),
+                depth_t,
+                fog_strength * 0.7,
+            );
+            base_seg_group += 1;
+            let q = RibbonQuad {
+                p0_l,
+                p0_r,
+                p1_r,
+                p1_l,
+                z0_l: p0_l3[2],
+                z0_r: p0_r3[2],
+                z1_r: p1_r3[2],
+                z1_l: p1_l3[2],
+                seg_group: base_seg_group,
+                u_start: 0.0,
+                u_end: 1.0,
+                fill,
+                stroke,
+                stroke_width_mm: stroke_w * 0.85,
+                token: "protein.nucleic.base",
+                chain_id: res.chain_id.clone(),
+                residue_seq: res.seq_num,
+                residue_idx: ridx,
+                split_depth: 0,
+                draw_left_edge: true,
+                draw_right_edge: true,
+                draw_start_cap: false,
+                draw_end_cap: true,
+                bleed_start: false,
+                bleed_end: false,
+            };
+            push_convex_ribbon_quads(q, proj.persp_dist, &mut quads);
         }
     }
 
@@ -1488,13 +2259,19 @@ pub(crate) fn project_ribbon_or_tube(
     });
 
     let (sorted_quads, crossing_splits) =
-        split_and_sort_quads(quads, viewport_w_mm.min(viewport_h_mm));
+        split_and_sort_quads(quads, viewport_w_mm, viewport_h_mm, proj.persp_dist);
 
-    let ports = compute_anchor_ports_ribbon(structure, spec, &proj, &sorted_quads);
-    let shapes: Vec<ProteinVectorShape> = sorted_quads
-        .iter()
-        .filter_map(RibbonQuad::to_vector_shape)
-        .collect();
+    let ports = compute_anchor_ports_ribbon(
+        structure,
+        spec,
+        &proj,
+        &sorted_quads,
+        &smoothed_centers,
+    );
+    let mut shapes: Vec<ProteinVectorShape> = Vec::with_capacity(sorted_quads.len() * 3);
+    for q in &sorted_quads {
+        q.emit_vector_shapes(viewport_w_mm, viewport_h_mm, &mut shapes);
+    }
 
     Ok(ProjectionOutput {
         shapes,
@@ -1555,8 +2332,14 @@ pub(crate) fn project_surface_dots(
         }
     }
 
-    // Precompute golden-spiral unit sphere samples (24 points per atom)
-    let n_pts = 24usize;
+    // Precompute golden-spiral unit sphere samples with higher SAS density (adaptive for huge complexes)
+    let n_pts: usize = if atoms.len() <= 2_500 {
+        64
+    } else if atoms.len() <= 10_000 {
+        42
+    } else {
+        28
+    };
     let golden_angle = PI * (3.0 - 5.0f64.sqrt());
     let mut sphere_dirs = Vec::with_capacity(n_pts);
     for k in 0..n_pts {
@@ -1575,13 +2358,21 @@ pub(crate) fn project_surface_dots(
         residue_seq: Option<i32>,
     }
 
-    let mut dots: Vec<SurfaceDot> = Vec::with_capacity(atoms.len() * 8);
+    let mut dots: Vec<SurfaceDot> = Vec::with_capacity(atoms.len() * 12);
+    let mut occluder_disks: Vec<(Point, f64, f64, u32)> = Vec::with_capacity(atoms.len());
     let mut z_min = f64::INFINITY;
     let mut z_max = f64::NEG_INFINITY;
 
     for &aidx in &atoms {
         let atom = &structure.atoms[aidx];
-        let r_sas = atom.element.vdw_radius() + probe_radius;
+        let r_sas = atom.vdw_radius + probe_radius;
+
+        // Collect real projected atom VdW disk for anchor visibility occlusion
+        let (a_pt, a_z, a_pf) = proj.project(atom.pos);
+        let a_r = (atom.vdw_radius * proj.scale_mm * a_pf).max(0.15);
+        if a_pt.x.is_finite() && a_pt.y.is_finite() && a_z.is_finite() && a_r.is_finite() {
+            occluder_disks.push((a_pt, a_r, a_z, atom.residue_idx));
+        }
 
         let (base_color, chain_id, residue_seq) =
             if !atom.is_hetatm && (atom.residue_idx as usize) < structure.residues.len() {
@@ -1617,7 +2408,7 @@ pub(crate) fn project_surface_dots(
                                         continue;
                                     }
                                     let other = &structure.atoms[bidx];
-                                    let r_other = other.element.vdw_radius() + probe_radius - 0.05;
+                                    let r_other = other.vdw_radius + probe_radius;
                                     let ddx = p[0] - other.pos[0];
                                     let ddy = p[1] - other.pos[1];
                                     let ddz = p[2] - other.pos[2];
@@ -1635,7 +2426,7 @@ pub(crate) fn project_surface_dots(
                 continue;
             }
             let (pt, z_cam, pf) = proj.project(p);
-            let r_mm = (0.28 * proj.scale_mm * pf).clamp(0.14, 0.75);
+            let r_mm = (0.24 * proj.scale_mm * pf).clamp(0.12, 0.70);
             if !(pt.x.is_finite() && pt.y.is_finite() && z_cam.is_finite() && r_mm.is_finite()) {
                 continue;
             }
@@ -1690,7 +2481,7 @@ pub(crate) fn project_surface_dots(
         })
         .collect();
 
-    let ports = compute_anchor_ports_simple(structure, spec, &proj, &[]);
+    let ports = compute_anchor_ports_simple(structure, spec, &proj, &occluder_disks);
     Ok(ProjectionOutput {
         shapes,
         ports,
@@ -1740,7 +2531,9 @@ struct ParsedResidueQuery {
     ins_code: Option<char>,
 }
 
-/// Parse selectors like `"A:ARG175"`, `"A:175"`, `"A:175A"`, `"ARG175"`, `"175"`.
+/// Parse selectors like `"A:ARG175"`, `"A:175"`, `"A:175A"`, `"A:5MC-1"`, `"ARG175"`, `"175"`.
+/// Parses from the right-hand numeric suffix so digit-containing residue names (`5MC`, `2MG`,
+/// `4SU`) resolve accurately.
 fn parse_residue_query(query: &str) -> Option<ParsedResidueQuery> {
     let trimmed = query.trim();
     if trimmed.is_empty() {
@@ -1754,34 +2547,42 @@ fn parse_residue_query(query: &str) -> Option<ParsedResidueQuery> {
         return None;
     }
 
-    // Split leading alphabetic residue name (optional), signed integer seq_num, and optional trailing insertion code
     let bytes = rest.as_bytes();
-    let mut idx = 0usize;
-    while idx < bytes.len() && bytes[idx].is_ascii_alphabetic() {
-        idx += 1;
-    }
-    let res_name = if idx > 0 {
-        Some(rest[..idx].to_ascii_uppercase())
+    let mut end = bytes.len();
+
+    // Optional trailing single ASCII letter insertion code (only when preceded by a digit)
+    let ins_code = if end >= 2
+        && bytes[end - 1].is_ascii_alphabetic()
+        && bytes[end - 2].is_ascii_digit()
+    {
+        end -= 1;
+        Some((bytes[end] as char).to_ascii_uppercase())
     } else {
         None
     };
 
-    let num_start = idx;
-    if idx < bytes.len() && (bytes[idx] == b'-' || bytes[idx] == b'+') {
-        idx += 1;
+    // Scan backward over digits of sequence number
+    let digits_end = end;
+    while end > 0 && bytes[end - 1].is_ascii_digit() {
+        end -= 1;
     }
-    let digits_start = idx;
-    while idx < bytes.len() && bytes[idx].is_ascii_digit() {
-        idx += 1;
-    }
-    if idx == digits_start {
+    if end == digits_end {
         return None;
     }
-    let seq_num = rest[num_start..idx].parse::<i32>().ok()?;
-    let ins_code = if idx < bytes.len() {
-        rest[idx..].chars().next().filter(|c| c.is_ascii_alphanumeric())
+
+    // Optional leading sign '-' or '+' on the sequence number
+    let num_start = if end > 0 && (bytes[end - 1] == b'-' || bytes[end - 1] == b'+') {
+        end - 1
     } else {
+        end
+    };
+
+    let seq_num = rest[num_start..digits_end].parse::<i32>().ok()?;
+    let prefix = rest[..num_start].trim();
+    let res_name = if prefix.is_empty() {
         None
+    } else {
+        Some(prefix.to_ascii_uppercase())
     };
 
     Some(ParsedResidueQuery {
@@ -1793,6 +2594,7 @@ fn parse_residue_query(query: &str) -> Option<ParsedResidueQuery> {
 }
 
 fn find_matching_residue(structure: &Structure, q: &ParsedResidueQuery) -> Option<usize> {
+    let q_ic = q.ins_code.map(|c| c.to_ascii_uppercase());
     structure.residues.iter().position(|r| {
         if let Some(ref ch) = q.chain_id {
             if !r.chain_id.eq_ignore_ascii_case(ch) {
@@ -1807,10 +2609,9 @@ fn find_matching_residue(structure: &Structure, q: &ParsedResidueQuery) -> Optio
                 return false;
             }
         }
-        if let Some(ic) = q.ins_code {
-            if r.ins_code != Some(ic) {
-                return false;
-            }
+        let r_ic = r.ins_code.map(|c| c.to_ascii_uppercase());
+        if r_ic != q_ic {
+            return false;
         }
         r.representative_pos().is_some()
     })
@@ -1842,6 +2643,7 @@ fn compute_anchor_ports_ribbon(
     spec: &ProteinSpec,
     proj: &ViewportProjector,
     sorted_quads: &[RibbonQuad],
+    smoothed_centers: &HashMap<usize, [f64; 3]>,
 ) -> Vec<ResidueAnchorPort> {
     let mut ports = Vec::with_capacity(spec.anchor_queries.len());
     for raw_q in &spec.anchor_queries {
@@ -1852,7 +2654,13 @@ fn compute_anchor_ports_ribbon(
             continue;
         };
         let res = &structure.residues[ridx];
-        let Some(pos) = res.representative_pos() else {
+        // Project post-smoothing ribbon centerline when available so beta-strand anchor pins
+        // sit flush on the rendered ribbon instead of floating off the pleated C-alpha.
+        let Some(pos) = smoothed_centers
+            .get(&ridx)
+            .copied()
+            .or_else(|| res.representative_pos())
+        else {
             continue;
         };
         let cam = proj.rotate(pos);
@@ -1870,7 +2678,7 @@ fn compute_anchor_ports_ribbon(
                 continue;
             }
             let poly = q.ccw_poly();
-            if point_in_convex_quad(pt, &poly) && q.depth_at(pt) > z_depth + 0.5 {
+            if point_in_convex_quad(pt, &poly) && q.depth_at(pt, proj.persp_dist) > z_depth + 0.5 {
                 occluded = true;
                 break;
             }

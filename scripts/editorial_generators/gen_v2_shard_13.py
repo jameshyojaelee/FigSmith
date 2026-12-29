@@ -789,7 +789,7 @@ NUCLEOBASES: List[Tuple[str, str, str, str]] = [
     ("hyp", "Hypoxanthine", "O=c1[nH]cnc2[nH]cnc12", "n1cnc2c(=O)[nH]cnc12"),
     ("m1i", "1-Methylhypoxanthine", "Cn1cnc2[nH]cnc2c1=O", "n1cnc2c(=O)n(C)cnc12"),
     ("xan", "Xanthine", "O=c1[nH]c(=O)c2[nH]cnc2[nH]1", "n1cnc2c(=O)[nH]c(=O)[nH]c12"),
-    ("m7x", "7-Methylxanthine", "Cn1cnc2[nH]c(=O)[nH]c(=O)c21", "n1cn(C)c2c(=O)[nH]c(=O)[nH]c12"),
+    ("m7x", "7-Methylxanthine", "Cn1cnc2[nH]c(=O)[nH]c(=O)c21", "n1c[n+](C)c2c(=O)[nH]c(=O)[nH]c12"),
     ("s6g", "6-Thioguanine", "Nc1nc2[nH]cnc2c(=S)[nH]1", "n1cnc2c(=S)[nH]c(N)nc12"),
     ("mp6", "6-Mercaptopurine", "S=c1[nH]cnc2[nH]cnc12", "n1cnc2c(=S)[nH]cnc12"),
     ("ap2", "2-Aminopurine", "Nc1ncc2[nH]cnc2n1", "n1cnc2cnc(N)nc12"),
@@ -823,7 +823,7 @@ NUCLEOBASES: List[Tuple[str, str, str, str]] = [
     ("cm5u", "5-Carboxymethyluracil", "O=C(O)Cc1c[nH]c(=O)[nH]c1=O", "n1cc(CC(=O)O)c(=O)[nH]c1=O"),
     ("m5s2u", "5-Methyl-2-thiouracil", "Cc1c[nH]c(=S)[nH]c1=O", "n1cc(C)c(=O)[nH]c1=S"),
     ("psi", "Pseudouracil (C5-Glycosyl)", "O=c1cc[nH]c(=O)[nH]1", "c1c[nH]c(=O)[nH]c1=O"),
-    ("m1psi", "N1-Methylpseudouracil", "Cn1cc(=O)[nH]c(=O)c1", "c1cn(C)c(=O)[nH]c1=O"),
+    ("m1psi", "N1-Methylpseudouracil", "Cn1ccc(=O)[nH]c1=O", "c1cn(C)c(=O)[nH]c1=O"),
 ]
 
 # Sugar & phosphorylation templates using ring digits 7, 8 with {B} at C1'
@@ -1416,6 +1416,7 @@ def main() -> None:
     records: List[Dict[str, Any]] = []
     seen_ids: Set[str] = set()
     seen_smiles: Set[str] = set()
+    seen_ik: Set[str] = set()
     seen_geom: Set[str] = set()
     dup_smiles = 0
     dup_geom = 0
@@ -1433,6 +1434,10 @@ def main() -> None:
             dup_smiles += 1
             continue
         try:
+            ik = chem_kit.canonical_fixed_h_inchikey(smiles)
+            if ik in seen_ik:
+                dup_smiles += 1
+                continue
             svg, formula, mw = chem_kit.smiles_to_svg(
                 smiles,
                 title,
@@ -1451,6 +1456,7 @@ def main() -> None:
 
         seen_ids.add(iid)
         seen_smiles.add(smiles)
+        seen_ik.add(ik)
         seen_geom.add(h_geom)
 
         records.append(

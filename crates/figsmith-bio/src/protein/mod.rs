@@ -35,7 +35,7 @@ use crate::{AnchorPort, BioResult};
 
 pub use dssp::{assign_dssp, hbond_energy, DSSP_COUPLING, HBOND_ENERGY_CUTOFF};
 pub use parser::{
-    detect_format, parse_structure, Atom, Chain, Element, HeaderSsSpan, Residue,
+    detect_format, parse_structure, Atom, Chain, Element, HeaderSsSpan, PolymerKind, Residue,
     SecondaryStructure, Structure, StructureFormat, MAX_ATOMS, MAX_HEADER_SS, MAX_INPUT_BYTES,
     MAX_RESIDUES,
 };
@@ -141,7 +141,7 @@ impl CameraProjection {
         }
     }
 
-    /// Construct from intrinsic XYZ Euler angles (radians).
+    /// Construct from extrinsic XYZ (intrinsic ZYX) Euler angles in radians (`q_z * q_y * q_x`).
     pub fn from_euler_xyz(rx: f64, ry: f64, rz: f64) -> Self {
         let (sx, cx) = (0.5 * rx).sin_cos();
         let (sy, cy) = (0.5 * ry).sin_cos();
@@ -444,10 +444,14 @@ pub fn project_protein(
     let mut plddt_band_counts = [0usize; 4];
 
     for res in &structure.residues {
-        match res.ss {
-            SecondaryStructure::AlphaHelix | SecondaryStructure::Helix310 => helix_residues += 1,
-            SecondaryStructure::BetaStrand => strand_residues += 1,
-            SecondaryStructure::Coil => coil_residues += 1,
+        if res.polymer_kind == PolymerKind::Protein {
+            match res.ss {
+                SecondaryStructure::AlphaHelix
+                | SecondaryStructure::Helix310
+                | SecondaryStructure::PiHelix => helix_residues += 1,
+                SecondaryStructure::BetaStrand => strand_residues += 1,
+                SecondaryStructure::Coil => coil_residues += 1,
+            }
         }
         b_sum += res.b_factor;
         let (_, band) = plddt_color_and_band(res.b_factor);

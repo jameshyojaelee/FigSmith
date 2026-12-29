@@ -24,7 +24,18 @@ export function editsForFix(doc: FigSmithDocV1, report: Report, f: Finding): Edi
       for (const id of f.nodeIds) {
         const n = doc.nodes[id];
         if (!n || n.locked) continue;
-        if (n.type === "shape") out.push({ op: "put", node: { ...n, strokePt: roundAway(0.5 / (minScale(worldMatrix(doc, id, pm)) || 1), 3) } });
+        if (n.type === "shape" || n.type === "vector_path") {
+          const floor = roundAway(0.5 / (minScale(worldMatrix(doc, id, pm)) || 1), 3);
+          const nextExtra = n.extraStrokes?.map((es) => (es.strokePt < floor ? { ...es, strokePt: floor } : es));
+          out.push({
+            op: "put",
+            node: {
+              ...n,
+              strokePt: n.stroke && n.strokePt > 0 ? Math.max(floor, n.strokePt) : n.strokePt,
+              ...(nextExtra ? { extraStrokes: nextExtra } : {}),
+            },
+          });
+        }
         if (n.type === "connector") out.push({ op: "put", node: { ...n, strokePt: 0.5 } });
         if (n.type === "scale_bar") out.push({ op: "put", node: { ...n, strokePt: Math.max(0.5, n.strokePt) } });
       }

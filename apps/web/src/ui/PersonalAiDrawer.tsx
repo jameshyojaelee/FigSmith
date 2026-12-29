@@ -28,10 +28,13 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  acceptShadowProposal,
+  beginShadowProposal,
   cancelCopilotPrompt,
   cancelCopilotSignIn,
   copyText,
   detectCopilotProviders,
+  discardShadowProposal,
   env,
   getDesktopRuntimeInfo,
   listenTauriEvent,
@@ -63,6 +66,7 @@ import {
   applyMcpDocSync,
   docStore,
   setActiveCopilotRunKey,
+  setShadowProposalGuard,
   studio,
   toast,
   useDoc,
@@ -1186,7 +1190,16 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         true,
       );
 
+      const isolateInShadowBranch =
+        st.hasActiveDoc && !isAnimateMode && (reviewViaGhostDiff || Boolean(activeScopedPolicy));
+      let shadowProposalId: string | null = null;
+      let shadowHandedToOverlay = false;
       try {
+        if (isolateInShadowBranch) {
+          setShadowProposalGuard(d.documentId);
+          const shadow = await beginShadowProposal(d.documentId);
+          shadowProposalId = shadow?.proposalId ?? null;
+        }
         const activeDocJson = st.hasActiveDoc ? encodeCanonical(d) : null;
         const res = await runCopilotPrompt(
           {
@@ -1206,9 +1219,10 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         const modified = res.modifiedDocs ?? [];
         const baseDocSnapshot = st.hasActiveDoc ? d : null;
         let openedGhostDiff = false;
+        setShadowProposalGuard(null);
         for (const ev of modified) {
           if (
-            reviewViaGhostDiff &&
+            isolateInShadowBranch &&
             baseDocSnapshot &&
             !ev.created &&
             ev.documentId === baseDocSnapshot.documentId
@@ -1229,16 +1243,32 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
                 id: runKey,
                 label: `${runProviderInfo?.displayName ?? runProviderId} Proposal`,
                 baseRev: baseRevSnapshot,
+                shadowProposalId,
               });
               if (branch.report.hunks.length > 0) {
                 openedGhostDiff = true;
+                shadowHandedToOverlay = true;
                 continue;
               }
+              // No surviving hunks (e.g., all out-of-scope edits filtered or no-op): rollback shadow branch
+              if (shadowProposalId) {
+                await discardShadowProposal(shadowProposalId);
+                shadowProposalId = null;
+              }
+              continue;
             } catch {
-              // Fall back to direct sync if proposed JSON fails strict parse
+              // Fall back cleanly if proposed JSON fails strict parse
             }
           }
           applyMcpDocSync(ev, runKey);
+        }
+        if (shadowProposalId && !shadowHandedToOverlay) {
+          if (res.cancelled || res.timedOut || (res.exitCode !== null && res.exitCode !== 0)) {
+            await discardShadowProposal(shadowProposalId);
+          } else {
+            await acceptShadowProposal(shadowProposalId);
+          }
+          shadowProposalId = null;
         }
 
         const finalElapsed = Math.max(0, Math.round(performance.now() - activeRunStartRef.current));
@@ -1333,6 +1363,10 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
           );
         }
       } catch (e) {
+        if (shadowProposalId && !shadowHandedToOverlay) {
+          void discardShadowProposal(shadowProposalId);
+          shadowProposalId = null;
+        }
         const msg = (e as Error).message;
         updateDocThread(
           originDocKey,
@@ -1353,6 +1387,7 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         );
         toast(msg, "error");
       } finally {
+        setShadowProposalGuard(null);
         if (activeRequestIdRef.current === runKey) {
           activeRequestIdRef.current = null;
           activeRunOriginDocRef.current = null;
@@ -1376,15 +1411,15 @@ export function PersonalAiDrawer({ mode = "dock" }: { mode?: "dock" | "sheet" })
         ? stripSensitiveHistoryPayloads(threadRef.current.compactedSummary)
         : null;
 
-    const redactCopyBriefImages = privacyTier === "metrics_only_redaction";
+    const redactCopyBriefImages = privacyTier !== "open_local_default";
     const safeRequestForBrief = redactCopyBriefImages
       ? stripSensitiveHistoryPayloads(rawText).replace(
-          /\[image data redacted\]/gi,
+          /\[image (?:omitted|data redacted)\]/gi,
           "[PRIVACY_PIXEL_REDACTED]",
         )
       : rawText;
     if (redactCopyBriefImages && hasImageAttachment) {
-      toast("Image data URI redacted in Copy Brief under metrics_only_redaction (PRIVACY_PIXEL_REDACTED).", "warn");
+      toast(`Image data URI redacted in Copy Brief under ${privacyTier} (PRIVACY_PIXEL_REDACTED).`, "warn");
     }
 
     const brief = isAnimateMode

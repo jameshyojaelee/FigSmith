@@ -1040,4 +1040,345 @@ hardware_trade_dress = ["hyper-seq"]
         assert_eq!(parsed.preserve_natural_hue, None);
         assert!(detect_preserve_natural_hue(&parsed, &[]));
     }
+
+    #[test]
+    fn fatal3_rejects_defs_clippath_mask_pattern_use_amplification_bombs() {
+        // Build the exact 3,010-node <use> DAG inside <defs><clipPath>, <defs><mask>, <defs><pattern>
+        // that previously bypassed count_document_use_expansion with expanded_use_nodes == 0.
+        let mut defs_body = String::from(r##"<g id="leaf">"##);
+        for _ in 0..10 {
+            defs_body.push_str(r##"<circle r="1"/>"##);
+        }
+        defs_body.push_str(r##"</g><g id="mid">"##);
+        for _ in 0..25 {
+            defs_body.push_str(r##"<use href="#leaf"/>"##);
+        }
+        defs_body.push_str(r##"</g>"##);
+
+        let mut ten_mids = String::new();
+        for _ in 0..10 {
+            ten_mids.push_str(r##"<use href="#mid"/>"##);
+        }
+
+        let clip_bomb = format!(
+            r##"<svg xmlns="http://www.w3.org/2000/svg"><defs>{defs_body}<clipPath id="c">{ten_mids}</clipPath></defs><rect width="10" height="10" clip-path="url(#c)"/></svg>"##
+        );
+        let mask_bomb = format!(
+            r##"<svg xmlns="http://www.w3.org/2000/svg"><defs>{defs_body}<mask id="m">{ten_mids}</mask></defs><rect width="10" height="10" mask="url(#m)"/></svg>"##
+        );
+        let pattern_bomb = format!(
+            r##"<svg xmlns="http://www.w3.org/2000/svg"><defs>{defs_body}<pattern id="p" width="4" height="4">{ten_mids}</pattern></defs><rect width="10" height="10" fill="url(#p)"/></svg>"##
+        );
+
+        let cfg = FirewallConfig::default();
+        for (name, payload) in [
+            ("clipPath", &clip_bomb),
+            ("mask", &mask_bomb),
+            ("pattern", &pattern_bomb),
+        ] {
+            let res = sanitize_and_validate(payload, &cfg);
+            assert!(
+                matches!(res, Err(FirewallError::UseExpansionBomb(_))),
+                "3,010-node <use> DAG inside <defs><{name}> must be rejected, got {res:?}"
+            );
+        }
+
+        // Also verify osi_canonical::checked_osi_svg_for_contract enforces the same hard cap on
+        // a flat (non-nested) 3,010-node <use> bomb inside <defs><clipPath>.
+        let mut osi_flat_bomb = String::from(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><g id="leaf">"##,
+        );
+        for _ in 0..10 {
+            osi_flat_bomb.push_str(r##"<rect width="1" height="1"/>"##);
+        }
+        osi_flat_bomb.push_str(r##"</g><clipPath id="c">"##);
+        for _ in 0..274 {
+            osi_flat_bomb.push_str(r##"<use href="#leaf"/>"##);
+        }
+        osi_flat_bomb.push_str(r##"</clipPath></defs><rect width="10" height="10" clip-path="url(#c)"/></svg>"##);
+        assert!(
+            crate::osi_canonical::checked_osi_svg_for_contract(
+                osi_flat_bomb.as_bytes(),
+                "osi.panel.svg/1"
+            )
+            .is_err(),
+            "osi_canonical must enforce hard <use> cap on <defs><clipPath> bombs"
+        );
+
+        // url(#clipPath) fan-out amplification (zero <use> elements, 250 rects * 10 clip-path refs = 2,500 > 2,000)
+        let mut url_fanout = String::from(r##"<svg xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c">"##);
+        for _ in 0..250 {
+            url_fanout.push_str(r##"<rect width="1" height="1"/>"##);
+        }
+        url_fanout.push_str(r##"</clipPath></defs>"##);
+        for _ in 0..10 {
+            url_fanout.push_str(r##"<rect width="10" height="10" clip-path="url(#c)"/>"##);
+        }
+        url_fanout.push_str("</svg>");
+        assert!(matches!(
+            sanitize_and_validate(&url_fanout, &cfg),
+            Err(FirewallError::UseExpansionBomb(_))
+        ));
+    }
+
+    #[test]
+    fn major5_blocks_html_namespace_promotion_and_xml_base() {
+        let cfg = FirewallConfig::default();
+
+        // <xhtml:meta http-equiv="refresh"> must be rejected (never promoted to <meta>)
+        let xhtml_meta = r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml"><xhtml:meta http-equiv="refresh" content="0;url=https://example.invalid/"/><rect width="10" height="10"/></svg>"#;
+        assert!(matches!(
+            sanitize_and_validate(xhtml_meta, &cfg),
+            Err(FirewallError::ForbiddenElement(_))
+        ));
+
+        // Unprefixed HTML tags (<meta>, <form>, <input>, <base>, <link>) must be rejected
+        for html_payload in [
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><meta http-equiv="refresh" content="0;url=https://example.invalid/"/></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><form action="https://example.invalid/post"><input name="x"/></form></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><input name="x"/></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><base href="https://example.invalid/"/></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><link rel="stylesheet" href="https://example.invalid/a.css"/></svg>"#,
+        ] {
+            assert!(
+                matches!(
+                    sanitize_and_validate(html_payload, &cfg),
+                    Err(FirewallError::ForbiddenElement(_))
+                ),
+                "HTML tag payload must be rejected: {html_payload}"
+            );
+        }
+
+        // xml:base="https://..." must be rejected (and never emitted into clean_xml)
+        let xml_base_root = r#"<svg xmlns="http://www.w3.org/2000/svg" xml:base="https://example.invalid/ssrf/"><rect width="10" height="10"/></svg>"#;
+        assert!(matches!(
+            sanitize_and_validate(xml_base_root, &cfg),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+        let xml_base_child = r#"<svg xmlns="http://www.w3.org/2000/svg"><g xml:base="file:///etc/"><rect width="10" height="10"/></g></svg>"#;
+        assert!(matches!(
+            sanitize_and_validate(xml_base_child, &cfg),
+            Err(FirewallError::UnsafeUriOrHandler { .. })
+        ));
+        assert!(
+            crate::osi_canonical::checked_osi_svg_for_contract(
+                xml_base_root.as_bytes(),
+                "osi.panel.svg/1"
+            )
+            .is_err()
+        );
+
+        // Safe xml:space="preserve" and xml:lang="en" remain allowed
+        let safe_xml_attrs = r#"<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en"><text x="1" y="10" xml:space="preserve">A  B</text></svg>"#;
+        let clean = sanitize_and_validate(safe_xml_attrs, &cfg).expect("xml:space/xml:lang allowed");
+        assert!(clean.clean_xml.contains(r#"xml:space="preserve""#));
+        assert!(clean.clean_xml.contains(r#"xml:lang="en""#));
+    }
+
+    #[test]
+    fn major7_rejects_extreme_viewbox_giant_filter_dasharray_and_huge_16bit_png() {
+        use base64::Engine as _;
+        let cfg = FirewallConfig::default();
+
+        // 1. Extreme / non-positive / non-finite viewBox
+        for bad_vb in [
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1e100 1e100"><rect width="10" height="10"/></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000000 100"><rect width="10" height="10"/></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 0 100"><rect width="10" height="10"/></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 -10 100"><rect width="10" height="10"/></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 NaN 100"><rect width="10" height="10"/></svg>"#,
+        ] {
+            assert!(
+                sanitize_and_validate(bad_vb, &cfg).is_err(),
+                "extreme/invalid viewBox must be rejected: {bad_vb}"
+            );
+        }
+
+        // 2. Giant <filter> primitives (feGaussianBlur, feMorphology, huge region, primitive flood)
+        for bad_filter in [
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><defs><filter id="f"><feGaussianBlur stdDeviation="250"/></filter></defs><rect width="10" height="10"/></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><defs><filter id="f"><feMorphology operator="dilate" radius="150"/></filter></defs><rect width="10" height="10"/></svg>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><defs><filter id="f" x="-500%" y="-500%" width="1000%" height="1000%"><feGaussianBlur stdDeviation="2"/></filter></defs><rect width="10" height="10"/></svg>"#,
+        ] {
+            assert!(
+                sanitize_and_validate(bad_filter, &cfg).is_err(),
+                "pathological <filter> must be rejected: {bad_filter}"
+            );
+        }
+        let benign_filter = r#"<svg xmlns="http://www.w3.org/2000/svg"><defs><filter id="f"><feGaussianBlur stdDeviation="2"/><feOffset dx="1" dy="1"/></filter></defs><rect width="10" height="10"/></svg>"#;
+        assert!(sanitize_and_validate(benign_filter, &cfg).is_ok());
+
+        // 3. Pathological stroke-dasharray tessellation DoS
+        let bad_dash = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0 L100000000 100000000" stroke="#000" stroke-dasharray="0.0001 0.0001"/></svg>"##;
+        assert!(sanitize_and_validate(bad_dash, &cfg).is_err());
+        let benign_dash = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><line x1="0" y1="0" x2="100" y2="0" stroke="#000" stroke-dasharray="4 2"/></svg>"##;
+        assert!(sanitize_and_validate(benign_dash, &cfg).is_ok());
+
+        // 4. 16-bit RGBA 8000x8000 (64 MP, ~512 MiB scanlines / ~768 MiB decoded) PNG rejected by 32 MiB cap
+        let mut ihdr = Vec::with_capacity(13);
+        ihdr.extend_from_slice(&8000u32.to_be_bytes());
+        ihdr.extend_from_slice(&8000u32.to_be_bytes());
+        ihdr.push(16); // 16-bit depth
+        ihdr.push(6); // RGBA (4 channels -> 8 bytes/pixel)
+        ihdr.extend_from_slice(&[0, 0, 0]);
+        let make_chunk = |ctype: &[u8; 4], payload: &[u8]| -> Vec<u8> {
+            let mut out = Vec::with_capacity(12 + payload.len());
+            out.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+            out.extend_from_slice(ctype);
+            out.extend_from_slice(payload);
+            let mut h = crc32fast::Hasher::new();
+            h.update(ctype);
+            h.update(payload);
+            out.extend_from_slice(&h.finalize().to_be_bytes());
+            out
+        };
+        let mut bomb_png = Vec::new();
+        bomb_png.extend_from_slice(b"\x89PNG\r\n\x1a\n");
+        bomb_png.extend_from_slice(&make_chunk(b"IHDR", &ihdr));
+        bomb_png.extend_from_slice(&make_chunk(b"IDAT", &[0x78, 0x9c, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01]));
+        bomb_png.extend_from_slice(&make_chunk(b"IEND", &[]));
+        let bomb_png_svg = format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><image width="10" height="10" href="data:image/png;base64,{}"/></svg>"#,
+            base64::engine::general_purpose::STANDARD.encode(&bomb_png)
+        );
+        let allow_raster = FirewallConfig {
+            allow_embedded_raster: true,
+            ..Default::default()
+        };
+        assert!(matches!(
+            sanitize_and_validate(&bomb_png_svg, &allow_raster),
+            Err(FirewallError::EmbeddedRasterDisallowed(_))
+        ));
+    }
+
+    #[test]
+    fn fatal4_normalizer_ctm_stroke_tracking_and_idempotency_niaid720_style() {
+        // Exact niaid_720 geometry pattern: nested <g transform="scale(0.320883)"> with
+        // stroke-width="16.806" (true rendered stroke width = 16.806 * 0.320883 ≈ 5.393 px).
+        let niaid_720_style = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+            <g transform="scale(0.320883)">
+                <path d="M80 60 L80 340 M180 120 L180 340 M280 80 L280 340"
+                      fill="none" stroke="#233044" stroke-width="16.806" stroke-linecap="round"/>
+            </g>
+        </svg>"##;
+        let meta = sample_meta("niaid_720_repro", "Bar Chart Icon", "Data", "us-gov-pd");
+        let opts = NormalizeOptions::default();
+
+        // Pass 1: CTM-aware stroke handling preserves rendered width without collapsing 8.2x
+        let p1 = process_icon(niaid_720_style, &meta, &opts).expect("pass 1 succeeds");
+        assert!(
+            !p1.qa.kill_switch_triggered,
+            "pass 1 must not trigger kill switch: {:?}",
+            p1.qa.kill_switch_reason
+        );
+        assert!(
+            p1.qa.silhouette_iou >= 0.995,
+            "pass 1 IoU collapsed: {}",
+            p1.qa.silhouette_iou
+        );
+        let sw1 = p1.qa.stroke_min_after_px.expect("rendered stroke recorded");
+        assert!(
+            sw1 > 4.5,
+            "rendered stroke width collapsed instead of preserving CTM-scaled ~5.4px bar: {sw1}"
+        );
+
+        // Pass 2: process_icon(process_icon(x)) is strictly idempotent (same sha256_norm, IoU >= 0.999)
+        let p2 = process_icon(&p1.normalized_svg, &meta, &opts).expect("pass 2 succeeds");
+        assert!(!p2.qa.kill_switch_triggered);
+        assert_eq!(p2.sha256_norm, p1.sha256_norm);
+        assert!(p2.qa.silhouette_iou >= 0.999);
+        assert!(
+            (p2.qa.stroke_min_after_px.unwrap() - sw1).abs() < 1e-3,
+            "pass 2 stroke drifted: p1={sw1}, p2={:?}",
+            p2.qa.stroke_min_after_px
+        );
+
+        // Pass 2 WITHOUT canonical stamp (legacy .fspack icon re-normalization): CTM tracking
+        // still preserves rendered stroke width and IoU >= 0.995 with 0 kill-switch fallbacks!
+        let legacy_fspack_svg = p1
+            .normalized_svg
+            .replace(r#" data-figsmith-normalized="v1""#, "");
+        let p2_legacy = process_icon(&legacy_fspack_svg, &meta, &opts).expect("legacy pass 2 succeeds");
+        assert!(
+            !p2_legacy.qa.kill_switch_triggered,
+            "legacy pass 2 must not trigger kill switch: {:?}",
+            p2_legacy.qa.kill_switch_reason
+        );
+        assert!(
+            p2_legacy.qa.silhouette_iou >= 0.995,
+            "legacy pass 2 IoU drifted: {}",
+            p2_legacy.qa.silhouette_iou
+        );
+        let sw2_legacy = p2_legacy.qa.stroke_min_after_px.unwrap();
+        assert!(
+            (sw2_legacy - sw1).abs() < 0.25,
+            "legacy pass 2 stroke width collapsed: p1={sw1}, legacy_p2={sw2_legacy}"
+        );
+
+        // Also verify flat unstroked icon (contour keyline added on Pass 1) is strictly idempotent on Pass 2
+        let flat_svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="#E63946"/>
+        </svg>"##;
+        let flat_meta = sample_meta("flat_cell", "Flat Cell", "Cell_Biology", "cc0-1.0");
+        let f1 = process_icon(flat_svg, &flat_meta, &opts).expect("flat pass 1 succeeds");
+        assert!(f1.qa.added_contour_keyline);
+        let f2 = process_icon(&f1.normalized_svg, &flat_meta, &opts).expect("flat pass 2 succeeds");
+        assert!(!f2.qa.kill_switch_triggered);
+        assert_eq!(f2.sha256_norm, f1.sha256_norm);
+        assert_eq!(f2.qa.added_contour_keyline, f1.qa.added_contour_keyline);
+        assert!(
+            (f2.qa.stroke_min_after_px.unwrap() - f1.qa.stroke_min_after_px.unwrap()).abs() < 1e-3,
+            "flat contour stroke drifted: f1={:?}, f2={:?}",
+            f1.qa.stroke_min_after_px,
+            f2.qa.stroke_min_after_px
+        );
+        assert!(f2.qa.silhouette_iou >= 0.999);
+    }
+
+    #[test]
+    fn fatal6_trademark_denylist_blocks_reagents_falcon_logos_and_spares_science_homographs() {
+        // Newly enforced brand/reagent/logo entries from C3 FATAL-6
+        for (id, title) in [
+            ("bioicons_servier_servier_falcon_15ml_empty", "Falcon 15mL Tube"),
+            ("scidraw_6e209e5c_falcon_tube", "Falcon Tube"),
+            ("niaid_685_illumina", "Illumina Sequencing Flow Cell"),
+            ("fs_ed_lab2_qpcr_sybr_green_serial", "SYBR-Green 10-Fold qPCR"),
+            ("fs_ed_dev2_feeder_free_matrigel_hesc_monolayer", "Matrigel Monolayer"),
+            ("fs_ed_lab2_centrifuge_ficoll_pbmc", "Ficoll Gradient"),
+            ("fs_ed_lab2_flash_column_size_sephadex", "Sephadex Column"),
+            ("fs_ed_mic2_candida_tween80", "Candida Cornmeal Tween-80 Agar"),
+            ("pbs_tween_80_buffer", "PBS Tween 80 Wash"),
+            ("healthicons_symbols_openmrs_logo", "OpenMRS"),
+            ("scidraw_4ec2ccba_scidraw_logo", "Scidraw Logo"),
+        ] {
+            assert!(
+                check_trademark_firewall(id, title, "Community").is_err(),
+                "expected trademark denial for {id} / {title}"
+            );
+        }
+
+        // Legitimate science homographs MUST NOT false-positive
+        for (id, title, author) in [
+            ("thermo_equilibrium", "Thermodynamics Curve", "Community"),
+            ("fs_studio_protein_nanopore", "Protein Nanopore", "FigSmith"),
+            ("optical_prism_tirf", "TIRF Optical Prism", "Community"),
+            ("sigma_factor_70", "RNA Polymerase Sigma Factor", "Community"),
+            ("spirometry_bd_response", "Bronchodilator Response (BD)", "Community"),
+            ("scidraw_mouse_01", "Laboratory Mouse", "Scidraw"),
+        ] {
+            assert!(
+                check_trademark_firewall(id, title, author).is_ok(),
+                "legitimate science icon falsely denied: {id} / {title} / {author}"
+            );
+        }
+
+        // Hidden search synonyms still route brand queries to generic unbranded labware tags
+        let table = TrademarkDenylist::default_table();
+        assert!(table
+            .resolve_hidden_synonyms("Falcon 50mL tube")
+            .contains(&"conical_centrifuge_tube".to_string()));
+        assert!(table
+            .resolve_hidden_synonyms("Matrigel dome")
+            .contains(&"basement_membrane_matrix".to_string()));
+    }
 }

@@ -51,9 +51,9 @@ class ShardRegistry:
 
     def __init__(self) -> None:
         self.records: List[Dict[str, Any]] = []
-        self.seen_ids: set[str] = set()
+        prior_paths = [kit.EXPANSION_50K_DIR / f"shard_v2_{i:02d}.jsonl.zst" for i in range(13, 20)]
+        self.seen_ik, self.seen_geom, self.seen_ids = ck.load_prior_shard_dedup(prior_paths)
         self.seen_full: set[str] = set()
-        self.seen_geom: set[str] = set()
         self.pillar_counts: Dict[str, int] = {}
         self.skipped_dup_geom = 0
         self.skipped_invalid = 0
@@ -83,6 +83,10 @@ class ShardRegistry:
             self.skipped_invalid += 1
             return False
         try:
+            ik = ck.canonical_fixed_h_inchikey(smiles)
+            if ik in self.seen_ik:
+                self.skipped_dup_geom += 1
+                return False
             svg, formula, mw = ck.smiles_to_svg(
                 smiles,
                 title,
@@ -95,7 +99,7 @@ class ShardRegistry:
         except Exception:
             self.skipped_invalid += 1
             return False
-        return self._commit(
+        ok = self._commit(
             pillar=pillar,
             iid=iid,
             title=title,
@@ -108,6 +112,9 @@ class ShardRegistry:
             smiles=smiles,
             mw=mw,
         )
+        if ok:
+            self.seen_ik.add(ik)
+        return ok
 
     def add_coordination(
         self,
@@ -150,18 +157,21 @@ class ShardRegistry:
         except Exception:
             self.skipped_invalid += 1
             return False
+        coord_tags = list(dict.fromkeys([*tags, "chemistry_inorganic_schematic"]))
+        coord_onto = list(dict.fromkeys([*ontology, "chemistry_inorganic_schematic"]))
         return self._commit(
             pillar=pillar,
             iid=iid,
             title=title,
             category=category,
             palette=palette,
-            tags=list(tags),
-            ontology=list(ontology),
+            tags=coord_tags,
+            ontology=coord_onto,
             svg=svg,
             formula=formula,
             smiles=None,
             mw=mw,
+            collection="Inorganic & Bioinorganic Coordination Schematics",
         )
 
     def _commit(
@@ -178,6 +188,7 @@ class ShardRegistry:
         formula: str,
         smiles: Optional[str],
         mw: float,
+        collection: str = DOMAIN_TITLE,
     ) -> bool:
         if kit.lint_svg_str(svg):
             self.skipped_invalid += 1
@@ -194,7 +205,7 @@ class ShardRegistry:
             "id": iid,
             "title": title,
             "category": category,
-            "collection": DOMAIN_TITLE,
+            "collection": collection,
             "palette": palette,
             "tags": tags,
             "ontology": ontology,
@@ -308,7 +319,7 @@ def build_pillar_1_coordination(reg: ShardRegistry, target: int = 1600) -> None:
         ("oxaliplatin_core_pt_ii", "Oxaliplatin Core (Diaminocyclohexane-oxalatoplatinum(II))", "Pt", ["NH2", "NH2", "OR", "OR"], 0, "dusty_plum"),
         ("nedaplatin_core_pt_ii", "Nedaplatin Core (cis-Diammineglycolatoplatinum(II))", "Pt", ["NH3", "NH3", "OH", "OR"], 0, "dusty_plum"),
         ("cis_pt_aquated_monochloro", "Monoaquated Cisplatin Active Intermediate", "Pt", ["NH3", "NH3", "OH2", "Cl"], 1, "dusty_plum"),
-        ("cis_pt_diaqua_active", "Diaquated Cisplatin DNA-Crosslinking Intermediate", "Pt", ["NH3", "NH3", "OH2", "OH2"], 1, "dusty_plum"),
+        ("cis_pt_diaqua_active", "Diaquated Cisplatin DNA-Crosslinking Intermediate", "Pt", ["NH3", "NH3", "OH2", "OH2"], 2, "dusty_plum"),
         ("cis_pt_dihydroxo", "cis-Diamminedihydroxoplatinum(II)", "Pt", ["NH3", "NH3", "OH", "OH"], 0, "dusty_plum"),
         ("cis_pt_dibromo", "cis-Diamminedibromoplatinum(II)", "Pt", ["NH3", "NH3", "Br", "Br"], 0, "dusty_plum"),
         ("cis_pt_diiodo", "cis-Diamminediiodoplatinum(II)", "Pt", ["NH3", "NH3", "I", "I"], 0, "dusty_plum"),
@@ -319,11 +330,11 @@ def build_pillar_1_coordination(reg: ShardRegistry, target: int = 1600) -> None:
         ("pd_cl2_pph3_2_cis", "cis-Dichlorobis(phosphine)palladium(II)", "Pd", ["PR3", "PR3", "Cl", "Cl"], 0, "sage_teal"),
         ("pd_me_cl_pr3_2", "Methylchlorobis(phosphine)palladium(II) Oxidative Addition Intermediate", "Pd", ["PR3", "Me", "Cl", "PR3"], 0, "sage_teal"),
         ("pd_ph_br_pr3_2", "Phenylbromobis(phosphine)palladium(II) Suzuki Intermediate", "Pd", ["PR3", "Ph", "Br", "PR3"], 0, "sage_teal"),
-        ("tetracyanonickelate_ii", "Tetracyanonickelate(II) Square-Planar Anion", "Ni", ["CN", "CN", "CN", "CN"], -1, "sage_teal"),
+        ("tetracyanonickelate_ii", "Tetracyanonickelate(II) Square-Planar Anion", "Ni", ["CN", "CN", "CN", "CN"], -2, "sage_teal"),
         ("tetrachloroaurate_iii", "Tetrachloroaurate(III) Square-Planar Anion", "Au", ["Cl", "Cl", "Cl", "Cl"], -1, "muted_ochre"),
         ("tetrabromoaurate_iii", "Tetrabromoaurate(III) Square-Planar Anion", "Au", ["Br", "Br", "Br", "Br"], -1, "muted_ochre"),
-        ("cu_his2_oh2_2_sq", "Copper(II) Bis(histidinyl)diaqua Bioinorganic Site", "Cu", ["His", "His", "OH2", "OH2"], 1, "terracotta"),
-        ("cu_nh3_4_sq", "Tetraamminecopper(II) Square-Planar Complex", "Cu", ["NH3", "NH3", "NH3", "NH3"], 1, "terracotta"),
+        ("cu_his2_oh2_2_sq", "Copper(II) Bis(histidinyl)diaqua Bioinorganic Site", "Cu", ["His", "His", "OH2", "OH2"], 2, "terracotta"),
+        ("cu_nh3_4_sq", "Tetraamminecopper(II) Square-Planar Complex", "Cu", ["NH3", "NH3", "NH3", "NH3"], 2, "terracotta"),
     ]
     for slug, title, metal, ligs, chg, pal in landmark_sq:
         reg.add_coordination(
@@ -389,18 +400,18 @@ def build_pillar_1_coordination(reg: ShardRegistry, target: int = 1600) -> None:
     # --- 1B. Octahedral Complexes (~580) ---
     # Slots: [0:top, 1:bot, 2:back-L, 3:back-R, 4:front-L, 5:front-R]
     oct_landmarks: List[Tuple[str, str, str, List[str], int, str]] = [
-        ("nitroprusside_fe_cn5_no", "Sodium Nitroprusside Core ([Fe(CN)5(NO)]2-)", "Fe", ["NO", "CN", "CN", "CN", "CN", "CN"], -1, "terracotta"),
-        ("ferrocyanide_fe_cn6", "Hexacyanoferrate(II) (Ferrocyanide)", "Fe", ["CN", "CN", "CN", "CN", "CN", "CN"], -1, "terracotta"),
-        ("hexaamminecobalt_iii", "Hexaamminecobalt(III) Octahedral Complex", "Co", ["NH3", "NH3", "NH3", "NH3", "NH3", "NH3"], 1, "slate_blue"),
-        ("hexaaquairon_ii", "Hexaaquairon(II) Octahedral Complex", "Fe", ["OH2", "OH2", "OH2", "OH2", "OH2", "OH2"], 1, "terracotta"),
-        ("hexaaquachromium_iii", "Hexaaquachromium(III) Octahedral Complex", "Cr", ["OH2", "OH2", "OH2", "OH2", "OH2", "OH2"], 1, "sage_teal"),
+        ("nitroprusside_fe_cn5_no", "Sodium Nitroprusside Core ([Fe(CN)5(NO)]2-)", "Fe", ["NO", "CN", "CN", "CN", "CN", "CN"], -2, "terracotta"),
+        ("ferrocyanide_fe_cn6", "Hexacyanoferrate(II) (Ferrocyanide)", "Fe", ["CN", "CN", "CN", "CN", "CN", "CN"], -4, "terracotta"),
+        ("hexaamminecobalt_iii", "Hexaamminecobalt(III) Octahedral Complex", "Co", ["NH3", "NH3", "NH3", "NH3", "NH3", "NH3"], 3, "slate_blue"),
+        ("hexaaquairon_ii", "Hexaaquairon(II) Octahedral Complex", "Fe", ["OH2", "OH2", "OH2", "OH2", "OH2", "OH2"], 2, "terracotta"),
+        ("hexaaquachromium_iii", "Hexaaquachromium(III) Octahedral Complex", "Cr", ["OH2", "OH2", "OH2", "OH2", "OH2", "OH2"], 3, "sage_teal"),
         ("hexacarbonylchromium_0", "Chromium Hexacarbonyl (Cr(CO)6)", "Cr", ["CO", "CO", "CO", "CO", "CO", "CO"], 0, "sage_teal"),
         ("hexacarbonylmolybdenum_0", "Molybdenum Hexacarbonyl (Mo(CO)6)", "Mo", ["CO", "CO", "CO", "CO", "CO", "CO"], 0, "muted_ochre"),
         ("hexacarbonyltungsten_0", "Tungsten Hexacarbonyl (W(CO)6)", "W", ["CO", "CO", "CO", "CO", "CO", "CO"], 0, "lab_graphite"),
-        ("ru_nh3_5_n2_creutz", "Pentaammine(dinitrogen)ruthenium(II)", "Ru", ["N2", "NH3", "NH3", "NH3", "NH3", "NH3"], 1, "dusty_plum"),
+        ("ru_nh3_5_n2_creutz", "Pentaammine(dinitrogen)ruthenium(II)", "Ru", ["N2", "NH3", "NH3", "NH3", "NH3", "NH3"], 2, "dusty_plum"),
         ("pt_iv_satraplatin_core", "Platinum(IV) Dihydroxodiamminedichloro Prodrug Core", "Pt", ["OH", "OH", "NH3", "NH3", "Cl", "Cl"], 0, "dusty_plum"),
         ("pt_iv_tetrachlorodiammine", "cis-Diamminetetrachloroplatinum(IV)", "Pt", ["Cl", "Cl", "NH3", "NH3", "Cl", "Cl"], 0, "dusty_plum"),
-        ("vanadyl_pentaaqua_iv", "Oxopentaaquavanadium(IV) (Vanadyl Ion)", "V", ["O", "OH2", "OH2", "OH2", "OH2", "OH2"], 1, "slate_blue"),
+        ("vanadyl_pentaaqua_iv", "Oxopentaaquavanadium(IV) (Vanadyl Ion)", "V", ["O", "OH2", "OH2", "OH2", "OH2", "OH2"], 2, "slate_blue"),
         ("cis_dioxomolybdenum_vi", "cis-Dioxodichlorodiaquamolybdenum(VI)", "Mo", ["O", "OH2", "O", "OH2", "Cl", "Cl"], 0, "muted_ochre"),
         ("nitrido_osmium_vi_cl4", "Nitridotetrachloroaquaosmium(VI)", "Os", ["N", "OH2", "Cl", "Cl", "Cl", "Cl"], -1, "lab_graphite"),
         ("ir_h2_cl_co_pr3_2", "Dihydridochlorocarbonylbis(phosphine)iridium(III)", "Ir", ["H", "H", "CO", "Cl", "PR3", "PR3"], 0, "slate_blue"),
@@ -511,9 +522,9 @@ def build_pillar_1_coordination(reg: ShardRegistry, target: int = 1600) -> None:
 
     # --- 1C. Tetrahedral Complexes (~280) ---
     tet_landmarks: List[Tuple[str, str, str, List[str], int, str]] = [
-        ("carbonic_anhydrase_zn_his3_oh2", "Carbonic Anhydrase Active Site (Zn(His)3(OH2))", "Zn", ["His", "His", "His", "OH2"], 1, "dusty_plum"),
+        ("carbonic_anhydrase_zn_his3_oh2", "Carbonic Anhydrase Active Site (Zn(His)3(OH2))", "Zn", ["His", "His", "His", "OH2"], 2, "dusty_plum"),
         ("carbonic_anhydrase_zn_his3_oh", "Carbonic Anhydrase Hydroxo Active Site (Zn(His)3(OH))", "Zn", ["His", "His", "His", "OH"], 1, "dusty_plum"),
-        ("zinc_finger_cys4_site", "Zinc Finger Cys4 Tetrahedral Site (Zn(SR)4)", "Zn", ["SR", "SR", "SR", "SR"], -1, "dusty_plum"),
+        ("zinc_finger_cys4_site", "Zinc Finger Cys4 Tetrahedral Site (Zn(SR)4)", "Zn", ["SR", "SR", "SR", "SR"], -2, "dusty_plum"),
         ("zinc_finger_cys2his2_site", "Zinc Finger Cys2His2 Tetrahedral Site (Zn(His)2(SR)2)", "Zn", ["His", "His", "SR", "SR"], 0, "dusty_plum"),
         ("zinc_finger_cys3his_site", "Zinc Finger Cys3His Tetrahedral Site (Zn(His)(SR)3)", "Zn", ["His", "SR", "SR", "SR"], -1, "dusty_plum"),
         ("alcohol_dh_zn_catalytic_site", "Alcohol Dehydrogenase Catalytic Zinc Site (Zn(His)(SR)2(OH2))", "Zn", ["His", "SR", "SR", "OH2"], 0, "dusty_plum"),
@@ -522,19 +533,19 @@ def build_pillar_1_coordination(reg: ShardRegistry, target: int = 1600) -> None:
         ("nickel_tetracarbonyl_ni_co4", "Nickel Tetracarbonyl (Ni(CO)4)", "Ni", ["CO", "CO", "CO", "CO"], 0, "sage_teal"),
         ("dinitrosyldicarbonyliron", "Dicarbonyldinitrosyliron (Fe(CO)2(NO)2)", "Fe", ["CO", "CO", "NO", "NO"], 0, "terracotta"),
         ("tricarbonylnitrosylcobalt", "Tricarbonylnitrosylcobalt (Co(CO)3(NO))", "Co", ["CO", "CO", "CO", "NO"], 0, "slate_blue"),
-        ("tetrachlorocobaltate_ii", "Tetrachlorocobaltate(II) Tetrahedral Anion", "Co", ["Cl", "Cl", "Cl", "Cl"], -1, "slate_blue"),
+        ("tetrachlorocobaltate_ii", "Tetrachlorocobaltate(II) Tetrahedral Anion", "Co", ["Cl", "Cl", "Cl", "Cl"], -2, "slate_blue"),
         ("tetrachloroferrate_iii", "Tetrachloroferrate(III) Tetrahedral Anion", "Fe", ["Cl", "Cl", "Cl", "Cl"], -1, "terracotta"),
         ("tetrachloroaluminate_iii", "Tetrachloroaluminate(III) Lewis Acid Anion", "Al", ["Cl", "Cl", "Cl", "Cl"], -1, "lab_graphite"),
         ("tetrahydroborate_bh4", "Tetrahydroborate (Borohydride Anion, BH4-)", "B", ["H", "H", "H", "H"], -1, "terracotta"),
         ("tetrafluoroborate_bf4", "Tetrafluoroborate Anion (BF4-)", "B", ["F", "F", "F", "F"], -1, "sage_teal"),
         ("tetrahydroaluminate_alh4", "Tetrahydroaluminate Anion (AlH4-)", "Al", ["H", "H", "H", "H"], -1, "lab_graphite"),
         ("titanium_tetrachloride_ticl4", "Titanium(IV) Tetrachloride (TiCl4)", "Ti", ["Cl", "Cl", "Cl", "Cl"], 0, "lab_graphite"),
-        ("orthovanadate_vo4", "Orthovanadate Tetrahedral Oxoanion (VO4 3-)", "V", ["O", "O", "O", "O"], -1, "slate_blue"),
-        ("chromate_cro4", "Chromate Tetrahedral Oxoanion (CrO4 2-)", "Cr", ["O", "O", "O", "O"], -1, "muted_ochre"),
-        ("molybdate_moo4", "Molybdate Tetrahedral Oxoanion (MoO4 2-)", "Mo", ["O", "O", "O", "O"], -1, "muted_ochre"),
-        ("tungstate_wo4", "Tungstate Tetrahedral Oxoanion (WO4 2-)", "W", ["O", "O", "O", "O"], -1, "lab_graphite"),
-        ("tetrathiomolybdate_mos4", "Tetrathiomolybdate Tetrahedral Anion (MoS4 2-)", "Mo", ["S", "S", "S", "S"], -1, "muted_ochre"),
-        ("tetrathiotungstate_ws4", "Tetrathiotungstate Tetrahedral Anion (WS4 2-)", "W", ["S", "S", "S", "S"], -1, "muted_ochre"),
+        ("orthovanadate_vo4", "Orthovanadate Tetrahedral Oxoanion (VO4 3-)", "V", ["O", "O", "O", "O"], -3, "slate_blue"),
+        ("chromate_cro4", "Chromate Tetrahedral Oxoanion (CrO4 2-)", "Cr", ["O", "O", "O", "O"], -2, "muted_ochre"),
+        ("molybdate_moo4", "Molybdate Tetrahedral Oxoanion (MoO4 2-)", "Mo", ["O", "O", "O", "O"], -2, "muted_ochre"),
+        ("tungstate_wo4", "Tungstate Tetrahedral Oxoanion (WO4 2-)", "W", ["O", "O", "O", "O"], -2, "lab_graphite"),
+        ("tetrathiomolybdate_mos4", "Tetrathiomolybdate Tetrahedral Anion (MoS4 2-)", "Mo", ["S", "S", "S", "S"], -2, "muted_ochre"),
+        ("tetrathiotungstate_ws4", "Tetrathiotungstate Tetrahedral Anion (WS4 2-)", "W", ["S", "S", "S", "S"], -2, "muted_ochre"),
     ]
     tet_added = 0
     for slug, title, metal, ligs, chg, pal in tet_landmarks:
@@ -601,8 +612,8 @@ def build_pillar_1_coordination(reg: ShardRegistry, target: int = 1600) -> None:
         ("ruthenium_pentacarbonyl_ru_co5", "Ruthenium Pentacarbonyl (Ru(CO)5)", "Ru", ["CO", "CO", "CO", "CO", "CO"], 0, "dusty_plum"),
         ("osmium_pentacarbonyl_os_co5", "Osmium Pentacarbonyl (Os(CO)5)", "Os", ["CO", "CO", "CO", "CO", "CO"], 0, "lab_graphite"),
         ("cobalt_hydridotetracarbonyl", "Tetracarbonylhydridocobalt (HCo(CO)4)", "Co", ["H", "CO", "CO", "CO", "CO"], 0, "slate_blue"),
-        ("pentacyanonickelate_ii", "Pentacyanonickelate(II) Trigonal-Bipyramidal Anion", "Ni", ["CN", "CN", "CN", "CN", "CN"], -1, "sage_teal"),
-        ("pentachlorocuprate_ii", "Pentachlorocuprate(II) Trigonal-Bipyramidal Anion", "Cu", ["Cl", "Cl", "Cl", "Cl", "Cl"], -1, "terracotta"),
+        ("pentacyanonickelate_ii", "Pentacyanonickelate(II) Trigonal-Bipyramidal Anion", "Ni", ["CN", "CN", "CN", "CN", "CN"], -3, "sage_teal"),
+        ("pentachlorocuprate_ii", "Pentachlorocuprate(II) Trigonal-Bipyramidal Anion", "Cu", ["Cl", "Cl", "Cl", "Cl", "Cl"], -3, "terracotta"),
         ("phosphorus_pentachloride_pcl5", "Phosphorus Pentachloride (PCl5)", "P", ["Cl", "Cl", "Cl", "Cl", "Cl"], 0, "dusty_plum"),
         ("phosphorus_pentafluoride_pf5", "Phosphorus Pentafluoride (PF5)", "P", ["F", "F", "F", "F", "F"], 0, "sage_teal"),
         ("arsenic_pentafluoride_asf5", "Arsenic Pentafluoride (AsF5)", "As", ["F", "F", "F", "F", "F"], 0, "dusty_plum"),
@@ -1078,7 +1089,7 @@ def build_pillar_2_polymers(reg: ShardRegistry, target: int = 1400) -> None:
         ("methoxy", "OC"), ("ethoxy", "OCC"), ("butoxy", "OCCCC"),
         ("teg_glycol", "OCCOCCOC"), ("fluoro", "F"), ("chloro", "Cl"), ("bromo", "Br"),
         ("cyano", "C#N"), ("trifluoromethyl", "C(F)(F)F"), ("carboxymethyl", "CC(=O)O"),
-        ("sulfobutyl", "CCCCS(=O)(=O)O"), ("aminoethyl", "CCN"), ("phenyl", "c1ccccc1"),
+        ("sulfobutyl", "CCCCS(=O)(=O)O"), ("aminoethyl", "CCN"), ("phenyl", "c6ccccc6"),
     ]
     for sn, s_smi in cond_sidechains:
         if remaining() <= 0:
@@ -1475,7 +1486,7 @@ def build_pillar_3_mof_ligands(reg: ShardRegistry, target: int = 1000) -> None:
         ("sh", "Mercapto", "S"), ("sme", "Methylthio", "SC"), ("so3h", "Sulfo", "S(=O)(=O)O"),
         ("cn", "Cyano", "C#N"), ("cho", "Formyl", "C=O"), ("cooh", "Carboxy", "C(=O)O"),
         ("n3", "Azido", "N=[N+]=[N-]"), ("ethynyl", "Ethynyl", "C#C"),
-        ("vinyl", "Vinyl", "C=C"), ("ph", "Phenyl", "c1ccccc1"), ("nme2", "Dimethylamino", "N(C)C"),
+        ("vinyl", "Vinyl", "C=C"), ("ph", "Phenyl", "c6ccccc6"), ("nme2", "Dimethylamino", "N(C)C"),
     ]
 
     # --- 3A. MOF Carboxylate, Phosphonate & Azolate Linkers (~340) ---
@@ -1821,10 +1832,11 @@ def build_pillar_3_mof_ligands(reg: ShardRegistry, target: int = 1000) -> None:
     for rn, rs in viologen_r:
         if remaining() <= 0:
             return
+        rs_pre = "N#CCC" if rs == "CCC#N" else rs
         reg.add_smiles(
             pillar, f"viologen_di_{rn}",
             f"1,1'-Di({rn.replace('_', '-')})-4,4'-bipyridinium (Viologen Redox Mediator)",
-            f"{rs}[n+]1ccc(-c2cc[n+]({rs})cc2)cc1", palette="dusty_plum",
+            f"{rs_pre}[n+]1ccc(-c2cc[n+]({rs})cc2)cc1", palette="dusty_plum",
             tags=["supramolecular", "viologen", "redox_mediator", rn],
             ontology=["CHEBI:51026", "viologen"],
         )
@@ -1848,7 +1860,7 @@ def build_pillar_3_mof_ligands(reg: ShardRegistry, target: int = 1000) -> None:
         reg.add_smiles(
             pillar, f"lig_nhc_13_di_{rn}_imidazolium",
             f"1,3-Di({rn.replace('_', '-')})imidazolium NHC Carbene Precursor",
-            f"{rs}n1cc[n+]({rs})c1", palette="terracotta",
+            f"{rs_pre}n1cc[n+]({rs})c1", palette="terracotta",
             tags=["ligand", "nhc", "carbene_precursor", rn],
             ontology=["CHEBI:29205", "nhc_ligand"],
         )
@@ -1856,7 +1868,7 @@ def build_pillar_3_mof_ligands(reg: ShardRegistry, target: int = 1000) -> None:
         reg.add_smiles(
             pillar, f"lig_cp_{rn}_cyclopentadiene",
             f"{rn.replace('_', '-').title()}cyclopentadiene Organometallic Ligand",
-            f"{rs}C1=CC=CC1", palette="muted_ochre",
+            f"{rs_pre}C1=CC=CC1", palette="muted_ochre",
             tags=["ligand", "cyclopentadienyl", "organometallic", rn],
             ontology=["CHEBI:29205", "organometallic_ligand"],
         )
@@ -2377,14 +2389,14 @@ def main() -> None:
     build_pillar_1_coordination(reg, target=1600)
     build_pillar_2_polymers(reg, target=1400)
     build_pillar_3_mof_ligands(reg, target=1000)
-    build_pillar_4_maingroup_il_lnp(reg, target=1000)
+    build_pillar_4_maingroup_il_lnp(reg, target=5000 - len(reg.records))
 
     print(f"Generated total={len(reg.records)} pillar_counts={reg.pillar_counts} "
           f"skipped_dup_geom={reg.skipped_dup_geom} skipped_invalid={reg.skipped_invalid}")
 
     assert len(reg.records) == 5000, f"Expected 5000 records, got {len(reg.records)}"
     assert len(reg.seen_full) == 5000, f"Expected 5000 unique full hashes, got {len(reg.seen_full)}"
-    assert len(reg.seen_geom) == 5000, f"Expected 5000 unique geom hashes, got {len(reg.seen_geom)}"
+    assert len(reg.seen_geom) >= 5000, f"Expected >= 5000 unique geom hashes, got {len(reg.seen_geom)}"
 
     summary = kit.write_v2_shard(
         20,

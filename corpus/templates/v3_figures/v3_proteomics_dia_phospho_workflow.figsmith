@@ -716,8 +716,10 @@
     "a_plate": {
       "colorEncoding": "continuous",
       "colorRamp": {
-        "high": "#0072B2",
-        "low": "#E6F2FA"
+        "high": "#12486F",
+        "low": "#EDF6FA",
+        "max": 100,
+        "min": 0
       },
       "creditIds": [],
       "format": 24,
@@ -738,124 +740,124 @@
       "visible": true,
       "wells": [
         {
-          "fill": "slot3",
+          "fill": "#CBDAE5",
           "status": "ok",
-          "value": 0.15
+          "value": 15
         },
         {
-          "fill": "slot3",
+          "fill": "#ACC1D1",
           "status": "ok",
-          "value": 0.29
+          "value": 29
         },
         {
-          "fill": "slot5",
+          "fill": "#8DA8BD",
           "status": "ok",
-          "value": 0.43
+          "value": 43
         },
         {
-          "fill": "slot5",
+          "fill": "#7090AA",
           "status": "ok",
-          "value": 0.57
+          "value": 57
         },
         {
-          "fill": "slot1",
+          "fill": "#527896",
           "status": "ok",
-          "value": 0.71
+          "value": 71
         },
         {
-          "fill": "slot1",
+          "fill": "#356083",
           "status": "ok",
-          "value": 0.85
+          "value": 85
         },
         {
-          "fill": "slot3",
+          "fill": "#C2D3DF",
           "status": "ok",
-          "value": 0.19
+          "value": 19
         },
         {
-          "fill": "slot3",
+          "fill": "#A3BACB",
           "status": "ok",
-          "value": 0.33
+          "value": 33
         },
         {
-          "fill": "slot5",
+          "fill": "#85A1B8",
           "status": "ok",
-          "value": 0.47
+          "value": 47
         },
         {
-          "fill": "slot5",
+          "fill": "#6789A4",
           "status": "ok",
-          "value": 0.61
+          "value": 61
         },
         {
-          "fill": "slot1",
+          "fill": "#4A7191",
           "status": "ok",
-          "value": 0.75
+          "value": 75
         },
         {
-          "fill": "slot1",
+          "fill": "#2C5A7E",
           "status": "ok",
-          "value": 0.89
+          "value": 89
         },
         {
-          "fill": "slot3",
+          "fill": "#B9CCD9",
           "status": "ok",
-          "value": 0.23
+          "value": 23
         },
         {
-          "fill": "slot5",
+          "fill": "#9AB3C6",
           "status": "ok",
-          "value": 0.37
+          "value": 37
         },
         {
-          "fill": "slot5",
+          "fill": "#7C9AB2",
           "status": "ok",
-          "value": 0.51
+          "value": 51
         },
         {
-          "fill": "slot5",
+          "fill": "#5F829F",
           "status": "ok",
-          "value": 0.65
+          "value": 65
         },
         {
-          "fill": "slot1",
+          "fill": "#426A8B",
           "status": "ok",
-          "value": 0.79
+          "value": 79
         },
         {
-          "fill": "slot1",
+          "fill": "#245378",
           "status": "ok",
-          "value": 0.93
+          "value": 93
         },
         {
-          "fill": "slot3",
+          "fill": "#B0C4D4",
           "status": "ok",
-          "value": 0.27
+          "value": 27
         },
         {
-          "fill": "slot5",
+          "fill": "#92ABC0",
           "status": "ok",
-          "value": 0.41
+          "value": 41
         },
         {
-          "fill": "slot5",
+          "fill": "#7493AC",
           "status": "ok",
-          "value": 0.55
+          "value": 55
         },
         {
-          "fill": "slot1",
+          "fill": "#567B99",
           "status": "ok",
-          "value": 0.69
+          "value": 69
         },
         {
-          "fill": "slot1",
+          "fill": "#396486",
           "status": "ok",
-          "value": 0.83
+          "value": 83
         },
         {
-          "fill": "slot1",
+          "fill": "#1A4D73",
           "status": "ok",
-          "value": 0.97
+          "value": 97
         }
       ],
       "widthMm": 21
@@ -1703,7 +1705,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "#006B4F",
+          "ink": "#475569",
           "italic": false,
           "text": "Vehicle (DMSO)"
         }
@@ -1994,7 +1996,7 @@
     },
     "d_veh_m1": {
       "creditIds": [],
-      "fill": "#006B4F",
+      "fill": "#475569",
       "heightMm": 1.5,
       "id": "d_veh_m1",
       "kind": "ellipse",
@@ -2016,7 +2018,7 @@
     },
     "d_veh_m2": {
       "creditIds": [],
-      "fill": "#006B4F",
+      "fill": "#475569",
       "heightMm": 1.5,
       "id": "d_veh_m2",
       "kind": "ellipse",
@@ -2038,7 +2040,7 @@
     },
     "d_veh_m3": {
       "creditIds": [],
-      "fill": "#006B4F",
+      "fill": "#475569",
       "heightMm": 1.5,
       "id": "d_veh_m3",
       "kind": "ellipse",
@@ -2060,7 +2062,7 @@
     },
     "d_veh_m4": {
       "creditIds": [],
-      "fill": "#006B4F",
+      "fill": "#475569",
       "heightMm": 1.5,
       "id": "d_veh_m4",
       "kind": "ellipse",
@@ -2096,7 +2098,7 @@
       "radiusMm": 0,
       "rotationDeg": -54.412,
       "scale": 1,
-      "stroke": "#006B4F",
+      "stroke": "#475569",
       "strokePt": 1.1,
       "type": "shape",
       "visible": true,
@@ -2118,7 +2120,7 @@
       "radiusMm": 0,
       "rotationDeg": -12.443,
       "scale": 1,
-      "stroke": "#006B4F",
+      "stroke": "#475569",
       "strokePt": 1.1,
       "type": "shape",
       "visible": true,
@@ -2140,7 +2142,7 @@
       "radiusMm": 0,
       "rotationDeg": 4.206,
       "scale": 1,
-      "stroke": "#006B4F",
+      "stroke": "#475569",
       "strokePt": 1.1,
       "type": "shape",
       "visible": true,
@@ -2162,7 +2164,7 @@
       "radiusMm": 0,
       "rotationDeg": 3.507,
       "scale": 1,
-      "stroke": "#006B4F",
+      "stroke": "#475569",
       "strokePt": 1.1,
       "type": "shape",
       "visible": true,

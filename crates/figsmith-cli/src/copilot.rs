@@ -150,12 +150,21 @@ pub fn find_provider_binary(provider: CopilotProvider, extra_dirs: &[PathBuf]) -
 }
 
 /// Detect installed local AI CLIs and evaluate allowance under `policy`.
+/// Under `airgapped_local_only`, BOTH cloud CLIs and `ollama run` CLI subprocesses are blocked
+/// because `ollama run <model>` auto-pulls missing models from remote registries (`R13-MAJOR-1`).
 pub fn detect_providers(policy: PrivacyPolicy, extra_dirs: &[PathBuf]) -> CopilotDetectReport {
     let providers = CopilotProvider::ALL
         .into_iter()
         .map(|p| {
             let bin = find_provider_binary(p, extra_dirs);
-            let blocked = p.is_cloud() && policy.airgapped;
+            let blocked = policy.airgapped;
+            let blocked_reason = if !blocked {
+                None
+            } else if p.is_cloud() {
+                Some("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED")
+            } else {
+                Some("PRIVACY_AIRGAP_OLLAMA_CLI_BLOCKED")
+            };
             ProviderStatus {
                 provider: p,
                 binary_name: p.bin_name(),
@@ -163,7 +172,7 @@ pub fn detect_providers(policy: PrivacyPolicy, extra_dirs: &[PathBuf]) -> Copilo
                 binary_path: bin.map(|b| b.display().to_string()),
                 is_cloud: p.is_cloud(),
                 allowed_under_privacy: !blocked,
-                blocked_reason: blocked.then_some("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED"),
+                blocked_reason,
             }
         })
         .collect();
@@ -322,8 +331,10 @@ pub fn run_prompt_with_effort(
     if prompt.trim().is_empty() || prompt.chars().count() > 32_768 {
         return Err(Failure::invalid("/prompt"));
     }
-    // Enforce air-gapped cloud-CLI block BEFORE spawning anything (Ruling R-18).
-    if provider.is_cloud() && policy.airgapped {
+    // Enforce air-gapped CLI block BEFORE spawning anything (Ruling R-18, R13-MAJOR-1):
+    // both cloud CLIs and `ollama run` CLI subprocesses are blocked under `airgapped_local_only`
+    // because `ollama run <model>` silently pulls uncached models from remote registries.
+    if policy.airgapped {
         return Err(Failure::new(
             FailureCode::PrivacyAirgapCloudCliBlocked,
             "/provider",
@@ -376,7 +387,16 @@ pub fn run_prompt_with_effort(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     if provider == CopilotProvider::Ollama {
-        cmd.env("OLLAMA_HOST", "http://127.0.0.1:11434");
+        // Strip ambient proxy env vars so loopback Ollama traffic can never be routed off-box (`R13-MAJOR-1`).
+        cmd.env("OLLAMA_HOST", "http://127.0.0.1:11434")
+            .env_remove("HTTP_PROXY")
+            .env_remove("HTTPS_PROXY")
+            .env_remove("ALL_PROXY")
+            .env_remove("http_proxy")
+            .env_remove("https_proxy")
+            .env_remove("all_proxy")
+            .env("NO_PROXY", "127.0.0.1,localhost,::1")
+            .env("no_proxy", "127.0.0.1,localhost,::1");
     }
 
     let mut child = cmd

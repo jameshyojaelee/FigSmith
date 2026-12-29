@@ -523,9 +523,8 @@ export function evaluateMotion(
   const safeAspect = Number.isFinite(rawAspect) && rawAspect > 0.05 ? rawAspect : 16 / 9;
 
   // Determine whether the rendered backdrop/artboard surface is light or dark for HUD & spotlight contrast
-  const isLightSurface =
-    plan.backdrop === "warm-desk" ||
-    (plan.backdrop === "paper" && doc.artboard.backgroundHex !== "#0F172A");
+  const isLightArtboard = doc.artboard.backgroundHex === "#FFFFFF";
+  const isLightSurface = plan.backdrop === "warm-desk" || (plan.backdrop === "paper" && isLightArtboard);
 
   // 1. Active beat detection
   let activeBeatIndex = -1;
@@ -549,7 +548,6 @@ export function evaluateMotion(
   };
   const activeSpots: ActiveSpot[] = [];
 
-  const isLightArtboard = doc.artboard.backgroundHex !== "#0F172A";
   const ringColorDefault: Hex = isLightArtboard ? "#C85A3A" : "#DE7454";
   const ringColorAlt: Hex = isLightArtboard ? "#3E6B8E" : "#6794B8";
 
@@ -704,13 +702,14 @@ export function evaluateMotion(
         const dur = Number.isFinite(act.durationS) && act.durationS > 1e-4 ? act.durationS : 1e-4;
         const rawU = beforeStart ? 0 : clamp01((t - act.startS) / dur);
         const eased = evalEasing(act.easing, rawU);
+        const scalarEased = clamp01(eased);
         const finished = t >= act.startS + dur;
 
         switch (act.kind) {
           case "fade_in": {
             if (beforeStart) break;
-            opacityState = finished ? 1.0 : lerp(opacityState, 1.0, eased);
-            fadeOutScale = finished ? 1.0 : lerp(fadeOutScale, 1.0, eased);
+            opacityState = finished ? 1.0 : lerp(opacityState, 1.0, scalarEased);
+            fadeOutScale = finished ? 1.0 : lerp(fadeOutScale, 1.0, scalarEased);
             break;
           }
           case "fade_out": {
@@ -725,8 +724,8 @@ export function evaluateMotion(
                 fadeOutScale = targetScale;
               }
             } else {
-              opacityState = lerp(opacityState, toOp, eased);
-              fadeOutScale = lerp(fadeOutScale, targetScale, eased);
+              opacityState = lerp(opacityState, toOp, scalarEased);
+              fadeOutScale = lerp(fadeOutScale, targetScale, scalarEased);
             }
             break;
           }
@@ -756,7 +755,8 @@ export function evaluateMotion(
             const chord = Math.hypot(vx, vy);
             const nx = chord > 1e-6 ? -vy / chord : 0;
             const ny = chord > 1e-6 ? vx / chord : -1;
-            const bulge = 4 * eased * (1 - eased) * arc;
+            // Clamp bulge parameter to [0, 1] so spring overshoot never kicks the arc sideways (C4-MAJOR-01).
+            const bulge = 4 * scalarEased * (1 - scalarEased) * arc;
             tx += lerp(fromDx, toDx, eased) + bulge * nx;
             ty += lerp(fromDy, toDy, eased) + bulge * ny;
             break;
@@ -770,7 +770,7 @@ export function evaluateMotion(
               }
               break;
             }
-            const prog = clamp01(eased);
+            const prog = scalarEased;
             clipRect = { direction, progress: prog };
             revealProgress = Math.min(revealProgress, prog);
             if (!hasOverlappingFadeIn(act.startS)) {
@@ -785,7 +785,7 @@ export function evaluateMotion(
               }
               break;
             }
-            revealProgress = Math.min(revealProgress, eased);
+            revealProgress = Math.min(revealProgress, scalarEased);
             if (!hasOverlappingFadeIn(act.startS)) {
               opacityState = finished ? Math.max(opacityState, 1.0) : Math.max(opacityState, clamp01(rawU / 0.15));
             }
@@ -806,7 +806,7 @@ export function evaluateMotion(
             }
             if (node.type === "parametric_membrane" || node.type === "parametric_dna") {
               drawMode = "spine-grow";
-              drawProgress = Math.min(drawProgress, eased);
+              drawProgress = Math.min(drawProgress, scalarEased);
               dashMorph = 1;
               tipScale = 1;
             } else {
@@ -964,7 +964,7 @@ export function evaluateMotion(
       if (typeActions.length > 0) {
         const last = typeActions[typeActions.length - 1].action;
         const rawU = clamp01((t - last.startS) / Math.max(1e-4, last.durationS));
-        typingProgress = evalEasing(last.easing, rawU);
+        typingProgress = clamp01(evalEasing(last.easing, rawU));
         const graphemes = splitGraphemes(b.caption);
         const count = t < last.startS ? 0 : Math.round(graphemes.length * typingProgress);
         typedText = graphemes.slice(0, count).join("");
@@ -1102,21 +1102,24 @@ export function validateMotionLocal(doc: FigSmithDocV1): MotionValidationReport 
     if ([...b.caption].length > 180) {
       issues.push({ severity: "error", code: "MOTION_BEAT_CAPTION_LONG", message: "Beat caption exceeds 180 characters.", pointer: `${p}/caption` });
     }
-    if (!(b.startS >= 0 && b.endS > b.startS && b.endS <= durationS + 1e-6)) {
+    if (!Number.isFinite(b.startS) || !Number.isFinite(b.endS) || !(b.startS >= 0 && b.endS > b.startS && b.endS <= durationS + 1e-6)) {
       issues.push({ severity: "error", code: "MOTION_BEAT_RANGE", message: "Beat interval must satisfy 0 <= startS < endS <= durationS.", pointer: p });
     }
-    if (b.startS < prevBeatEnd - 1e-6) {
+    if (Number.isFinite(b.startS) && b.startS < prevBeatEnd - 1e-6) {
       issues.push({ severity: "error", code: "MOTION_BEAT_OVERLAP", message: "Beats must be sorted and non-overlapping.", pointer: p });
     }
-    prevBeatEnd = b.endS;
+    if (Number.isFinite(b.endS)) prevBeatEnd = b.endS;
     if (b.camera) {
-      const [, , zoom] = b.camera;
+      const [cx, cy, zoom] = b.camera;
+      if (!Number.isFinite(cx) || !Number.isFinite(cy)) {
+        issues.push({ severity: "error", code: "MOTION_CAMERA_CENTER", message: "Camera center coordinates must be finite numbers.", pointer: `${p}/camera` });
+      }
       if (!Number.isFinite(zoom) || zoom < 1.0 || zoom > 8.0) {
         issues.push({ severity: "error", code: "MOTION_CAMERA_ZOOM", message: "Camera zoom must be in [1.0, 8.0].", pointer: `${p}/camera/2` });
       }
     }
     if (b.spotlight) {
-      if (b.spotlight.dimOpacity < 0.1 || b.spotlight.dimOpacity > 1.0) {
+      if (!Number.isFinite(b.spotlight.dimOpacity) || b.spotlight.dimOpacity < 0.1 || b.spotlight.dimOpacity > 1.0) {
         issues.push({ severity: "error", code: "MOTION_SPOTLIGHT_OPACITY", message: "Spotlight dimOpacity must be in [0.1, 1.0].", pointer: `${p}/spotlight/dimOpacity` });
       }
       if (b.spotlight.nodeIds.length === 0) {
@@ -1153,8 +1156,32 @@ export function validateMotionLocal(doc: FigSmithDocV1): MotionValidationReport 
     tr.actions.forEach((act, j) => {
       totalActions++;
       const ap = `${p}/actions/${j}`;
-      if (!(act.startS >= 0 && act.durationS > 0 && act.startS + act.durationS <= durationS + 1e-6)) {
-        issues.push({ severity: "error", code: "MOTION_ACTION_RANGE", message: "Action interval exceeds timeline duration.", pointer: ap });
+      const stagger = actionStaggerS(act);
+      if (stagger !== undefined && (!Number.isFinite(stagger) || stagger < 0 || stagger > MAX_STAGGER_S)) {
+        issues.push({ severity: "error", code: "MOTION_STAGGER_RANGE", message: "staggerS must be in [0, 30].", pointer: `${ap}/staggerS` });
+      }
+      const groupSpanOffset =
+        stagger !== undefined &&
+        Number.isFinite(stagger) &&
+        stagger > 0 &&
+        node?.type === "group" &&
+        node.children.length > 0
+          ? (node.children.length - 1) * stagger
+          : 0;
+      if (
+        !Number.isFinite(act.startS) ||
+        !Number.isFinite(act.durationS) ||
+        !(act.startS >= 0 && act.durationS > 0 && act.startS + groupSpanOffset + act.durationS <= durationS + 1e-6)
+      ) {
+        issues.push({
+          severity: "error",
+          code: "MOTION_ACTION_RANGE",
+          message:
+            groupSpanOffset > 0
+              ? `Staggered group action overflows timeline duration (last child ends at ${(act.startS + groupSpanOffset + act.durationS).toFixed(2)}s > ${durationS.toFixed(2)}s).`
+              : "Action interval exceeds timeline duration.",
+          pointer: ap,
+        });
       }
       if (
         act.kind === "draw_connector" &&
@@ -1178,9 +1205,10 @@ export function validateMotionLocal(doc: FigSmithDocV1): MotionValidationReport 
           pointer: `${ap}/kind`,
         });
       }
-      const stagger = actionStaggerS(act);
-      if (stagger !== undefined && (!Number.isFinite(stagger) || stagger < 0 || stagger > MAX_STAGGER_S)) {
-        issues.push({ severity: "error", code: "MOTION_STAGGER_RANGE", message: "staggerS must be in [0, 30].", pointer: `${ap}/staggerS` });
+      if (act.kind === "slide_in") {
+        if (!Number.isFinite(act.offsetMm[0]) || !Number.isFinite(act.offsetMm[1])) {
+          issues.push({ severity: "error", code: "MOTION_SLIDE_OFFSET", message: "slide_in offsetMm must be finite numbers.", pointer: `${ap}/offsetMm` });
+        }
       }
       if (act.kind === "move_to") {
         if (!Number.isFinite(act.dxMm) || Math.abs(act.dxMm) > MAX_MOVE_TO_MM) {
@@ -1219,13 +1247,18 @@ export function validateMotionLocal(doc: FigSmithDocV1): MotionValidationReport 
       if (act.kind === "caption_type" && !beatIds.has(act.beatId)) {
         issues.push({ severity: "error", code: "MOTION_DANGLING_BEAT", message: `caption_type references missing beat "${act.beatId}".`, pointer: `${ap}/beatId` });
       }
-      if (act.kind === "camera_move" && (!Number.isFinite(act.camera[2]) || act.camera[2] < 1.0 || act.camera[2] > 8.0)) {
-        issues.push({ severity: "error", code: "MOTION_CAMERA_ZOOM", message: "camera_move zoom must be in [1.0, 8.0].", pointer: `${ap}/camera/2` });
+      if (act.kind === "camera_move") {
+        if (!Number.isFinite(act.camera[0]) || !Number.isFinite(act.camera[1])) {
+          issues.push({ severity: "error", code: "MOTION_CAMERA_CENTER", message: "camera_move center coordinates must be finite numbers.", pointer: `${ap}/camera` });
+        }
+        if (!Number.isFinite(act.camera[2]) || act.camera[2] < 1.0 || act.camera[2] > 8.0) {
+          issues.push({ severity: "error", code: "MOTION_CAMERA_ZOOM", message: "camera_move zoom must be in [1.0, 8.0].", pointer: `${ap}/camera/2` });
+        }
       }
-      if (act.kind === "focus_spotlight" && (act.dimOpacity < 0.1 || act.dimOpacity > 1.0)) {
+      if (act.kind === "focus_spotlight" && (!Number.isFinite(act.dimOpacity) || act.dimOpacity < 0.1 || act.dimOpacity > 1.0)) {
         issues.push({ severity: "error", code: "MOTION_SPOTLIGHT_OPACITY", message: "focus_spotlight dimOpacity must be in [0.1, 1.0].", pointer: `${ap}/dimOpacity` });
       }
-      if (act.kind === "pulse_highlight" && (act.strength < 0 || act.strength > 1.0)) {
+      if (act.kind === "pulse_highlight" && (!Number.isFinite(act.strength) || act.strength < 0 || act.strength > 1.0)) {
         issues.push({ severity: "error", code: "MOTION_PULSE_STRENGTH", message: "pulse_highlight strength must be in [0, 1].", pointer: `${ap}/strength` });
       }
     });

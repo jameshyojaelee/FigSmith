@@ -175,7 +175,8 @@ describe("DataBoundPlotNode schema validation & geometry", () => {
     delete unsized.widthMm;
     delete unsized.heightMm;
     const docDefault = docWithNode(unsized as unknown as DataBoundPlotNode);
-    expect(() => validateDoc(docDefault)).not.toThrow();
+    // Rust schema.rs requires widthMm and heightMm on data_plot (R15-MAJOR-4)
+    expect(() => validateDoc(docDefault)).toThrow(ValidationError);
     expect(localBox(docDefault, unsized as unknown as DataBoundPlotNode)).toEqual({
       x: 0,
       y: 0,

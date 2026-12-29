@@ -30,24 +30,8 @@ DOMAIN_TITLE = "Pharmacology & Medicinal Chemistry Scaffolds"
 # ---------------------------------------------------------------------------
 
 def canonical_mol_key(smiles: str, formula: str) -> str:
-    """Compute a graph-isomorphism-invariant canonical key for a parsed SMILES."""
-    mol = chem_kit.parse_smiles(smiles)
-    adj = mol.adj()
-    n = len(mol.atoms)
-    labels: List[str] = []
-    for a in mol.atoms:
-        ih = chem_kit._implicit_hydrogens(mol, adj, a.idx)
-        deg = len(adj[a.idx])
-        labels.append(f"{a.symbol}|{'a' if a.aromatic else 'A'}|{a.charge}|{ih}|{deg}")
-    for _ in range(4):
-        new_labels: List[str] = []
-        for u in range(n):
-            nbr_sigs = sorted(f"{bd.order}:{labels[v]}" for v, bd in adj[u])
-            raw = labels[u] + "(" + ",".join(nbr_sigs) + ")"
-            new_labels.append(hashlib.blake2b(raw.encode("utf-8"), digest_size=8).hexdigest())
-        labels = new_labels
-    canon = formula + "|" + str(n) + "|" + str(len(mol.bonds)) + "|" + ",".join(sorted(labels))
-    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
+    """Return canonical Fixed-H InChIKey via RDKit for exact constitutional/tautomeric dedup."""
+    return chem_kit.canonical_fixed_h_inchikey(smiles)
 
 
 # ---------------------------------------------------------------------------
@@ -316,7 +300,7 @@ CANONICAL_DRUGS: List[Tuple[str, str, str, str, str, str, List[str], List[str]]]
     ("belinostat", "Belinostat", "O=C(/C=C/c1cccc(S(=O)(=O)Nc2ccccc2)c1)NO", "Oncology & Immunology", "clinical-medical", "lab_graphite", ["hdac_inhibitor", "hydroxamic_acid", "sulfonamide"], ["CHEBI:82722", "ATC:L01XH04"]),
     ("entinostat", "Entinostat", "Nc1ccccc1NC(=O)c1ccc(CNC(=O)OCc2cccnc2)cc1", "Oncology & Immunology", "clinical-medical", "lab_graphite", ["hdac_inhibitor", "benzamide", "epigenetic"], ["CHEBI:74925", "pharmacology"]),
     ("olaparib", "Olaparib", "O=C(c1cc(Cc2n[nH]c(=O)c3ccccc23)ccc1F)N1CCN(C(=O)C2CC2)CC1", "Oncology & Immunology", "clinical-medical", "lab_graphite", ["parp_inhibitor", "phthalazinone"], ["CHEBI:83766", "ATC:L01XK01"]),
-    ("rucaparib", "Rucaparib", "CNCCc1ccc(-c2[nH]c3cc(F)cc4c(=O)nccc2c34)cc1", "Oncology & Immunology", "clinical-medical", "lab_graphite", ["parp_inhibitor", "tricyclic_indole"], ["CHEBI:90992", "ATC:L01XK03"]),
+    ("rucaparib", "Rucaparib", "CNCc1ccc(-c2[nH]c3cc(F)cc4c(=O)[nH]CCc2c34)cc1", "Oncology & Immunology", "clinical-medical", "lab_graphite", ["parp_inhibitor", "tricyclic_indole"], ["CHEBI:90992", "ATC:L01XK03"]),
     ("niraparib", "Niraparib", "NC(=O)c1cccc2cn(-c3ccc([C@@H]4CCCNC4)cc3)nc12", "Oncology & Immunology", "clinical-medical", "lab_graphite", ["parp_inhibitor", "indazole_carboxamide"], ["CHEBI:90991", "ATC:L01XK02"]),
     ("thalidomide", "Thalidomide", "O=C1CCC(N2C(=O)c3ccccc3C2=O)C(=O)N1", "Oncology & Immunology", "clinical-medical", "lab_graphite", ["imid", "cereblon_modulator", "glutarimide"], ["CHEBI:9482", "ATC:L04AX02"]),
     ("lenalidomide", "Lenalidomide", "Nc1cccc2c1CN(C1CCC(=O)NC1=O)C2=O", "Oncology & Immunology", "clinical-medical", "lab_graphite", ["imid", "cereblon_modulator", "isoindolinone"], ["CHEBI:63599", "ATC:L04AX04"]),
@@ -423,8 +407,8 @@ PHARMACOPHORE_SERIES: List[Tuple[str, str, str, str, str, str, str, str, str, Li
     ("anilinoquinazoline", "4-Anilinoquinazoline EGFR-Like", "c1cc{R1}c2ncnc(Nc3ccc{R2}cc3)c2c1", "aryl", "aryl", "6", "4p", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "egfr_like", "quinazoline", "sar_series"], ["CHEBI:38164", "pharmacology"]),
     ("anilinopyrimidine", "2-Anilinopyrimidine Kinase Core", "c1cc{R1}cc(Nc2nccc{R2}n2)c1", "aryl", "aryl", "3p", "4", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "aminopyrimidine", "sar_series"], ["CHEBI:39447", "pharmacology"]),
     ("azaindole_kinase", "7-Azaindole Hinge-Binder", "c1cc{R1}c2c(c1)[nH]c{R2}c2", "aryl", "aryl", "5", "3", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "azaindole", "hinge_binder", "sar_series"], ["CHEBI:35581", "pharmacology"]),
-    ("pyrazolopyrimidine_ki", "Pyrazolo[3,4-d]pyrimidine Kinase Core", "Nc1ncnc2c1c{R1}nn2{R2T}", "aryl", "alkyl", "3", "N1", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "pyrazolopyrimidine", "btk_src_like", "sar_series"], ["CHEBI:38164", "pharmacology"]),
-    ("pyrrolopyrimidine_jak", "Pyrrolo[2,3-d]pyrimidine JAK-Like", "c1cc{R1}c2c(ncnc2[nH]1){R2T}", "aryl", "amine", "5", "4", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "jak_like", "pyrrolopyrimidine", "sar_series"], ["CHEBI:38164", "pharmacology"]),
+    ("pyrazolopyrimidine_ki", "Pyrazolo[3,4-d]pyrimidine Kinase Core", "Nc1ncnc2c1c{R1}n{N2_R2}", "aryl", "alkyl", "3", "N1", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "pyrazolopyrimidine", "btk_src_like", "sar_series"], ["CHEBI:38164", "pharmacology"]),
+    ("pyrrolopyrimidine_jak", "Pyrrolo[2,3-d]pyrimidine JAK-Like", "c1c{R1}c2c(ncnc2[nH]1){R2T}", "aryl", "amine", "5", "4", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "jak_like", "pyrrolopyrimidine", "sar_series"], ["CHEBI:38164", "pharmacology"]),
     ("indolinone_rtk", "Indolin-2-one RTK Pharmacophore", "O=C1Nc2ccc{R1}cc2C1=Cc1ccc{R2}cc1", "aryl", "aryl", "5", "4p", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "vegfr_like", "indolinone", "sar_series"], ["CHEBI:38164", "pharmacology"]),
     ("diarylurea_raf", "Diarylurea RAF/VEGFR Pharmacophore", "O=C(Nc1ccc{R1}cc1)Nc1ccc{R2}cc1", "aryl", "aryl", "4", "4p", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "diarylurea", "type_ii_kinase", "sar_series"], ["CHEBI:27226", "pharmacology"]),
     ("indazole_ki", "3-Aryl-1H-Indazole Kinase Core", "c1cc{R1}c2[nH]nc(-c3ccc{R2}cc3)c2c1", "aryl", "aryl", "5", "4p", "proteins-molecules", "lab_graphite", ["kinase_inhibitor", "indazole", "sar_series"], ["CHEBI:35595", "pharmacology"]),
@@ -445,11 +429,11 @@ PHARMACOPHORE_SERIES: List[Tuple[str, str, str, str, str, str, str, str, str, Li
     ("dihydropyridine_ccb", "1,4-Dihydropyridine CCB Core", "COC(=O)C1=C(C)NC(C)=C(C(=O)OC)C1c1cc{R1}c{R2}cc1", "aryl", "aryl", "3p", "4p", "clinical-medical", "slate_blue", ["ccb", "dihydropyridine", "l_type_ca_blocker", "sar_series"], ["CHEBI:35610", "pharmacology"]),
     ("beta_aminoalcohol", "Aryloxypropanolamine Beta-Blocker", "CC(C)NCC(O)COc1cc{R1}c{R2}cc1", "aryl", "aryl", "3", "4", "clinical-medical", "slate_blue", ["beta_blocker", "aryloxypropanolamine", "adrenergic", "sar_series"], ["CHEBI:35570", "pharmacology"]),
     ("arylethanolamine_beta", "Arylethanolamine Adrenergic Core", "CC(C)NCC(O)c1cc{R1}c{R2}cc1", "aryl", "aryl", "3", "4", "clinical-medical", "slate_blue", ["adrenergic", "phenylethanolamine", "beta_ligand", "sar_series"], ["CHEBI:35570", "pharmacology"]),
-    ("biphenyl_tetrazole_arb", "Biphenyltetrazole ARB Core", "c1cc{R1}c(Cc2ccc(-c3ccccc3-c3nn[nH]n3)cc2)n{R2T}1", "aryl", "alkyl", "4", "N1", "clinical-medical", "slate_blue", ["arb_like", "at1_antagonist", "tetrazole", "sar_series"], ["CHEBI:35664", "pharmacology"]),
-    ("benzothiazine_diuretic", "Benzothiadiazine Thiazide Core", "NS(=O)(=O)c1cc2c(cc1{R1T})NC({R2T})NS2(=O)=O", "aryl", "alkyl", "6", "3", "clinical-medical", "slate_blue", ["thiazide_like", "diuretic", "sulfonamide", "sar_series"], ["CHEBI:35705", "pharmacology"]),
+    ("biphenyl_tetrazole_arb", "Biphenyltetrazole ARB Core", "c1cc{R1}c(Cc2ccc(-c3ccccc3-c3nn[nH]n3)cc2){N1_R2}", "aryl", "alkyl", "4", "N1", "clinical-medical", "slate_blue", ["arb_like", "at1_antagonist", "tetrazole", "sar_series"], ["CHEBI:35664", "pharmacology"]),
+    ("benzothiazine_diuretic", "Benzothiadiazine Thiazide Core", "NS(=O)(=O)c1cc2c(cc1{R1T})NC{R2}NS2(=O)=O", "aryl", "alkyl", "6", "3", "clinical-medical", "slate_blue", ["thiazide_like", "diuretic", "sulfonamide", "sar_series"], ["CHEBI:35705", "pharmacology"]),
     ("coumarin_anticoag", "4-Hydroxycoumarin Anticoagulant Core", "O=c1oc2cc{R1}c{R2}cc2c(O)c1C", "aryl", "aryl", "6", "7", "clinical-medical", "slate_blue", ["coumarin", "anticoagulant_like", "vkor_scaffold", "sar_series"], ["CHEBI:28794", "pharmacology"]),
     ("fibrate_ppar", "Phenoxyisobutyric Acid Fibrate Core", "CC(C)(C(=O)O)Oc1ccc(C(=O)c2ccc{R1}c{R2}c2)cc1", "aryl", "aryl", "4p", "3p", "clinical-medical", "slate_blue", ["fibrate_like", "ppar_alpha", "lipid_lowering", "sar_series"], ["CHEBI:5001", "pharmacology"]),
-    ("statin_pyrrole", "Tetrasubstituted Pyrrole Statin Core", "CC(C)c1c(C(=O)Nc2ccc{R1}cc2)c(-c2ccc{R2}cc2)cc1CC(O)CC(=O)O", "aryl", "aryl", "4p", "4pp", "clinical-medical", "slate_blue", ["statin_like", "hmg_coa_reductase", "pyrrole", "sar_series"], ["CHEBI:87631", "pharmacology"]),
+    ("statin_pyrrole", "Tetrasubstituted Pyrrole Statin Core", "CC(C)c1c(C(=O)Nc2ccc{R1}cc2)c(-c2ccc{R2}cc2)cn1CC(O)CC(=O)O", "aryl", "aryl", "4p", "4pp", "clinical-medical", "slate_blue", ["statin_like", "hmg_coa_reductase", "pyrrole", "sar_series"], ["CHEBI:87631", "pharmacology"]),
     ("quinazoline_alpha1", "2-Amino-4-Aminoquinazoline Alpha-1 Core", "COc1cc2nc({R1T})nc(N{R2T})c2cc1OC", "amine", "alkyl", "2", "N4", "clinical-medical", "slate_blue", ["alpha1_blocker_like", "quinazoline", "antihypertensive", "sar_series"], ["CHEBI:38164", "pharmacology"]),
     ("thienopyridine_p2y12", "Tetrahydrothienopyridine P2Y12 Core", "COC(=O)C(c1ccc{R1}c{R2}c1)N1CCc2sccc2C1", "aryl", "aryl", "4p", "2p", "clinical-medical", "slate_blue", ["antiplatelet_like", "thienopyridine", "p2y12", "sar_series"], ["CHEBI:37941", "pharmacology"]),
 
@@ -463,9 +447,9 @@ PHARMACOPHORE_SERIES: List[Tuple[str, str, str, str, str, str, str, str, str, Li
     ("phenethylamine_cns", "Substituted Phenethylamine Core", "CC(N)Cc1cc{R1}c{R2}cc1", "aryl", "aryl", "3", "4", "proteins-molecules", "dusty_plum", ["phenethylamine", "monoamine_ligand", "cns", "sar_series"], ["CHEBI:64390", "pharmacology"]),
     ("butyrophenone_d2", "Butyrophenone D2-Antagonist Core", "O=C(CCCN1CCC(O)(c2ccc{R2}cc2)CC1)c1ccc{R1}cc1", "aryl", "aryl", "4", "4p", "clinical-medical", "dusty_plum", ["butyrophenone", "d2_antagonist", "antipsychotic", "sar_series"], ["CHEBI:35574", "pharmacology"]),
     ("hydantoin_nav", "5,5-Diphenylhydantoin Anticonvulsant", "O=C1NC(=O)C(c2ccc{R1}cc2)(c2ccc{R2}cc2)N1", "aryl", "aryl", "4", "4p", "clinical-medical", "dusty_plum", ["hydantoin", "anticonvulsant", "nav_blocker", "sar_series"], ["CHEBI:24631", "pharmacology"]),
-    ("barbiturate_gaba", "5,5-Disubstituted Barbiturate Core", "O=C1NC(=O)C({R1T})({R2T})C(=O)N1", "alkyl", "aryl", "5a", "5b", "clinical-medical", "dusty_plum", ["barbiturate", "gaba_a_pam", "sedative", "sar_series"], ["CHEBI:22693", "pharmacology"]),
+    ("barbiturate_gaba", "5,5-Disubstituted Barbiturate Core", "O=C1NC(=O)C{R1}{R2}C(=O)N1", "alkyl", "aryl", "5a", "5b", "clinical-medical", "dusty_plum", ["barbiturate", "gaba_a_pam", "sedative", "sar_series"], ["CHEBI:22693", "pharmacology"]),
     ("benzamide_d2d3", "2-Methoxybenzamide Neuroactive Core", "COc1cc{R1}c{R2}cc1C(=O)NCCN(CC)CC", "aryl", "aryl", "4", "5", "clinical-medical", "dusty_plum", ["benzamide", "d2_d3_ligand", "cns", "sar_series"], ["CHEBI:22702", "pharmacology"]),
-    ("aminoamide_anesthetic", "2,6-Dimethylanilide Local Anesthetic", "Cc1cccc(C)c1NC(=O)C({R1T})N(CC)C{R2T}", "alkyl", "alkyl", "alpha", "N", "clinical-medical", "dusty_plum", ["local_anesthetic", "aminoamide", "nav_blocker", "sar_series"], ["CHEBI:35681", "pharmacology"]),
+    ("aminoamide_anesthetic", "2,6-Dimethylanilide Local Anesthetic", "Cc1cccc(C)c1NC(=O)C{R1}N(CC)C{R2T}", "alkyl", "alkyl", "alpha", "N", "clinical-medical", "dusty_plum", ["local_anesthetic", "aminoamide", "nav_blocker", "sar_series"], ["CHEBI:35681", "pharmacology"]),
 
     # 5. Analgesic & Anti-inflammatory Scaffolds (5 series)
     ("arylpropionic_nsaid", "2-Arylpropionic Acid NSAID Core", "CC(C(=O)O)c1cc{R1}c{R2}cc1", "aryl", "aryl", "3", "4", "clinical-medical", "terracotta", ["nsaid", "arylpropionic_acid", "cox_inhibitor", "sar_series"], ["CHEBI:35475", "pharmacology"]),
@@ -475,7 +459,7 @@ PHARMACOPHORE_SERIES: List[Tuple[str, str, str, str, str, str, str, str, str, Li
     ("anilidopiperidine_opioid", "4-Anilidopiperidine Opioid Core", "CCC(=O)N(c1ccc{R1}cc1)C1CCN(CCc2ccc{R2}cc2)CC1", "aryl", "aryl", "4", "4p", "clinical-medical", "terracotta", ["opioid_like", "anilidopiperidine", "mu_receptor", "sar_series"], ["CHEBI:35475", "pharmacology"]),
 
     # 6. Antimicrobial & Antiparasitic Scaffolds (7 series)
-    ("fluoroquinolone_sar", "4-Quinolone-3-Carboxylic Acid Core", "O=C(O)c1cn({R2T})c2cc({R1T})c(F)cc2c1=O", "amine", "alkyl", "7", "N1", "clinical-medical", "sage_teal", ["fluoroquinolone", "gyrase_inhibitor", "antibacterial", "sar_series"], ["CHEBI:35542", "pharmacology"]),
+    ("fluoroquinolone_sar", "4-Quinolone-3-Carboxylic Acid Core", "O=C(O)c1c{N_R2}c2cc({R1T})c(F)cc2c1=O", "amine", "alkyl", "7", "N1", "clinical-medical", "sage_teal", ["fluoroquinolone", "gyrase_inhibitor", "antibacterial", "sar_series"], ["CHEBI:35542", "pharmacology"]),
     ("sulfonamide_antibac", "Sulfanilamide Antibacterial Core", "Nc1ccc(S(=O)(=O)Nc2cc{R1}c{R2}cc2)cc1", "aryl", "aryl", "3p", "4p", "clinical-medical", "sage_teal", ["sulfonamide", "dhps_inhibitor", "antibacterial", "sar_series"], ["CHEBI:35358", "pharmacology"]),
     ("oxazolidinone_sar", "Phenyloxazolidinone Antibacterial", "CC(=O)NCC1CN(c2ccc({R1T})c{R2}c2)C(=O)O1", "amine", "aryl", "4p", "3p", "clinical-medical", "sage_teal", ["oxazolidinone", "50s_ribosome_inhibitor", "antibacterial", "sar_series"], ["CHEBI:35622", "pharmacology"]),
     ("triazole_antifungal", "Triazole-Aryl-Alcohol Antifungal", "OC(Cn1cncn1)(C{R2T})c1ccc{R1}cc1F", "aryl", "alkyl", "4", "alpha", "clinical-medical", "sage_teal", ["antifungal", "triazole", "cyp51_inhibitor", "sar_series"], ["CHEBI:35727", "pharmacology"]),
@@ -500,15 +484,17 @@ def instantiate_template(template: str, r1_smi: str, r2_smi: str) -> str:
     smi = smi.replace("{R2}", _branch(r2_smi))
     smi = smi.replace("{R1T}", r1_smi)
     smi = smi.replace("{R2T}", r2_smi)
+    smi = smi.replace("{N2_R2}", f"n2{r2_smi}" if r2_smi else "[nH]2")
+    smi = smi.replace("{N1_R2}", f"n1({r2_smi})" if r2_smi else "[nH]1")
+    smi = smi.replace("{N_R2}", f"n({r2_smi})" if r2_smi else "[nH]")
     return smi
 
 
 def build_records() -> List[Dict[str, Any]]:
     records: List[Dict[str, Any]] = []
-    seen_ids: Set[str] = set()
+    prior_paths = [kit.EXPANSION_50K_DIR / f"shard_v2_{i:02d}.jsonl.zst" for i in range(13, SHARD_INDEX)]
+    seen_canon, seen_geom, seen_ids = chem_kit.load_prior_shard_dedup(prior_paths)
     seen_smiles: Set[str] = set()
-    seen_canon: Set[str] = set()
-    seen_geom: Set[str] = set()
 
     def try_add(
         slug: str,

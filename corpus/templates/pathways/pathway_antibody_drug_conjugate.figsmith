@@ -46,7 +46,13 @@
       "spdx": "CC-BY-3.0",
       "tags": [
         "Blood_Immunology",
-        "Servier"
+        "GO:0019814",
+        "IgG",
+        "MESH:D000906",
+        "Servier",
+        "antibody",
+        "immunoglobulin",
+        "mAb"
       ],
       "title": "antibody 1",
       "viewBox": [
@@ -93,7 +99,6 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Oncology/Servier/cancerous-cell-1.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "Oncology",
         "Servier"
       ],
       "title": "cancerous cell 1",
@@ -143,16 +148,10 @@
       "tags": [
         "CHEBI:23888",
         "Human_physiology",
-        "IC50",
-        "LNP",
         "MESH:D004364",
         "Servier",
-        "compound",
-        "drug",
         "pharmacology",
-        "small molecule",
-        "therapeutic",
-        "vaccine"
+        "therapeutic"
       ],
       "title": "drug capsule 1",
       "viewBox": [
@@ -200,21 +199,11 @@
       "spdx": "CC-BY-3.0",
       "tags": [
         "Cell_membrane",
-        "ER",
-        "EV",
-        "GO:0005764",
-        "GO:0005783",
-        "GO:0005794",
-        "GO:0005840",
-        "Golgi",
-        "MESH:D015388",
+        "GO:0005773",
+        "MESH:D014617",
         "Servier",
-        "autophagy",
-        "endosome",
-        "exosome",
-        "lysosome",
         "organelle",
-        "ribosome"
+        "vacuole"
       ],
       "title": "emptycell vacuole pink 1",
       "viewBox": [
@@ -276,30 +265,10 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/760",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
         "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "NHEJ",
-        "PD-1",
-        "PD-L1",
-        "RT-qPCR",
-        "RTK",
-        "SO:0000352",
-        "TCR"
+        "receptor",
+        "signaling"
       ],
       "title": "Receptor Protein",
       "viewBox": [

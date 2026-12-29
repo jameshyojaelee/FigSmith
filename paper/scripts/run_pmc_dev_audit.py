@@ -6,7 +6,7 @@ STRICT BLINDING RULE:
   - NEVER opens, reads, wraps, or audits any of the 480 `locked` held-out figures.
 
 Wraps each of the 120 dev figures as an authentic single-panel `.figsmith` linked-media document
-under `/scratch/jameslee/paper-data/figsmith/pmc600/dev_docs/` (strictly outside Git), matching its
+under `$PAPER_DATA_DIR/pmc600/dev_docs/` (or `--out-docs`, strictly outside Git), matching its
 published journal preset (`elife` / `elife-2col`, `plos-pace`, `nature-2col`, `pnas` / `pnas-2col`),
 real native pixel dimensions, and lossless PNG cache/source bindings.
 
@@ -19,9 +19,11 @@ import argparse
 import concurrent.futures
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import time
 from collections import Counter, defaultdict
@@ -30,6 +32,38 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MANIFEST = REPO_ROOT / "paper" / "manifests" / "pmc_600.json"
+DEFAULT_OUT_JSON = REPO_ROOT / "paper" / "data" / "pmc_120_dev_audit.json"
+
+
+def resolve_figsmith_bin(explicit: str | None = None) -> Path:
+    candidates: list[Path] = []
+    if explicit:
+        candidates.append(Path(explicit).expanduser())
+    if os.environ.get("FIGSMITH_BIN"):
+        candidates.append(Path(os.environ["FIGSMITH_BIN"]).expanduser())
+    candidates.extend([
+        REPO_ROOT / "target" / "release" / "figsmith",
+        REPO_ROOT / "target" / "debug" / "figsmith",
+    ])
+    wb = shutil.which("figsmith")
+    if wb:
+        candidates.append(Path(wb))
+    for c in candidates:
+        if c.exists() and os.access(c, os.X_OK):
+            return c.resolve()
+    return candidates[0].resolve() if candidates else (REPO_ROOT / "target" / "release" / "figsmith")
+
+
+def resolve_paper_data_dir(explicit: str | None = None) -> Path:
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    for k in ("PAPER_DATA_DIR", "FIGSMITH_PAPER_DATA"):
+        if os.environ.get(k):
+            return Path(os.environ[k]).expanduser().resolve()
+    return (REPO_ROOT / "paper" / "_external_data").resolve()
 
 # Rules that can vs. cannot be assessed on raster-only linked-panel documents without OCR/vector DOM
 # Note: FigSmith itself marks each rule `complete`, `not_applicable`, or `incomplete` in `report.checks`.
@@ -241,7 +275,7 @@ def wrap_dev_figure(
 def audit_one_dev(binary: str, item: dict[str, Any]) -> dict[str, Any]:
     doc_path = item["doc_path"]
 
-    # 1. Run `figsmith-prefix audit <doc> --json`
+    # 1. Run `figsmith audit <doc> --json`
     t0 = time.perf_counter()
     p_audit = subprocess.run(
         [binary, "audit", doc_path, "--json"],
@@ -255,9 +289,12 @@ def audit_one_dev(binary: str, item: dict[str, Any]) -> dict[str, Any]:
         )
     rep = json.loads(p_audit.stdout)
 
-    # 2. Run `figsmith-prefix preflight-report <doc> --preset <slug> --json`
-    # For PLOS, default preflight-report format is TIFF (encodes raster); pass --format pdf for non-PLOS
-    pf_cmd = [binary, "preflight-report", doc_path, "--preset", item["preflight_slug"], "--json"]
+    # 2. Run `figsmith preflight-report <doc> --preset <slug> --format <fmt> --json`
+    # For PLOS, default preflight-report format is TIFF; pass --format pdf explicitly for non-PLOS presets.
+    pf_cmd = [binary, "preflight-report", doc_path, "--preset", item["preflight_slug"]]
+    if item["preflight_slug"] != "plos-pace":
+        pf_cmd.extend(["--format", "pdf"])
+    pf_cmd.append("--json")
     t1 = time.perf_counter()
     p_pf = subprocess.run(pf_cmd, capture_output=True, text=True)
     pf_ms = (time.perf_counter() - t1) * 1000.0
@@ -322,42 +359,48 @@ def audit_one_dev(binary: str, item: dict[str, Any]) -> dict[str, Any]:
 
 
 def pct(vals: list[float], q: float) -> float:
+    """Exact linear-interpolated percentile (matching numpy.percentile(..., method='linear') / statistics.median at q=0.5)."""
     if not vals:
         return 0.0
-    idx = min(len(vals) - 1, max(0, int(round(q * (len(vals) - 1)))))
-    return round(vals[idx], 2)
+    s = sorted(vals)
+    if q == 0.5:
+        return round(float(statistics.median(s)), 3)
+    idx = q * (len(s) - 1)
+    lo = int(math.floor(idx))
+    hi = int(math.ceil(idx))
+    if lo == hi:
+        return round(float(s[lo]), 3)
+    frac = idx - lo
+    return round(float(s[lo] * (1.0 - frac) + s[hi] * frac), 3)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--manifest",
-        default="/scratch/jameslee/projects/FigSmith/paper/manifests/pmc_600.json",
+    parser = argparse.ArgumentParser(
+        description="Diagnostic audit of 120 PMC OA dev-split figures ONLY (480 locked figures strictly untouched)."
     )
-    parser.add_argument(
-        "--binary",
-        default="/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
-    )
-    parser.add_argument(
-        "--docs-root",
-        default="/scratch/jameslee/paper-data/figsmith/pmc600/dev_docs",
-    )
-    parser.add_argument(
-        "--out",
-        default="/scratch/jameslee/projects/FigSmith/paper/data/pmc_120_dev_audit.json",
-    )
+    parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
+    parser.add_argument("--binary", default=None, help="FigSmith CLI binary (default: $FIGSMITH_BIN or target/release/figsmith)")
+    parser.add_argument("--paper-data-dir", default=None, help="External paper data root (default: $PAPER_DATA_DIR)")
+    parser.add_argument("--docs-root", default=None, help="Workspace directory for dev wrapper .figsmith docs")
+    parser.add_argument("--out", default=str(DEFAULT_OUT_JSON))
     parser.add_argument("--workers", type=int, default=min(16, os.cpu_count() or 8))
     args = parser.parse_args()
 
-    manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
-    raw_root = Path(manifest["raw_storage_root"]).resolve()
+    binary_path = resolve_figsmith_bin(args.binary)
+    paper_data = resolve_paper_data_dir(args.paper_data_dir)
+    manifest = json.loads(Path(args.manifest).expanduser().resolve().read_text(encoding="utf-8"))
+    raw_root = (
+        (paper_data / "pmc600").resolve()
+        if (paper_data / "pmc600").exists()
+        else Path(manifest["raw_storage_root"]).resolve()
+    )
 
     # STRICT BLINDING: filter ONLY split == "dev"
     dev_records = [r for r in manifest["records"] if r["split"] == "dev"]
     assert len(dev_records) == 120, f"Expected 120 dev records, got {len(dev_records)}"
     assert all(r["split"] == "dev" for r in dev_records)
 
-    docs_root = Path(args.docs_root).resolve()
+    docs_root = Path(args.docs_root).expanduser().resolve() if args.docs_root else (raw_root / "dev_docs")
     if docs_root.exists():
         shutil.rmtree(docs_root)
     (docs_root / "sources").mkdir(parents=True, exist_ok=True)
@@ -376,7 +419,7 @@ def main() -> int:
     t_all0 = time.perf_counter()
     results_by_id: dict[str, dict[str, Any]] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
-        futs = {ex.submit(audit_one_dev, args.binary, w): w["sample_id"] for w in wrapped}
+        futs = {ex.submit(audit_one_dev, str(binary_path), w): w["sample_id"] for w in wrapped}
         for fut in concurrent.futures.as_completed(futs):
             sid = futs[fut]
             results_by_id[sid] = fut.result()
@@ -454,33 +497,52 @@ def main() -> int:
         for r in ordered
     )
 
+    width_med = float(statistics.median(widths))
+    height_med = float(statistics.median(heights))
+    eff_dpi_med = round(float(statistics.median(eff_dpis)), 3)
+    bin_sha = hashlib.sha256(binary_path.read_bytes()).hexdigest() if binary_path.exists() else None
+
     payload = {
-        "schema_version": "figsmith.pmc_dev_audit/1",
+        "schema_version": "figsmith.pmc_dev_audit/2",
         "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "binary": str(Path(args.binary).resolve()),
-        "manifest": str(Path(args.manifest).resolve()),
+        "binary": str(binary_path),
+        "binary_sha256": bin_sha,
+        "manifest": str(Path(args.manifest).expanduser().resolve()),
         "split_audited": "dev",
         "locked_split_touched": False,
         "n_figures": len(ordered),
         "wall_time_sec": round(wall_sec, 2),
+        "decoupled_phase2_design": {
+            "summary": (
+                "Diagnostic dev-120 evaluation confirms a fundamental modality mismatch when passing "
+                "flattened single-panel PMC web JPEGs through an authoring-time scene-graph auditor: "
+                "0/8 human rubric defect categories have a valid, non-constant automated FigSmith classifier "
+                "on single-panel wrapped rasters (vector rules FIG-001/002/004/005/007/008/010/012 are "
+                "not_applicable; FIG-003 LOW_DPI saturates at 120/120 due to <=800 px web thumbnails and "
+                "forced 2-col width; FIG-009 NO_BAR fires deterministically on 24/24 regex-microscopy "
+                "wrappers solely because embeddedBarVerified=False is hardcoded; FIG-013 has 0 panel pairs "
+                "on single-panel wrappers). Consequently, Phase 2 strictly decouples (a) the blinded human "
+                "PMC OA defect-prevalence study on archival full-resolution TIFF/PDF figures from "
+                "(b) automated Reviewer #2 precision/recall validation on native multi-panel vector/hybrid "
+                ".figsmith scenes. The 480 locked PMC figures remain strictly untouched and unblinded."
+            ),
+            "human_pmc_oa_study_role": "Baseline defect prevalence estimation in published OA literature (archival high-res, leak-free anonymized sheets, cluster-bootstrap CIs).",
+            "automated_reviewer2_validation_role": "Evaluated on native multi-panel vector/hybrid .figsmith scenes (where all 15 rules are assessable) + deduplicated adversarial conformance suite.",
+            "fig009_raw_raster_status": "unassessable_without_metadata (24/24 triggers on dev_120 reflect hardcoded embeddedBarVerified=False, not pixel-level scale-bar detection)",
+        },
         "raster_assessment_note": (
             "Raw published PMC figures are raster images wrapped as single-panel LinkedPanel nodes "
-            "without vector DOM or OCR. Consequently, vector-typography/layout/color/icon rules "
-            "(FIG-001, FIG-002, FIG-004, FIG-005, FIG-007, FIG-008, FIG-010, FIG-012) are marked "
-            "`not_applicable` (unassessable on raster-only inputs without OCR/vector extraction), "
-            "whereas raster DPI/aspect (FIG-003), artboard bounds (FIG-006), microscopy scale-bar "
-            "provenance (FIG-009), cache/source provenance (FIG-011), cross-panel duplication "
-            "(FIG-013), target format (FIG-014), and plot distortion (FIG-015) are directly assessed."
+            "without vector DOM or OCR. Vector-DOM rules (FIG-001, FIG-002, FIG-004, FIG-005, FIG-007, "
+            "FIG-008, FIG-010, FIG-012) are marked `not_applicable`; FIG-009 is unassessable on raw "
+            "unannotated rasters without external metadata; FIG-013 requires >=2 raster panels."
         ),
         "pmc_s3_web_rendition_caveat": (
-            "Diagnostic check of pixel widths reveals that s3://pmc-oa-opendata/ stores PMC web-display "
-            f"JPEG renditions capped at <= {widths[-1]} px wide (median {widths[len(widths)//2]} px, "
-            f"range {widths[0]}-{widths[-1]} px), even when JPEG EXIF headers still report 300/600 DPI "
-            "from original publisher submissions. Placing these <=800 px web renditions at full journal "
-            "column width (132.1-183.0 mm) yields effective print DPI 49.5-273.6 (median 110.3), causing "
-            "FIG-003 LOW_DPI to trigger on 120/120 dev figures. For full-resolution DPI evaluation of "
-            "original publisher submissions, archival high-res TIFF/PDF source packages (PMC OA tar.gz "
-            "or publisher full-res assets) are required."
+            f"In the dev-120 split, s3://pmc-oa-opendata/ JPEG widths range {widths[0]}-{widths[-1]} px "
+            f"(median {width_med} px; note: 9 of 480 locked figures in pmc_600.json exceed 800 px up to "
+            f"6,633x7,837 px, so <=800 px applies to 591/600 manifest figures and 120/120 dev figures, "
+            f"not universally to the entire S3 bucket). Placing 120/120 dev web renditions at 132.1-183.0 mm "
+            f"column widths yields effective print DPI {eff_dpis[0]}-{eff_dpis[-1]} (median {eff_dpi_med}), "
+            "triggering FIG-003 LOW_DPI on 120/120 dev figures."
         ),
         "summary": {
             "audit_status": {
@@ -496,14 +558,14 @@ def main() -> int:
                 "pass_rate": round(pf_passed / len(ordered), 4),
             },
             "pixel_dimensions_distribution": {
-                "width_px": {"min": widths[0], "p50": widths[len(widths)//2], "p90": widths[int(0.9*(len(widths)-1))], "max": widths[-1]},
-                "height_px": {"min": heights[0], "p50": heights[len(heights)//2], "max": heights[-1]},
+                "width_px": {"min": widths[0], "p50": width_med, "p90": pct(widths, 0.90), "max": widths[-1]},
+                "height_px": {"min": heights[0], "p50": height_med, "max": heights[-1]},
                 "embedded_dpi_metadata_counts": dict(emb_dpi_counts.most_common(10)),
             },
             "effective_print_dpi_distribution": {
                 "min": eff_dpis[0],
                 "p25": pct(eff_dpis, 0.25),
-                "p50": pct(eff_dpis, 0.50),
+                "p50": eff_dpi_med,
                 "p75": pct(eff_dpis, 0.75),
                 "max": eff_dpis[-1],
                 "below_300_count": sum(1 for d in eff_dpis if d < 300.0),

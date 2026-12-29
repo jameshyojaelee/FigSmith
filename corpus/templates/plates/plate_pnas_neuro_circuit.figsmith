@@ -2,87 +2,59 @@
   "artboard": {
     "backgroundHex": "#FFFFFF",
     "bleedMm": 0,
-    "heightMm": 142,
+    "heightMm": 148,
     "unit": "mm",
     "widthMm": 178
   },
   "attribution": {
-    "bioicons_servier_servier_calciumsensing_receptor": {
-      "author": "Servier",
-      "id": "bioicons_servier_servier_calciumsensing_receptor",
+    "fs_ed_sig_cav_voltage_calcium": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_cav_voltage_calcium",
       "modifications_history": [
-        "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
       ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "calciumsensing receptor by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Voltage-gated calcium channel Cav by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
       "ports": [
         {
           "name": "north",
-          "x": 63.5,
-          "y": 7.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 90.5
-        },
-        {
-          "name": "west",
-          "x": 28.5,
-          "y": 63.5
+          "x": 64,
+          "y": 14
         },
         {
           "name": "east",
-          "x": 41.5,
-          "y": 63.5
+          "x": 114,
+          "y": 64
         },
         {
-          "name": "extracellular",
-          "x": 71.5,
-          "y": 6.5
+          "name": "south",
+          "x": 64,
+          "y": 114
         },
         {
-          "name": "membrane_mid",
-          "x": 41.5,
-          "y": 63.5
-        },
-        {
-          "name": "intracellular",
-          "x": 81.5,
-          "y": 121.5
+          "name": "west",
+          "x": 14,
+          "y": 64
         }
       ],
-      "sha256_norm": "ed4694b08b4c0a4829ad57ec1d63c3ad27dfb42aeeb90f192ac9a2ca7b1feded",
-      "sha256_raw": "8f1caa07fe014fa19967e02b60b0d3955446237b9aa188b87b644dfdfe9900f5",
-      "sha256_verbatim": "ed4694b08b4c0a4829ad57ec1d63c3ad27dfb42aeeb90f192ac9a2ca7b1feded",
-      "source": "bioicons_servier",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Receptors_channels/Servier/calciumsensing-receptor.svg",
-      "spdx": "CC-BY-3.0",
+      "sha256_norm": "ce9926f1f501e291055c2d423425e288b0a58ccbba58d6b3a54835f1b6996561",
+      "sha256_raw": "c666b5ab89bb9ae84c2e1e79d33b0f143a69313578131f59862418b933781c02",
+      "sha256_verbatim": "ce9926f1f501e291055c2d423425e288b0a58ccbba58d6b3a54835f1b6996561",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
       "tags": [
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "RTK",
-        "Receptors_channels",
-        "Servier",
-        "TCR",
-        "ion channel",
-        "receptor",
-        "signaling",
-        "transporter"
+        "Cav",
+        "calcium",
+        "voltage-gated"
       ],
-      "title": "calciumsensing receptor",
+      "title": "Voltage-gated calcium channel Cav",
       "viewBox": [
         128,
         128
       ],
-      "zero_attribution_eligible": false
+      "zero_attribution_eligible": true
     },
     "niaid_424": {
       "author": "Ryan Kissinger",
@@ -122,30 +94,11 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/424",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
         "CL:0000540",
-        "CNS",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0005694",
-        "GO:0045202",
-        "HDR",
-        "MASH",
-        "MASLD",
-        "MESH:D000715",
-        "MESH:D004247",
         "MESH:D009474",
-        "NHEJ",
-        "RT-qPCR",
-        "SO:0000352",
-        "UBERON:0000062",
-        "anatomy",
-        "axon",
-        "dendrite",
-        "dsDNA"
+        "nerve cell",
+        "neuron",
+        "neuroscience"
       ],
       "title": "Pyramidal Neuron",
       "viewBox": [
@@ -199,16 +152,16 @@
     },
     "a_ch": {
       "creditIds": [
-        "bioicons_servier_servier_calciumsensing_receptor"
+        "fs_ed_sig_cav_voltage_calcium"
       ],
-      "iconId": "bioicons_servier_servier_calciumsensing_receptor",
+      "iconId": "fs_ed_sig_cav_voltage_calcium",
       "id": "a_ch",
       "locked": false,
-      "name": "calciumsensing receptor",
+      "name": "Voltage-Gated CaV Channel",
       "opacity": 1,
       "originMm": [
-        50,
-        26
+        52,
+        20
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -216,7 +169,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 18
+      "widthMm": 20
     },
     "a_lbl": {
       "align": "left",
@@ -228,7 +181,7 @@
       "opacity": 1,
       "originMm": [
         8,
-        62
+        66
       ],
       "rotationDeg": 0,
       "runs": [
@@ -251,11 +204,11 @@
       "iconId": "niaid_424",
       "id": "a_pyr",
       "locked": false,
-      "name": "Pyramidal Neuron",
+      "name": "Layer 5 Pyramidal Neuron",
       "opacity": 1,
       "originMm": [
-        12,
-        16
+        14,
+        12
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -263,131 +216,57 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 28
+      "widthMm": 24
     },
     "b_fov": {
       "creditIds": [],
-      "fill": "#0F172A",
       "heightMm": 52,
       "id": "b_fov",
-      "kind": "rect",
       "locked": false,
-      "name": "2P GCaMP6f FOV",
+      "name": "2P GCaMP6f Micrograph (Synthetic)",
       "opacity": 1,
       "originMm": [
         92,
-        11
+        12
       ],
-      "radiusMm": 1.5,
       "rotationDeg": 0,
       "scale": 1,
-      "stroke": "stroke",
-      "strokePt": 0.6,
-      "type": "shape",
+      "sourceId": "b_fov",
+      "type": "linked_panel",
       "visible": true,
       "widthMm": 82
     },
-    "b_n1": {
-      "creditIds": [
-        "niaid_424"
-      ],
-      "iconId": "niaid_424",
-      "id": "b_n1",
-      "locked": false,
-      "name": "GCaMP6f Soma 1",
-      "opacity": 1,
-      "originMm": [
-        100,
-        15
-      ],
-      "overrides": {},
-      "rotationDeg": 0,
-      "scale": 1,
-      "style": "original",
-      "type": "icon",
-      "visible": true,
-      "widthMm": 18
-    },
-    "b_n2": {
-      "creditIds": [
-        "niaid_424"
-      ],
-      "iconId": "niaid_424",
-      "id": "b_n2",
-      "locked": false,
-      "name": "GCaMP6f Soma 2",
-      "opacity": 1,
-      "originMm": [
-        132,
-        15
-      ],
-      "overrides": {},
-      "rotationDeg": 0,
-      "scale": 1,
-      "style": "original",
-      "type": "icon",
-      "visible": true,
-      "widthMm": 16
-    },
     "b_sbar": {
+      "corner": "br",
       "creditIds": [],
-      "fill": null,
-      "heightMm": 0,
+      "fontPt": 7.5,
       "id": "b_sbar",
-      "kind": "line",
-      "locked": false,
-      "name": "50 um Scale Bar",
-      "opacity": 1,
-      "originMm": [
-        152,
-        59
+      "ink": "#FFFFFF",
+      "insetMm": [
+        3,
+        2.5
       ],
-      "radiusMm": 0,
-      "rotationDeg": 0,
-      "scale": 1,
-      "stroke": "#FFFFFF",
+      "lengthUm": 50,
+      "locked": false,
+      "name": "Scale Bar (50.0 µm)",
+      "opacity": 1,
+      "panelId": "b_fov",
       "strokePt": 1.5,
-      "type": "shape",
-      "visible": true,
-      "widthMm": 16
-    },
-    "b_slbl": {
-      "align": "left",
-      "creditIds": [],
-      "fontPt": 7,
-      "id": "b_slbl",
-      "locked": false,
-      "name": "Label: 50 µm (2P)",
-      "opacity": 1,
-      "originMm": [
-        150,
-        56
-      ],
-      "rotationDeg": 0,
-      "runs": [
-        {
-          "baseline": "normal",
-          "bold": true,
-          "ink": "#FFFFFF",
-          "italic": false,
-          "text": "50 µm (2P)"
-        }
-      ],
-      "scale": 1,
-      "type": "text",
+      "type": "scale_bar",
+      "unit": "µm",
       "visible": true
     },
     "c_trace": {
       "creditIds": [],
-      "fontSizePt": 7.5,
-      "heightMm": 52,
+      "fontSizePt": 8.6,
+      "heightMm": 56,
       "id": "c_trace",
       "locked": false,
-      "name": "Cortical Ca2+ Transient Kinetics (ΔF/F0)",
+      "name": "Cortical Ca2+ Transient Kinetics (Synthetic, ΔF/F0)",
       "opacity": 1,
       "originMm": [
         5,
-        84
+        86
       ],
       "plotKind": "dose_response",
       "rotationDeg": 0,
@@ -395,124 +274,304 @@
       "series": [
         {
           "color": "#0072B2",
-          "id": "treated",
+          "id": "gcamp_stim",
           "label": "GCaMP6f Stimulated",
           "points": [
             {
-              "x": -10,
-              "y": 99.74,
-              "yHigh": 105,
-              "yLow": 92.26
+              "x": 0,
+              "y": 1.97
             },
             {
-              "x": -9.5,
-              "y": 99.04,
-              "yHigh": 105,
-              "yLow": 91.6
+              "x": 0,
+              "y": 3.16
             },
             {
-              "x": -9,
-              "y": 96.48,
-              "yHigh": 103.77,
-              "yLow": 89.19
+              "x": 0,
+              "y": 2.08
             },
             {
-              "x": -8.5,
-              "y": 87.93,
-              "yHigh": 94.71,
-              "yLow": 81.15
+              "x": 4,
+              "y": 3.49
             },
             {
-              "x": -8,
-              "y": 65.97,
-              "yHigh": 71.43,
-              "yLow": 60.51
+              "x": 4,
+              "y": 2.72
             },
             {
-              "x": -7.5,
-              "y": 34.03,
-              "yHigh": 37.57,
-              "yLow": 30.49
+              "x": 4,
+              "y": 2.56
             },
             {
-              "x": -7,
-              "y": 12.07,
-              "yHigh": 14.29,
-              "yLow": 9.85
+              "x": 8,
+              "y": 1.31
             },
             {
-              "x": -6.5,
-              "y": 3.52,
-              "yHigh": 5.32,
-              "yLow": 1.72
+              "x": 8,
+              "y": 0.66
             },
             {
-              "x": -6,
-              "y": 0.96,
-              "yHigh": 2.76,
-              "yLow": 0
+              "x": 8,
+              "y": 9.43
+            },
+            {
+              "x": 10,
+              "y": 89.02
+            },
+            {
+              "x": 10,
+              "y": 84.86
+            },
+            {
+              "x": 10,
+              "y": 80.81
+            },
+            {
+              "x": 12,
+              "y": 103.97
+            },
+            {
+              "x": 12,
+              "y": 104.12
+            },
+            {
+              "x": 12,
+              "y": 107.85
+            },
+            {
+              "x": 14,
+              "y": 111.61
+            },
+            {
+              "x": 14,
+              "y": 114.67
+            },
+            {
+              "x": 14,
+              "y": 106.1
+            },
+            {
+              "x": 18,
+              "y": 88.26
+            },
+            {
+              "x": 18,
+              "y": 89.05
+            },
+            {
+              "x": 18,
+              "y": 87.37
+            },
+            {
+              "x": 24,
+              "y": 65.41
+            },
+            {
+              "x": 24,
+              "y": 60.59
+            },
+            {
+              "x": 24,
+              "y": 67.91
+            },
+            {
+              "x": 32,
+              "y": 43.38
+            },
+            {
+              "x": 32,
+              "y": 36.53
+            },
+            {
+              "x": 32,
+              "y": 39.16
+            },
+            {
+              "x": 42,
+              "y": 27.27
+            },
+            {
+              "x": 42,
+              "y": 17.95
+            },
+            {
+              "x": 42,
+              "y": 28.17
+            },
+            {
+              "x": 52,
+              "y": 7.99
+            },
+            {
+              "x": 52,
+              "y": 11.09
+            },
+            {
+              "x": 52,
+              "y": 11.27
+            },
+            {
+              "x": 60,
+              "y": 8.82
+            },
+            {
+              "x": 60,
+              "y": 10.12
+            },
+            {
+              "x": 60,
+              "y": 7.87
             }
           ],
           "shape": "circle"
         },
         {
           "color": "#D55E00",
-          "id": "control",
-          "label": "Baseline",
+          "id": "baseline",
+          "label": "Unstimulated Baseline",
           "points": [
             {
-              "x": -10,
-              "y": 97,
-              "yHigh": 99.5,
-              "yLow": 94.5
+              "x": 0,
+              "y": 0.47
             },
             {
-              "x": -9.5,
-              "y": 96.6,
-              "yHigh": 99.1,
-              "yLow": 94.1
+              "x": 0,
+              "y": 3.05
             },
             {
-              "x": -9,
-              "y": 96.2,
-              "yHigh": 98.7,
-              "yLow": 93.7
+              "x": 0,
+              "y": 3.6
             },
             {
-              "x": -8.5,
-              "y": 95.8,
-              "yHigh": 98.3,
-              "yLow": 93.3
+              "x": 4,
+              "y": 1.97
             },
             {
-              "x": -8,
-              "y": 95.4,
-              "yHigh": 97.9,
-              "yLow": 92.9
+              "x": 4,
+              "y": 2.21
             },
             {
-              "x": -7.5,
-              "y": 95,
-              "yHigh": 97.5,
-              "yLow": 92.5
+              "x": 4,
+              "y": 1.55
             },
             {
-              "x": -7,
-              "y": 94.6,
-              "yHigh": 97.1,
-              "yLow": 92.1
+              "x": 8,
+              "y": 2.27
             },
             {
-              "x": -6.5,
-              "y": 94.2,
-              "yHigh": 96.7,
-              "yLow": 91.7
+              "x": 8,
+              "y": 3.1
             },
             {
-              "x": -6,
-              "y": 93.8,
-              "yHigh": 96.3,
-              "yLow": 91.3
+              "x": 8,
+              "y": 1.62
+            },
+            {
+              "x": 10,
+              "y": 3.48
+            },
+            {
+              "x": 10,
+              "y": 3.62
+            },
+            {
+              "x": 10,
+              "y": 1.83
+            },
+            {
+              "x": 12,
+              "y": 1.5
+            },
+            {
+              "x": 12,
+              "y": 2.42
+            },
+            {
+              "x": 12,
+              "y": 2.79
+            },
+            {
+              "x": 14,
+              "y": 2.21
+            },
+            {
+              "x": 14,
+              "y": 0.16
+            },
+            {
+              "x": 14,
+              "y": 0.02
+            },
+            {
+              "x": 18,
+              "y": -0.33
+            },
+            {
+              "x": 18,
+              "y": 3.53
+            },
+            {
+              "x": 18,
+              "y": 2.21
+            },
+            {
+              "x": 24,
+              "y": 1.1
+            },
+            {
+              "x": 24,
+              "y": 0.16
+            },
+            {
+              "x": 24,
+              "y": 4.49
+            },
+            {
+              "x": 32,
+              "y": 3.47
+            },
+            {
+              "x": 32,
+              "y": 3.53
+            },
+            {
+              "x": 32,
+              "y": 1.32
+            },
+            {
+              "x": 42,
+              "y": -0.96
+            },
+            {
+              "x": 42,
+              "y": 6.48
+            },
+            {
+              "x": 42,
+              "y": 1.32
+            },
+            {
+              "x": 52,
+              "y": 2.17
+            },
+            {
+              "x": 52,
+              "y": 1.64
+            },
+            {
+              "x": 52,
+              "y": 2.83
+            },
+            {
+              "x": 60,
+              "y": 1.86
+            },
+            {
+              "x": 60,
+              "y": 3.23
+            },
+            {
+              "x": 60,
+              "y": 4.78
             }
           ],
           "shape": "square"
@@ -521,19 +580,19 @@
       "showIndividuals": true,
       "showLegend": true,
       "showTrend": false,
-      "title": "Cortical Ca2+ Transient Kinetics (ΔF/F0)",
+      "title": "Cortical Ca2+ Transient Kinetics (Synthetic, ΔF/F0)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 168,
-      "xLabel": "Time (s, log-spaced)",
+      "xLabel": "Time (s)",
       "xRange": [
-        -10.2,
-        -5.8
+        0,
+        60
       ],
       "yLabel": "ΔF / F0 (%)",
       "yRange": [
-        0,
-        110
+        -5,
+        125
       ]
     },
     "panel_a": {
@@ -554,7 +613,7 @@
       ],
       "panel": {
         "frame": {
-          "h": 68,
+          "h": 70,
           "w": 84,
           "x": 2,
           "y": 2
@@ -574,10 +633,7 @@
     "panel_b": {
       "children": [
         "b_fov",
-        "b_n1",
-        "b_n2",
-        "b_sbar",
-        "b_slbl"
+        "b_sbar"
       ],
       "creditIds": [],
       "id": "panel_b",
@@ -590,7 +646,7 @@
       ],
       "panel": {
         "frame": {
-          "h": 68,
+          "h": 70,
           "w": 87,
           "x": 89,
           "y": 2
@@ -622,10 +678,10 @@
       ],
       "panel": {
         "frame": {
-          "h": 65,
+          "h": 69,
           "w": 174,
           "x": 2,
-          "y": 74
+          "y": 76
         },
         "labelPt": 10,
         "letter": "C",
@@ -640,7 +696,44 @@
       "visible": true
     }
   },
-  "provenance": {},
+  "provenance": {
+    "b_fov": {
+      "history": [
+        {
+          "appVersion": "0.4.0",
+          "audit": [],
+          "media": {
+            "bytes": 146142,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              1230,
+              780
+            ],
+            "sha256": "55a33bdd9c1f3524fd5efe924cca20343439d31b0294724eb6ae5f3b37584918",
+            "umPerPx": 0.3
+          },
+          "modality": "fluorescence",
+          "rawInputSha256s": [],
+          "reproScriptSha256": "473114caec0d5801840ea0cd7022c578a10501422261252865d786018a7e3142",
+          "sourceSha256": "55a33bdd9c1f3524fd5efe924cca20343439d31b0294724eb6ae5f3b37584918"
+        }
+      ],
+      "render": {
+        "dpi": 381,
+        "format": "png",
+        "heightMm": 52,
+        "preset": "pnas",
+        "widthMm": 82
+      },
+      "selector": {
+        "app": "local",
+        "file": "fixtures/cortical_2p_gcamp.png",
+        "key": "b_fov",
+        "kind": "image"
+      }
+    }
+  },
   "schemaVersion": "figsmith-v1.0.0",
   "theme": {
     "paletteId": "nature-pastel",

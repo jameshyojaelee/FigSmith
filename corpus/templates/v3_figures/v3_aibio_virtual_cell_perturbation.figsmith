@@ -733,7 +733,7 @@
     "a_fuse_t": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "a_fuse_t",
       "locked": false,
       "name": "Label: Unified state z0 + actio",
@@ -1048,6 +1048,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 37.5
     },
     "a_i4_t1": {
@@ -1476,12 +1477,13 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 21.5
     },
     "b_in_t1": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_in_t1",
       "locked": false,
       "name": "Label: State zt",
@@ -1514,7 +1516,7 @@
     "b_in_t2": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_in_t2",
       "locked": false,
       "name": "Label: + action up",
@@ -1669,7 +1671,7 @@
     "b_wm_t1": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_wm_t1",
       "locked": false,
       "name": "Label: Operator Fθ",
@@ -1702,7 +1704,7 @@
     "b_wm_t2": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_wm_t2",
       "locked": false,
       "name": "Label: zt+1 = Fθ(z, u)",
@@ -2133,6 +2135,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 34.5
     },
     "c_l3_t1": {
@@ -2207,6 +2210,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 34.5
     },
     "c_l4_t1": {
@@ -2378,7 +2382,7 @@
     "d_bm_hdr": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_bm_hdr",
       "locked": false,
       "name": "Label: Unseen perturb. R2",
@@ -2401,7 +2405,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "2"
+          "text": "2 (synthetic)"
         }
       ],
       "scale": 1,

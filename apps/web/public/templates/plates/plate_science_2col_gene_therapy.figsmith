@@ -45,23 +45,13 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Nucleic_acids/Servier/plasmid.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
         "DNA",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
-        "NHEJ",
+        "MESH:D010957",
         "Nucleic_acids",
-        "RT-qPCR",
-        "SO:0000352",
+        "SO:0000155",
         "Servier",
-        "dsDNA",
-        "plasmid",
-        "qPCR"
+        "circular DNA",
+        "plasmid"
       ],
       "title": "plasmid",
       "viewBox": [
@@ -233,11 +223,11 @@
     },
     "b_hist": {
       "creditIds": [],
-      "fontSizePt": 6.5,
+      "fontSizePt": 7.5,
       "heightMm": 52,
       "id": "b_hist",
       "locked": false,
-      "name": "Hepatic Transduction",
+      "name": "Hepatic Transduction (Synthetic)",
       "opacity": 1,
       "originMm": [
         64,
@@ -254,21 +244,39 @@
           "points": [
             {
               "x": 1,
-              "y": 1,
-              "yHigh": 1.18,
-              "yLow": 0.82
+              "y": 1.1
+            },
+            {
+              "x": 1,
+              "y": 1.4
+            },
+            {
+              "x": 1,
+              "y": 0.9
             },
             {
               "x": 2,
-              "y": 1.05,
-              "yHigh": 1.22,
-              "yLow": 0.88
+              "y": 1.2
+            },
+            {
+              "x": 2,
+              "y": 0.8
+            },
+            {
+              "x": 2,
+              "y": 1.5
             },
             {
               "x": 3,
-              "y": 0.98,
-              "yHigh": 1.15,
-              "yLow": 0.81
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 1.3
+            },
+            {
+              "x": 3,
+              "y": 1.1
             }
           ],
           "shape": "circle"
@@ -280,21 +288,39 @@
           "points": [
             {
               "x": 1,
-              "y": 2.4,
-              "yHigh": 2.75,
-              "yLow": 2.05
+              "y": 21.4
+            },
+            {
+              "x": 1,
+              "y": 24.8
+            },
+            {
+              "x": 1,
+              "y": 26.1
             },
             {
               "x": 2,
-              "y": 3.8,
-              "yHigh": 4.2,
-              "yLow": 3.4
+              "y": 52.3
+            },
+            {
+              "x": 2,
+              "y": 57.6
+            },
+            {
+              "x": 2,
+              "y": 59.1
             },
             {
               "x": 3,
-              "y": 5.1,
-              "yHigh": 5.55,
-              "yLow": 4.65
+              "y": 80.2
+            },
+            {
+              "x": 3,
+              "y": 84.5
+            },
+            {
+              "x": 3,
+              "y": 87.4
             }
           ],
           "shape": "square"
@@ -303,25 +329,25 @@
       "showIndividuals": true,
       "showLegend": true,
       "showTrend": false,
-      "title": "Hepatic Transduction",
+      "title": "Hepatic Transduction (Synthetic)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 54,
-      "xLabel": "Dose Cohort",
+      "xLabel": "Dose Tier (1e11–1e13 vg/kg)",
       "xRange": [
-        0.5,
-        3.5
+        0.4,
+        3.6
       ],
       "yLabel": "GFP+ Area (%)",
       "yRange": [
         0,
-        6
+        100
       ]
     },
     "c_lbl": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 6.5,
       "id": "c_lbl",
       "locked": false,
       "name": "Label: Transgene ELISA (96-well",
@@ -337,7 +363,7 @@
           "bold": false,
           "ink": "stroke",
           "italic": false,
-          "text": "Transgene ELISA (96-well)"
+          "text": "Transgene ELISA (96-well, Synthetic)"
         }
       ],
       "scale": 1,
@@ -345,6 +371,13 @@
       "visible": true
     },
     "c_plate": {
+      "colorEncoding": "continuous",
+      "colorRamp": {
+        "high": "#12486F",
+        "low": "#EDF6FA",
+        "max": 100,
+        "min": 0
+      },
       "creditIds": [],
       "format": 96,
       "id": "c_plate",
@@ -357,484 +390,486 @@
       ],
       "rotationDeg": 0,
       "scale": 1,
+      "showColorbar": true,
       "sourceId": null,
       "type": "microplate",
+      "units": "ELISA (%)",
       "visible": true,
       "wells": [
         {
-          "fill": "#CC79A7",
+          "fill": "#EBF4F8",
           "status": "ok",
-          "value": 0.0082
+          "value": 1.06
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E7F1F6",
           "status": "ok",
-          "value": 0.018
+          "value": 2.45
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E0ECF2",
           "status": "ok",
-          "value": 0.0392
+          "value": 5.55
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#D1E0E9",
           "status": "ok",
-          "value": 0.0832
+          "value": 12.08
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#B6C9D7",
           "status": "ok",
-          "value": 0.168
+          "value": 24.32
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#8DA8BD",
           "status": "ok",
-          "value": 0.31
+          "value": 42.92
         },
         {
-          "fill": "#E69F00",
+          "fill": "#6184A0",
           "status": "ok",
-          "value": 0.5
+          "value": 63.76
         },
         {
-          "fill": "#0072B2",
+          "fill": "#3F688A",
           "status": "ok",
-          "value": 0.69
+          "value": 80.46
         },
         {
-          "fill": "#0072B2",
+          "fill": "#29577C",
           "status": "ok",
-          "value": 0.832
+          "value": 90.59
         },
         {
-          "fill": "#0072B2",
+          "fill": "#1D4F75",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.75
         },
         {
-          "fill": "#0072B2",
+          "fill": "#174B72",
           "status": "ok",
-          "value": 0.9608
+          "value": 98.14
         },
         {
-          "fill": "#D55E00",
+          "fill": null,
           "status": "overflow",
           "value": null
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 1.02
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.35
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E1ECF2",
           "status": "ok",
-          "value": 0.0392
+          "value": 5.34
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#D2E0E9",
           "status": "ok",
-          "value": 0.0832
+          "value": 11.66
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#B8CBD8",
           "status": "ok",
-          "value": 0.168
+          "value": 23.6
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#90AABF",
           "status": "ok",
-          "value": 0.31
+          "value": 41.95
         },
         {
-          "fill": "#E69F00",
+          "fill": "#6386A2",
           "status": "ok",
-          "value": 0.5
+          "value": 62.83
         },
         {
-          "fill": "#0072B2",
+          "fill": "#40698A",
           "status": "ok",
-          "value": 0.69
+          "value": 79.82
         },
         {
-          "fill": "#0072B2",
+          "fill": "#2A587C",
           "status": "ok",
-          "value": 0.832
+          "value": 90.25
         },
         {
-          "fill": "#0072B2",
+          "fill": "#1E4F75",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.58
         },
         {
-          "fill": "#0072B2",
+          "fill": "#174B72",
           "status": "ok",
-          "value": 0.9608
+          "value": 98.06
         },
         {
-          "fill": "#0072B2",
+          "fill": "#144970",
           "status": "ok",
-          "value": 0.982
+          "value": 99.16
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.98
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.26
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E1ECF3",
           "status": "ok",
-          "value": 0.0392
+          "value": 5.14
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#D3E1EA",
           "status": "ok",
-          "value": 0.0832
+          "value": 11.25
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#B9CCD9",
           "status": "ok",
-          "value": 0.168
+          "value": 22.88
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#92ACC0",
           "status": "ok",
-          "value": 0.31
+          "value": 40.97
         },
         {
-          "fill": "#E69F00",
+          "fill": "#6587A3",
           "status": "ok",
-          "value": 0.5
+          "value": 61.89
         },
         {
-          "fill": "#0072B2",
+          "fill": "#416A8B",
           "status": "ok",
-          "value": 0.69
+          "value": 79.17
         },
         {
-          "fill": "#0072B2",
+          "fill": "#2B587D",
           "status": "ok",
-          "value": 0.832
+          "value": 89.89
         },
         {
-          "fill": "#0072B2",
+          "fill": "#1E4F75",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.41
         },
         {
-          "fill": "#0072B2",
+          "fill": "#184B72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.99
         },
         {
-          "fill": "#0072B2",
+          "fill": "#144970",
           "status": "ok",
-          "value": 0.982
+          "value": 99.13
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.94
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.18
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E2EDF3",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.95
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#D4E2EA",
           "status": "ok",
-          "value": 0.0832
+          "value": 10.86
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#BBCDDA",
           "status": "ok",
-          "value": 0.168
+          "value": 22.18
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#94ADC1",
           "status": "ok",
-          "value": 0.31
+          "value": 40.01
         },
         {
-          "fill": "#E69F00",
+          "fill": "#6789A4",
           "status": "ok",
-          "value": 0.5
+          "value": 60.94
         },
         {
-          "fill": "#0072B2",
+          "fill": "#436B8C",
           "status": "ok",
-          "value": 0.69
+          "value": 78.5
         },
         {
-          "fill": "#0072B2",
+          "fill": "#2B597D",
           "status": "ok",
-          "value": 0.832
+          "value": 89.52
         },
         {
-          "fill": "#0072B2",
+          "fill": "#1E5075",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.23
         },
         {
-          "fill": "#0072B2",
+          "fill": "#184B72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.91
         },
         {
-          "fill": "#0072B2",
+          "fill": "#154970",
           "status": "ok",
-          "value": 0.982
+          "value": 99.09
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.91
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.09
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E2EDF3",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.77
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#D5E3EB",
           "status": "ok",
-          "value": 0.0832
+          "value": 10.48
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#BCCEDB",
           "status": "ok",
-          "value": 0.168
+          "value": 21.5
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#96AFC3",
           "status": "ok",
-          "value": 0.31
+          "value": 39.06
         },
         {
-          "fill": "#E69F00",
+          "fill": "#698AA6",
           "status": "ok",
-          "value": 0.5
+          "value": 59.99
         },
         {
-          "fill": "#0072B2",
+          "fill": "#446C8D",
           "status": "ok",
-          "value": 0.69
+          "value": 77.82
         },
         {
-          "fill": "#0072B2",
+          "fill": "#2C5A7E",
           "status": "ok",
-          "value": 0.832
+          "value": 89.14
         },
         {
-          "fill": "#0072B2",
+          "fill": "#1F5076",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.05
         },
         {
-          "fill": "#0072B2",
+          "fill": "#184C72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.82
         },
         {
-          "fill": "#0072B2",
+          "fill": "#154A70",
           "status": "ok",
-          "value": 0.982
+          "value": 99.06
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.87
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.01
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E2EDF3",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.59
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#D6E3EC",
           "status": "ok",
-          "value": 0.0832
+          "value": 10.11
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#BED0DC",
           "status": "ok",
-          "value": 0.168
+          "value": 20.83
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#98B1C4",
           "status": "ok",
-          "value": 0.31
+          "value": 38.11
         },
         {
-          "fill": "#E69F00",
+          "fill": "#6B8CA7",
           "status": "ok",
-          "value": 0.5
+          "value": 59.03
         },
         {
-          "fill": "#0072B2",
+          "fill": "#466D8E",
           "status": "ok",
-          "value": 0.69
+          "value": 77.12
         },
         {
-          "fill": "#0072B2",
+          "fill": "#2D5A7E",
           "status": "ok",
-          "value": 0.832
+          "value": 88.75
         },
         {
-          "fill": "#0072B2",
+          "fill": "#1F5076",
           "status": "ok",
-          "value": 0.9168
+          "value": 94.86
         },
         {
-          "fill": "#0072B2",
+          "fill": "#184C72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.74
         },
         {
-          "fill": "#0072B2",
+          "fill": "#154A70",
           "status": "ok",
-          "value": 0.982
+          "value": 99.02
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.84
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E9F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 1.94
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E3EEF4",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.42
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#D7E4EC",
           "status": "ok",
-          "value": 0.0832
+          "value": 9.75
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#BFD1DD",
           "status": "ok",
-          "value": 0.168
+          "value": 20.18
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#9AB2C5",
           "status": "ok",
-          "value": 0.31
+          "value": 37.17
         },
         {
-          "fill": "#E69F00",
+          "fill": "#6D8EA8",
           "status": "ok",
-          "value": 0.5
+          "value": 58.05
         },
         {
-          "fill": "#0072B2",
+          "fill": "#476F8F",
           "status": "ok",
-          "value": 0.69
+          "value": 76.4
         },
         {
-          "fill": "#0072B2",
+          "fill": "#2E5B7F",
           "status": "ok",
-          "value": 0.832
+          "value": 88.34
         },
         {
-          "fill": "#0072B2",
+          "fill": "#205176",
           "status": "ok",
-          "value": 0.9168
+          "value": 94.66
         },
         {
-          "fill": "#0072B2",
+          "fill": "#184C72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.65
         },
         {
-          "fill": "#0072B2",
+          "fill": "#154A70",
           "status": "ok",
-          "value": 0.982
+          "value": 98.98
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#EBF5F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.8
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E9F3F7",
           "status": "ok",
-          "value": 0.018
+          "value": 1.86
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#E3EEF4",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.25
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#D7E5ED",
           "status": "ok",
-          "value": 0.0832
+          "value": 9.41
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#C1D2DE",
           "status": "ok",
-          "value": 0.168
+          "value": 19.54
         },
         {
-          "fill": "#CC79A7",
+          "fill": "#9CB4C7",
           "status": "ok",
-          "value": 0.31
+          "value": 36.24
         },
         {
-          "fill": "#E69F00",
+          "fill": "#6F8FAA",
           "status": "ok",
-          "value": 0.5
+          "value": 57.08
         },
         {
-          "fill": "#0072B2",
+          "fill": "#497090",
           "status": "ok",
-          "value": 0.69
+          "value": 75.68
         },
         {
-          "fill": "#0072B2",
+          "fill": "#2F5C7F",
           "status": "ok",
-          "value": 0.832
+          "value": 87.92
         },
         {
-          "fill": "#0072B2",
+          "fill": "#205177",
           "status": "ok",
-          "value": 0.9168
+          "value": 94.45
         },
         {
-          "fill": "#0072B2",
+          "fill": "#194C72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.55
         },
         {
           "fill": null,
@@ -846,11 +881,11 @@
     },
     "d_plot": {
       "creditIds": [],
-      "fontSizePt": 6.5,
+      "fontSizePt": 7.5,
       "heightMm": 56,
       "id": "d_plot",
       "locked": false,
-      "name": "EC50 Vector Potency",
+      "name": "AAV8 Potency (Synthetic)",
       "opacity": 1,
       "originMm": [
         64,
@@ -866,58 +901,88 @@
           "label": "AAV8 Potency",
           "points": [
             {
-              "x": -10,
-              "y": 99.74,
-              "yHigh": 105,
-              "yLow": 92.26
+              "x": 2,
+              "y": 5.65
             },
             {
-              "x": -9.5,
-              "y": 99.04,
-              "yHigh": 105,
-              "yLow": 91.6
+              "x": 2,
+              "y": 3.56
             },
             {
-              "x": -9,
-              "y": 96.48,
-              "yHigh": 103.77,
-              "yLow": 89.19
+              "x": 2,
+              "y": 2.71
             },
             {
-              "x": -8.5,
-              "y": 87.93,
-              "yHigh": 94.71,
-              "yLow": 81.15
+              "x": 2.5,
+              "y": 6.61
             },
             {
-              "x": -8,
-              "y": 65.97,
-              "yHigh": 71.43,
-              "yLow": 60.51
+              "x": 2.5,
+              "y": 10.57
             },
             {
-              "x": -7.5,
-              "y": 34.03,
-              "yHigh": 37.57,
-              "yLow": 30.49
+              "x": 2.5,
+              "y": 10.14
             },
             {
-              "x": -7,
-              "y": 12.07,
-              "yHigh": 14.29,
-              "yLow": 9.85
+              "x": 3,
+              "y": 20.4
             },
             {
-              "x": -6.5,
-              "y": 3.52,
-              "yHigh": 5.32,
-              "yLow": 1.72
+              "x": 3,
+              "y": 24.41
             },
             {
-              "x": -6,
-              "y": 0.96,
-              "yHigh": 2.76,
-              "yLow": 0
+              "x": 3,
+              "y": 19.56
+            },
+            {
+              "x": 3.5,
+              "y": 53.35
+            },
+            {
+              "x": 3.5,
+              "y": 54.15
+            },
+            {
+              "x": 3.5,
+              "y": 52.72
+            },
+            {
+              "x": 4,
+              "y": 80.48
+            },
+            {
+              "x": 4,
+              "y": 79.38
+            },
+            {
+              "x": 4,
+              "y": 78.63
+            },
+            {
+              "x": 4.5,
+              "y": 89.98
+            },
+            {
+              "x": 4.5,
+              "y": 89.05
+            },
+            {
+              "x": 4.5,
+              "y": 91.64
+            },
+            {
+              "x": 5,
+              "y": 90.53
+            },
+            {
+              "x": 5,
+              "y": 95.52
+            },
+            {
+              "x": 5,
+              "y": 93.12
             }
           ],
           "shape": "circle"
@@ -928,58 +993,88 @@
           "label": "Null Vector",
           "points": [
             {
-              "x": -10,
-              "y": 97,
-              "yHigh": 99.5,
-              "yLow": 94.5
+              "x": 2,
+              "y": 1.75
             },
             {
-              "x": -9.5,
-              "y": 96.6,
-              "yHigh": 99.1,
-              "yLow": 94.1
+              "x": 2,
+              "y": 1.33
             },
             {
-              "x": -9,
-              "y": 96.2,
-              "yHigh": 98.7,
-              "yLow": 93.7
+              "x": 2,
+              "y": 1.85
             },
             {
-              "x": -8.5,
-              "y": 95.8,
-              "yHigh": 98.3,
-              "yLow": 93.3
+              "x": 2.5,
+              "y": 3.31
             },
             {
-              "x": -8,
-              "y": 95.4,
-              "yHigh": 97.9,
-              "yLow": 92.9
+              "x": 2.5,
+              "y": 1.8
             },
             {
-              "x": -7.5,
-              "y": 95,
-              "yHigh": 97.5,
-              "yLow": 92.5
+              "x": 2.5,
+              "y": 0.85
             },
             {
-              "x": -7,
-              "y": 94.6,
-              "yHigh": 97.1,
-              "yLow": 92.1
+              "x": 3,
+              "y": 2.79
             },
             {
-              "x": -6.5,
-              "y": 94.2,
-              "yHigh": 96.7,
-              "yLow": 91.7
+              "x": 3,
+              "y": 0.87
             },
             {
-              "x": -6,
-              "y": 93.8,
-              "yHigh": 96.3,
-              "yLow": 91.3
+              "x": 3,
+              "y": 2.73
+            },
+            {
+              "x": 3.5,
+              "y": 1.48
+            },
+            {
+              "x": 3.5,
+              "y": 3.47
+            },
+            {
+              "x": 3.5,
+              "y": 3.79
+            },
+            {
+              "x": 4,
+              "y": 2.63
+            },
+            {
+              "x": 4,
+              "y": 1.48
+            },
+            {
+              "x": 4,
+              "y": 4.54
+            },
+            {
+              "x": 4.5,
+              "y": 3.66
+            },
+            {
+              "x": 4.5,
+              "y": 1.75
+            },
+            {
+              "x": 4.5,
+              "y": 1.94
+            },
+            {
+              "x": 5,
+              "y": 2.43
+            },
+            {
+              "x": 5,
+              "y": 2.53
+            },
+            {
+              "x": 5,
+              "y": 3.45
             }
           ],
           "shape": "square"
@@ -988,14 +1083,14 @@
       "showIndividuals": true,
       "showLegend": true,
       "showTrend": false,
-      "title": "EC50 Vector Potency",
+      "title": "AAV8 Potency (Synthetic)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 54,
       "xLabel": "log10 MOI (vg/cell)",
       "xRange": [
-        -10.2,
-        -5.8
+        1.8,
+        5.2
       ],
       "yLabel": "Activity (%)",
       "yRange": [

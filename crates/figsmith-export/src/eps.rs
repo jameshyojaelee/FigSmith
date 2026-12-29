@@ -142,7 +142,7 @@ pub fn eps_string_from_tree(tree: &usvg::Tree, opts: &EpsOptions) -> Result<Stri
     out.push_str("%%DocumentData: Clean7Bit\n");
     out.push_str("%%Pages: 1\n");
     match opts.color_space {
-        EpsColorSpace::Rgb => out.push_str("%%DocumentProcessColors: \n"),
+        EpsColorSpace::Rgb => {}
         EpsColorSpace::Cmyk => out.push_str("%%DocumentProcessColors: Cyan Magenta Yellow Black\n"),
     }
     out.push_str("%%EndComments\n");
@@ -193,6 +193,14 @@ pub fn eps_string_from_tree(tree: &usvg::Tree, opts: &EpsOptions) -> Result<Stri
     let mut ctx = EpsContext {
         color_space: opts.color_space,
         backdrop: opts.background.unwrap_or([255, 255, 255]),
+        has_explicit_bg: opts.background.is_some(),
+        tree_w: tree_w as f32,
+        tree_h: tree_h as f32,
+        ctm: Transform::identity(),
+        active_clips: Vec::new(),
+        drawn: Vec::new(),
+        record_drawn: true,
+        composite_overlays_emitted: 0,
     };
     emit_group(tree.root(), 1.0, &mut ctx, &mut out)?;
 
@@ -204,15 +212,47 @@ pub fn eps_string_from_tree(tree: &usvg::Tree, opts: &EpsOptions) -> Result<Stri
     Ok(out)
 }
 
-struct EpsContext {
-    color_space: EpsColorSpace,
-    backdrop: [u8; 3],
+/// Maximum number of drawn vector paths tracked for translucent Porter-Duff re-compositing.
+const MAX_RECORDED_ITEMS: usize = 4096;
+/// Maximum overlapping items re-composited beneath a single translucent fill.
+const MAX_OVERLAPS_PER_FILL: usize = 64;
+/// Global cap on re-composited overlay draws across one EPS document to prevent O(N^2) bloat.
+const MAX_COMPOSITE_OVERLAYS: usize = 1024;
+/// Number of smooth vector ramp bands emitted for linear and radial gradients in EPS Level 2.
+const GRADIENT_BANDS: usize = 64;
+
+#[derive(Clone)]
+struct ActiveClip<'a> {
+    ctm: Transform,
+    clip: &'a usvg::ClipPath,
 }
 
-fn emit_group(
-    group: &usvg::Group,
+struct DrawnItem<'a> {
+    path: &'a usvg::Path,
+    ctm: Transform,
+    world_bbox: [f32; 4],
+    clips: Vec<ActiveClip<'a>>,
+    fill: Option<([u8; 3], FillRule)>,
+    stroke: Option<([u8; 3], &'a usvg::Stroke)>,
+}
+
+struct EpsContext<'a> {
+    color_space: EpsColorSpace,
+    backdrop: [u8; 3],
+    has_explicit_bg: bool,
+    tree_w: f32,
+    tree_h: f32,
+    ctm: Transform,
+    active_clips: Vec<ActiveClip<'a>>,
+    drawn: Vec<DrawnItem<'a>>,
+    record_drawn: bool,
+    composite_overlays_emitted: usize,
+}
+
+fn emit_group<'a>(
+    group: &'a usvg::Group,
     parent_opacity: f32,
-    ctx: &mut EpsContext,
+    ctx: &mut EpsContext<'a>,
     out: &mut String,
 ) -> Result<(), ExportError> {
     let eff_opacity = (parent_opacity * group.opacity().get()).clamp(0.0, 1.0);
@@ -224,21 +264,32 @@ fn emit_group(
     let has_clip = group.clip_path().is_some();
     let needs_save = has_transform || has_clip;
 
+    let saved_ctm = ctx.ctm;
+    let saved_clips_len = ctx.active_clips.len();
+
     if needs_save {
         out.push_str("gsave\n");
     }
 
     if has_transform {
         emit_concat(out, group.transform());
+        ctx.ctm = ctx.ctm.pre_concat(group.transform());
     }
 
     if let Some(cp) = group.clip_path() {
         emit_clip_path(cp, out);
+        ctx.active_clips.push(ActiveClip {
+            ctm: ctx.ctm,
+            clip: cp,
+        });
     }
 
     for child in group.children() {
         emit_node(child, eff_opacity, ctx, out)?;
     }
+
+    ctx.active_clips.truncate(saved_clips_len);
+    ctx.ctm = saved_ctm;
 
     if needs_save {
         out.push_str("grestore\n");
@@ -246,10 +297,10 @@ fn emit_group(
     Ok(())
 }
 
-fn emit_node(
-    node: &Node,
+fn emit_node<'a>(
+    node: &'a Node,
     opacity: f32,
-    ctx: &mut EpsContext,
+    ctx: &mut EpsContext<'a>,
     out: &mut String,
 ) -> Result<(), ExportError> {
     match node {
@@ -501,7 +552,7 @@ fn emit_raster_image(
     px_h: u32,
     rgba: &[u8],
     opacity: f32,
-    ctx: &EpsContext,
+    ctx: &EpsContext<'_>,
     out: &mut String,
 ) -> Result<(), ExportError> {
     let iw = img.size().width() as f64;
@@ -574,17 +625,15 @@ fn emit_raster_image(
     Ok(())
 }
 
-fn emit_clip_path(cp: &usvg::ClipPath, out: &mut String) {
-    // Nested clip paths intersect sequentially in PostScript.
+fn emit_clip_path_transformed(cp: &usvg::ClipPath, prefix_xform: &Transform, out: &mut String) {
     if let Some(inner) = cp.clip_path() {
-        emit_clip_path(inner, out);
+        emit_clip_path_transformed(inner, prefix_xform, out);
     }
 
     out.push_str("newpath\n");
-    let base = cp.transform();
+    let base = prefix_xform.pre_concat(cp.transform());
     let count = emit_clip_group_segments(cp.root(), &base, out);
     if count == 0 {
-        // Empty or hidden clip path clips everything.
         out.push_str("0 0 moveto 0 0 lineto closepath\n");
     }
 
@@ -594,6 +643,10 @@ fn emit_clip_path(cp: &usvg::ClipPath, out: &mut String) {
     } else {
         out.push_str("clip newpath\n");
     }
+}
+
+fn emit_clip_path(cp: &usvg::ClipPath, out: &mut String) {
+    emit_clip_path_transformed(cp, &Transform::identity(), out);
 }
 
 fn emit_clip_group_segments(group: &usvg::Group, xform: &Transform, out: &mut String) -> usize {
@@ -661,7 +714,7 @@ fn emit_tiled_fill(
     path: &usvg::Path,
     fill: &usvg::Fill,
     opacity: f32,
-    ctx: &EpsContext,
+    ctx: &EpsContext<'_>,
     out: &mut String,
 ) -> bool {
     let Paint::Pattern(p) = fill.paint() else {
@@ -705,9 +758,17 @@ fn emit_tiled_fill(
         FillRule::EvenOdd => "eoclip newpath\n",
     });
     emit_concat(out, p.transform());
-    let mut ctx = EpsContext {
+    let mut tile_ctx = EpsContext {
         color_space: ctx.color_space,
         backdrop: ctx.backdrop,
+        has_explicit_bg: true,
+        tree_w: ctx.tree_w,
+        tree_h: ctx.tree_h,
+        ctm: Transform::identity(),
+        active_clips: Vec::new(),
+        drawn: Vec::new(),
+        record_drawn: false,
+        composite_overlays_emitted: MAX_COMPOSITE_OVERLAYS,
     };
     for j in y0..y1 {
         for i in x0..x1 {
@@ -720,7 +781,7 @@ fn emit_tiled_fill(
                 w = fmt_ps(tw as f64),
                 h = fmt_ps(th as f64)
             );
-            if emit_group(p.root(), eff_opacity, &mut ctx, out).is_err() {
+            if emit_group(p.root(), eff_opacity, &mut tile_ctx, out).is_err() {
                 out.push_str("grestore\ngrestore\n");
                 return false;
             }
@@ -729,6 +790,501 @@ fn emit_tiled_fill(
     }
     out.push_str("grestore\n");
     true
+}
+
+/// Sample a multi-stop SVG gradient at parameter `t` respecting `spread_method`, returning
+/// `(rgb, stop_opacity)`.
+fn sample_gradient_stops(
+    stops: &[usvg::Stop],
+    t: f64,
+    spread: usvg::SpreadMethod,
+) -> ([u8; 3], f32) {
+    let t_eff = match spread {
+        usvg::SpreadMethod::Pad => t.clamp(0.0, 1.0),
+        usvg::SpreadMethod::Repeat => t.rem_euclid(1.0),
+        usvg::SpreadMethod::Reflect => {
+            let m = t.rem_euclid(2.0);
+            if m > 1.0 {
+                2.0 - m
+            } else {
+                m
+            }
+        }
+    };
+    let first = &stops[0];
+    if t_eff <= first.offset().get() as f64 || stops.len() == 1 {
+        let c = first.color();
+        return ([c.red, c.green, c.blue], first.opacity().get());
+    }
+    let last = &stops[stops.len() - 1];
+    if t_eff >= last.offset().get() as f64 {
+        let c = last.color();
+        return ([c.red, c.green, c.blue], last.opacity().get());
+    }
+    for win in stops.windows(2) {
+        let (a, b) = (&win[0], &win[1]);
+        let oa = a.offset().get() as f64;
+        let ob = b.offset().get() as f64;
+        if t_eff <= ob {
+            let span = ob - oa;
+            let f = if span > 1e-9 {
+                ((t_eff - oa) / span).clamp(0.0, 1.0)
+            } else {
+                1.0
+            };
+            let ca = a.color();
+            let cb = b.color();
+            let r = (ca.red as f64 + (cb.red as f64 - ca.red as f64) * f)
+                .round()
+                .clamp(0.0, 255.0) as u8;
+            let g = (ca.green as f64 + (cb.green as f64 - ca.green as f64) * f)
+                .round()
+                .clamp(0.0, 255.0) as u8;
+            let bl = (ca.blue as f64 + (cb.blue as f64 - ca.blue as f64) * f)
+                .round()
+                .clamp(0.0, 255.0) as u8;
+            let op = (a.opacity().get() as f64
+                + (b.opacity().get() as f64 - a.opacity().get() as f64) * f)
+                .clamp(0.0, 1.0) as f32;
+            return ([r, g, bl], op);
+        }
+    }
+    let c = last.color();
+    ([c.red, c.green, c.blue], last.opacity().get())
+}
+
+/// Emit a multi-band PostScript Level 2 linear gradient clipped to `path` so multi-stop ramps
+/// (e.g. scientific colorbars) render smoothly instead of collapsing to a single flat mid-stop.
+fn emit_linear_gradient_fill(
+    path: &usvg::Path,
+    fill: &usvg::Fill,
+    lg: &usvg::LinearGradient,
+    group_opacity: f32,
+    ctx: &EpsContext<'_>,
+    out: &mut String,
+) -> bool {
+    let stops = lg.stops();
+    if stops.len() < 2 {
+        return false;
+    }
+    let eff_opacity = (group_opacity * fill.opacity().get()).clamp(0.0, 1.0);
+    if eff_opacity <= 0.0 {
+        return false;
+    }
+    let (x1, y1) = (lg.x1() as f64, lg.y1() as f64);
+    let (x2, y2) = (lg.x2() as f64, lg.y2() as f64);
+    let dx = x2 - x1;
+    let dy = y2 - y1;
+    let len = dx.hypot(dy);
+    if !len.is_finite() || len <= 1e-6 {
+        return false;
+    }
+    let ux = dx / len;
+    let uy = dy / len;
+    let px = -uy;
+    let py = ux;
+
+    let grad_bounds = lg
+        .transform()
+        .invert()
+        .and_then(|inv| path.data().bounds().transform(inv))
+        .unwrap_or_else(|| path.data().bounds());
+    let corners = [
+        (grad_bounds.left() as f64, grad_bounds.top() as f64),
+        (grad_bounds.right() as f64, grad_bounds.top() as f64),
+        (grad_bounds.right() as f64, grad_bounds.bottom() as f64),
+        (grad_bounds.left() as f64, grad_bounds.bottom() as f64),
+    ];
+    let mut t_min = f64::INFINITY;
+    let mut t_max = f64::NEG_INFINITY;
+    let mut v_min = f64::INFINITY;
+    let mut v_max = f64::NEG_INFINITY;
+    for (cx, cy) in corners {
+        let rx = cx - x1;
+        let ry = cy - y1;
+        let t = (rx * ux + ry * uy) / len;
+        let v = rx * px + ry * py;
+        t_min = t_min.min(t);
+        t_max = t_max.max(t);
+        v_min = v_min.min(v);
+        v_max = v_max.max(v);
+    }
+    if !(t_min.is_finite() && t_max.is_finite() && v_min.is_finite() && v_max.is_finite()) {
+        return false;
+    }
+    let pad_v = (v_max - v_min).max(len) * 0.05 + 1.0;
+    let v0 = v_min - pad_v;
+    let v1 = v_max + pad_v;
+
+    out.push_str("gsave\nnewpath\n");
+    let seg_count = emit_path_geometry(path.data(), None, out);
+    if seg_count == 0 {
+        out.push_str("grestore\n");
+        return false;
+    }
+    out.push_str(match fill.rule() {
+        FillRule::NonZero => "clip newpath\n",
+        FillRule::EvenOdd => "eoclip newpath\n",
+    });
+    if !lg.transform().is_identity() {
+        emit_concat(out, lg.transform());
+    }
+
+    let emit_strip = |out: &mut String, ta: f64, tb: f64, t_sample: f64| {
+        let (rgb, stop_a) = sample_gradient_stops(stops, t_sample, lg.spread_method());
+        let blended = blend_rgb(rgb, (eff_opacity * stop_a).clamp(0.0, 1.0), ctx.backdrop);
+        emit_color(out, blended, ctx.color_space);
+        let ax = x1 + ta * dx;
+        let ay = y1 + ta * dy;
+        let bx = x1 + tb * dx;
+        let by = y1 + tb * dy;
+        let _ = writeln!(
+            out,
+            "newpath {} {} moveto {} {} lineto {} {} lineto {} {} lineto closepath fill",
+            fmt_ps(ax + v0 * px),
+            fmt_ps(ay + v0 * py),
+            fmt_ps(bx + v0 * px),
+            fmt_ps(by + v0 * py),
+            fmt_ps(bx + v1 * px),
+            fmt_ps(by + v1 * py),
+            fmt_ps(ax + v1 * px),
+            fmt_ps(ay + v1 * py),
+        );
+    };
+
+    let overlap = 0.002;
+    match lg.spread_method() {
+        usvg::SpreadMethod::Pad => {
+            if t_min < 0.0 {
+                emit_strip(out, t_min - 0.01, overlap, 0.0);
+            }
+            for i in 0..GRADIENT_BANDS {
+                let ta = i as f64 / GRADIENT_BANDS as f64;
+                let tb = (i + 1) as f64 / GRADIENT_BANDS as f64;
+                let t_mid = 0.5 * (ta + tb);
+                let tb_ext = if i + 1 < GRADIENT_BANDS {
+                    tb + overlap
+                } else {
+                    tb
+                };
+                emit_strip(out, ta, tb_ext, t_mid);
+            }
+            if t_max > 1.0 {
+                emit_strip(out, 1.0 - overlap, t_max + 0.01, 1.0);
+            }
+        }
+        usvg::SpreadMethod::Repeat | usvg::SpreadMethod::Reflect => {
+            let lo = t_min.max(-4.0);
+            let hi = t_max.min(5.0);
+            let span = (hi - lo).max(1e-6);
+            let bands = ((span * GRADIENT_BANDS as f64).ceil() as usize).clamp(32, 192);
+            let step = span / bands as f64;
+            let eps = step * 0.15;
+            for i in 0..bands {
+                let ta = lo + i as f64 * step;
+                let tb = ta + step;
+                let t_mid = 0.5 * (ta + tb);
+                emit_strip(out, ta, if i + 1 < bands { tb + eps } else { tb }, t_mid);
+            }
+        }
+    }
+
+    out.push_str("grestore\n");
+    true
+}
+
+/// Emit a multi-ring PostScript Level 2 radial gradient clipped to `path`.
+fn emit_radial_gradient_fill(
+    path: &usvg::Path,
+    fill: &usvg::Fill,
+    rg: &usvg::RadialGradient,
+    group_opacity: f32,
+    ctx: &EpsContext<'_>,
+    out: &mut String,
+) -> bool {
+    let stops = rg.stops();
+    if stops.len() < 2 {
+        return false;
+    }
+    let eff_opacity = (group_opacity * fill.opacity().get()).clamp(0.0, 1.0);
+    if eff_opacity <= 0.0 {
+        return false;
+    }
+    let (cx, cy, cr) = (rg.cx() as f64, rg.cy() as f64, rg.r().get() as f64);
+    let (fx, fy, fr) = (rg.fx() as f64, rg.fy() as f64, rg.fr().get() as f64);
+    if !(cx.is_finite() && cy.is_finite() && cr.is_finite() && cr > 1e-6) {
+        return false;
+    }
+
+    let grad_bounds = rg
+        .transform()
+        .invert()
+        .and_then(|inv| path.data().bounds().transform(inv))
+        .unwrap_or_else(|| path.data().bounds());
+
+    out.push_str("gsave\nnewpath\n");
+    let seg_count = emit_path_geometry(path.data(), None, out);
+    if seg_count == 0 {
+        out.push_str("grestore\n");
+        return false;
+    }
+    out.push_str(match fill.rule() {
+        FillRule::NonZero => "clip newpath\n",
+        FillRule::EvenOdd => "eoclip newpath\n",
+    });
+    if !rg.transform().is_identity() {
+        emit_concat(out, rg.transform());
+    }
+
+    // Outer pad backdrop covering the entire clipped shape with the t = 1.0 stop color.
+    let (outer_rgb, outer_a) = sample_gradient_stops(stops, 1.0, rg.spread_method());
+    let outer_blended = blend_rgb(
+        outer_rgb,
+        (eff_opacity * outer_a).clamp(0.0, 1.0),
+        ctx.backdrop,
+    );
+    emit_color(out, outer_blended, ctx.color_space);
+    let (bl, bt, br, bb) = (
+        grad_bounds.left() as f64 - 1.0,
+        grad_bounds.top() as f64 - 1.0,
+        grad_bounds.right() as f64 + 1.0,
+        grad_bounds.bottom() as f64 + 1.0,
+    );
+    let _ = writeln!(
+        out,
+        "newpath {} {} moveto {} {} lineto {} {} lineto {} {} lineto closepath fill",
+        fmt_ps(bl),
+        fmt_ps(bt),
+        fmt_ps(br),
+        fmt_ps(bt),
+        fmt_ps(br),
+        fmt_ps(bb),
+        fmt_ps(bl),
+        fmt_ps(bb),
+    );
+
+    // Paint concentric circles outside-in (`t` from 1.0 down to 0.0) so rings seamlessly overlap.
+    for i in (1..=GRADIENT_BANDS).rev() {
+        let t = i as f64 / GRADIENT_BANDS as f64;
+        let t_mid = (i as f64 - 0.5) / GRADIENT_BANDS as f64;
+        let r = fr + t * (cr - fr);
+        if r <= 1e-6 {
+            continue;
+        }
+        let x = fx + t * (cx - fx);
+        let y = fy + t * (cy - fy);
+        let (rgb, stop_a) = sample_gradient_stops(stops, t_mid, rg.spread_method());
+        let blended = blend_rgb(rgb, (eff_opacity * stop_a).clamp(0.0, 1.0), ctx.backdrop);
+        emit_color(out, blended, ctx.color_space);
+        let _ = writeln!(
+            out,
+            "newpath {} {} {} 0 360 arc closepath fill",
+            fmt_ps(x),
+            fmt_ps(y),
+            fmt_ps(r),
+        );
+    }
+
+    out.push_str("grestore\n");
+    true
+}
+
+fn emit_gradient_fill(
+    path: &usvg::Path,
+    fill: &usvg::Fill,
+    group_opacity: f32,
+    ctx: &EpsContext<'_>,
+    out: &mut String,
+) -> bool {
+    match fill.paint() {
+        Paint::LinearGradient(lg) => {
+            emit_linear_gradient_fill(path, fill, lg, group_opacity, ctx, out)
+        }
+        Paint::RadialGradient(rg) => {
+            emit_radial_gradient_fill(path, fill, rg, group_opacity, ctx, out)
+        }
+        _ => false,
+    }
+}
+
+fn world_bbox_of_path(path: &usvg::Path, ctm: Transform) -> Option<[f32; 4]> {
+    let b = path.data().bounds();
+    let pad = path
+        .stroke()
+        .map(|s| s.width().get() * 0.5)
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or(0.0);
+    let corners = [
+        Point::from_xy(b.left() - pad, b.top() - pad),
+        Point::from_xy(b.right() + pad, b.top() - pad),
+        Point::from_xy(b.right() + pad, b.bottom() + pad),
+        Point::from_xy(b.left() - pad, b.bottom() + pad),
+    ];
+    let mut x0 = f32::INFINITY;
+    let mut y0 = f32::INFINITY;
+    let mut x1 = f32::NEG_INFINITY;
+    let mut y1 = f32::NEG_INFINITY;
+    for mut p in corners {
+        ctm.map_point(&mut p);
+        if !(p.x.is_finite() && p.y.is_finite()) {
+            return None;
+        }
+        x0 = x0.min(p.x);
+        y0 = y0.min(p.y);
+        x1 = x1.max(p.x);
+        y1 = y1.max(p.y);
+    }
+    Some([x0, y0, x1, y1])
+}
+
+fn bboxes_overlap(a: [f32; 4], b: [f32; 4]) -> bool {
+    a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]
+}
+
+/// Re-composite previously drawn paths that intersect a translucent fill (`0 < alpha < 1`)
+/// clipped strictly to the translucent path's vector boundary, using exact Porter-Duff RGB
+/// compositing (`blend_rgb(overlay_fg, overlay_alpha, underlying_rgb)`).
+///
+/// This prevents translucent overlays (such as 16%-opacity Kaplan-Meier confidence ribbons)
+/// from erasing underlying survival curves or overlapping ribbons in PostScript Level 2.
+fn emit_translucent_recomposite(
+    path: &usvg::Path,
+    fill_rule: FillRule,
+    overlay_fg: [u8; 3],
+    overlay_alpha: f32,
+    cur_bbox: [f32; 4],
+    ctx: &mut EpsContext<'_>,
+    out: &mut String,
+) {
+    if ctx.composite_overlays_emitted >= MAX_COMPOSITE_OVERLAYS || ctx.drawn.is_empty() {
+        return;
+    }
+    let Some(inv_p) = ctx.ctm.invert() else {
+        return;
+    };
+
+    let mut overlapping: Vec<usize> = ctx
+        .drawn
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| bboxes_overlap(item.world_bbox, cur_bbox))
+        .map(|(idx, _)| idx)
+        .collect();
+    if overlapping.is_empty() {
+        return;
+    }
+
+    // If too many items overlap, prioritize stroked lines/curves over plain filled markers so
+    // scientific curves and axes are never erased, while preserving painter's order.
+    if overlapping.len() > MAX_OVERLAPS_PER_FILL {
+        let stroked: Vec<usize> = overlapping
+            .iter()
+            .copied()
+            .filter(|&idx| ctx.drawn[idx].stroke.is_some())
+            .collect();
+        if !stroked.is_empty() {
+            overlapping = stroked;
+        }
+        if overlapping.len() > MAX_OVERLAPS_PER_FILL {
+            let start = overlapping.len() - MAX_OVERLAPS_PER_FILL;
+            overlapping.drain(..start);
+        }
+    }
+
+    let remaining_budget = MAX_COMPOSITE_OVERLAYS - ctx.composite_overlays_emitted;
+    if overlapping.len() > remaining_budget {
+        let start = overlapping.len() - remaining_budget;
+        overlapping.drain(..start);
+    }
+
+    out.push_str("gsave\nnewpath\n");
+    let clip_segs = emit_path_geometry(path.data(), None, out);
+    if clip_segs == 0 {
+        out.push_str("grestore\n");
+        return;
+    }
+    out.push_str(match fill_rule {
+        FillRule::NonZero => "clip newpath\n",
+        FillRule::EvenOdd => "eoclip newpath\n",
+    });
+
+    for idx in overlapping {
+        let item = &ctx.drawn[idx];
+        out.push_str("gsave\n");
+        for ac in &item.clips {
+            let clip_prefix = inv_p.pre_concat(ac.ctm);
+            emit_clip_path_transformed(ac.clip, &clip_prefix, out);
+        }
+        let rel = inv_p.pre_concat(item.ctm);
+        if !rel.is_identity() {
+            emit_concat(out, rel);
+        }
+
+        let comp_fill = item
+            .fill
+            .map(|(rgb, rule)| (blend_rgb(overlay_fg, overlay_alpha, rgb), rule));
+        let comp_stroke = item
+            .stroke
+            .map(|(rgb, stroke)| (blend_rgb(overlay_fg, overlay_alpha, rgb), stroke));
+
+        out.push_str("newpath\n");
+        let segs = emit_path_geometry(item.path.data(), None, out);
+        if segs > 0 {
+            emit_fill_and_stroke_ops(
+                item.path.paint_order(),
+                comp_fill,
+                comp_stroke,
+                ctx.color_space,
+                out,
+            );
+            ctx.composite_overlays_emitted += 1;
+        }
+        out.push_str("grestore\n");
+    }
+
+    out.push_str("grestore\n");
+}
+
+fn emit_fill_and_stroke_ops(
+    paint_order: PaintOrder,
+    fill_rgb: Option<([u8; 3], FillRule)>,
+    stroke_info: Option<([u8; 3], &usvg::Stroke)>,
+    color_space: EpsColorSpace,
+    out: &mut String,
+) {
+    match (paint_order, fill_rgb, stroke_info) {
+        (PaintOrder::FillAndStroke, Some((f_rgb, rule)), Some((s_rgb, stroke))) => {
+            out.push_str("gsave\n");
+            emit_color(out, f_rgb, color_space);
+            out.push_str(match rule {
+                FillRule::NonZero => "fill\n",
+                FillRule::EvenOdd => "eofill\n",
+            });
+            out.push_str("grestore\n");
+            emit_stroke_paint(out, s_rgb, stroke, color_space);
+        }
+        (PaintOrder::StrokeAndFill, Some((f_rgb, rule)), Some((s_rgb, stroke))) => {
+            out.push_str("gsave\n");
+            emit_stroke_paint(out, s_rgb, stroke, color_space);
+            out.push_str("grestore\n");
+            emit_color(out, f_rgb, color_space);
+            out.push_str(match rule {
+                FillRule::NonZero => "fill\n",
+                FillRule::EvenOdd => "eofill\n",
+            });
+        }
+        (_, Some((f_rgb, rule)), None) => {
+            emit_color(out, f_rgb, color_space);
+            out.push_str(match rule {
+                FillRule::NonZero => "fill\n",
+                FillRule::EvenOdd => "eofill\n",
+            });
+        }
+        (_, None, Some((s_rgb, stroke))) => {
+            emit_stroke_paint(out, s_rgb, stroke, color_space);
+        }
+        (_, None, None) => {}
+    }
 }
 
 /// Dominant flat color of a tile too dense to draw.
@@ -746,18 +1302,25 @@ fn pattern_fallback_rgb(p: &usvg::Pattern) -> Option<[u8; 3]> {
     })
 }
 
-fn emit_path(path: &usvg::Path, group_opacity: f32, ctx: &EpsContext, out: &mut String) {
+fn emit_path<'a>(
+    path: &'a usvg::Path,
+    group_opacity: f32,
+    ctx: &mut EpsContext<'a>,
+    out: &mut String,
+) {
     if !path.is_visible() {
         return;
     }
 
-    let tiled = path.fill().is_some_and(|f| emit_tiled_fill(path, f, group_opacity, ctx, out));
-    let fill_rgb = path.fill().filter(|_| !tiled).and_then(|f| {
+    let world_bbox = world_bbox_of_path(path, ctx.ctm);
+
+    // Check if the fill is a pattern or multi-stop gradient that emits its own clipped vector pass.
+    let has_special_fill = path.fill().is_some_and(|f| {
         let a = (group_opacity * f.opacity().get()).clamp(0.0, 1.0);
-        if a <= 0.0 {
-            return None;
-        }
-        paint_to_rgb(f.paint()).map(|rgb| (blend_rgb(rgb, a, ctx.backdrop), f.rule()))
+        a > 0.0
+            && (matches!(f.paint(), Paint::Pattern(p) if OWN_PATTERNS.iter().any(|x| p.id().starts_with(x)))
+                || matches!(f.paint(), Paint::LinearGradient(lg) if lg.stops().len() >= 2)
+                || matches!(f.paint(), Paint::RadialGradient(rg) if rg.stops().len() >= 2))
     });
 
     let stroke_info = path.stroke().and_then(|s| {
@@ -772,48 +1335,155 @@ fn emit_path(path: &usvg::Path, group_opacity: f32, ctx: &EpsContext, out: &mut 
         paint_to_rgb(s.paint()).map(|rgb| (blend_rgb(rgb, a, ctx.backdrop), s))
     });
 
-    if fill_rgb.is_none() && stroke_info.is_none() {
+    if has_special_fill {
+        let emit_stroke_only = |out: &mut String| {
+            if let Some((s_rgb, stroke)) = stroke_info {
+                out.push_str("newpath\n");
+                if emit_path_geometry(path.data(), None, out) > 0 {
+                    emit_stroke_paint(out, s_rgb, stroke, ctx.color_space);
+                }
+            }
+        };
+        if path.paint_order() == PaintOrder::StrokeAndFill {
+            emit_stroke_only(out);
+        }
+        if let Some(f) = path.fill() {
+            let special_emitted = emit_tiled_fill(path, f, group_opacity, ctx, out)
+                || emit_gradient_fill(path, f, group_opacity, ctx, out);
+            if !special_emitted {
+                // Pattern exceeded tile budget or degenerate gradient: fall back to flat fill.
+                let a = (group_opacity * f.opacity().get()).clamp(0.0, 1.0);
+                if let Some(rgb) = paint_to_rgb(f.paint()) {
+                    let blended = blend_rgb(rgb, a, ctx.backdrop);
+                    out.push_str("newpath\n");
+                    if emit_path_geometry(path.data(), None, out) > 0 {
+                        emit_fill_and_stroke_ops(
+                            PaintOrder::FillAndStroke,
+                            Some((blended, f.rule())),
+                            None,
+                            ctx.color_space,
+                            out,
+                        );
+                    }
+                }
+            }
+        }
+        if path.paint_order() == PaintOrder::FillAndStroke {
+            emit_stroke_only(out);
+        }
+        // Record stroke (if any) so later translucent overlays preserve it.
+        if ctx.record_drawn && ctx.drawn.len() < MAX_RECORDED_ITEMS {
+            if let (Some(wb), Some((s_rgb, stroke))) = (world_bbox, stroke_info) {
+                ctx.drawn.push(DrawnItem {
+                    path,
+                    ctm: ctx.ctm,
+                    world_bbox: wb,
+                    clips: ctx.active_clips.clone(),
+                    fill: None,
+                    stroke: Some((s_rgb, stroke)),
+                });
+            }
+        }
         return;
     }
 
-    out.push_str("newpath\n");
-    let seg_count = emit_path_geometry(path.data(), None, out);
-    if seg_count == 0 {
+    // Standard solid (or fallback) fill + optional stroke.
+    let fill_raw = path.fill().and_then(|f| {
+        let a = (group_opacity * f.opacity().get()).clamp(0.0, 1.0);
+        if a <= 0.0 {
+            return None;
+        }
+        paint_to_rgb(f.paint()).map(|rgb| (rgb, a, f.rule()))
+    });
+
+    if fill_raw.is_none() && stroke_info.is_none() {
         return;
     }
 
-    match (path.paint_order(), fill_rgb, stroke_info) {
-        (PaintOrder::FillAndStroke, Some((f_rgb, rule)), Some((s_rgb, stroke))) => {
-            out.push_str("gsave\n");
-            emit_color(out, f_rgb, ctx.color_space);
-            out.push_str(match rule {
-                FillRule::NonZero => "fill\n",
-                FillRule::EvenOdd => "eofill\n",
+    // Detect an opaque full-canvas background fill so subsequent translucent shapes blend against
+    // the true page background instead of hardcoded white and don't re-composite the page rect.
+    let is_canvas_bg = if let (Some((fg, a, _)), None, Some(wb)) = (fill_raw, stroke_info, world_bbox)
+    {
+        if ctx.drawn.is_empty()
+            && ctx.active_clips.is_empty()
+            && a >= 0.999
+            && (wb[2] - wb[0]) >= ctx.tree_w * 0.95
+            && (wb[3] - wb[1]) >= ctx.tree_h * 0.95
+        {
+            if !ctx.has_explicit_bg {
+                ctx.backdrop = fg;
+            }
+            true
+        } else {
+            false
+        }
+    } else {
+        false
+    };
+
+    let fill_blended = fill_raw.map(|(rgb, a, rule)| (blend_rgb(rgb, a, ctx.backdrop), rule));
+    let is_translucent_fill = fill_raw.is_some_and(|(_, a, _)| a > 0.0 && a < 0.999);
+
+    if is_translucent_fill {
+        let (fg, alpha, rule) = fill_raw.unwrap();
+        let blended = blend_rgb(fg, alpha, ctx.backdrop);
+        let emit_fill_and_recomp = |ctx: &mut EpsContext<'a>, out: &mut String| {
+            out.push_str("newpath\n");
+            if emit_path_geometry(path.data(), None, out) > 0 {
+                emit_color(out, blended, ctx.color_space);
+                out.push_str(match rule {
+                    FillRule::NonZero => "fill\n",
+                    FillRule::EvenOdd => "eofill\n",
+                });
+                if let Some(wb) = world_bbox {
+                    emit_translucent_recomposite(path, rule, fg, alpha, wb, ctx, out);
+                }
+            }
+        };
+        let emit_stroke_only = |color_space: EpsColorSpace, out: &mut String| {
+            if let Some((s_rgb, stroke)) = stroke_info {
+                out.push_str("newpath\n");
+                if emit_path_geometry(path.data(), None, out) > 0 {
+                    emit_stroke_paint(out, s_rgb, stroke, color_space);
+                }
+            }
+        };
+        match path.paint_order() {
+            PaintOrder::FillAndStroke => {
+                emit_fill_and_recomp(ctx, out);
+                emit_stroke_only(ctx.color_space, out);
+            }
+            PaintOrder::StrokeAndFill => {
+                emit_stroke_only(ctx.color_space, out);
+                emit_fill_and_recomp(ctx, out);
+            }
+        }
+    } else {
+        out.push_str("newpath\n");
+        let seg_count = emit_path_geometry(path.data(), None, out);
+        if seg_count == 0 {
+            return;
+        }
+        emit_fill_and_stroke_ops(
+            path.paint_order(),
+            fill_blended,
+            stroke_info,
+            ctx.color_space,
+            out,
+        );
+    }
+
+    if !is_canvas_bg && ctx.record_drawn && ctx.drawn.len() < MAX_RECORDED_ITEMS {
+        if let Some(wb) = world_bbox {
+            ctx.drawn.push(DrawnItem {
+                path,
+                ctm: ctx.ctm,
+                world_bbox: wb,
+                clips: ctx.active_clips.clone(),
+                fill: fill_blended,
+                stroke: stroke_info,
             });
-            out.push_str("grestore\n");
-            emit_stroke_paint(out, s_rgb, stroke, ctx.color_space);
         }
-        (PaintOrder::StrokeAndFill, Some((f_rgb, rule)), Some((s_rgb, stroke))) => {
-            out.push_str("gsave\n");
-            emit_stroke_paint(out, s_rgb, stroke, ctx.color_space);
-            out.push_str("grestore\n");
-            emit_color(out, f_rgb, ctx.color_space);
-            out.push_str(match rule {
-                FillRule::NonZero => "fill\n",
-                FillRule::EvenOdd => "eofill\n",
-            });
-        }
-        (_, Some((f_rgb, rule)), None) => {
-            emit_color(out, f_rgb, ctx.color_space);
-            out.push_str(match rule {
-                FillRule::NonZero => "fill\n",
-                FillRule::EvenOdd => "eofill\n",
-            });
-        }
-        (_, None, Some((s_rgb, stroke))) => {
-            emit_stroke_paint(out, s_rgb, stroke, ctx.color_space);
-        }
-        (_, None, None) => {}
     }
 }
 
@@ -1026,20 +1696,11 @@ fn emit_color(out: &mut String, rgb: [u8; 3], color_space: EpsColorSpace) {
     }
 }
 
-/// Exact GCR DeviceRGB -> DeviceCMYK conversion (all channels in `0.0..=1.0`).
+/// Coated-offset press DeviceRGB -> DeviceCMYK conversion (100% GCR K-only pure black and dark
+/// neutral typography/axis slates, 280% TAC limit; all channels in `0.0..=1.0`).
 fn rgb_to_device_cmyk(r: u8, g: u8, b: u8) -> (f64, f64, f64, f64) {
-    let rf = r as f64 / 255.0;
-    let gf = g as f64 / 255.0;
-    let bf = b as f64 / 255.0;
-    let k = 1.0 - rf.max(gf).max(bf);
-    if k >= 1.0 - 1e-12 {
-        return (0.0, 0.0, 0.0, 1.0);
-    }
-    let denom = 1.0 - k;
-    let c = ((1.0 - rf - k) / denom).clamp(0.0, 1.0);
-    let m = ((1.0 - gf - k) / denom).clamp(0.0, 1.0);
-    let y = ((1.0 - bf - k) / denom).clamp(0.0, 1.0);
-    (c, m, y, k.clamp(0.0, 1.0))
+    let cmyk = crate::cmyk_jpeg::rgb_to_cmyk_gcr(r, g, b, crate::cmyk_jpeg::GcrParams::offset_coated());
+    (cmyk.c, cmyk.m, cmyk.y, cmyk.k)
 }
 
 fn sanitize_dsc(s: &str) -> String {

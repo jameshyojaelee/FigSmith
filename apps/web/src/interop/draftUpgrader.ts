@@ -10,12 +10,27 @@ import { deltaE2000, hexToLab, hexToRgb, isGreen, isRed, simulateHex } from "../
 import { panelLetter } from "../audit/reviewer";
 import { mm3 } from "../scene/canonical";
 import { makeText, uniqueId } from "../scene/factory";
-import { minScale, parentMap, worldBounds, worldMatrix, type ParentMap } from "../scene/geometry";
+import {
+  IDENTITY,
+  apply,
+  hasPose,
+  localBox,
+  localFlipMatrix,
+  minScale,
+  mul,
+  parentMap,
+  poseMatrix,
+  worldBounds,
+  worldMatrix,
+  type Mat,
+  type ParentMap,
+} from "../scene/geometry";
 import { JOURNAL_SPECS, PT_TO_MM, artboardFor, themeFor } from "../scene/registry";
 import type {
   ArtboardBackground,
   Box,
   FigSmithDocV1,
+  FillGradient,
   GroupNode,
   Hex,
   Id,
@@ -54,6 +69,9 @@ export interface DataCoordinateLockReport {
   lockedNodeIds: string[];
   verifiedZeroDrift: boolean;
   maxDriftMm: number;
+  unverifiedReason?: string;
+  clippedNodeIds?: string[];
+  droppedSourceElements?: number;
 }
 
 export interface DraftUpgradeResult {
@@ -79,7 +97,19 @@ const OKABE_ITO_PALETTE: readonly Hex[] = [
   "#56B4E9", // Sky Blue
 ] as const;
 
+/** Extended 12-color CVD-safe qualitative palette (Okabe-Ito 6 + Tol Muted 6) so >6 series never merge. */
+const EXTENDED_CVD_PALETTE: readonly Hex[] = [
+  ...OKABE_ITO_PALETTE,
+  "#332288", // Indigo
+  "#882255", // Wine
+  "#44AA99", // Teal
+  "#88CCEE", // Cyan
+  "#AA4499", // Purple
+  "#117733", // Dark Green (distinct lightness)
+] as const;
+
 const OKABE_ITO_SET = new Set<string>(OKABE_ITO_PALETTE);
+const EXTENDED_CVD_SET = new Set<string>(EXTENDED_CVD_PALETTE);
 
 /** Neutral inks, slates, and papers that must never be recolored by Okabe-Ito remapping. */
 const PROTECTED_NEUTRALS = new Set<string>([
@@ -220,7 +250,10 @@ const KNOWN_SPECIES_PHRASES: readonly { pattern: RegExp; mode: "human_hgnc" | "m
 
 const BACTERIAL_GENE_RE = /\b(?:recA|lacZ|lacI|gyrA|gyrB|rpoB|dnaA|ftsZ|ampR|kanR|tetR|araC|trpR|galK|hisD|leuB|metA|proA|uvrA|lexA|[a-z]{3}[A-Z][+-]?)\b/;
 const BIO_EXTRA_TOKEN_RE = /\b(?:IC50|EC50|LD50|ED50|Kd|KD|Ki|Km|pKa|Vmax|EcoRI|EcoRV|BamHI|HindIII|XhoI|NotI|CreERT2|Ca2\+|Mg2\+|CO2|H2O|R\^2)\b/;
-const DATA_NODE_NAME_RE = /(?:^|[\s_\-.])(data|point|marker|scatter|dot|series|curve|trace|plot|bar|violin|boxplot|box_plot|whisker|error|errorbar|signal|peak|kde|density|histogram|roc|km|kaplan|ribbon|ci)(?:$|[\s_\-.0-9])/i;
+const DATA_NODE_NAME_RE = /(?:^|[\s_\-.])(data|point|marker|scatter|dot|series|curve|trace|plot|bar|violin|boxplot|box_plot|whisker|error|errorbar|errbar|signal|peak|kde|density|histogram|roc|km|kaplan|ribbon|ci)(?:$|[\s_\-.0-9])/i;
+const REF_LINE_NAME_RE = /(?:^|[\s_\-.])(ref|thresh|threshold|fdr|cutoff|alpha|baseline|zero|y0|x0|limit|bound|sig|p05|ic50|ec50)(?:$|[\s_\-.0-9])/i;
+const DUAL_AXIS_NAME_RE = /(?:twinx|secondary|right[\s_\-.]?axis|y2|dual[\s_\-.]?y)/i;
+const BACKDROP_NAME_RE = /(?:^|[\s_\-.])(bg|backdrop|background|panel[\s_\-.]?bg|artboard[\s_\-.]?bg|canvas[\s_\-.]?bg|frame)(?:$|[\s_\-.0-9])/i;
 
 const HEX6_RE = /^#[0-9A-F]{6}$/;
 const PAINT_RE = /^(#[0-9A-F]{6}|slot[1-6]|stroke)$/;
@@ -465,7 +498,7 @@ function resolveNodeFillHex(doc: FigSmithDocV1, p: Paint | null): Hex | null {
 }
 
 // ============================================================================
-// Chartjunk Detection & Stripping
+// Plot Region Inference, DataCoordinateLock Detection & Chartjunk Stripping
 // ============================================================================
 
 interface ChartjunkAnalysis {
@@ -476,11 +509,149 @@ interface ChartjunkAnalysis {
   spinesRemoved: number;
 }
 
-function detectChartjunk(doc: FigSmithDocV1, pm: ParentMap): ChartjunkAnalysis {
+function isRectEnclosingOtherContent(
+  doc: FigSmithDocV1,
+  pm: ParentMap,
+  rectId: Id,
+  rectBox: Box,
+): boolean {
+  let enclosedCount = 0;
+  for (const [otherId, other] of Object.entries(doc.nodes)) {
+    if (otherId === rectId || other.type === "group") continue;
+    const ob = worldBounds(doc, otherId, pm);
+    if (!ob) continue;
+    // Skip rects that are roughly the same box or larger
+    if (boxArea(ob) >= boxArea(rectBox) * 0.85) continue;
+    const [cx, cy] = boxCenter(ob);
+    if (boxContainsPoint(rectBox, cx, cy, 0.5)) {
+      enclosedCount += 1;
+      if (enclosedCount >= 2) return true;
+    }
+  }
+  return false;
+}
+
+function inferPlotRegionsAndSpineBoxes(doc: FigSmithDocV1, pm: ParentMap): {
+  plotRegions: Box[];
+  spineBoxes: Box[];
+  spineIds: Set<Id>;
+} {
+  const plotRegions: Box[] = [];
+  const spineBoxes: Box[] = [];
+  const spineIds = new Set<Id>();
+  const artboardArea = Math.max(1, doc.artboard.widthMm * doc.artboard.heightMm);
+  const sortedIds = Object.keys(doc.nodes).sort();
+
+  // Collect axis spine pairs first
+  const segments: StraightSegmentInfo[] = [];
+  for (const id of sortedIds) {
+    const n = doc.nodes[id];
+    if (!n) continue;
+    const seg = extractStraightSegment(doc, n, pm);
+    if (seg) segments.push(seg);
+  }
+  const darkHoriz = segments.filter((s) => s.horizontal && s.lengthMm >= 15 && s.strokeHex && !isPaleGridStroke(s.strokeHex));
+  const darkVert = segments.filter((s) => s.vertical && s.lengthMm >= 15 && s.strokeHex && !isPaleGridStroke(s.strokeHex));
+
+  for (const h of darkHoriz) {
+    for (const v of darkVert) {
+      const meetsLeftBottom = Math.abs(v.x1 - h.x1) <= 3 && Math.abs(v.y2 - h.y1) <= 3;
+      if (meetsLeftBottom) {
+        const candidate: Box = {
+          x: Math.min(h.x1, v.x1),
+          y: Math.min(v.y1, h.y1),
+          w: Math.max(h.x2, v.x2) - Math.min(h.x1, v.x1),
+          h: Math.max(h.y2, v.y2) - Math.min(v.y1, h.y1),
+        };
+        if (candidate.w >= 15 && candidate.h >= 12) {
+          plotRegions.push(candidate);
+          spineBoxes.push(candidate);
+          spineIds.add(h.id);
+          spineIds.add(v.id);
+        }
+      }
+    }
+  }
+
+  // Also record ggplot2/seaborn backdrop rects that actually enclose plot content
+  for (const id of sortedIds) {
+    const n = doc.nodes[id];
+    if (!n || n.locked || n.visualRole === "focal") continue;
+    if (DATA_NODE_NAME_RE.test(n.name) || DATA_NODE_NAME_RE.test(n.id)) continue;
+    const isRectShape = n.type === "shape" && n.kind === "rect";
+    const isRectPath = n.type === "vector_path" && isRectLikeVectorPath(n);
+    if (!isRectShape && !isRectPath) continue;
+    const fillHex = resolveNodeFillHex(doc, n.fill);
+    if (!fillHex || !isLightGrayOrWhite(fillHex)) continue;
+    const b = worldBounds(doc, id, pm);
+    if (!b) continue;
+    const areaFrac = boxArea(b) / artboardArea;
+    const isGgplotGray = fillHex !== "#FFFFFF" && CHARTJUNK_BG_FILLS.has(fillHex);
+    if (isGgplotGray && areaFrac >= 0.22 && areaFrac <= 0.92 && isRectEnclosingOtherContent(doc, pm, id, b)) {
+      plotRegions.push(b);
+    }
+  }
+
+  return { plotRegions, spineBoxes, spineIds };
+}
+
+function hasAdjacentRightAxisTicksOrLabels(
+  doc: FigSmithDocV1,
+  pm: ParentMap,
+  rightSpine: StraightSegmentInfo,
+  allSegments: readonly StraightSegmentInfo[],
+): boolean {
+  // Check for short horizontal tick marks touching rightSpine.x1 along its vertical span
+  for (const seg of allSegments) {
+    if (seg.id === rightSpine.id) continue;
+    if (seg.horizontal && seg.lengthMm <= 5) {
+      const touchesX = Math.abs(seg.x1 - rightSpine.x1) <= 1.5 || Math.abs(seg.x2 - rightSpine.x1) <= 1.5;
+      const inYSpan = seg.y1 >= rightSpine.y1 - 1.5 && seg.y1 <= rightSpine.y2 + 1.5;
+      if (touchesX && inYSpan) return true;
+    }
+  }
+  // Check for short line shapes (< 6 mm, excluded from StraightSegmentInfo) touching rightSpine.x1
+  for (const n of Object.values(doc.nodes)) {
+    if (n.id === rightSpine.id) continue;
+    if (n.type === "shape" && n.kind === "line") {
+      const b = worldBounds(doc, n.id, pm);
+      if (b && b.h <= 0.5 && b.w > 0 && b.w <= 5) {
+        const touchesX = Math.abs(b.x - rightSpine.x1) <= 1.5 || Math.abs(b.x + b.w - rightSpine.x1) <= 1.5;
+        const inYSpan = b.y >= rightSpine.y1 - 1.5 && b.y <= rightSpine.y2 + 1.5;
+        if (touchesX && inYSpan) return true;
+      }
+    } else if (n.type === "text") {
+      const b = worldBounds(doc, n.id, pm);
+      if (b) {
+        const rightOfSpine = b.x >= rightSpine.x1 - 1.5 && b.x <= rightSpine.x1 + 25;
+        const inYSpan = b.y + b.h >= rightSpine.y1 - 3 && b.y <= rightSpine.y2 + 3;
+        if (rightOfSpine && inYSpan) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function isDashedNode(n: SceneNode): boolean {
+  if (n.type === "shape") {
+    return Boolean((n.strokeDash && n.strokeDash !== "solid") || (n.dash && n.dash.length > 0));
+  }
+  if (n.type === "vector_path") {
+    return Boolean(n.dash && n.dash.length > 0);
+  }
+  return false;
+}
+
+function detectChartjunk(
+  doc: FigSmithDocV1,
+  pm: ParentMap,
+  lockedSet: ReadonlySet<Id>,
+  plotRegions: Box[],
+  spineBoxes: readonly Box[],
+): ChartjunkAnalysis {
   const protectedRefs = collectProtectedReferenceTargets(doc);
   const artboardArea = Math.max(1, doc.artboard.widthMm * doc.artboard.heightMm);
   const chartjunkIds = new Set<Id>();
-  const plotRegions: Box[] = [];
   let bgRemoved = 0;
   let gridlinesRemoved = 0;
   let spinesRemoved = 0;
@@ -488,10 +659,13 @@ function detectChartjunk(doc: FigSmithDocV1, pm: ParentMap): ChartjunkAnalysis {
   const sortedIds = Object.keys(doc.nodes).sort();
 
   // Pass 1: Full-bleed white/gray backdrops (> 60% of artboard) & ggplot2/seaborn panel gray backgrounds
+  // NEVER delete locked data marks or bars (e.g. #D9D9D9 vehicle control bars)!
   for (const id of sortedIds) {
+    if (lockedSet.has(id)) continue;
     const n = doc.nodes[id];
     if (!n || n.locked || n.visualRole === "focal" || protectedRefs.has(id)) continue;
     if ((n as { type: string }).type === "data_plot") continue;
+    if (DATA_NODE_NAME_RE.test(n.name) || DATA_NODE_NAME_RE.test(n.id)) continue;
 
     const isRectShape = n.type === "shape" && n.kind === "rect";
     const isRectPath = n.type === "vector_path" && isRectLikeVectorPath(n);
@@ -507,11 +681,22 @@ function detectChartjunk(doc: FigSmithDocV1, pm: ParentMap): ChartjunkAnalysis {
     const strokeHex = resolveNodeFillHex(doc, n.stroke);
     const hasLightOrNoStroke = !strokeHex || n.strokePt <= 0.8 || isPaleGridStroke(strokeHex);
 
-    if (areaFrac > 0.6 || (isGgplotGray && areaFrac >= 0.22 && hasLightOrNoStroke)) {
+    const enclosesContent = isRectEnclosingOtherContent(doc, pm, id, b);
+    const matchesSpineBox = spineBoxes.some(
+      (sb) => Math.abs(sb.x - b.x) <= 2.5 && Math.abs(sb.y - b.y) <= 2.5 && Math.abs(sb.w - b.w) <= 3 && Math.abs(sb.h - b.h) <= 3,
+    );
+    const nameHintsBackdrop = BACKDROP_NAME_RE.test(n.name) || BACKDROP_NAME_RE.test(n.id);
+
+    const isFullBackdrop = areaFrac > 0.6 && (enclosesContent || nameHintsBackdrop || fillHex === "#FFFFFF");
+    const isPanelBackdrop =
+      isGgplotGray &&
+      areaFrac >= 0.22 &&
+      hasLightOrNoStroke &&
+      (enclosesContent || matchesSpineBox || nameHintsBackdrop);
+
+    if (isFullBackdrop || isPanelBackdrop) {
       chartjunkIds.add(id);
       bgRemoved++;
-      // If this rect is strictly smaller than the full artboard (like a ggplot2 panel backdrop),
-      // record its bounds as a high-confidence plot region.
       if (areaFrac <= 0.92 || isGgplotGray) {
         plotRegions.push(b);
       }
@@ -528,39 +713,33 @@ function detectChartjunk(doc: FigSmithDocV1, pm: ParentMap): ChartjunkAnalysis {
     if (seg) segments.push(seg);
   }
 
-  // Infer plot regions from axis spines if no backdrop rect already identified one
   const darkHoriz = segments.filter((s) => s.horizontal && s.lengthMm >= 15 && s.strokeHex && !isPaleGridStroke(s.strokeHex));
   const darkVert = segments.filter((s) => s.vertical && s.lengthMm >= 15 && s.strokeHex && !isPaleGridStroke(s.strokeHex));
 
-  for (const h of darkHoriz) {
-    for (const v of darkVert) {
-      const meetsLeftBottom =
-        Math.abs(v.x1 - h.x1) <= 3 &&
-        Math.abs(v.y2 - h.y1) <= 3;
-      if (meetsLeftBottom) {
-        const candidate: Box = {
-          x: Math.min(h.x1, v.x1),
-          y: Math.min(v.y1, h.y1),
-          w: Math.max(h.x2, v.x2) - Math.min(h.x1, v.x1),
-          h: Math.max(h.y2, v.y2) - Math.min(v.y1, h.y1),
-        };
-        if (candidate.w >= 15 && candidate.h >= 12) {
-          plotRegions.push(candidate);
-        }
-      }
-    }
-  }
-
   // Pass 3: Detect noisy light-gray / white interior gridlines
-  for (const seg of segments) {
-    if (chartjunkIds.has(seg.id)) continue;
-    if (!seg.strokeHex || !isPaleGridStroke(seg.strokeHex)) continue;
+  // Never delete locked data/reference lines or isolated threshold lines (e.g. lone #CCCCCC FDR cutoff)!
+  const paleCandidates = segments.filter((seg) => {
+    if (chartjunkIds.has(seg.id) || lockedSet.has(seg.id)) return false;
+    if (!seg.strokeHex || !isPaleGridStroke(seg.strokeHex)) return false;
+    const node = doc.nodes[seg.id];
+    if (REF_LINE_NAME_RE.test(node.name) || REF_LINE_NAME_RE.test(seg.id)) return false;
+    return true;
+  });
+
+  const paleHorizCount = paleCandidates.filter((s) => s.horizontal).length;
+  const paleVertCount = paleCandidates.filter((s) => s.vertical).length;
+
+  for (const seg of paleCandidates) {
     const node = doc.nodes[seg.id];
     const nameHintsGrid = /\b(grid|gridline|major|minor|guide)\b/i.test(node.name) || /grid/i.test(seg.id);
+    // Require either an explicit grid name OR a parallel grid family (>=2 lines of same orientation)
+    const isParallelFamily = seg.horizontal ? paleHorizCount >= 2 : paleVertCount >= 2;
+    if (!nameHintsGrid && !isParallelFamily) continue;
+    if (!nameHintsGrid && isDashedNode(node)) continue;
+
     const insidePlotRegion = plotRegions.some((r) => {
       const [cx, cy] = [(seg.x1 + seg.x2) / 2, (seg.y1 + seg.y2) / 2];
       if (!boxContainsPoint(r, cx, cy, 2)) return false;
-      // Must span a meaningful fraction of the plot region width or height
       return seg.horizontal ? seg.lengthMm >= r.w * 0.45 : seg.lengthMm >= r.h * 0.45;
     });
     const spansArtboardPlot =
@@ -579,6 +758,9 @@ function detectChartjunk(doc: FigSmithDocV1, pm: ParentMap): ChartjunkAnalysis {
   const remainingVert = darkVert.filter((s) => !chartjunkIds.has(s.id));
 
   for (const topCand of remainingHoriz) {
+    if (lockedSet.has(topCand.id)) continue;
+    const node = doc.nodes[topCand.id];
+    if (REF_LINE_NAME_RE.test(node.name) || REF_LINE_NAME_RE.test(topCand.id) || isDashedNode(node)) continue;
     const hasMatchingBottom = remainingHoriz.some(
       (bot) =>
         bot.id !== topCand.id &&
@@ -586,10 +768,11 @@ function detectChartjunk(doc: FigSmithDocV1, pm: ParentMap): ChartjunkAnalysis {
         Math.abs(bot.x1 - topCand.x1) <= 2.5 &&
         Math.abs(bot.x2 - topCand.x2) <= 2.5,
     );
+    // Must sit at the TOP of the left spine (within ±2.5 mm of v.y1), NOT across the interior like y=0!
     const hasLeftSpine = remainingVert.some(
       (v) =>
         Math.abs(v.x1 - topCand.x1) <= 2.5 &&
-        v.y1 <= topCand.y1 + 2.5 &&
+        Math.abs(v.y1 - topCand.y1) <= 2.5 &&
         v.y2 >= topCand.y1 + 12,
     );
     if (hasMatchingBottom && hasLeftSpine) {
@@ -599,6 +782,21 @@ function detectChartjunk(doc: FigSmithDocV1, pm: ParentMap): ChartjunkAnalysis {
   }
 
   for (const rightCand of remainingVert) {
+    if (lockedSet.has(rightCand.id)) continue;
+    const node = doc.nodes[rightCand.id];
+    if (
+      DUAL_AXIS_NAME_RE.test(node.name) ||
+      DUAL_AXIS_NAME_RE.test(rightCand.id) ||
+      REF_LINE_NAME_RE.test(node.name) ||
+      REF_LINE_NAME_RE.test(rightCand.id) ||
+      isDashedNode(node)
+    ) {
+      continue;
+    }
+    // Never delete dual-Y (twinx) right axes that have adjacent tick marks or right-side axis labels!
+    if (hasAdjacentRightAxisTicksOrLabels(doc, pm, rightCand, segments)) {
+      continue;
+    }
     const hasMatchingLeft = remainingVert.some(
       (left) =>
         left.id !== rightCand.id &&
@@ -621,9 +819,10 @@ function detectChartjunk(doc: FigSmithDocV1, pm: ParentMap): ChartjunkAnalysis {
 
   // Also strip a redundant unfilled 4-sided frame rectangle if left & bottom spines already exist around it
   for (const id of sortedIds) {
-    if (chartjunkIds.has(id)) continue;
+    if (chartjunkIds.has(id) || lockedSet.has(id)) continue;
     const n = doc.nodes[id];
     if (!n || n.locked || n.visualRole === "focal" || protectedRefs.has(id)) continue;
+    if (DATA_NODE_NAME_RE.test(n.name) || DATA_NODE_NAME_RE.test(n.id)) continue;
     const isStrokedBox =
       ((n.type === "shape" && n.kind === "rect") || (n.type === "vector_path" && isRectLikeVectorPath(n))) &&
       n.fill === null &&
@@ -656,6 +855,9 @@ function removeNodesFromDoc(doc: FigSmithDocV1, removeIds: ReadonlySet<Id>): voi
   if (removeIds.size === 0) return;
   for (const id of removeIds) {
     delete doc.nodes[id];
+    if (doc.motionHooks && Object.hasOwn(doc.motionHooks, id)) {
+      delete doc.motionHooks[id];
+    }
   }
   for (const n of Object.values(doc.nodes)) {
     if (n.type === "group") {
@@ -679,31 +881,104 @@ function detectDataBearingNodeIds(
   doc: FigSmithDocV1,
   pm: ParentMap,
   plotRegions: readonly Box[],
-  excludedIds: ReadonlySet<Id>,
+  spineBoxes: readonly Box[],
+  spineIds: ReadonlySet<Id>,
 ): string[] {
   const locked: string[] = [];
+  const artboardArea = Math.max(1, doc.artboard.widthMm * doc.artboard.heightMm);
   const sortedIds = Object.keys(doc.nodes).sort();
 
+  // Pre-collect straight segments to distinguish gridlines & outer frame spines from real data/reference lines
+  const allSegments = new Map<Id, StraightSegmentInfo>();
   for (const id of sortedIds) {
-    if (excludedIds.has(id)) continue;
+    const n = doc.nodes[id];
+    if (!n) continue;
+    const seg = extractStraightSegment(doc, n, pm);
+    if (seg) allSegments.set(id, seg);
+  }
+
+  const paleHorizCount = Array.from(allSegments.values()).filter(
+    (s) => s.horizontal && s.strokeHex && isPaleGridStroke(s.strokeHex) && !REF_LINE_NAME_RE.test(doc.nodes[s.id].name),
+  ).length;
+  const paleVertCount = Array.from(allSegments.values()).filter(
+    (s) => s.vertical && s.strokeHex && isPaleGridStroke(s.strokeHex) && !REF_LINE_NAME_RE.test(doc.nodes[s.id].name),
+  ).length;
+
+  const isOuterFrameBorderSegment = (seg: StraightSegmentInfo): boolean => {
+    if (spineIds.has(seg.id)) return true;
+    const n = doc.nodes[seg.id];
+    if (DUAL_AXIS_NAME_RE.test(n.name) || DUAL_AXIS_NAME_RE.test(seg.id)) return false;
+    if (REF_LINE_NAME_RE.test(n.name) || REF_LINE_NAME_RE.test(seg.id) || isDashedNode(n)) return false;
+    // Matches top or right edge of an inferred spine box (exact border, not plot interior)
+    for (const sb of spineBoxes) {
+      if (
+        seg.horizontal &&
+        Math.abs(seg.y1 - sb.y) <= 2.5 &&
+        Math.abs(seg.x1 - sb.x) <= 2.5 &&
+        Math.abs(seg.x2 - (sb.x + sb.w)) <= 2.5
+      ) {
+        return true;
+      }
+      if (
+        seg.vertical &&
+        Math.abs(seg.x1 - (sb.x + sb.w)) <= 2.5 &&
+        Math.abs(seg.y1 - sb.y) <= 2.5 &&
+        Math.abs(seg.y2 - (sb.y + sb.h)) <= 2.5 &&
+        !hasAdjacentRightAxisTicksOrLabels(doc, pm, seg, Array.from(allSegments.values()))
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const isLikelyChartjunkGridSegment = (seg: StraightSegmentInfo): boolean => {
+    const n = doc.nodes[seg.id];
+    if (REF_LINE_NAME_RE.test(n.name) || REF_LINE_NAME_RE.test(seg.id)) return false;
+    if (!seg.strokeHex || !isPaleGridStroke(seg.strokeHex)) return false;
+    const nameHintsGrid = /\b(grid|gridline|major|minor|guide)\b/i.test(n.name) || /grid/i.test(seg.id);
+    const isParallel = seg.horizontal ? paleHorizCount >= 2 : paleVertCount >= 2;
+    return nameHintsGrid || (isParallel && !isDashedNode(n));
+  };
+
+  for (const id of sortedIds) {
     const n = doc.nodes[id];
     if (!n) continue;
 
-    // 1. Explicit data_plot node type (forward-compatible) or focal role
-    if ((n as { type: string }).type === "data_plot" || n.visualRole === "focal") {
+    // 1. Explicit data_plot, parametric_protein, microplate, linked_panel, or focal role
+    if (
+      n.type === "data_plot" ||
+      n.type === "parametric_protein" ||
+      n.type === "microplate" ||
+      n.type === "linked_panel" ||
+      n.visualRole === "focal"
+    ) {
       locked.push(id);
       continue;
     }
 
-    // 2. Quantitative microplates or linked data panels
-    if (n.type === "microplate" || n.type === "linked_panel") {
-      locked.push(id);
-      continue;
-    }
-
-    // 3. Plotted vector_path curves / polylines / distributions / markers
+    // 2. Plotted vector_path curves / polylines / distributions / markers / error bars / reference lines
     if (n.type === "vector_path") {
       const b = worldBounds(doc, id, pm);
+      const isBackdropRect =
+        isRectLikeVectorPath(n) &&
+        !DATA_NODE_NAME_RE.test(n.name) &&
+        !DATA_NODE_NAME_RE.test(n.id) &&
+        b !== null &&
+        (() => {
+          const fillHex = resolveNodeFillHex(doc, n.fill);
+          const areaFrac = boxArea(b) / artboardArea;
+          if (n.fill === null && n.stroke !== null && b.w >= 20 && b.h >= 15) return true;
+          if (!fillHex || !isLightGrayOrWhite(fillHex)) return false;
+          return areaFrac > 0.6 || (areaFrac >= 0.22 && (isRectEnclosingOtherContent(doc, pm, id, b) || BACKDROP_NAME_RE.test(n.name)));
+        })();
+      if (isBackdropRect) continue;
+
+      const seg = allSegments.get(id);
+      if (seg && (isOuterFrameBorderSegment(seg) || isLikelyChartjunkGridSegment(seg))) {
+        continue;
+      }
+
       const isSmallMarker = b !== null && b.w <= 6 && b.h <= 6 && (b.w > 0 || b.h > 0);
       const hasCurves = n.anchors.some(
         (a) => a.inX !== undefined || a.inY !== undefined || a.outX !== undefined || a.outY !== undefined,
@@ -714,52 +989,102 @@ function detectDataBearingNodeIds(
       const isChromatic =
         (fillHex !== null && !isAchromaticNeutral(fillHex)) ||
         (strokeHex !== null && !isAchromaticNeutral(strokeHex));
-      const nameIsData = DATA_NODE_NAME_RE.test(n.name) || DATA_NODE_NAME_RE.test(n.id);
-      const isAxisSpine =
-        !isSmallMarker &&
-        !isPolylineOrPolygon &&
-        !hasCurves &&
-        !isChromatic &&
-        !nameIsData &&
-        extractStraightSegment(doc, n, pm) !== null;
+      const nameIsData =
+        DATA_NODE_NAME_RE.test(n.name) ||
+        DATA_NODE_NAME_RE.test(n.id) ||
+        REF_LINE_NAME_RE.test(n.name) ||
+        REF_LINE_NAME_RE.test(n.id);
+      const isShortErrorOrWhisker = b !== null && Math.hypot(b.w, b.h) > 0 && Math.hypot(b.w, b.h) < 15;
+      const isInteriorRefLine =
+        seg !== undefined &&
+        !isOuterFrameBorderSegment(seg) &&
+        !isLikelyChartjunkGridSegment(seg) &&
+        (isDashedNode(n) || plotRegions.some((r) => boxContainsPoint(r, (seg.x1 + seg.x2) / 2, (seg.y1 + seg.y2) / 2, 1)));
 
-      if (!isAxisSpine && (isPolylineOrPolygon || hasCurves || isSmallMarker || isChromatic || nameIsData)) {
+      if (isPolylineOrPolygon || hasCurves || isSmallMarker || isChromatic || nameIsData || isShortErrorOrWhisker || isInteriorRefLine) {
         locked.push(id);
         continue;
       }
     }
 
-    // 4. Small data-point markers & data bars (ShapeNode)
+    // 3. Data-point markers, data bars (including achromatic Vehicle bars!), and <line> error bars / reference lines
     if (n.type === "shape") {
       const b = worldBounds(doc, id, pm);
-      const inPlotRegion =
-        plotRegions.length === 0 ||
-        (b !== null && plotRegions.some((r) => boxContainsPoint(r, ...boxCenter(b), 2)));
-
-      const isSmallMarker =
-        n.kind !== "line" &&
-        n.kind !== "bracket" &&
-        n.widthMm <= 6 &&
-        n.heightMm <= 6 &&
-        (n.widthMm > 0 || n.heightMm > 0);
-
       const fillHex = resolveNodeFillHex(doc, n.fill);
       const strokeHex = resolveNodeFillHex(doc, n.stroke);
       const isChromatic =
         (fillHex !== null && !isAchromaticNeutral(fillHex)) ||
         (strokeHex !== null && !isAchromaticNeutral(strokeHex));
-      const nameIsData = DATA_NODE_NAME_RE.test(n.name) || DATA_NODE_NAME_RE.test(n.id);
+      const nameIsData =
+        DATA_NODE_NAME_RE.test(n.name) ||
+        DATA_NODE_NAME_RE.test(n.id) ||
+        REF_LINE_NAME_RE.test(n.name) ||
+        REF_LINE_NAME_RE.test(n.id);
 
-      // Small markers (scatter dots, symbols) inside plot regions, or chromatic data bars inside plot regions
-      const isChromaticBarInPlot =
+      if (n.kind === "line") {
+        const seg = allSegments.get(id);
+        if (seg && (isOuterFrameBorderSegment(seg) || isLikelyChartjunkGridSegment(seg))) {
+          continue;
+        }
+        const lenMm = Math.hypot(n.widthMm, n.heightMm);
+        const isErrorBarOrWhisker =
+          lenMm > 0 &&
+          (nameIsData ||
+            isChromatic ||
+            isDashedNode(n) ||
+            DUAL_AXIS_NAME_RE.test(n.name) ||
+            DUAL_AXIS_NAME_RE.test(n.id) ||
+            seg === undefined || // diagonal or short < 6 mm line (error bars, whiskers, regression lines)
+            (plotRegions.length > 0 &&
+              b !== null &&
+              plotRegions.some((r) => boxContainsPoint(r, ...boxCenter(b), 1)) &&
+              !isOuterFrameBorderSegment(seg)));
+        if (isErrorBarOrWhisker) {
+          locked.push(id);
+        }
+        continue;
+      }
+
+      // Skip backdrop rects (full-bleed or ggplot2 backdrops that enclose data marks)
+      if (n.kind === "rect" && !nameIsData && b !== null) {
+        const areaFrac = boxArea(b) / artboardArea;
+        if (n.fill === null && n.stroke !== null && b.w >= 20 && b.h >= 15) continue;
+        if (
+          fillHex &&
+          isLightGrayOrWhite(fillHex) &&
+          (areaFrac > 0.6 ||
+            BACKDROP_NAME_RE.test(n.name) ||
+            BACKDROP_NAME_RE.test(n.id) ||
+            (areaFrac >= 0.22 &&
+              (isRectEnclosingOtherContent(doc, pm, id, b) ||
+                spineBoxes.some(
+                  (sb) => Math.abs(sb.x - b.x) <= 2.5 && Math.abs(sb.y - b.y) <= 2.5 && Math.abs(sb.w - b.w) <= 3 && Math.abs(sb.h - b.h) <= 3,
+                ))))
+        ) {
+          continue;
+        }
+      }
+
+      // Lock small markers everywhere (not just inside plotRegions — fixes multi-panel UMAP/t-SNE trap!)
+      const isSmallMarker =
+        n.kind !== "bracket" &&
+        n.widthMm <= 6 &&
+        n.heightMm <= 6 &&
+        (n.widthMm > 0 || n.heightMm > 0);
+
+      // Lock chromatic bars anywhere, and achromatic vehicle/control bars (e.g. #D9D9D9) that don't enclose plot backdrops
+      const isDataBar =
         n.kind === "rect" &&
-        isChromatic &&
-        inPlotRegion &&
-        plotRegions.length > 0 &&
         b !== null &&
-        boxArea(b) < doc.artboard.widthMm * doc.artboard.heightMm * 0.45;
+        boxArea(b) < artboardArea * 0.45 &&
+        (isChromatic ||
+          nameIsData ||
+          (fillHex !== null &&
+            fillHex !== "#FFFFFF" &&
+            !isRectEnclosingOtherContent(doc, pm, id, b) &&
+            plotRegions.some((r) => boxContainsPoint(r, ...boxCenter(b), 2))));
 
-      if ((isSmallMarker && inPlotRegion) || isChromaticBarInPlot || nameIsData) {
+      if (isSmallMarker || isDataBar || nameIsData) {
         locked.push(id);
         continue;
       }
@@ -769,32 +1094,144 @@ function detectDataBearingNodeIds(
   return locked;
 }
 
-function compareAnchorsMaxDrift(a: readonly PathAnchor[], b: readonly PathAnchor[]): number {
+/**
+ * Full world affine transform for node `id` including EVERY ancestor's poseMatrix AND localFlipMatrix
+ * (catching parent group flipX/flipY mirrors that leave bounding boxes symmetric).
+ */
+function fullWorldTransform(doc: FigSmithDocV1, id: Id, pm: ParentMap): Mat {
+  const chain: SceneNode[] = [];
+  let cur: Id | null = id;
+  while (cur) {
+    const n: SceneNode | undefined = Object.hasOwn(doc.nodes, cur) ? doc.nodes[cur] : undefined;
+    if (!n) break;
+    chain.unshift(n);
+    cur = pm.get(cur)?.parent ?? null;
+  }
+  let m: Mat = IDENTITY;
+  for (const n of chain) {
+    if (hasPose(n)) {
+      m = mul(m, poseMatrix(n));
+      if (n.flipX || n.flipY) {
+        m = mul(m, localFlipMatrix(localBox(doc, n), n.flipX, n.flipY));
+      }
+    }
+  }
+  return m;
+}
+
+function compareTransformedAnchorsMaxDrift(
+  a: readonly PathAnchor[],
+  b: readonly PathAnchor[],
+  matA: Mat,
+  matB: Mat,
+): number {
   if (a.length !== b.length) return Infinity;
   let maxD = 0;
   for (let i = 0; i < a.length; i++) {
     const p = a[i];
     const q = b[i];
-    maxD = Math.max(maxD, Math.hypot(q.x - p.x, q.y - p.y));
+    const [pax, pay] = apply(matA, [p.x, p.y]);
+    const [qbx, qby] = apply(matB, [q.x, q.y]);
+    maxD = Math.max(maxD, Math.hypot(qbx - pax, qby - pay));
+
     const pIn = p.inX !== undefined && p.inY !== undefined;
     const qIn = q.inX !== undefined && q.inY !== undefined;
     if (pIn !== qIn) return Infinity;
     if (pIn && qIn) {
-      maxD = Math.max(maxD, Math.hypot(q.inX! - p.inX!, q.inY! - p.inY!));
+      const [pix, piy] = apply(matA, [p.inX!, p.inY!]);
+      const [qix, qiy] = apply(matB, [q.inX!, q.inY!]);
+      maxD = Math.max(maxD, Math.hypot(qix - pix, qiy - piy));
     }
     const pOut = p.outX !== undefined && p.outY !== undefined;
     const qOut = q.outX !== undefined && q.outY !== undefined;
     if (pOut !== qOut) return Infinity;
     if (pOut && qOut) {
-      maxD = Math.max(maxD, Math.hypot(q.outX! - p.outX!, q.outY! - p.outY!));
+      const [pox, poy] = apply(matA, [p.outX!, p.outY!]);
+      const [qox, qoy] = apply(matB, [q.outX!, q.outY!]);
+      maxD = Math.max(maxD, Math.hypot(qox - pox, qoy - poy));
     }
   }
   return maxD;
 }
 
+function compareDataPlotPayloadDrift(
+  bn: Extract<SceneNode, { type: "data_plot" }>,
+  un: Extract<SceneNode, { type: "data_plot" }>,
+): { failed: boolean; delta: number } {
+  if (bn.plotKind !== un.plotKind) return { failed: true, delta: Infinity };
+  if (bn.series.length !== un.series.length) return { failed: true, delta: Infinity };
+
+  const eqRange = (r1?: [number, number], r2?: [number, number]): boolean => {
+    if (r1 === undefined && r2 === undefined) return true;
+    if (!r1 || !r2) return false;
+    return Math.abs(r1[0] - r2[0]) <= ZERO_DRIFT_EPSILON_MM && Math.abs(r1[1] - r2[1]) <= ZERO_DRIFT_EPSILON_MM;
+  };
+  if (!eqRange(bn.xRange, un.xRange) || !eqRange(bn.yRange, un.yRange)) {
+    return { failed: true, delta: Infinity };
+  }
+
+  let maxDelta = 0;
+  let failed = false;
+  for (let s = 0; s < bn.series.length; s++) {
+    const bs = bn.series[s];
+    const us = un.series[s];
+    if (bs.points.length !== us.points.length) return { failed: true, delta: Infinity };
+    for (let i = 0; i < bs.points.length; i++) {
+      const bp = bs.points[i];
+      const up = us.points[i];
+      const dx = Math.abs(up.x - bp.x);
+      const dy = Math.abs(up.y - bp.y);
+      maxDelta = Math.max(maxDelta, dx, dy);
+      if (dx > ZERO_DRIFT_EPSILON_MM || dy > ZERO_DRIFT_EPSILON_MM) failed = true;
+      if ((bp.yLow === undefined) !== (up.yLow === undefined)) {
+        failed = true;
+        maxDelta = Infinity;
+      } else if (bp.yLow !== undefined && up.yLow !== undefined) {
+        const d = Math.abs(up.yLow - bp.yLow);
+        maxDelta = Math.max(maxDelta, d);
+        if (d > ZERO_DRIFT_EPSILON_MM) failed = true;
+      }
+      if ((bp.yHigh === undefined) !== (up.yHigh === undefined)) {
+        failed = true;
+        maxDelta = Infinity;
+      } else if (bp.yHigh !== undefined && up.yHigh !== undefined) {
+        const d = Math.abs(up.yHigh - bp.yHigh);
+        maxDelta = Math.max(maxDelta, d);
+        if (d > ZERO_DRIFT_EPSILON_MM) failed = true;
+      }
+      if ((bp.size === undefined) !== (up.size === undefined)) {
+        failed = true;
+        maxDelta = Infinity;
+      } else if (bp.size !== undefined && up.size !== undefined) {
+        const d = Math.abs(up.size - bp.size);
+        maxDelta = Math.max(maxDelta, d);
+        if (d > ZERO_DRIFT_EPSILON_MM) failed = true;
+      }
+      if (Boolean(bp.highlight) !== Boolean(up.highlight) || (bp.label ?? "") !== (up.label ?? "")) {
+        failed = true;
+        maxDelta = Math.max(maxDelta, 1);
+      }
+    }
+  }
+
+  const bRefs = bn.referenceLines ?? [];
+  const uRefs = un.referenceLines ?? [];
+  if (bRefs.length !== uRefs.length) return { failed: true, delta: Infinity };
+  for (let i = 0; i < bRefs.length; i++) {
+    const d = Math.abs(uRefs[i].value - bRefs[i].value);
+    if (bRefs[i].axis !== uRefs[i].axis || d > ZERO_DRIFT_EPSILON_MM) {
+      failed = true;
+      maxDelta = Math.max(maxDelta, d || 1);
+    }
+  }
+
+  return { failed, delta: maxDelta };
+}
+
 /**
- * Strictly verify that every locked data-bearing node maintained identical coordinates,
- * dimensions, pose transforms, and path anchors between `baseDoc` and `upgradedDoc`.
+ * Strictly verify that every locked data-bearing node maintained identical world-transformed
+ * coordinates, dimensions, pose transforms (including ancestor group flips), path anchors,
+ * DataBoundPlotNode numeric arrays, and remained unclipped inside the upgraded artboard.
  */
 export function verifyDataCoordinateLock(
   baseDoc: FigSmithDocV1,
@@ -802,14 +1239,21 @@ export function verifyDataCoordinateLock(
   lockedIds: readonly string[],
 ): DataCoordinateLockReport {
   const uniqueIds = Array.from(new Set(lockedIds));
+  // Never vacuously certify zero drift when zero data nodes were locked!
   if (uniqueIds.length === 0) {
-    return { lockedNodeIds: [], verifiedZeroDrift: true, maxDriftMm: 0 };
+    return {
+      lockedNodeIds: [],
+      verifiedZeroDrift: false,
+      maxDriftMm: 0,
+      unverifiedReason: "No data-bearing nodes were detected to lock.",
+    };
   }
 
   const basePM = parentMap(baseDoc);
   const upgPM = parentMap(upgradedDoc);
   let maxDrift = 0;
   let integrityFailed = false;
+  const clippedNodeIds: string[] = [];
 
   for (const id of uniqueIds) {
     const bn = Object.hasOwn(baseDoc.nodes, id) ? baseDoc.nodes[id] : undefined;
@@ -833,31 +1277,50 @@ export function verifyDataCoordinateLock(
       const botRightDrift = Math.hypot(ub.x + ub.w - (bb.x + bb.w), ub.y + ub.h - (bb.y + bb.h));
       const sizeDrift = Math.hypot(ub.w - bb.w, ub.h - bb.h);
       maxDrift = Math.max(maxDrift, topLeftDrift, botRightDrift, sizeDrift);
+
+      // Check artboard clipping (do not certify zero drift when artboard shrinkage clips locked data off-page!)
+      const overflowLeft = ub.x < -0.01 ? -ub.x : 0;
+      const overflowTop = ub.y < -0.01 ? -ub.y : 0;
+      const overflowRight = ub.x + ub.w > upgradedDoc.artboard.widthMm + 0.01 ? ub.x + ub.w - upgradedDoc.artboard.widthMm : 0;
+      const overflowBottom = ub.y + ub.h > upgradedDoc.artboard.heightMm + 0.01 ? ub.y + ub.h - upgradedDoc.artboard.heightMm : 0;
+      const clipOverflow = Math.max(overflowLeft, overflowTop, overflowRight, overflowBottom);
+      if (clipOverflow > 0.01) {
+        clippedNodeIds.push(id);
+        integrityFailed = true;
+        maxDrift = Math.max(maxDrift, clipOverflow);
+      }
     }
 
-    // Check local pose & world origin
-    if ("originMm" in bn && "originMm" in un) {
-      const bm = worldMatrix(baseDoc, id, basePM);
-      const um = worldMatrix(upgradedDoc, id, upgPM);
-      maxDrift = Math.max(
-        maxDrift,
-        Math.hypot(um[4] - bm[4], um[5] - bm[5]),
-        Math.hypot(un.originMm[0] - bn.originMm[0], un.originMm[1] - bn.originMm[1]),
-      );
-
-      // Pose transform invariance (rotation, scale, skew, flip)
-      if (
-        Math.abs(un.rotationDeg - bn.rotationDeg) > ZERO_DRIFT_EPSILON_MM ||
-        Math.abs(un.scale - bn.scale) > ZERO_DRIFT_EPSILON_MM ||
-        Math.abs((un.scaleX ?? 1) - (bn.scaleX ?? 1)) > ZERO_DRIFT_EPSILON_MM ||
-        Math.abs((un.scaleY ?? 1) - (bn.scaleY ?? 1)) > ZERO_DRIFT_EPSILON_MM ||
-        Math.abs((un.skewXDeg ?? 0) - (bn.skewXDeg ?? 0)) > ZERO_DRIFT_EPSILON_MM ||
-        Math.abs((un.skewYDeg ?? 0) - (bn.skewYDeg ?? 0)) > ZERO_DRIFT_EPSILON_MM ||
-        Boolean(un.flipX) !== Boolean(bn.flipX) ||
-        Boolean(un.flipY) !== Boolean(bn.flipY)
-      ) {
-        integrityFailed = true;
-        maxDrift = Math.max(maxDrift, 1);
+    // Check full 6-element world transform including ancestor localFlipMatrix (catches parent group flipX/flipY!)
+    const bFull = fullWorldTransform(baseDoc, id, basePM);
+    const uFull = fullWorldTransform(upgradedDoc, id, upgPM);
+    if (hasPose(bn) && hasPose(un)) {
+      const bl = localBox(baseDoc, bn);
+      const ul = localBox(upgradedDoc, un);
+      const baseCorners: Point[] = [
+        [bl.x, bl.y],
+        [bl.x + bl.w, bl.y],
+        [bl.x + bl.w, bl.y + bl.h],
+        [bl.x, bl.y + bl.h],
+      ];
+      const upgCorners: Point[] = [
+        [ul.x, ul.y],
+        [ul.x + ul.w, ul.y],
+        [ul.x + ul.w, ul.y + ul.h],
+        [ul.x, ul.y + ul.h],
+      ];
+      for (let c = 0; c < 4; c++) {
+        const bp = apply(bFull, baseCorners[c]);
+        const up = apply(uFull, upgCorners[c]);
+        const d = Math.hypot(up[0] - bp[0], up[1] - bp[1]);
+        maxDrift = Math.max(maxDrift, d);
+        if (d > ZERO_DRIFT_EPSILON_MM) integrityFailed = true;
+      }
+      for (let k = 0; k < 6; k++) {
+        if (Math.abs(uFull[k] - bFull[k]) > ZERO_DRIFT_EPSILON_MM) {
+          integrityFailed = true;
+          maxDrift = Math.max(maxDrift, Math.abs(uFull[k] - bFull[k]));
+        }
       }
     }
 
@@ -866,9 +1329,9 @@ export function verifyDataCoordinateLock(
       maxDrift = Math.max(maxDrift, Math.abs(un.widthMm - bn.widthMm), Math.abs(un.heightMm - bn.heightMm));
     }
 
-    // Check exact vector_path anchors & subpaths
+    // Check exact world-transformed vector_path anchors & subpaths
     if (bn.type === "vector_path" && un.type === "vector_path") {
-      maxDrift = Math.max(maxDrift, compareAnchorsMaxDrift(bn.anchors, un.anchors));
+      maxDrift = Math.max(maxDrift, compareTransformedAnchorsMaxDrift(bn.anchors, un.anchors, bFull, uFull));
       const bSubs = bn.subpaths ?? [];
       const uSubs = un.subpaths ?? [];
       if (bSubs.length !== uSubs.length) {
@@ -877,11 +1340,20 @@ export function verifyDataCoordinateLock(
         break;
       }
       for (let s = 0; s < bSubs.length; s++) {
-        maxDrift = Math.max(maxDrift, compareAnchorsMaxDrift(bSubs[s].anchors, uSubs[s].anchors));
+        maxDrift = Math.max(maxDrift, compareTransformedAnchorsMaxDrift(bSubs[s].anchors, uSubs[s].anchors, bFull, uFull));
       }
     }
 
-    // Check linked_panel / microplate / labware / icon explicit sizes
+    // Check DataBoundPlotNode numeric series/point arrays (x/y/yLow/yHigh/size/referenceLines)
+    if (bn.type === "data_plot" && un.type === "data_plot") {
+      const dpCheck = compareDataPlotPayloadDrift(bn, un);
+      if (dpCheck.failed) {
+        integrityFailed = true;
+        maxDrift = Math.max(maxDrift, dpCheck.delta);
+      }
+    }
+
+    // Check linked_panel / microplate / labware / icon / data_plot explicit sizes
     if ("widthMm" in bn && "widthMm" in un && typeof bn.widthMm === "number" && typeof un.widthMm === "number") {
       maxDrift = Math.max(maxDrift, Math.abs(un.widthMm - bn.widthMm));
     }
@@ -896,11 +1368,18 @@ export function verifyDataCoordinateLock(
       ? 0
       : Number(maxDrift.toFixed(6));
 
-  return {
+  const report: DataCoordinateLockReport = {
     lockedNodeIds: uniqueIds,
     verifiedZeroDrift: !integrityFailed && normalizedDrift === 0,
     maxDriftMm: normalizedDrift,
   };
+  if (clippedNodeIds.length > 0) {
+    report.clippedNodeIds = clippedNodeIds;
+    report.unverifiedReason = `${clippedNodeIds.length} locked data node(s) clipped outside upgraded artboard bounds.`;
+  } else if (integrityFailed || normalizedDrift > 0) {
+    report.unverifiedReason = "One or more locked data nodes experienced coordinate, transform, or data-array drift.";
+  }
+  return report;
 }
 
 // ============================================================================
@@ -934,6 +1413,9 @@ function collectDocumentHexColors(doc: FigSmithDocV1): Hex[] {
       addPaint(n.liquid);
     } else if (n.type === "microplate") {
       for (const w of n.wells) addPaint(w.fill);
+    } else if (n.type === "data_plot") {
+      for (const s of n.series) addPaint(s.color);
+      if (n.referenceLines) for (const rl of n.referenceLines) addPaint(rl.color);
     }
   }
 
@@ -945,22 +1427,28 @@ function buildOkabeItoRemapTable(doc: FigSmithDocV1): Map<Hex, Hex> {
   const remap = new Map<Hex, Hex>();
   const usedTargets = new Set<Hex>();
 
-  // Reserve Okabe-Ito colors already present cleanly in the document
+  // Reserve Okabe-Ito / extended CVD colors already present cleanly in the document
   for (const c of allColors) {
-    if (OKABE_ITO_SET.has(c)) {
+    if (EXTENDED_CVD_SET.has(c)) {
       usedTargets.add(c);
     }
   }
 
-  const pickTarget = (preferredOrder: readonly Hex[]): Hex => {
+  // Pick an UNUSED CVD-safe target; never collapse two distinct series onto the same hex!
+  const pickUniqueTarget = (preferredOrder: readonly Hex[]): Hex | null => {
     for (const cand of preferredOrder) {
       if (!usedTargets.has(cand)) {
         usedTargets.add(cand);
         return cand;
       }
     }
-    // If all 6 Okabe-Ito colors are already assigned, cycle deterministically
-    return preferredOrder[usedTargets.size % preferredOrder.length];
+    for (const cand of EXTENDED_CVD_PALETTE) {
+      if (!usedTargets.has(cand)) {
+        usedTargets.add(cand);
+        return cand;
+      }
+    }
+    return null; // All 12 distinct CVD targets exhausted -> preserve original hex rather than merging classes
   };
 
   // First pass: deterministically remap all problematic red & green hues
@@ -979,23 +1467,33 @@ function buildOkabeItoRemapTable(doc: FigSmithDocV1): Map<Hex, Hex> {
   // Pair red -> Vermillion (#D55E00) and green -> Blue (#0072B2) / Bluish Green (#009E73)
   // so red/green clashes become maximal-contrast CVD-safe pairs (ΔE2000 >> 40 under protan/deutan)
   for (const r of reds) {
-    remap.set(r, pickTarget(["#D55E00", "#CC79A7", "#E69F00", "#0072B2", "#009E73", "#56B4E9"]));
+    const t = pickUniqueTarget(["#D55E00", "#CC79A7", "#E69F00", "#0072B2", "#009E73", "#56B4E9"]);
+    if (t) remap.set(r, t);
   }
   for (const g of greens) {
-    remap.set(g, pickTarget(["#0072B2", "#009E73", "#56B4E9", "#E69F00", "#CC79A7", "#D55E00"]));
+    const t = pickUniqueTarget(["#0072B2", "#009E73", "#56B4E9", "#E69F00", "#CC79A7", "#D55E00"]);
+    if (t) remap.set(g, t);
   }
 
   // Second pass: catch any remaining pair of non-neutral chromatic colors that collide under CVD (ΔE2000 < 10)
-  const resolvedPalette: Hex[] = [
-    ...Array.from(usedTargets),
-    ...otherChromatics.filter((c) => !remap.has(c)),
-  ];
-  for (let i = 0; i < otherChromatics.length; i++) {
-    const c = otherChromatics[i];
-    if (remap.has(c)) continue;
-    const collides = resolvedPalette.some((other) => other !== c && minCvdDeltaE(c, other) < 10);
-    if (collides) {
-      remap.set(c, pickTarget(OKABE_ITO_PALETTE));
+  // Skip remapping if >12 distinct chromatic hues (e.g. continuous heatmap gradient) so distinct classes never merge
+  const totalChromaticCount = reds.length + greens.length + otherChromatics.length + Array.from(allColors).filter((c) => OKABE_ITO_SET.has(c)).length;
+  if (totalChromaticCount <= EXTENDED_CVD_PALETTE.length) {
+    const resolvedPalette: Hex[] = [
+      ...Array.from(usedTargets),
+      ...otherChromatics.filter((c) => !remap.has(c)),
+    ];
+    for (let i = 0; i < otherChromatics.length; i++) {
+      const c = otherChromatics[i];
+      if (remap.has(c)) continue;
+      const collides = resolvedPalette.some((other) => other !== c && minCvdDeltaE(c, other) < 10);
+      if (collides) {
+        const t = pickUniqueTarget(EXTENDED_CVD_PALETTE);
+        if (t) {
+          remap.set(c, t);
+          resolvedPalette.push(t);
+        }
+      }
     }
   }
 
@@ -1055,6 +1553,17 @@ function applyOkabeItoRemap(doc: FigSmithDocV1): { count: number; mappingEntries
         ...w,
         fill: mapPaint(w.fill),
       }));
+    } else if (n.type === "data_plot") {
+      n.series = n.series.map((s) => ({
+        ...s,
+        color: (mapPaint(s.color) ?? s.color) as Paint,
+      }));
+      if (n.referenceLines) {
+        n.referenceLines = n.referenceLines.map((rl) => ({
+          ...rl,
+          color: rl.color ? ((mapPaint(rl.color) ?? rl.color) as Paint) : rl.color,
+        }));
+      }
     }
   }
 
@@ -1120,10 +1629,24 @@ function detectBioNomenclature(
   return { detected: false, speciesMode: requestedMode ?? "auto" };
 }
 
-function isStandalonePanelBadgeText(t: TextNode, originalFontPt: number): boolean {
+function isStandalonePanelBadgeText(
+  t: TextNode,
+  originalFontPt: number,
+  plotRegions: readonly Box[],
+  doc: FigSmithDocV1,
+  pm: ParentMap,
+): boolean {
   const raw = t.runs.map((r) => r.text).join("").trim();
   if (!/^[a-lA-L]$/.test(raw)) return false;
-  return t.originMm[1] <= 35 && (t.runs.every((r) => r.bold) || originalFontPt >= 8 || t.originMm[0] <= 25);
+  // Never overwrite Tukey post-hoc compact significance letters ("a", "b") sitting inside plot interiors!
+  const b = worldBounds(doc, t.id, pm);
+  const [cx, cy] = b ? boxCenter(b) : t.originMm;
+  const insidePlotInterior = plotRegions.some(
+    (r) => cx >= r.x + 1 && cx <= r.x + r.w - 1 && cy >= r.y - 1 && cy <= r.y + r.h + 1,
+  );
+  if (insidePlotInterior) return false;
+  if (/\b(tukey|post.?hoc|sig|cld|stat|letter)\b/i.test(t.name) || /tukey/i.test(t.id)) return false;
+  return t.originMm[1] <= 35 && (t.runs.every((r) => r.bold) || originalFontPt >= 8 || t.originMm[0] <= 18);
 }
 
 function upgradeTypographyAndLabels(
@@ -1132,6 +1655,7 @@ function upgradeTypographyAndLabels(
   minFontPtOpt: number,
   speciesModeOpt: DraftUpgradeOptions["speciesMode"],
   lockedSet: ReadonlySet<Id>,
+  plotRegions: readonly Box[],
 ): {
   labelsUpgradedCount: number;
   bioTypesetCount: number;
@@ -1199,7 +1723,7 @@ function upgradeTypographyAndLabels(
     }
 
     // Standalone single-letter panel badges (when no explicit GroupNode panels exist)
-    if (panelGroups.length === 0 && isStandalonePanelBadgeText(t, originalFontPt)) {
+    if (panelGroups.length === 0 && isStandalonePanelBadgeText(t, originalFontPt, plotRegions, doc, pm)) {
       hasAnyPanelBadge = true;
       const expectedLetter = panelLetter(standaloneBadgeIndex, spec.labelCase);
       standaloneBadgeIndex++;
@@ -1351,13 +1875,16 @@ export function upgradeDraftDocument(
 
   const basePM = parentMap(upgradedDoc);
 
-  // 1. Identify chartjunk (background rects, light-gray gridlines, top/right redundant spines)
-  const junk = detectChartjunk(upgradedDoc, basePM);
-  const removedIds = stripChartjunk ? junk.chartjunkIds : new Set<Id>();
-
-  // 2. Identify & lock all data-bearing nodes BEFORE applying any upgrades
-  const lockedNodeIds = detectDataBearingNodeIds(upgradedDoc, basePM, junk.plotRegions, removedIds);
+  // 1. Infer plot regions and lock ALL data-bearing nodes BEFORE running chartjunk detection!
+  const { plotRegions: initialPlotRegions, spineBoxes, spineIds } = inferPlotRegionsAndSpineBoxes(upgradedDoc, basePM);
+  const lockedNodeIds = detectDataBearingNodeIds(upgradedDoc, basePM, initialPlotRegions, spineBoxes, spineIds);
   const lockedSet = new Set<Id>(lockedNodeIds);
+
+  // 2. Identify chartjunk (guaranteed disjoint from lockedSet — never deletes a locked data mark!)
+  const junk = detectChartjunk(upgradedDoc, basePM, lockedSet, [...initialPlotRegions], spineBoxes);
+  const removedIds = stripChartjunk
+    ? new Set<Id>(Array.from(junk.chartjunkIds).filter((id) => !lockedSet.has(id)))
+    : new Set<Id>();
 
   // 3. Strip chartjunk nodes (guaranteed disjoint from lockedNodeIds)
   let chartjunkRemovedCount = 0;
@@ -1400,6 +1927,7 @@ export function upgradeDraftDocument(
     minFontPt,
     speciesMode,
     lockedSet,
+    junk.plotRegions,
   );
   if (labelsUpgradedCount > 0) {
     const details: string[] = [`Arimo ≥${mm3(Math.max(minFontPt, JOURNAL_SPECS[preset].minFontPt))} pt`];
@@ -1559,6 +2087,39 @@ function normalizeSvgPhysicalFontSizes(svgText: string): string {
   return out;
 }
 
+function sanitizeFillGradient(raw: FillGradient | undefined): FillGradient | undefined {
+  if (!raw || !Array.isArray(raw.stops) || raw.stops.length < 2) return undefined;
+  const stops = raw.stops.slice(0, 16).map((s) => {
+    const color = sanitizePaint(s.color, "#000000") ?? "#000000";
+    const stop: FillGradient["stops"][number] = {
+      offset: mm3(Math.max(0, Math.min(1, Number.isFinite(s.offset) ? s.offset : 0))),
+      color,
+    };
+    if (s.opacity !== undefined && Number.isFinite(s.opacity)) {
+      stop.opacity = clampOpacity(s.opacity);
+    }
+    return stop;
+  });
+  stops.sort((a, b) => a.offset - b.offset);
+  if (raw.kind === "radial") {
+    const out: FillGradient = {
+      kind: "radial",
+      stops,
+      cx: raw.cx !== undefined ? clampOpacity(raw.cx) : 0.5,
+      cy: raw.cy !== undefined ? clampOpacity(raw.cy) : 0.5,
+      r: raw.r !== undefined ? mm3(Math.max(0.01, Math.min(1, raw.r))) : 0.5,
+    };
+    if (raw.fx !== undefined) out.fx = clampOpacity(raw.fx);
+    if (raw.fy !== undefined) out.fy = clampOpacity(raw.fy);
+    return out;
+  }
+  return {
+    kind: "linear",
+    angleDeg: mm3(Math.max(-180, Math.min(360, Number.isFinite(raw.angleDeg) ? raw.angleDeg : 0))),
+    stops,
+  };
+}
+
 function sanitizeImportedNode(raw: ImportedSceneNode): SceneNode | null {
   if (raw.type === "group") {
     const g: GroupNode = {
@@ -1575,6 +2136,7 @@ function sanitizeImportedNode(raw: ImportedSceneNode): SceneNode | null {
       children: [...raw.children],
       panel: raw.panel ?? null,
     };
+    if (raw.clipChildId) g.clipChildId = raw.clipChildId;
     return g;
   }
 
@@ -1713,6 +2275,8 @@ function sanitizeImportedNode(raw: ImportedSceneNode): SceneNode | null {
       stroke,
       strokePt,
     };
+    const fillGradient = sanitizeFillGradient(s.fillGradient);
+    if (fillGradient) shape.fillGradient = fillGradient;
     if (s.cornerRadiusMm !== undefined && s.cornerRadiusMm > 0) shape.cornerRadiusMm = mm3(s.cornerRadiusMm);
     if (s.strokeDash) shape.strokeDash = s.strokeDash;
     if (dash) shape.dash = dash;
@@ -1728,7 +2292,7 @@ function sanitizeImportedNode(raw: ImportedSceneNode): SceneNode | null {
   if (raw.type === "vector_path") {
     const vpRaw = raw as VectorPathNodeSpec;
     const anchors = sanitizeAnchors(vpRaw.anchors);
-    if (anchors.length === 0) return null;
+    if (anchors.length < 2) return null;
     const fill = sanitizePaint(vpRaw.fill, null);
     const stroke = sanitizePaint(vpRaw.stroke, null);
     const strokePt = mm3(Math.max(0, Math.min(1000, Number.isFinite(vpRaw.strokePt) ? vpRaw.strokePt : 0)));
@@ -1751,6 +2315,8 @@ function sanitizeImportedNode(raw: ImportedSceneNode): SceneNode | null {
       stroke: stroke && PAINT_RE.test(stroke) ? stroke : null,
       strokePt,
     };
+    const fillGradient = sanitizeFillGradient(vpRaw.fillGradient);
+    if (fillGradient) vp.fillGradient = fillGradient;
     if (dash) vp.dash = dash;
     if (vpRaw.lineCap) vp.lineCap = vpRaw.lineCap;
     if (vpRaw.lineJoin) vp.lineJoin = vpRaw.lineJoin;
@@ -1764,7 +2330,10 @@ function sanitizeImportedNode(raw: ImportedSceneNode): SceneNode | null {
   return null;
 }
 
-function importDraftSvgToDoc(svgText: string, filename?: string, fallbackPreset: JournalPreset = "nature-2col"): FigSmithDocV1 {
+function importDraftSvgToDoc(svgText: string, filename?: string, fallbackPreset: JournalPreset = "nature-2col"): {
+  doc: FigSmithDocV1;
+  droppedElements: number;
+} {
   const normalizedSvg = normalizeSvgPhysicalFontSizes(svgText);
   const parsed = parseIllustratorSvgToNodes(normalizedSvg);
 
@@ -1774,10 +2343,13 @@ function importDraftSvgToDoc(svgText: string, filename?: string, fallbackPreset:
     if (sanitized) cleanNodes[id] = sanitized;
   }
 
-  // Prune any dangling child IDs inside groups
+  // Prune any dangling child IDs / clipChildId inside groups
   for (const n of Object.values(cleanNodes)) {
     if (n.type === "group") {
       n.children = n.children.filter((cid) => Object.hasOwn(cleanNodes, cid));
+      if (n.clipChildId && (!n.children.includes(n.clipChildId) || !Object.hasOwn(cleanNodes, n.clipChildId))) {
+        delete n.clipChildId;
+      }
     }
   }
 
@@ -1848,7 +2420,7 @@ function importDraftSvgToDoc(svgText: string, filename?: string, fallbackPreset:
     captionPanelRefs: null,
   };
 
-  return validateDoc(doc);
+  return { doc: validateDoc(doc), droppedElements: parsed.droppedElements ?? 0 };
 }
 
 /**
@@ -1862,6 +2434,15 @@ export function upgradeDraftSvgString(
   opts?: DraftUpgradeOptions,
 ): DraftUpgradeResult {
   const targetPreset = opts?.preset ?? "nature-2col";
-  const baseDoc = importDraftSvgToDoc(svgText, filename, targetPreset);
-  return upgradeDraftDocument(baseDoc, opts);
+  const { doc: baseDoc, droppedElements } = importDraftSvgToDoc(svgText, filename, targetPreset);
+  const res = upgradeDraftDocument(baseDoc, opts);
+  if (droppedElements > 0) {
+    res.lockReport = {
+      ...res.lockReport,
+      verifiedZeroDrift: false,
+      droppedSourceElements: droppedElements,
+      unverifiedReason: `${droppedElements} source SVG graphical element(s) could not be imported losslessly.`,
+    };
+  }
+  return res;
 }

@@ -28,6 +28,7 @@ exact_brands = [
     "figma",
     "julia",
     "evident",
+    "nanopore",
 ]
 
 # Software, ML, bioinformatics platform, and corporate logos.
@@ -57,6 +58,10 @@ software_logos = [
     "illustrator",
     "inkscape-logo",
     "blender-logo",
+    "openmrs",
+    "scidraw_logo",
+    "simple-org",
+    "simple-logo",
 ]
 
 # Branded laboratory instrument trade dress & biotech hardware marks.
@@ -74,13 +79,19 @@ hardware_trade_dress = [
     "pacbio",
     "sequel-ii",
     "revio",
-    "nanopore",
     "oxford-nanopore",
     "minion",
     "gridion",
     "promethion",
     "flongle",
     "eppendorf",
+    "falcon",
+    "sybr",
+    "matrigel",
+    "ficoll",
+    "sephadex",
+    "tween-80",
+    "tween 80",
     "bd-facsaria",
     "facsaria",
     "bd-fortessa",
@@ -137,6 +148,12 @@ hardware_trade_dress = [
 "minion" = ["portable_sequencer", "usb_sequencer"]
 "promethion" = ["high_throughput_sequencer", "nanopore_membrane"]
 "eppendorf" = ["microcentrifuge_tube", "micropipette", "benchtop_centrifuge"]
+"falcon" = ["conical_centrifuge_tube", "centrifuge_tube", "labware_tube"]
+"sybr" = ["intercalating_dye_qpcr", "qpcr", "fluorescence_dye"]
+"matrigel" = ["basement_membrane_matrix", "extracellular_matrix", "organoid_matrix"]
+"ficoll" = ["density_gradient_medium", "pbmc_isolation", "centrifuge_gradient"]
+"sephadex" = ["size_exclusion_resin", "gel_filtration_column", "chromatography_column"]
+"tween-80" = ["polysorbate_80", "nonionic_surfactant", "detergent"]
 "facsaria" = ["flow_cytometer", "cell_sorter"]
 "fortessa" = ["flow_cytometer", "analytical_cytometer"]
 "cytoflex" = ["flow_cytometer", "benchtop_cytometer"]

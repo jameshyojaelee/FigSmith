@@ -2,7 +2,7 @@
   "artboard": {
     "backgroundHex": "#FFFFFF",
     "bleedMm": 0,
-    "heightMm": 142,
+    "heightMm": 146,
     "unit": "mm",
     "widthMm": 89
   },
@@ -45,23 +45,13 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Nucleic_acids/Servier/plasmid.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
         "DNA",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
-        "NHEJ",
+        "MESH:D010957",
         "Nucleic_acids",
-        "RT-qPCR",
-        "SO:0000352",
+        "SO:0000155",
         "Servier",
-        "dsDNA",
-        "plasmid",
-        "qPCR"
+        "circular DNA",
+        "plasmid"
       ],
       "title": "plasmid",
       "viewBox": [
@@ -166,7 +156,7 @@
       "fontPt": 7,
       "id": "a_lbl",
       "locked": false,
-      "name": "Label: Cas9 / sgRNA Locus Cleav",
+      "name": "Label: SpCas9 / sgRNA Locus Cle",
       "opacity": 1,
       "originMm": [
         8,
@@ -179,7 +169,7 @@
           "bold": true,
           "ink": "stroke",
           "italic": false,
-          "text": "Cas9 / sgRNA Locus Cleavage"
+          "text": "SpCas9 / sgRNA Locus Cleavage"
         }
       ],
       "scale": 1,
@@ -207,16 +197,34 @@
       "visible": true,
       "widthMm": 16
     },
+    "b_blot": {
+      "creditIds": [],
+      "heightMm": 36,
+      "id": "b_blot",
+      "locked": false,
+      "name": "CRISPR KO Western Blot (Synthetic)",
+      "opacity": 1,
+      "originMm": [
+        5,
+        48
+      ],
+      "rotationDeg": 0,
+      "scale": 1,
+      "sourceId": "b_blot",
+      "type": "linked_panel",
+      "visible": true,
+      "widthMm": 79
+    },
     "b_lbl": {
       "align": "left",
       "creditIds": [],
       "fontPt": 6.5,
       "id": "b_lbl",
       "locked": false,
-      "name": "Label: pX459 U6-sgRNA / SpCas9 ",
+      "name": "Label: Western Blot: Target (75",
       "opacity": 1,
       "originMm": [
-        6,
+        5,
         89
       ],
       "rotationDeg": 0,
@@ -226,131 +234,20 @@
           "bold": true,
           "ink": "stroke",
           "italic": false,
-          "text": "pX459 U6-sgRNA / SpCas9 Construct"
+          "text": "Western Blot: Target (75 kDa) / GAPDH (Synthetic)"
         }
       ],
       "scale": 1,
       "type": "text",
       "visible": true
     },
-    "b_vec_bg": {
-      "creditIds": [],
-      "fill": "#F8FAFC",
-      "heightMm": 36,
-      "id": "b_vec_bg",
-      "kind": "rect",
-      "locked": false,
-      "name": "Construct Frame",
-      "opacity": 1,
-      "originMm": [
-        5,
-        48
-      ],
-      "radiusMm": 1.5,
-      "rotationDeg": 0,
-      "scale": 1,
-      "stroke": "stroke",
-      "strokePt": 0.6,
-      "type": "shape",
-      "visible": true,
-      "widthMm": 79
-    },
-    "b_vec_c": {
-      "creditIds": [],
-      "from": {
-        "nodeId": "b_vec_ic",
-        "port": "east"
-      },
-      "id": "b_vec_c",
-      "kind": "catalysis",
-      "locked": false,
-      "name": "Pathway Connector",
-      "opacity": 1,
-      "route": "straight",
-      "stroke": "stroke",
-      "strokePt": 0.85,
-      "to": {
-        "nodeId": "b_vec_dna",
-        "port": "west"
-      },
-      "type": "connector",
-      "visible": true
-    },
-    "b_vec_dna": {
-      "amplitudeMm": 2,
-      "bpPerTurn": 10.5,
-      "creditIds": [],
-      "id": "b_vec_dna",
-      "locked": false,
-      "name": "U6-sgRNA / SpCas9 Cassette",
-      "opacity": 1,
-      "originMm": [
-        32,
-        62
-      ],
-      "phaseDeg": 130,
-      "pitchMm": 9,
-      "rotationDeg": 0,
-      "rungs": true,
-      "scale": 1,
-      "spine": {
-        "closed": false,
-        "segments": [
-          {
-            "c1": [
-              15.18,
-              0
-            ],
-            "c2": [
-              30.82,
-              0
-            ],
-            "end": [
-              46,
-              0
-            ]
-          }
-        ],
-        "start": [
-          0,
-          0
-        ]
-      },
-      "strands": [
-        "slot1",
-        "slot4"
-      ],
-      "type": "parametric_dna",
-      "visible": true
-    },
-    "b_vec_ic": {
-      "creditIds": [
-        "bioicons_servier_servier_plasmid"
-      ],
-      "iconId": "bioicons_servier_servier_plasmid",
-      "id": "b_vec_ic",
-      "locked": false,
-      "name": "pX459 Vector",
-      "opacity": 1,
-      "originMm": [
-        9,
-        53
-      ],
-      "overrides": {},
-      "rotationDeg": 0,
-      "scale": 1,
-      "style": "studio",
-      "type": "icon",
-      "visible": true,
-      "widthMm": 18
-    },
     "c_plot": {
       "creditIds": [],
-      "fontSizePt": 6.5,
-      "heightMm": 38,
+      "fontSizePt": 7.5,
+      "heightMm": 42,
       "id": "c_plot",
       "locked": false,
-      "name": "CRISPR Knockout Efficiency",
+      "name": "Target Abundance (Synthetic, n = 3)",
       "opacity": 1,
       "originMm": [
         5,
@@ -362,73 +259,101 @@
       "series": [
         {
           "color": "#0072B2",
-          "id": "ctrl",
+          "id": "sg_ntc",
           "label": "sgNTC",
           "points": [
             {
               "x": 1,
-              "y": 1,
-              "yHigh": 1.18,
-              "yLow": 0.82
+              "y": 96.2
             },
             {
-              "x": 2,
-              "y": 1.05,
-              "yHigh": 1.22,
-              "yLow": 0.88
+              "x": 1,
+              "y": 102.4
             },
             {
-              "x": 3,
-              "y": 0.98,
-              "yHigh": 1.15,
-              "yLow": 0.81
+              "x": 1,
+              "y": 101.4
             }
           ],
           "shape": "circle"
         },
         {
           "color": "#D55E00",
-          "id": "trt",
-          "label": "sgTarget KO",
+          "id": "clone_1",
+          "label": "KO-1",
           "points": [
             {
-              "x": 1,
-              "y": 2.4,
-              "yHigh": 2.75,
-              "yLow": 2.05
+              "x": 2,
+              "y": 12.1
             },
             {
               "x": 2,
-              "y": 3.8,
-              "yHigh": 4.2,
-              "yLow": 3.4
+              "y": 15.6
             },
             {
-              "x": 3,
-              "y": 5.1,
-              "yHigh": 5.55,
-              "yLow": 4.65
+              "x": 2,
+              "y": 14.3
             }
           ],
           "shape": "square"
+        },
+        {
+          "color": "#009E73",
+          "id": "clone_2",
+          "label": "KO-2",
+          "points": [
+            {
+              "x": 3,
+              "y": 6.8
+            },
+            {
+              "x": 3,
+              "y": 9.4
+            },
+            {
+              "x": 3,
+              "y": 7.8
+            }
+          ],
+          "shape": "triangle"
+        },
+        {
+          "color": "#CC79A7",
+          "id": "clone_3",
+          "label": "KO-3",
+          "points": [
+            {
+              "x": 4,
+              "y": 9.5
+            },
+            {
+              "x": 4,
+              "y": 12.8
+            },
+            {
+              "x": 4,
+              "y": 10.7
+            }
+          ],
+          "shape": "diamond"
         }
       ],
       "showIndividuals": true,
-      "showLegend": true,
+      "showLegend": false,
       "showTrend": false,
-      "title": "CRISPR Knockout Efficiency",
+      "title": "Target Abundance (Synthetic, n = 3)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 79,
-      "xLabel": "Clone (n = 3)",
+      "xLabel": "Clone",
       "xRange": [
-        0.5,
-        3.5
+        0.4,
+        4.6
       ],
-      "yLabel": "Indel / Fold",
+      "yLabel": "Target / GAPDH (%)",
       "yRange": [
         0,
-        6
+        120
       ]
     },
     "panel_a": {
@@ -468,10 +393,7 @@
     },
     "panel_b": {
       "children": [
-        "b_vec_bg",
-        "b_vec_ic",
-        "b_vec_dna",
-        "b_vec_c",
+        "b_blot",
         "b_lbl"
       ],
       "creditIds": [],
@@ -517,7 +439,7 @@
       ],
       "panel": {
         "frame": {
-          "h": 44,
+          "h": 48,
           "w": 83,
           "x": 3,
           "y": 95
@@ -535,7 +457,44 @@
       "visible": true
     }
   },
-  "provenance": {},
+  "provenance": {
+    "b_blot": {
+      "history": [
+        {
+          "appVersion": "0.4.0",
+          "audit": [],
+          "media": {
+            "bytes": 69185,
+            "embeddedBarVerified": false,
+            "mime": "image/png",
+            "nativePx": [
+              1185,
+              540
+            ],
+            "sha256": "9bfc7499b77e92ef01d46182ddc6d5dfc9e3cf8dbc34ef9e772d4521d88cce1d",
+            "umPerPx": null
+          },
+          "modality": "blot",
+          "rawInputSha256s": [],
+          "reproScriptSha256": "8d9813ba8b4517f562d3165cef351ffa2c25f00a3159b1ddd382d78793352748",
+          "sourceSha256": "9bfc7499b77e92ef01d46182ddc6d5dfc9e3cf8dbc34ef9e772d4521d88cce1d"
+        }
+      ],
+      "render": {
+        "dpi": 381,
+        "format": "png",
+        "heightMm": 36,
+        "preset": "nature-1col",
+        "widthMm": 79
+      },
+      "selector": {
+        "app": "local",
+        "file": "fixtures/crispr_western_blot.png",
+        "key": "b_blot",
+        "kind": "image"
+      }
+    }
+  },
   "schemaVersion": "figsmith-v1.0.0",
   "theme": {
     "paletteId": "editorial",
@@ -549,5 +508,5 @@
     ],
     "stroke": "#233044"
   },
-  "title": "Nature 1-Col: CRISPR Editing & Validation"
+  "title": "Nature 1-Col: CRISPR Editing & Western Blot Validation"
 }

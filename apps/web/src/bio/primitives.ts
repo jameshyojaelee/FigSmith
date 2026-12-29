@@ -74,6 +74,7 @@ export type LocalText = {
   italic?: boolean;
   align?: "left" | "center" | "right";
   ink: Hex;
+  rotationDeg?: number;
 };
 
 export type LocalClip = { clip: Point[]; paths: LocalPath[] };

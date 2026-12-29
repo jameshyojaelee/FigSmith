@@ -9,8 +9,8 @@
 use figsmith_svg::color_oklab::{oklab_to_rgb, rgb_to_oklab, Oklab, Rgb8};
 use serde::{Deserialize, Serialize};
 
-use crate::color::{simulated_delta_e, CvdMode};
-use crate::schema::{BoxMm, HexColor};
+use crate::color::{contrast_ratio, is_green, is_red, simulated_delta_e, CvdMode};
+use crate::schema::{BoxMm, HexColor, MM_PER_PT};
 
 /// Invariant neutral gray for wild-type / vehicle / reference controls (`#9E9E9E`).
 pub const INVARIANT_CONTROL_HEX: &str = "#9E9E9E";
@@ -30,16 +30,29 @@ pub const TARGET_FOCAL_AREA_PCT: f64 = 5.0;
 /// Salience entropy threshold above which an even-saturation figure reads as "clip-art soup".
 pub const CLIP_ART_SOUP_ENTROPY_THRESHOLD: f64 = 0.88;
 
-/// Minimum Protanopia / Deuteranopia CIEDE2000 separation between distinct focal accents.
+/// Minimum Protanopia / Deuteranopia / Tritanopia CIEDE2000 separation between distinct focal accents.
 pub const MIN_FOCAL_CVD_DELTA_E: f64 = 12.0;
 
-/// Curated CVD-safe high-clarity focal accents (all verified `C >= 0.115` in OKLab).
+/// Minimum Grayscale (achromatopsia / monochrome print) CIEDE2000 separation between distinct focal accents.
+pub const MIN_FOCAL_GRAYSCALE_DELTA_E: f64 = 8.0;
+
+/// Minimum WCAG luminance contrast ratio on canvas backdrop for focal graphical accents.
+pub const MIN_FOCAL_CONTRAST_RATIO: f64 = 3.0;
+
+/// Perceptual normalization multiplier bringing OKLab chroma (`[0, ~0.22]`) onto the same visual
+/// contrast scale as OKLab lightness (`[0, 1]`) so vivid focal accents outrank muted neutrals.
+const CHROMA_PERCEPTUAL_SCALE: f64 = 4.5;
+
+/// Curated CVD-safe & Grayscale-distinct high-clarity focal accents (Okabe-Ito / Paul-Tol subset).
+///
+/// Every accent satisfies `OKLab C >= 0.13`, `WCAG contrast on #FFFFFF >= 3.79:1`, and every pair
+/// (including against `#9E9E9E` invariant control gray) satisfies `ΔE2000 >= 12.0` under
+/// Protanopia, Deuteranopia, and Tritanopia, and `ΔE2000 >= 8.0` under Grayscale.
 pub const CVD_SAFE_FOCAL_ACCENTS: &[&str] = &[
-    "#C9265E", // Liang Editorial Magenta (C ~ 0.175)
-    "#0072B2", // Okabe-Ito Blue          (C ~ 0.132)
-    "#D55E00", // Okabe-Ito Vermilion     (C ~ 0.167)
-    "#E69F00", // Okabe-Ito Orange        (C ~ 0.159)
-    "#009E73", // Okabe-Ito Bluish Green  (C ~ 0.138)
+    "#9E1B52", // Deep Liang / Paul-Tol Wine-Magenta (C ~ 0.171, WCAG 7.65:1)
+    "#0072B2", // Okabe-Ito Blue                     (C ~ 0.131, WCAG 5.19:1)
+    "#C46D00", // Deep Okabe-Ito Amber-Orange        (C ~ 0.146, WCAG 3.79:1)
+    "#231B6B", // Deep Paul-Tol Indigo               (C ~ 0.142, WCAG 14.5:1)
 ];
 
 /// Semantic visual hierarchy role for 80/15/5 editorial chroma budgeting.
@@ -302,26 +315,85 @@ impl FocalSalienceSolver {
         let mut total_chroma_area = 0.0_f64;
         let mut total_raw_weight = 0.0_f64;
 
+        // Precompute area-weighted scene mean chromaticity so hue pop-out (`dh`) remains
+        // well-defined even on achromatic canvases (`bg_c == 0`, e.g. white paper `#FFFFFF`).
+        let mut sum_a_area = 0.0_f64;
+        let mut sum_b_area = 0.0_f64;
         for e in elements {
             let area = safe_area(e.bounds);
             let lab = hex_to_oklab(&e.fill);
+            sum_a_area += lab.a * area;
+            sum_b_area += lab.b * area;
+        }
+        let scene_mean_a = sum_a_area / total_elem_area;
+        let scene_mean_b = sum_b_area / total_elem_area;
+        let scene_mean_c = scene_mean_a.hypot(scene_mean_b);
+        let (ref_a, ref_b, ref_c) = if bg_c > 1e-6 {
+            (bg_lab.a, bg_lab.b, bg_c)
+        } else {
+            (scene_mean_a, scene_mean_b, scene_mean_c)
+        };
+        let ref_h = ref_b.atan2(ref_a);
+
+        let compute_pop = |lab: Oklab| -> f64 {
             let c = oklab_chroma(lab);
             let dl = lab.l - bg_lab.l;
-            let dc = c - bg_c;
-            // Hue difference chord in OKLab a-b plane (zero when either color is achromatic).
-            let dh = if c > 1e-6 && bg_c > 1e-6 {
-                let da = lab.a / c - bg_lab.a / bg_c;
-                let db = lab.b / c - bg_lab.b / bg_c;
-                da.hypot(db) * c.min(bg_c)
+            let dc_scaled = (c - bg_c) * CHROMA_PERCEPTUAL_SCALE;
+            // OKLCh metric hue chord scaled to perceptual contrast units.
+            let dh = if c > 1e-6 && ref_c > 1e-6 {
+                let d_ang = angular_diff(ref_h, lab.hue_rad());
+                2.0 * (c * ref_c).sqrt() * (0.5 * d_ang).sin().abs() * CHROMA_PERCEPTUAL_SCALE
             } else {
                 0.0
             };
-            let pop = (wl * dl * dl + wc * dc * dc + wh * dh * dh).sqrt();
+            (wl * dl * dl + wc * dc_scaled * dc_scaled + wh * dh * dh).sqrt()
+        };
+
+        for e in elements {
+            let area = safe_area(e.bounds);
+            let fill_lab = hex_to_oklab(&e.fill);
+            let fill_c = oklab_chroma(fill_lab);
+            let fill_pop = compute_pop(fill_lab);
             let sw = if e.stroke_width_pt.is_finite() {
                 e.stroke_width_pt.max(0.0)
             } else {
                 0.75
             };
+
+            // Factor in `SalienceElement.stroke` when present so stroked shapes and stroke-only
+            // connectors contribute their visible contour chroma & pop-out.
+            let (eff_c, pop) = if let Some(ref stroke_hex) = e.stroke {
+                let stroke_lab = hex_to_oklab(stroke_hex);
+                let stroke_c = oklab_chroma(stroke_lab);
+                let stroke_pop = compute_pop(stroke_lab);
+                let bw = if e.bounds.w.is_finite() && e.bounds.w > 0.0 {
+                    e.bounds.w
+                } else {
+                    0.0
+                };
+                let bh = if e.bounds.h.is_finite() && e.bounds.h > 0.0 {
+                    e.bounds.h
+                } else {
+                    0.0
+                };
+                let perim = 2.0 * (bw + bh);
+                let stroke_area = if sw > 0.0 {
+                    (perim * sw * MM_PER_PT).clamp(0.0, area)
+                } else {
+                    0.0
+                };
+                let frac = (stroke_area / area).clamp(0.0, 1.0);
+                let blended_c = fill_c * (1.0 - frac) + stroke_c * frac;
+                let blended_pop = if fill_pop < 0.05 && stroke_pop > fill_pop {
+                    stroke_pop
+                } else {
+                    fill_pop.max(stroke_pop * (0.35 + 0.65 * frac.sqrt()))
+                };
+                (blended_c, blended_pop)
+            } else {
+                (fill_c, fill_pop)
+            };
+
             let edge_mult = if e.is_contour {
                 1.0 + 0.35 * (sw / 0.75).min(1.8)
             } else {
@@ -332,23 +404,25 @@ impl FocalSalienceSolver {
             } else {
                 1.0
             };
-            let area_term = (area / artboard_area).max(1e-9).powf(0.65);
-            let raw_w = (pop.max(1e-6)) * edge_mult * tau * area_term;
+            // Quadratic perceptual pop-out energy with gentle sub-linear area scaling so large
+            // quiet contexts never drown out concentrated focal mechanisms.
+            let area_term = (area / artboard_area).max(1e-9).powf(0.15);
+            let raw_w = pop.max(1e-6).powi(2) * edge_mult * tau * area_term;
 
             let r_idx = role_index(e.role);
             area_by_role[r_idx] += area;
-            chroma_area_by_role[r_idx] += area * c;
-            total_chroma_area += area * c;
+            chroma_area_by_role[r_idx] += area * eff_c;
+            total_chroma_area += area * eff_c;
             total_raw_weight += raw_w;
 
             scores.push(ElementSalience {
                 id: e.id.clone(),
                 role: e.role,
                 area_mm2: area,
-                oklab_l: lab.l,
-                oklab_a: lab.a,
-                oklab_b: lab.b,
-                chroma: c,
+                oklab_l: fill_lab.l,
+                oklab_a: fill_lab.a,
+                oklab_b: fill_lab.b,
+                chroma: eff_c,
                 pop_score: pop,
                 raw_weight: raw_w,
                 normalized_weight: 0.0,
@@ -408,13 +482,19 @@ impl FocalSalienceSolver {
 
         // Equal-saturation "clip-art soup" detection:
         // Flagged when non-focal context competes at high chroma with the focal mechanism OR
-        // salience entropy is excessively uniform while context carries substantial chroma.
+        // salience entropy is excessively uniform while editorial chroma caps are violated.
+        // Never falsely flags a scene where every present role satisfies its chroma caps.
         let has_context = area_by_role[0] > 0.0;
+        let has_support = area_by_role[1] > 0.0;
         let has_focal = area_by_role[2] > 0.0;
+        let caps_violated = (has_context && role_chroma_means.context > CONTEXT_MAX_CHROMA)
+            || (has_support && role_chroma_means.support > SUPPORT_MAX_CHROMA)
+            || (has_focal && role_chroma_means.focal < FOCAL_MIN_CHROMA);
         let equal_sat_competition = has_context
             && role_chroma_means.context > 0.05
             && (!has_focal || role_chroma_means.focal <= role_chroma_means.context * 1.25);
         let high_entropy_soup = n >= 3
+            && caps_violated
             && entropy >= CLIP_ART_SOUP_ENTROPY_THRESHOLD
             && (role_chroma_means.context > CONTEXT_MAX_CHROMA * 1.5
                 || role_chroma_means.support > SUPPORT_MAX_CHROMA * 1.4
@@ -564,6 +644,7 @@ impl FocalSalienceSolver {
                         &e.fill,
                         orig_lab,
                         &assigned_focal_hexes,
+                        &self.canvas_bg,
                     );
                     if !assigned_focal_hexes.contains(&chosen) {
                         assigned_focal_hexes.push(chosen.clone());
@@ -649,17 +730,22 @@ fn compress_oklab_chroma(lab: Oklab, target_l: f64, factor: f64, max_chroma: f64
 }
 
 /// Select or boost a vibrant CVD-safe focal color (`C >= FOCAL_MIN_CHROMA`) that stays
-/// distinguishable under Protanopia and Deuteranopia from already-assigned focal colors.
+/// distinguishable under Protanopia, Deuteranopia, Tritanopia, and Grayscale from already-assigned
+/// focal colors (and invariant control gray), never introduces a red/green clash, and meets
+/// WCAG >= 3.0:1 contrast on `canvas_bg`.
 fn select_cvd_safe_focal_color(
     original: &HexColor,
     orig_lab: Oklab,
     existing_focals: &[HexColor],
+    canvas_bg: &HexColor,
 ) -> HexColor {
     let orig_c = oklab_chroma(orig_lab);
 
-    // If the original color is already vibrant, not a classic red/green collision hazard, and
-    // cleanly separated under Protan/Deutan from existing focal colors, preserve it.
-    if orig_c >= FOCAL_MIN_CHROMA && is_cvd_distinct_from_all(original, existing_focals) {
+    // If the original color is already vibrant, not a red/green collision hazard, meets contrast
+    // on canvas, and is cleanly separated under Protan/Deutan/Tritan/Grayscale, preserve it.
+    if orig_c >= FOCAL_MIN_CHROMA
+        && is_cvd_distinct_from_all(original, existing_focals, canvas_bg)
+    {
         return original.clone();
     }
 
@@ -667,7 +753,7 @@ fn select_cvd_safe_focal_color(
     if orig_c >= 0.025 {
         let ux = orig_lab.a / orig_c;
         let uy = orig_lab.b / orig_c;
-        let target_l = orig_lab.l.clamp(0.48, 0.68);
+        let target_l = orig_lab.l.clamp(0.42, 0.62);
         for mult in [0.135, 0.155, 0.175, 0.120] {
             let cand = oklab_to_hex(Oklab {
                 l: target_l,
@@ -675,7 +761,7 @@ fn select_cvd_safe_focal_color(
                 b: uy * mult,
             });
             if hex_oklab_chroma(&cand) >= FOCAL_MIN_CHROMA
-                && is_cvd_distinct_from_all(&cand, existing_focals)
+                && is_cvd_distinct_from_all(&cand, existing_focals, canvas_bg)
             {
                 return cand;
             }
@@ -683,7 +769,7 @@ fn select_cvd_safe_focal_color(
     }
 
     // Fallback: pick the curated CVD-safe focal accent with nearest hue (or first unused accent
-    // if original is neutral) that clears Protan/Deutan separation.
+    // if original is neutral) that clears Protan/Deutan/Tritan/Grayscale & red/green checks.
     let anchors: Vec<HexColor> = CVD_SAFE_FOCAL_ACCENTS
         .iter()
         .map(|s| HexColor::new(*s).expect("valid focal accent"))
@@ -698,30 +784,55 @@ fn select_cvd_safe_focal_color(
             da.total_cmp(&db)
         });
         for cand in ranked {
-            if is_cvd_distinct_from_all(cand, existing_focals) {
+            if is_cvd_distinct_from_all(cand, existing_focals, canvas_bg) {
                 return cand.clone();
             }
         }
     } else {
         for cand in &anchors {
-            if is_cvd_distinct_from_all(cand, existing_focals) {
+            if is_cvd_distinct_from_all(cand, existing_focals, canvas_bg) {
                 return cand.clone();
             }
         }
     }
 
-    // If all 5 curated slots are already populated, pick the anchor maximizing min CVD ΔE.
+    // If all curated slots are already populated (or on a dark canvas), pick the anchor without a
+    // red/green clash maximizing min CVD ΔE.
     anchors
         .into_iter()
-        .max_by(|a, b| min_cvd_delta_e(a, existing_focals).total_cmp(&min_cvd_delta_e(b, existing_focals)))
+        .filter(|a| !has_red_green_clash(a, existing_focals))
+        .max_by(|a, b| {
+            min_cvd_delta_e(a, existing_focals).total_cmp(&min_cvd_delta_e(b, existing_focals))
+        })
         .unwrap_or_else(|| HexColor::new(CVD_SAFE_FOCAL_ACCENTS[0]).expect("valid focal"))
 }
 
-fn is_cvd_distinct_from_all(candidate: &HexColor, existing: &[HexColor]) -> bool {
+fn has_red_green_clash(candidate: &HexColor, existing: &[HexColor]) -> bool {
+    (is_red(candidate) && existing.iter().any(is_green))
+        || (is_green(candidate) && existing.iter().any(is_red))
+}
+
+fn is_cvd_distinct_from_all(
+    candidate: &HexColor,
+    existing: &[HexColor],
+    canvas_bg: &HexColor,
+) -> bool {
+    if has_red_green_clash(candidate, existing) {
+        return false;
+    }
+    if contrast_ratio(candidate, canvas_bg) < MIN_FOCAL_CONTRAST_RATIO {
+        return false;
+    }
     if existing.is_empty() {
         return true;
     }
-    min_cvd_delta_e(candidate, existing) >= MIN_FOCAL_CVD_DELTA_E
+    existing.iter().all(|other| {
+        simulated_delta_e(candidate, other, CvdMode::Protanopia) >= MIN_FOCAL_CVD_DELTA_E
+            && simulated_delta_e(candidate, other, CvdMode::Deuteranopia) >= MIN_FOCAL_CVD_DELTA_E
+            && simulated_delta_e(candidate, other, CvdMode::Tritanopia) >= MIN_FOCAL_CVD_DELTA_E
+            && simulated_delta_e(candidate, other, CvdMode::Grayscale)
+                >= MIN_FOCAL_GRAYSCALE_DELTA_E
+    })
 }
 
 fn min_cvd_delta_e(candidate: &HexColor, existing: &[HexColor]) -> f64 {
@@ -730,7 +841,8 @@ fn min_cvd_delta_e(candidate: &HexColor, existing: &[HexColor]) -> f64 {
         .map(|other| {
             let p = simulated_delta_e(candidate, other, CvdMode::Protanopia);
             let d = simulated_delta_e(candidate, other, CvdMode::Deuteranopia);
-            p.min(d)
+            let t = simulated_delta_e(candidate, other, CvdMode::Tritanopia);
+            p.min(d).min(t)
         })
         .fold(f64::INFINITY, f64::min)
 }

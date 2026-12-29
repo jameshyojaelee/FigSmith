@@ -59,6 +59,132 @@ pub enum MotionEasing {
     Spring,
 }
 
+/// Clamp normalized progress `u` cleanly to `[0.0, 1.0]` (non-finite inputs map to `0.0`).
+pub fn clamp01(u: f64) -> f64 {
+    if !u.is_finite() || u <= 0.0 {
+        0.0
+    } else if u >= 1.0 {
+        1.0
+    } else {
+        u
+    }
+}
+
+/// Closed-form C1-settled underdamped harmonic spring (`zeta = 0.72, omega = 11.5`).
+///
+/// Guarantees exact `f(0) == 0.0`, `f(1) == 1.0`, and zero endpoint slope `f'(1^-) == 0.0`
+/// via quadratic tail windowing `(1 - u)^2` on the residual, eliminating velocity kinks at `u = 1`.
+/// Non-finite inputs return `0.0`.
+pub fn spring_easing(u: f64) -> f64 {
+    if !u.is_finite() || u <= 0.0 {
+        return 0.0;
+    }
+    if u >= 1.0 {
+        return 1.0;
+    }
+    const SPRING_ZETA: f64 = 0.72;
+    const SPRING_OMEGA: f64 = 11.5;
+    let sqrt_term = (1.0 - SPRING_ZETA * SPRING_ZETA).sqrt();
+    let omega_d = SPRING_OMEGA * sqrt_term;
+    let sin_coeff = SPRING_ZETA / sqrt_term;
+    let decay = (-SPRING_ZETA * SPRING_OMEGA * u).exp();
+    let angle = omega_d * u;
+    let residual = -decay * (angle.cos() + sin_coeff * angle.sin());
+    let tail = 1.0 - u;
+    1.0 + tail * tail * residual
+}
+
+impl MotionEasing {
+    /// Evaluate the easing curve at normalized time `u` (spatial channels may overshoot slightly
+    /// under [`MotionEasing::Spring`]).
+    pub fn eval(self, u: f64) -> f64 {
+        let t = clamp01(u);
+        match self {
+            MotionEasing::Linear => t,
+            MotionEasing::EaseOut => {
+                let inv = 1.0 - t;
+                1.0 - inv * inv * inv
+            }
+            MotionEasing::EaseInOut => t * t * (3.0 - 2.0 * t),
+            MotionEasing::Spring => spring_easing(t),
+        }
+    }
+
+    /// Evaluate a strictly monotonic `[0.0, 1.0]` progress curve for non-overshooting channels
+    /// (`caption_type`, membrane/DNA `draw_connector`, `clip_reveal`, `reveal`, `fade_in`/`fade_out`).
+    ///
+    /// Maps [`MotionEasing::Spring`] to monotonic cubic `EaseOut` so progress never prematurely
+    /// saturates at `u ~= 0.305` or regresses backward near `u ~= 0.781`.
+    pub fn eval_monotonic(self, u: f64) -> f64 {
+        let t = clamp01(u);
+        match self {
+            MotionEasing::Linear => t,
+            MotionEasing::EaseOut | MotionEasing::Spring => {
+                let inv = 1.0 - t;
+                (1.0 - inv * inv * inv).clamp(0.0, 1.0)
+            }
+            MotionEasing::EaseInOut => (t * t * (3.0 - 2.0 * t)).clamp(0.0, 1.0),
+        }
+    }
+}
+
+/// Evaluate quadratic Bézier normal bulge `4 * p * (1 - p) * arc_mm` for `move_to`.
+///
+/// Uses [`MotionEasing::eval_monotonic`] so `p` stays strictly in `[0.0, 1.0]` and `4 p (1 - p)`
+/// stays strictly non-negative across `(0, 1)`, guaranteeing `spring(u)` overshoot never inverts
+/// the sign of `arc_mm` or collapses early.
+pub fn eval_arc_bulge(easing: MotionEasing, u: f64, arc_mm: f64) -> f64 {
+    if !arc_mm.is_finite() || !u.is_finite() {
+        return 0.0;
+    }
+    let p = easing.eval_monotonic(u);
+    4.0 * p * (1.0 - p) * arc_mm
+}
+
+/// Evaluate channel-appropriate eased progress for `action` at timeline timestamp `t_s`.
+///
+/// Monotonic channels (`reveal`, `clip_reveal`, `fade_in`, `fade_out`, `draw_connector`,
+/// `caption_type`, `focus_spotlight`, `pulse_highlight`, `style_toggle`, `camera_move`) use
+/// [`MotionEasing::eval_monotonic`]; spatial channels (`scale_pop`, `slide_in`, `move_to`) use
+/// [`MotionEasing::eval`].
+pub fn eval_action_progress(action: &MotionAction, t_s: f64) -> f64 {
+    let start = action.start_s();
+    let dur = action.duration_s();
+    if !t_s.is_finite() || !start.is_finite() || !dur.is_finite() || dur <= 0.0 {
+        return 0.0;
+    }
+    let u = (t_s - start) / dur;
+    match action {
+        MotionAction::ScalePop { .. }
+        | MotionAction::SlideIn { .. }
+        | MotionAction::MoveTo { .. } => action.easing().eval(u),
+        _ => action.easing().eval_monotonic(u),
+    }
+}
+
+/// Compute a safe per-child stagger step (in seconds) clamped so all `child_count` children
+/// complete within `[0, total_duration_s]` and trailing children are never stuck at `opacity = 0`.
+pub fn effective_stagger_s(
+    start_s: f64,
+    action_duration_s: f64,
+    total_duration_s: f64,
+    child_count: usize,
+    requested_stagger_s: f64,
+) -> f64 {
+    if child_count <= 1
+        || !start_s.is_finite()
+        || !action_duration_s.is_finite()
+        || !total_duration_s.is_finite()
+        || !requested_stagger_s.is_finite()
+        || requested_stagger_s <= 0.0
+    {
+        return 0.0;
+    }
+    let available = (total_duration_s - start_s - action_duration_s).max(0.0);
+    let max_step = available / (child_count - 1) as f64;
+    requested_stagger_s.min(max_step)
+}
+
 /// Supported presentation rendering style targets for `style_toggle`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -391,13 +517,17 @@ impl MotionAction {
     }
 
     pub fn clear_stagger_s(&mut self) {
+        self.set_stagger_s(None);
+    }
+
+    pub fn set_stagger_s(&mut self, next: Option<f64>) {
         match self {
             MotionAction::FadeIn { stagger_s, .. }
             | MotionAction::FadeOut { stagger_s, .. }
             | MotionAction::MoveTo { stagger_s, .. }
             | MotionAction::ClipReveal { stagger_s, .. }
             | MotionAction::ScalePop { stagger_s, .. }
-            | MotionAction::PulseHighlight { stagger_s, .. } => *stagger_s = None,
+            | MotionAction::PulseHighlight { stagger_s, .. } => *stagger_s = next,
             _ => {}
         }
     }
@@ -720,6 +850,19 @@ pub fn validate_motion_structural(doc: &FigSmithDocV1, _tree: &SceneTree) -> Res
                 if !(0.0..=MAX_STAGGER_S).contains(&stagger) {
                     return Err(Failure::invalid(format!("{ap}/staggerS")));
                 }
+                if stagger > 0.0 {
+                    if let SceneNode::Group(g) = node {
+                        if g.children.len() >= 2 {
+                            let last_start = start + (g.children.len() - 1) as f64 * stagger;
+                            if !last_start.is_finite()
+                                || last_start >= m.duration_s - 1e-6
+                                || last_start + dur > m.duration_s + 1e-6
+                            {
+                                return Err(Failure::invalid(format!("{ap}/staggerS")));
+                            }
+                        }
+                    }
+                }
             }
             match act {
                 MotionAction::DrawConnector { .. } => {
@@ -906,7 +1049,109 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
         });
     }
 
-    if ((m.duration_s * (spec.fps as f64)) - (frame_count as f64)).abs() > 1e-3 {
+    // Explicit non-finite parameter scan across timeline, beats, tracks, and actions so NaN/Inf
+    // can never slip past range comparisons in validate_motion.
+    let mut check_fin = |val: f64, ptr: String, label: &str| {
+        if !val.is_finite() {
+            issues.push(MotionIssue {
+                severity: MotionIssueSeverity::Error,
+                code: "NON_FINITE_VALUE".to_owned(),
+                message: format!("Motion parameter '{label}' must be a finite number."),
+                pointer: ptr,
+            });
+        }
+    };
+    check_fin(m.duration_s, "/motion/durationS".to_owned(), "durationS");
+    for (bi, beat) in m.beats.iter().enumerate() {
+        let bp = format!("/motion/beats/{bi}");
+        check_fin(beat.start_s, format!("{bp}/startS"), "beat.startS");
+        check_fin(beat.end_s, format!("{bp}/endS"), "beat.endS");
+        if let Some(cam) = beat.camera {
+            for (ci, c) in cam.iter().enumerate() {
+                check_fin(*c, format!("{bp}/camera/{ci}"), "beat.camera");
+            }
+        }
+        if let Some(sp) = &beat.spotlight {
+            check_fin(
+                sp.dim_opacity,
+                format!("{bp}/spotlight/dimOpacity"),
+                "spotlight.dimOpacity",
+            );
+        }
+    }
+    for (ti, tr) in m.tracks.iter().enumerate() {
+        let tp = format!("/motion/tracks/{ti}");
+        for (ai, act) in tr.actions.iter().enumerate() {
+            let ap = format!("{tp}/actions/{ai}");
+            check_fin(act.start_s(), format!("{ap}/startS"), "startS");
+            check_fin(act.duration_s(), format!("{ap}/durationS"), "durationS");
+            if let Some(st) = act.stagger_s() {
+                check_fin(st, format!("{ap}/staggerS"), "staggerS");
+            }
+            match act {
+                MotionAction::ScalePop { from_scale, .. } => {
+                    check_fin(*from_scale, format!("{ap}/fromScale"), "fromScale");
+                }
+                MotionAction::SlideIn { offset_mm, .. } => {
+                    check_fin(offset_mm[0], format!("{ap}/offsetMm/0"), "offsetMm[0]");
+                    check_fin(offset_mm[1], format!("{ap}/offsetMm/1"), "offsetMm[1]");
+                }
+                MotionAction::MoveTo {
+                    dx_mm,
+                    dy_mm,
+                    from_dx_mm,
+                    from_dy_mm,
+                    arc_mm,
+                    ..
+                } => {
+                    check_fin(*dx_mm, format!("{ap}/dxMm"), "dxMm");
+                    check_fin(*dy_mm, format!("{ap}/dyMm"), "dyMm");
+                    if let Some(v) = from_dx_mm {
+                        check_fin(*v, format!("{ap}/fromDxMm"), "fromDxMm");
+                    }
+                    if let Some(v) = from_dy_mm {
+                        check_fin(*v, format!("{ap}/fromDyMm"), "fromDyMm");
+                    }
+                    if let Some(v) = arc_mm {
+                        check_fin(*v, format!("{ap}/arcMm"), "arcMm");
+                    }
+                }
+                MotionAction::FadeOut {
+                    to_opacity,
+                    scale_end,
+                    ..
+                } => {
+                    if let Some(v) = to_opacity {
+                        check_fin(*v, format!("{ap}/toOpacity"), "toOpacity");
+                    }
+                    if let Some(v) = scale_end {
+                        check_fin(*v, format!("{ap}/scaleEnd"), "scaleEnd");
+                    }
+                }
+                MotionAction::PulseHighlight { strength, .. } => {
+                    check_fin(*strength, format!("{ap}/strength"), "strength");
+                }
+                MotionAction::FocusSpotlight { dim_opacity, .. } => {
+                    check_fin(*dim_opacity, format!("{ap}/dimOpacity"), "dimOpacity");
+                }
+                MotionAction::CameraMove { camera, .. } => {
+                    for (ci, c) in camera.iter().enumerate() {
+                        check_fin(*c, format!("{ap}/camera/{ci}"), "camera");
+                    }
+                }
+                MotionAction::Reveal { .. }
+                | MotionAction::ClipReveal { .. }
+                | MotionAction::FadeIn { .. }
+                | MotionAction::DrawConnector { .. }
+                | MotionAction::StyleToggle { .. }
+                | MotionAction::CaptionType { .. } => {}
+            }
+        }
+    }
+
+    if m.duration_s.is_finite()
+        && ((m.duration_s * (spec.fps as f64)) - (frame_count as f64)).abs() > 1e-3
+    {
         issues.push(MotionIssue {
             severity: MotionIssueSeverity::Warning,
             code: "NON_INTEGER_FRAMES".to_owned(),
@@ -1017,6 +1262,11 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
     let mut global_spotlights: Vec<(f64, f64, String)> = Vec::new();
     let mut caption_types_by_beat: BTreeMap<&Id, Vec<(f64, f64, String)>> = BTreeMap::new();
     let mut all_camera_moves: Vec<(f64, f64, [f64; 3])> = Vec::new();
+    // Expanded per-(node, channel) spans & per-node actions so group `staggerS` expansions are
+    // checked for duration overflow, cross-track channel collisions, and seamless-loop continuity.
+    type ExpandedChannelSpans = BTreeMap<(Id, &'static str), Vec<(f64, f64, String)>>;
+    let mut expanded_channel_spans: ExpandedChannelSpans = BTreeMap::new();
+    let mut expanded_node_actions: BTreeMap<Id, (usize, Vec<MotionAction>)> = BTreeMap::new();
 
     for (ti, tr) in m.tracks.iter().enumerate() {
         let tp = format!("/motion/tracks/{ti}");
@@ -1029,10 +1279,11 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
             });
         }
 
+        let target_node = doc.nodes.get(&tr.node_id);
         let mut per_channel: BTreeMap<&'static str, Vec<(f64, f64, usize)>> = BTreeMap::new();
         for (ai, act) in tr.actions.iter().enumerate() {
             let ap = format!("{tp}/actions/{ai}");
-            if act.duration_s() + 1e-9 < min_frame_s {
+            if !act.duration_s().is_finite() || act.duration_s() + 1e-9 < min_frame_s {
                 issues.push(MotionIssue {
                     severity: MotionIssueSeverity::Error,
                     code: "ACTION_SHORTER_THAN_FRAME".to_owned(),
@@ -1044,6 +1295,103 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
                     pointer: format!("{ap}/durationS"),
                 });
             }
+            if m.duration_s.is_finite()
+                && act.start_s().is_finite()
+                && act.duration_s().is_finite()
+                && act.end_s() > m.duration_s + 1e-6
+            {
+                issues.push(MotionIssue {
+                    severity: MotionIssueSeverity::Error,
+                    code: "ACTION_EXCEEDS_DURATION".to_owned(),
+                    message: format!(
+                        "Action '{}' on '{}' ends at {:.3}s, exceeding timeline duration {:.3}s.",
+                        act.kind_name(),
+                        tr.node_id,
+                        act.end_s(),
+                        m.duration_s
+                    ),
+                    pointer: format!("{ap}/durationS"),
+                });
+            }
+
+            // Expand group staggered actions onto direct children for duration, overlap, and loop checks.
+            let stagger = act.stagger_s().unwrap_or(0.0);
+            if stagger.is_finite() && stagger > 0.0 {
+                if let Some(SceneNode::Group(g)) = target_node {
+                    if g.children.len() >= 2 {
+                        let last_start = act.start_s() + (g.children.len() - 1) as f64 * stagger;
+                        let last_end = last_start + act.duration_s();
+                        if m.duration_s.is_finite()
+                            && (!last_start.is_finite()
+                                || last_start >= m.duration_s - 1e-6
+                                || last_end > m.duration_s + 1e-6)
+                        {
+                            issues.push(MotionIssue {
+                                severity: MotionIssueSeverity::Error,
+                                code: "ACTION_EXCEEDS_DURATION".to_owned(),
+                                message: format!(
+                                    "Staggered '{}' on group '{}' ({} children, stagger {:.3}s) overflows timeline duration {:.3}s (last child {:.3}s..{:.3}s).",
+                                    act.kind_name(),
+                                    tr.node_id,
+                                    g.children.len(),
+                                    stagger,
+                                    m.duration_s,
+                                    last_start,
+                                    last_end
+                                ),
+                                pointer: format!("{ap}/staggerS"),
+                            });
+                        }
+                        for (ci, child_id) in g.children.iter().enumerate() {
+                            let c_start = act.start_s() + (ci as f64) * stagger;
+                            let c_end = c_start + act.duration_s();
+                            let mut child_act = act.clone();
+                            child_act.set_start_s(c_start);
+                            child_act.clear_stagger_s();
+                            expanded_channel_spans
+                                .entry((child_id.clone(), act.channel()))
+                                .or_default()
+                                .push((c_start, c_end, ap.clone()));
+                            expanded_node_actions
+                                .entry(child_id.clone())
+                                .or_insert_with(|| (ti, Vec::new()))
+                                .1
+                                .push(child_act);
+                        }
+                    } else {
+                        expanded_channel_spans
+                            .entry((tr.node_id.clone(), act.channel()))
+                            .or_default()
+                            .push((act.start_s(), act.end_s(), ap.clone()));
+                        expanded_node_actions
+                            .entry(tr.node_id.clone())
+                            .or_insert_with(|| (ti, Vec::new()))
+                            .1
+                            .push(act.clone());
+                    }
+                } else {
+                    expanded_channel_spans
+                        .entry((tr.node_id.clone(), act.channel()))
+                        .or_default()
+                        .push((act.start_s(), act.end_s(), ap.clone()));
+                    expanded_node_actions
+                        .entry(tr.node_id.clone())
+                        .or_insert_with(|| (ti, Vec::new()))
+                        .1
+                        .push(act.clone());
+                }
+            } else {
+                expanded_channel_spans
+                    .entry((tr.node_id.clone(), act.channel()))
+                    .or_default()
+                    .push((act.start_s(), act.end_s(), ap.clone()));
+                expanded_node_actions
+                    .entry(tr.node_id.clone())
+                    .or_insert_with(|| (ti, Vec::new()))
+                    .1
+                    .push(act.clone());
+            }
+
             per_channel
                 .entry(act.channel())
                 .or_default()
@@ -1121,6 +1469,38 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
         }
     }
 
+    // Check cross-track channel collisions introduced by parent group stagger expansion onto children.
+    let direct_track_nodes: BTreeSet<&Id> = m.tracks.iter().map(|tr| &tr.node_id).collect();
+    for ((nid, chan), mut spans) in expanded_channel_spans {
+        if spans.len() < 2 {
+            continue;
+        }
+        // Only emit if spans originate from distinct tracks (same-track overlaps already emitted above).
+        let distinct_sources: BTreeSet<&str> = spans.iter().map(|s| s.2.as_str()).collect();
+        if distinct_sources.len() < 2 && direct_track_nodes.contains(&nid) {
+            continue;
+        }
+        spans.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+        for pair in spans.windows(2) {
+            if pair[0].1 > pair[1].0 + 1e-6 {
+                let ptr = pair[1].2.clone();
+                if !issues
+                    .iter()
+                    .any(|i| i.code == "OVERLAPPING_ACTIONS" && i.pointer == ptr)
+                {
+                    issues.push(MotionIssue {
+                        severity: MotionIssueSeverity::Error,
+                        code: "OVERLAPPING_ACTIONS".to_owned(),
+                        message: format!(
+                            "Overlapping '{chan}' actions on node '{nid}' (including staggered group expansion)."
+                        ),
+                        pointer: ptr,
+                    });
+                }
+            }
+        }
+    }
+
     // Global exclusive-channel overlaps (StyleToggle is per-node via `per_channel` "style", `#52 #7`).
     for (code, mut list) in [
         ("OVERLAPPING_CAMERA_MOVES", global_camera_moves),
@@ -1153,10 +1533,11 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
         }
     }
 
-    // Seamless loop boundary continuity simulation between t = 0 and t = durationS.
+    // Seamless loop boundary continuity simulation between t = 0 and t = durationS
+    // (evaluated over expanded per-node actions so staggered group children are covered too).
     if m.seamless_loop {
-        for (ti, tr) in m.tracks.iter().enumerate() {
-            let mut sorted: Vec<&MotionAction> = tr.actions.iter().collect();
+        for (node_id, (ti, actions)) in &expanded_node_actions {
+            let mut sorted: Vec<&MotionAction> = actions.iter().collect();
             sorted.sort_by(|a, b| {
                 a.start_s()
                     .total_cmp(&b.start_s())
@@ -1192,6 +1573,7 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
                 && first_entrance_start <= first_fade_out_start);
             let opacity_at_0 = if visible_at_0 { 1.0 } else { 0.0 };
             let mut opacity_at_end = opacity_at_0;
+            let mut scale_at_end = 1.0_f64;
             let mut tx_0 = 0.0_f64;
             let mut ty_0 = 0.0_f64;
             let mut seen_first_move = false;
@@ -1205,15 +1587,22 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
                     | MotionAction::DrawConnector { .. }
                     | MotionAction::ScalePop { .. }
                     | MotionAction::SlideIn { .. } => {
-                        opacity_at_end = 1.0;
+                        if act.start_s() < m.duration_s {
+                            opacity_at_end = 1.0;
+                            scale_at_end = 1.0;
+                        }
                     }
                     MotionAction::FadeOut {
                         to_opacity,
+                        scale_end,
                         hold_end,
                         ..
                     } => {
-                        if hold_end.unwrap_or(true) {
+                        if hold_end.unwrap_or(true) && act.start_s() < m.duration_s {
                             opacity_at_end = to_opacity.unwrap_or(0.0);
+                            if let Some(se) = scale_end {
+                                scale_at_end = *se;
+                            }
                         }
                     }
                     MotionAction::MoveTo {
@@ -1229,7 +1618,7 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
                             tx_0 = from_dx_mm.unwrap_or(0.0);
                             ty_0 = from_dy_mm.unwrap_or(0.0);
                         }
-                        if hold_end.unwrap_or(true) {
+                        if hold_end.unwrap_or(true) && act.start_s() < m.duration_s {
                             tx_end += *dx_mm;
                             ty_end += *dy_mm;
                         }
@@ -1240,6 +1629,7 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
             let visible_at_end = opacity_at_end >= 0.002;
             if visible_at_0 != visible_at_end
                 || (visible_at_0 && (opacity_at_0 - opacity_at_end).abs() > 0.05)
+                || (visible_at_0 && visible_at_end && (scale_at_end - 1.0).abs() > 1e-3)
                 || (visible_at_0
                     && visible_at_end
                     && (tx_0 - tx_end).abs().max((ty_0 - ty_end).abs()) > 1e-3)
@@ -1248,8 +1638,7 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
                     severity: MotionIssueSeverity::Error,
                     code: "LOOP_DISCONTINUITY".to_owned(),
                     message: format!(
-                        "Seamless loop node '{}' has mismatched visibility, opacity, or position between t=0 and t=durationS.",
-                        tr.node_id
+                        "Seamless loop node '{node_id}' has mismatched visibility, opacity, scale, or position between t=0 and t=durationS."
                     ),
                     pointer: format!("/motion/tracks/{ti}"),
                 });
@@ -1273,8 +1662,7 @@ pub fn validate_motion(doc: &FigSmithDocV1) -> MotionValidationReport {
                         severity: MotionIssueSeverity::Error,
                         code: "LOOP_DISCONTINUITY".to_owned(),
                         message: format!(
-                            "Seamless loop node '{}' ends in a different style_toggle state than t=0.",
-                            tr.node_id
+                            "Seamless loop node '{node_id}' ends in a different style_toggle state than t=0."
                         ),
                         pointer: format!("/motion/tracks/{ti}"),
                     });

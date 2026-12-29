@@ -7,15 +7,22 @@
 //! - Magic-byte format sniffing (`{` -> plain-text `.figsmith` JSON vs `PK\x03\x04` -> `.figsmithz` ZIP).
 
 use crate::error::DesktopError;
+use crate::privacy::{
+    append_privacy_audit_log, is_webview_navigation_allowed, PrivacyAuditRecord, PrivacyState,
+    PrivacyTier,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
+use std::time::SystemTime;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 pub const DOCUMENT_OPENED_EVENT: &str = "figsmith:document-opened";
+pub const MAX_MAGIC_SNIFF_BYTES: usize = 4096;
 
 static WINDOW_SEQ: AtomicU64 = AtomicU64::new(1);
 
@@ -134,6 +141,28 @@ impl WindowRegistry {
     }
 }
 
+/// Open `path` with `O_NOFOLLOW | O_NONBLOCK`, require a regular file, and read at most
+/// `MAX_MAGIC_SNIFF_BYTES` (4 KiB) to sniff its FigSmith container magic bytes (`R13 MAJOR-4`).
+pub fn sniff_figsmith_file_bounded(path: &Path) -> Result<FigSmithFileFormat, DesktopError> {
+    let file =
+        figsmith_cli::workspace::Workspace::open_regular_no_follow(path, "/path").map_err(|f| {
+            match f.code {
+                figsmith_core::FailureCode::Forbidden => DesktopError::Forbidden(format!(
+                    "Refusing symlink or forbidden path in open_document_window: {}",
+                    path.display()
+                )),
+                _ => DesktopError::BadRequest(format!(
+                    "Unable to open regular file for format sniff: {}",
+                    path.display()
+                )),
+            }
+        })?;
+    let mut buf = Vec::with_capacity(MAX_MAGIC_SNIFF_BYTES);
+    file.take(MAX_MAGIC_SNIFF_BYTES as u64)
+        .read_to_end(&mut buf)?;
+    Ok(sniff_figsmith_magic(&buf))
+}
+
 /// Open or focus a native FigSmith document window.
 /// If `path` is already open in another window, focuses that window instead of duplicating it.
 pub fn spawn_new_document_window(
@@ -141,6 +170,11 @@ pub fn spawn_new_document_window(
     path: Option<&Path>,
 ) -> Result<String, DesktopError> {
     let registry = app.state::<WindowRegistry>();
+
+    let format = match path {
+        Some(p) => sniff_figsmith_file_bounded(p)?,
+        None => FigSmithFileFormat::SceneJson,
+    };
 
     if let Some(p) = path {
         if let Some(existing_label) = registry.find_window_by_path(p) {
@@ -153,11 +187,6 @@ pub fn spawn_new_document_window(
         }
     }
 
-    let format = path
-        .and_then(|p| fs::read(p).ok())
-        .map(|bytes| sniff_figsmith_magic(&bytes))
-        .unwrap_or(FigSmithFileFormat::SceneJson);
-
     let seq = WINDOW_SEQ.fetch_add(1, Ordering::Relaxed);
     let label = format!("doc-{seq}");
     let title = path
@@ -166,6 +195,7 @@ pub fn spawn_new_document_window(
         .map(|n| format!("{n} — FigSmith"))
         .unwrap_or_else(|| "Untitled Figure — FigSmith".to_string());
 
+    let nav_privacy = app.state::<PrivacyState>().inner().clone();
     let builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("index.html".into()))
         .title(&title)
         .inner_size(1440.0, 900.0)
@@ -173,7 +203,28 @@ pub fn spawn_new_document_window(
         .resizable(true)
         .center()
         .disable_drag_drop_handler()
-        .zoom_hotkeys_enabled(false);
+        .zoom_hotkeys_enabled(false)
+        .on_navigation(move |url| {
+            let tier = nav_privacy
+                .get()
+                .unwrap_or(PrivacyTier::AirgappedLocalOnly);
+            let allowed =
+                is_webview_navigation_allowed(url.as_str(), tier, cfg!(debug_assertions));
+            if !allowed && tier == PrivacyTier::AirgappedLocalOnly {
+                if let Ok(dir) = crate::bridge::default_figsmith_dir() {
+                    let _ = append_privacy_audit_log(
+                        &dir,
+                        &PrivacyAuditRecord {
+                            timestamp_utc: crate::bridge::format_utc_rfc3339(SystemTime::now()),
+                            tier,
+                            action: "webview_navigation".to_string(),
+                            outcome: "PRIVACY_AIRGAP_NAV_BLOCKED".to_string(),
+                        },
+                    );
+                }
+            }
+            allowed
+        });
 
     #[cfg(target_os = "macos")]
     let builder = builder
@@ -201,7 +252,10 @@ pub fn spawn_new_document_window(
 /// Handle macOS Finder double-clicks / Dock drops delivered via `RunEvent::Opened`.
 pub fn handle_opened_file_paths(app: &AppHandle, paths: &[PathBuf]) {
     for path in paths {
-        if !path.is_file() {
+        let is_regular = fs::symlink_metadata(path)
+            .map(|m| !m.file_type().is_symlink() && m.is_file())
+            .unwrap_or(false);
+        if !is_regular {
             continue;
         }
         let ext = path
@@ -261,5 +315,49 @@ mod tests {
 
         reg.unregister_window("doc-1");
         assert!(reg.find_window_by_path(&file).is_none());
+    }
+
+    #[test]
+    fn bounded_magic_sniff_caps_at_4kib_and_rejects_symlinks_and_directories() {
+        let dir = tempdir().unwrap();
+
+        // 1. Valid large file (> 64 KiB) sniffs cleanly reading at most 4 KiB
+        let big_json = dir.path().join("large.figsmith");
+        let mut payload = b"{\"schemaVersion\":\"1.0.0\",\"pad\":\"".to_vec();
+        payload.extend(std::iter::repeat_n(b'a', 128 * 1024));
+        payload.extend_from_slice(b"\"}");
+        fs::write(&big_json, &payload).unwrap();
+        assert_eq!(
+            sniff_figsmith_file_bounded(&big_json).unwrap(),
+            FigSmithFileFormat::SceneJson
+        );
+
+        // 2. Leading whitespace > 4096 bytes stops at MAX_MAGIC_SNIFF_BYTES (proves 4 KiB bound!)
+        let padded = dir.path().join("padded.figsmith");
+        let mut padded_bytes = vec![b' '; MAX_MAGIC_SNIFF_BYTES + 32];
+        padded_bytes.extend_from_slice(b"{\"late\":true}");
+        fs::write(&padded, &padded_bytes).unwrap();
+        assert_eq!(
+            sniff_figsmith_file_bounded(&padded).unwrap(),
+            FigSmithFileFormat::Unknown
+        );
+
+        // 3. Directory is rejected (not a regular file)
+        assert!(sniff_figsmith_file_bounded(dir.path()).is_err());
+
+        // 4. Symlink is rejected with FORBIDDEN (O_NOFOLLOW)
+        #[cfg(unix)]
+        {
+            let link = dir.path().join("link.figsmith");
+            std::os::unix::fs::symlink(&big_json, &link).unwrap();
+            let err = sniff_figsmith_file_bounded(&link).unwrap_err();
+            assert_eq!(err.code(), "FORBIDDEN");
+
+            // Non-regular device `/dev/zero` must be rejected immediately without OOM
+            let dev_zero = Path::new("/dev/zero");
+            if dev_zero.exists() {
+                assert!(sniff_figsmith_file_bounded(dev_zero).is_err());
+            }
+        }
     }
 }

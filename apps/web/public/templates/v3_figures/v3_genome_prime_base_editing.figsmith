@@ -918,6 +918,7 @@
       "strokePt": 0.8,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 19
     },
     "b_flap_txt1": {
@@ -1216,6 +1217,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 46
     },
     "c_card_bot": {

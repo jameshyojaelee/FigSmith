@@ -1062,7 +1062,7 @@
     "a_p16_txt": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "a_p16_txt",
       "locked": false,
       "name": "Label: p16INK4a → RB",
@@ -1124,7 +1124,7 @@
     "a_p21_txt": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "a_p21_txt",
       "locked": false,
       "name": "Label: p53 → p21CIP1",

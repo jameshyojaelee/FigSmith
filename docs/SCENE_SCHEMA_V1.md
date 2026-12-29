@@ -293,7 +293,7 @@ Check echoed selector, dimensions, format, IDs, source hash against the granted 
 
 **Refresh.** Try authenticated capability first, then a locally configured allowlisted CLI with verified render capability using argv without a shell, then verified cache. Availability failures allow fallback. Integrity or policy failures stop. To adapt legacy producers, a trusted native adapter may implement the pull interface locally using a verified CLI. A port, old WS handshake or analysis-only CLI does not imply plot support. For example, FlowCyto's legacy canvas WS alone cannot satisfy pull. Tier 3 retains previous hashes and reports cached or stale, missing bytes report missing. Web Studio uses tier 3. Report each requested binding in ID order, preserve failed nodes, commit validated changes once against baseRev. No silent update on file open.
 
-## 7. MCP registry, 35 tools (29 static + 6 Motion Studio)
+## 7. MCP registry, 38 tools (29 V1 static + 6 Motion Studio + 3 V4 authoring)
 
 R-14 limits the research catalog. These are the only V1 tool names. Publish each `inputSchema` as the object at `inputs[name]` with the registry's `$schema` and `$defs` copied onto it. The container is a registry, not itself an input schema. All inputs are closed JSON Schema 2020-12 objects. Also enforce §§1–6 and the semantic constraints below. No unvalidated SVG, arbitrary patches, URLs, freehand path tool, PDB, slide export, shell tool or policy setter.
 
@@ -427,6 +427,9 @@ All names in the table have exactly the input above. Flags are readOnlyHint/dest
 | 33 | `clear_motion` | 0110 | `{removedBeats,removedTracks}`. Remove entire `motion` (`scope="all"`) or selected/all tracks (`scope="tracks"`) |
 | 34 | `validate_motion` | 1010 | `{valid,frameCount,durationS,creditCount,issues}`. Structural, timing, loop and attribution export-readiness check |
 | 35 | `preflight_report` | 0010 | `osi.preflight/1` structured journal-preset preflight report (`Nature`, `Science`, `Cell`, `PLOS` single/1.5/double-column mm bounds, effective raster DPI floor, >=7 pt font floor, Okabe-Ito CVD pass/fail, `osi-handoff-v2` panel provenance) + optional atomic `outFile` export |
+| 36 | `add_data_plot` | 0000 | Add a V4 live data-bound quantitative plot (`scatter`, `volcano`, `dot_plot`, `violin_box`, `kaplan_meier`, `dose_response`, `bar_points`) |
+| 37 | `add_protein` | 0000 | Add a V4 parametric 3D protein structure node from PDB or mmCIF atomic coordinates |
+| 38 | `add_vector_path` | 0000 | Add a V4 cubic Bézier vector path with optional dash, markers, variable width profile, or calligraphic nib |
 
 Search normalization uses NFC, ASCII lowercase, punctuation and whitespace collapsed to one space, trim edges. Check raw ID first. Use exact normalized aliases including ontology IDs, then title prefix, then positive Jaccard similarity of sets of contiguous three-scalar substrings of normalized query and title, empty union scores zero. No network expansion.
 
@@ -476,7 +479,7 @@ Split findings by severity. Use the uppercase code in the matrix. One finding pe
 | FIG-010 | LICENSE for excluded or unknown asset, CREDIT for missing attribution, invalid eligibility or broken change history. CREDITS_PRESENT once for a populated ledger | Error except CREDITS_PRESENT info. Admission may already have rejected the file |
 | FIG-011 | HASH_MISMATCH_TAMPERED for cache digest mismatch, SOURCE_MODIFIED_STALE for changed source or raw hash, MISSING_SOURCE_FILE when unavailable, MISSING_MEDIA without renderable bytes | Error for mismatch or missing media, warning for changed or missing source. Missing source with intact portable snapshot is info |
 | FIG-012 | UPSTREAM_ERROR or UPSTREAM_WARNING from unresolved source audit. Null upstream audit on a suite binding yields incomplete, unsupported | Retain upstream severity. Resolve in source app |
-| FIG-013 | DUPLICATE or SEAM from local Pixelogy manuscript scan of raster panels, including crop and dihedral checks. Record reported score and implicated regions. Identical asset hashes are also duplicate candidates | Error requiring review, never a misconduct determination. Without full scanner mark incomplete, missing_engine even if partial matching ran |
+| FIG-013 | Whole-panel exact & D4 near-duplicate screening across raster panels (`DUPLICATE`), recording reported score and implicated panels. Identical asset hashes are also duplicate candidates | Error requiring review, never a misconduct determination. Without full scanner mark incomplete, missing_engine even if partial matching ran |
 | FIG-014 | FORMAT for failed target checks below. SIZE for excess encoded bytes. STEPPED_DOWN if a lower PLOS DPI succeeded | Error except STEPPED_DOWN warning |
 | FIG-015 | DISTORTION if abs(scaleX/scaleY − 1) >0.03 for icon or plot. CROSSINGS above four interior connector intersections within a panel or unframed page. CAPTION for set difference from non-null captionPanelRefs | Warning. Exclude shared endpoint contacts |
 
@@ -534,5 +537,5 @@ This empty scene is a canonical byte fixture including one final LF. It contains
 - Native, WASM and CLI must reproduce these bytes, round-trip all eleven tags with identical world bounds, reject duplicate keys, invalid nulls, cycles and unknown fields. Edit one text run and require ≤3 changed Git lines. Reopen a portable fixture with empty caches and no network. Reject traversal, missing assets and tampered hashes.
 - Validate the frame fixture at revision 3. Deliver a decode after epoch 5 and require immediate close. Race two revision-3 commits. Exactly one succeeds at revision 4. Check browser and native exports against identical glyph IDs and print positions.
 - At 1200×600 px over 101.6×50.8 mm expect 300 DPI on both axes. At 0.25 µm/px a 50 µm bar spans 200 px or 16.933 mm. Double print width and height, expect 150 DPI, a 33.867 mm bar and FIG-003 under Nature.
-- Enumerate precisely 34 input schemas (28 static + 6 Motion Studio) in both transports. Exercise a valid and invalid payload per tool, check every report contains all 15 unique rules, and test threshold equality on both sides. Reject stale fixes and skipped scans as a publication pass.
+- Enumerate precisely 38 input schemas (29 V1 static + 6 Motion Studio + 3 V4 authoring) in both transports. Exercise a valid and invalid payload per tool, check every report contains all 15 unique rules, and test threshold equality on both sides. Reject stale fixes and skipped scans as a publication pass.
 - Verify pre-auth 403 before body reads, wrong bearer 401, replay safety, all four producer adapters including unavailable CLI and stale cache. With metrics_only_redaction try both previews for a hidden linked vector, clipped PNG and nested raster. Expect PRIVACY_PIXEL_REDACTED, zero pixel reads, zero image blocks and zero file handoffs. Tighten policy between dispatch and reply. Under airgapped_local_only assert zero non-loopback sockets.

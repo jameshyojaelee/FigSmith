@@ -1,8 +1,20 @@
 {
-  "commit_sha": "c1af481",
-  "commit_sha_full": "c1af4812f9811c1d745c514d6fa4c88e97d19fdc",
+  "commit_sha": "ce2e299",
+  "commit_sha_full": "ce2e29981912098cb39c2c28dfe3b4413d51ebca",
+  "git_dirty": true,
   "binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+  "binary_sha256": "a208167e4e01f07baa7574c9c92ac0de715bda56125973190fbe41e0a2badddf",
   "total_templates": 95,
+  "corpus_inventory": {
+    "total_nodes": 8077,
+    "total_icon_placements": 723,
+    "zero_attribution_templates": 69,
+    "templates_with_linked_panel": 5,
+    "templates_with_scale_bar": 4,
+    "templates_with_provenance": 5,
+    "templates_with_data_plot": 14,
+    "templates_with_parametric_protein": 0
+  },
   "summary": {
     "by_status": {
       "pass": 95,
@@ -111,7 +123,84 @@
         "null_score": 0
       }
     },
-    "by_rule_code": {}
+    "by_rule_code": {},
+    "per_rule_applicability": {
+      "FIG-001": {
+        "complete": 95,
+        "not_applicable": 0,
+        "incomplete": 0
+      },
+      "FIG-002": {
+        "complete": 95,
+        "not_applicable": 0,
+        "incomplete": 0
+      },
+      "FIG-003": {
+        "complete": 5,
+        "not_applicable": 90,
+        "incomplete": 0
+      },
+      "FIG-004": {
+        "complete": 95,
+        "not_applicable": 0,
+        "incomplete": 0
+      },
+      "FIG-005": {
+        "complete": 95,
+        "not_applicable": 0,
+        "incomplete": 0
+      },
+      "FIG-006": {
+        "complete": 95,
+        "not_applicable": 0,
+        "incomplete": 0
+      },
+      "FIG-007": {
+        "complete": 74,
+        "not_applicable": 21,
+        "incomplete": 0
+      },
+      "FIG-008": {
+        "complete": 95,
+        "not_applicable": 0,
+        "incomplete": 0
+      },
+      "FIG-009": {
+        "complete": 4,
+        "not_applicable": 91,
+        "incomplete": 0
+      },
+      "FIG-010": {
+        "complete": 95,
+        "not_applicable": 0,
+        "incomplete": 0
+      },
+      "FIG-011": {
+        "complete": 8,
+        "not_applicable": 87,
+        "incomplete": 0
+      },
+      "FIG-012": {
+        "complete": 5,
+        "not_applicable": 90,
+        "incomplete": 0
+      },
+      "FIG-013": {
+        "complete": 5,
+        "not_applicable": 90,
+        "incomplete": 0
+      },
+      "FIG-014": {
+        "complete": 95,
+        "not_applicable": 0,
+        "incomplete": 0
+      },
+      "FIG-015": {
+        "complete": 95,
+        "not_applicable": 0,
+        "incomplete": 0
+      }
+    }
   },
   "templates": [
     {

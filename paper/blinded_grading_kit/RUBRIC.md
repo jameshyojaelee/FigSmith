@@ -3,8 +3,11 @@
 **Study Design & Blinding Protocol**
 - **Corpus:** 600 primary figures sampled from 600 distinct CC-BY / CC0 PubMed Central Open-Access articles (`200` eLife, `200` PLOS, `200` Other OA biomedical journals; 1 randomly chosen figure per article; seed `20261228`).
 - **Splits:** `120` development figures (`dev`: 40 eLife / 40 PLOS / 40 Other OA) and `480` locked held-out evaluation figures (`locked`: 160 eLife / 160 PLOS / 160 Other OA).
-- **Strict Blinding:** Annotator worksheets (`annotator_A_*.csv`, `annotator_B_*.csv`) contain **ZERO** automated FigSmith Reviewer #2 outputs, scores, rule triggers, or predictions. Each annotator receives an independently randomized presentation order (`blind_id`) and grades independently without viewing the other annotator's labels or any software output.
-- **No Leakage:** Do NOT inspect, discuss, or aggregate FigSmith predictions on the `480` locked held-out figures until BOTH annotators have finalized and adjudicated their blinded sheets.
+- **Strict Blinding & Leak-Free Worksheets:** Annotator worksheets (`annotator_A_*.csv`, `annotator_B_*.csv`) contain **ZERO** automated FigSmith Reviewer #2 outputs, scores, rule triggers, predictions, PMCIDs, journal names, figure IDs, or split paths (`dev`/`locked`). Each annotator receives an independently randomized opaque presentation order (`blind_id` = `FIG-{A|B}-NNNN`, anonymized image filename, and full untruncated caption with journal/DOI/copyright strings redacted). Mapping back to `pmcid`/`figure_id` lives exclusively in a sealed key file outside the annotator worksheet.
+- **Decoupled Phase 2 Study Architecture:** FigSmith `Reviewer #2` is an **authoring-time scene-graph & linked-asset linter** (requiring vector DOM, typography, panel frames, and calibrated microscopy metadata), **not** a post-hoc computer-vision/OCR detector on flattened web JPEGs. Accordingly, Phase 2 decouples:
+  1. **Real-World Published Literature Defect Prevalence (PMC OA 600):** Blinded dual-annotator grading on archival full-resolution TIFF/PDF figures (excluding peer-review rebuttal `sa*fig*`, appendix, box, and third-party copyrighted figures) strictly estimates baseline publication defect prevalence in OA biomedical literature using per-defect rates and stratified figure-level cluster-bootstrap 95% CIs.
+  2. **Automated `Reviewer #2` Validation:** Evaluated separately on **authentic multi-panel vector/hybrid `.figsmith` scenes** (where all 15 rules are genuinely assessable) using exact `(rule, code)` matching and full 3×3 contingency tables in `score_agreement.py` — NEVER by passing flattened single-panel web JPEGs through a dummy `linked_panel` wrapper.
+- **No Leakage:** Do NOT inspect, discuss, audit, or unblind the `480` locked held-out figures until BOTH annotators have finalized and adjudicated their blinded sheets on the redesigned archival Phase 2 frame.
 
 ---
 
@@ -76,11 +79,11 @@ Every defect column MUST be filled with exactly one of the following canonical i
 ## Dual-Annotator Adjudication & Agreement Protocol
 
 1. **Calibration (Dev Split Only):**
-   - Both annotators independently grade `annotator_A_dev_120.csv` and `annotator_B_dev_120.csv`.
-   - Run `score_agreement.py` on the two dev CSVs to inspect pre-adjudication **Cohen's $\kappa$** and **Gwet's AC1** (per defect column and pooled) BEFORE opening any automated FigSmith results.
+   - Both annotators independently grade `annotator_A_dev_120.csv` and `annotator_B_dev_120.csv` (anonymized blind IDs + full untruncated redacted captions).
+   - Run `score_agreement.py agreement` (passing the sealed blinding key only to align Annotator A and B) to inspect pre-adjudication per-defect **Cohen's $\kappa$**, **Gwet's AC1**, **assessability agreement (`U` vs `{0, 1}`)**, and **macro-averaged** agreement with **stratified figure-level cluster-bootstrap 95% CIs**. (Zero-variance `0/0` $\kappa$ is reported honestly as `null`, and raw cross-column pooled $\kappa$ is prohibited.)
    - Annotators meet to adjudicate every discordant dev item (`A != B`) and record the consensus ground truth in a separate `adjudicated_dev_120.csv` file, refining edge-case interpretations in this rubric if needed (frozen prior to touching `locked`).
-2. **Locked Held-Out Evaluation (`480` Figures):**
-   - Both annotators independently grade `annotator_A_locked_480.csv` and `annotator_B_locked_480.csv` using the frozen rubric.
-   - Pre-adjudication inter-rater reliability (Cohen's $\kappa$ + Gwet's AC1, which remains stable under high class imbalance / prevalence paradox) is computed and reported verbatim via `score_agreement.py`.
-   - Every discordant locked item is adjudicated by consensus (or a 3rd senior tie-breaker) WITHOUT access to FigSmith outputs, producing `adjudicated_locked_480.csv`.
-   - Only AFTER `adjudicated_locked_480.csv` is frozen and hashed (SHA-256) may automated FigSmith Reviewer #2 predictions be unblinded and scored against consensus ground truth (Precision, Recall, F1 with 95% Wilson CIs, separately reporting assessable vs. unassessable rates).
+2. **Locked Held-Out Evaluation (`480` Figures — Strictly Untouched Until Phase 2 Archival Redesign):**
+   - After archival full-resolution TIFF/PDF re-acquisition and exclusion of non-primary/third-party-copyrighted figures, both annotators independently grade the anonymized `locked_480` sheets using the frozen rubric.
+   - Pre-adjudication inter-rater reliability (per-defect Cohen's $\kappa$, Gwet's AC1, assessability agreement, and cluster-bootstrap 95% CIs) is computed and reported verbatim via `score_agreement.py`.
+   - Every discordant locked item is adjudicated by consensus (or a 3rd senior tie-breaker) producing `adjudicated_locked_480.csv` for prevalence estimation.
+   - Automated `Reviewer #2` precision/recall/F1 evaluation (`score_agreement.py eval`, using exact `(rule, code)` matching, full 3×3 contingency tables, and cluster-bootstrap 95% CIs) is conducted strictly on authentic multi-panel vector/hybrid `.figsmith` scenes, NOT single-panel flattened raster wrappers.

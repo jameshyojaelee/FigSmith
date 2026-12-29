@@ -147,10 +147,13 @@
       "source_url": "https://figsmith.bioforhumanity.org/studio-icons",
       "spdx": "CC0-1.0",
       "tags": [
+        "EFO:0002773",
+        "MESH:D017422",
         "NGS",
         "benchtop",
         "flowcell",
         "instrument",
+        "sequencer",
         "sequencing"
       ],
       "title": "Benchtop sequencer",
@@ -198,10 +201,14 @@
       "source_url": "https://figsmith.bioforhumanity.org/studio-icons",
       "spdx": "CC0-1.0",
       "tags": [
+        "EFO:0000001",
+        "MESH:D002478",
         "T75",
         "adherent",
         "culture",
         "flask",
+        "glassware",
+        "labware",
         "vented"
       ],
       "title": "T75 culture flask",
@@ -704,7 +711,7 @@
     },
     "b_plot_volcano": {
       "creditIds": [],
-      "fontSizePt": 7.5,
+      "fontSizePt": 8.6,
       "heightMm": 57,
       "id": "b_plot_volcano",
       "locked": false,
@@ -727,14 +734,14 @@
           "axis": "x",
           "color": "#64748B",
           "dashed": true,
-          "label": "log2FC = -1",
+          "label": "FC = -1",
           "value": -1
         },
         {
           "axis": "x",
           "color": "#64748B",
           "dashed": true,
-          "label": "log2FC = +1",
+          "label": "FC = +1",
           "value": 1
         }
       ],
@@ -1398,26 +1405,30 @@
               "highlight": true,
               "label": "IFNGR1",
               "size": 3.2,
-              "x": 3.18,
-              "y": 7.12
+              "x": 3.12,
+              "y": 7.05
             },
             {
               "highlight": true,
               "label": "JAK1",
               "size": 3.2,
-              "x": 2.34,
-              "y": 6.45
+              "x": 2.28,
+              "y": 6.2
             },
             {
               "highlight": true,
               "label": "B2M",
               "size": 3.2,
-              "x": 2.92,
-              "y": 5.28
+              "x": 2.96,
+              "y": 5.05
             },
             {
               "x": 1.82,
               "y": 4.95
+            },
+            {
+              "x": 2.05,
+              "y": 4.42
             },
             {
               "x": 2.68,
@@ -1430,6 +1441,10 @@
             {
               "x": 2.46,
               "y": 3.58
+            },
+            {
+              "x": 1.68,
+              "y": 3.36
             },
             {
               "x": 1.36,
@@ -1489,15 +1504,7 @@
             },
             {
               "x": 2.06,
-              "y": 1.44
-            },
-            {
-              "x": 1.74,
-              "y": 3.24
-            },
-            {
-              "x": 2.78,
-              "y": 2.62
+              "y": 1.48
             },
             {
               "x": 1.34,
@@ -1517,17 +1524,17 @@
           "points": [
             {
               "highlight": true,
-              "label": "TP53",
+              "label": "PTPN2",
               "size": 3.2,
-              "x": -2.98,
-              "y": 6.82
+              "x": -3.08,
+              "y": 6.75
             },
             {
               "highlight": true,
-              "label": "CDKN2A",
+              "label": "ADAR",
               "size": 3.2,
-              "x": -2.12,
-              "y": 5.62
+              "x": -2.38,
+              "y": 5.45
             },
             {
               "x": -2.64,
@@ -1546,12 +1553,20 @@
               "y": 3.42
             },
             {
+              "x": -1.78,
+              "y": 3.24
+            },
+            {
               "x": -1.86,
               "y": 2.88
             },
             {
               "x": -2.44,
               "y": 2.68
+            },
+            {
+              "x": -2.68,
+              "y": 2.62
             },
             {
               "x": -1.28,
@@ -1570,10 +1585,6 @@
               "y": 1.82
             },
             {
-              "x": -2.36,
-              "y": 1.74
-            },
-            {
               "x": -1.38,
               "y": 1.54
             },
@@ -1584,10 +1595,6 @@
             {
               "x": -1.64,
               "y": 2.38
-            },
-            {
-              "x": -1.94,
-              "y": 3.28
             },
             {
               "x": -1.24,
@@ -1633,8 +1640,8 @@
       "showLegend": true,
       "showTrend": false,
       "sourceFile": "crispr_screen_volcano_mageck.csv",
-      "sourceSha256": "302ca706650d4881190c90209d056a52441c83f852ec385f5a38c2e08590c7c8",
-      "title": "Genome-Wide Perturbation Hits (BH FDR < 0.05)",
+      "sourceSha256": "6c987a7482d25005b86c05925183e8a290ee7a0d53140405d8348687c3d78353",
+      "title": "Perturbation Hits (Synthetic, BH FDR < 0.05)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 87,
@@ -1651,11 +1658,12 @@
     },
     "b_title": {
       "align": "left",
+      "bioTypeset": true,
       "creditIds": [],
-      "fontPt": 8,
+      "fontPt": 7.5,
       "id": "b_title",
       "locked": false,
-      "name": "Label: CRISPR-Cas9 screen volca",
+      "name": "Label: CRISPR volcano: PTPN2, A",
       "opacity": 1,
       "originMm": [
         13.5,
@@ -1668,7 +1676,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "CRISPR-Cas9 screen volcano (MAGeCK)"
+          "text": "CRISPR volcano: PTPN2, ADAR, IFNGR1, JAK1"
         }
       ],
       "scale": 1,
@@ -1721,7 +1729,7 @@
     },
     "c_plot_validation": {
       "creditIds": [],
-      "fontSizePt": 7.5,
+      "fontSizePt": 8.6,
       "heightMm": 57,
       "id": "c_plot_validation",
       "locked": false,
@@ -1737,7 +1745,7 @@
           "axis": "y",
           "color": "#64748B",
           "dashed": true,
-          "label": "50% baseline",
+          "label": "50% sgNTC",
           "value": 50
         }
       ],
@@ -1745,174 +1753,42 @@
       "scale": 1,
       "series": [
         {
-          "color": "#56B4E9",
-          "id": "sg_ntc",
-          "label": "sgNTC",
-          "points": [
-            {
-              "x": 1,
-              "y": 47.2,
-              "yHigh": 52.015,
-              "yLow": 47.985
-            },
-            {
-              "x": 1,
-              "y": 49.6,
-              "yHigh": 52.015,
-              "yLow": 47.985
-            },
-            {
-              "x": 1,
-              "y": 51.4,
-              "yHigh": 52.015,
-              "yLow": 47.985
-            },
-            {
-              "x": 1,
-              "y": 48.5,
-              "yHigh": 52.015,
-              "yLow": 47.985
-            },
-            {
-              "x": 1,
-              "y": 52.8,
-              "yHigh": 52.015,
-              "yLow": 47.985
-            },
-            {
-              "x": 1,
-              "y": 50.5,
-              "yHigh": 52.015,
-              "yLow": 47.985
-            }
-          ],
-          "shape": "circle"
-        },
-        {
-          "color": "#0072B2",
-          "id": "sg_tp53",
-          "label": "sgTP53",
-          "points": [
-            {
-              "x": 2,
-              "y": 19.4,
-              "yHigh": 24.615,
-              "yLow": 20.185
-            },
-            {
-              "x": 2,
-              "y": 21.8,
-              "yHigh": 24.615,
-              "yLow": 20.185
-            },
-            {
-              "x": 2,
-              "y": 24.1,
-              "yHigh": 24.615,
-              "yLow": 20.185
-            },
-            {
-              "x": 2,
-              "y": 20.6,
-              "yHigh": 24.615,
-              "yLow": 20.185
-            },
-            {
-              "x": 2,
-              "y": 25.3,
-              "yHigh": 24.615,
-              "yLow": 20.185
-            },
-            {
-              "x": 2,
-              "y": 23.2,
-              "yHigh": 24.615,
-              "yLow": 20.185
-            }
-          ],
-          "shape": "square"
-        },
-        {
-          "color": "#009E73",
-          "id": "sg_cdkn2a",
-          "label": "sgCDKN2A",
-          "points": [
-            {
-              "x": 3,
-              "y": 25.2,
-              "yHigh": 29.881,
-              "yLow": 26.119
-            },
-            {
-              "x": 3,
-              "y": 27.6,
-              "yHigh": 29.881,
-              "yLow": 26.119
-            },
-            {
-              "x": 3,
-              "y": 30.4,
-              "yHigh": 29.881,
-              "yLow": 26.119
-            },
-            {
-              "x": 3,
-              "y": 26.8,
-              "yHigh": 29.881,
-              "yLow": 26.119
-            },
-            {
-              "x": 3,
-              "y": 29.5,
-              "yHigh": 29.881,
-              "yLow": 26.119
-            },
-            {
-              "x": 3,
-              "y": 28.5,
-              "yHigh": 29.881,
-              "yLow": 26.119
-            }
-          ],
-          "shape": "diamond"
-        },
-        {
           "color": "#D55E00",
           "id": "sg_ifngr1",
           "label": "sgIFNGR1",
           "points": [
             {
-              "x": 4,
+              "x": 1,
               "y": 85.8,
               "yHigh": 92.25,
               "yLow": 86.75
             },
             {
-              "x": 4,
+              "x": 1,
               "y": 88.4,
               "yHigh": 92.25,
               "yLow": 86.75
             },
             {
-              "x": 4,
+              "x": 1,
               "y": 91.2,
               "yHigh": 92.25,
               "yLow": 86.75
             },
             {
-              "x": 4,
+              "x": 1,
               "y": 87.6,
               "yHigh": 92.25,
               "yLow": 86.75
             },
             {
-              "x": 4,
+              "x": 1,
               "y": 93.4,
               "yHigh": 92.25,
               "yLow": 86.75
             },
             {
-              "x": 4,
+              "x": 1,
               "y": 90.6,
               "yHigh": 92.25,
               "yLow": 86.75
@@ -1926,51 +1802,183 @@
           "label": "sgJAK1",
           "points": [
             {
-              "x": 5,
+              "x": 2,
               "y": 78.4,
               "yHigh": 84.686,
               "yLow": 79.314
             },
             {
-              "x": 5,
+              "x": 2,
               "y": 81.2,
               "yHigh": 84.686,
               "yLow": 79.314
             },
             {
-              "x": 5,
+              "x": 2,
               "y": 84.6,
               "yHigh": 84.686,
               "yLow": 79.314
             },
             {
-              "x": 5,
+              "x": 2,
               "y": 79.8,
               "yHigh": 84.686,
               "yLow": 79.314
             },
             {
-              "x": 5,
+              "x": 2,
               "y": 85.2,
               "yHigh": 84.686,
               "yLow": 79.314
             },
             {
-              "x": 5,
+              "x": 2,
               "y": 82.8,
               "yHigh": 84.686,
               "yLow": 79.314
             }
           ],
           "shape": "circle"
+        },
+        {
+          "color": "#56B4E9",
+          "id": "sg_ntc",
+          "label": "sgNTC",
+          "points": [
+            {
+              "x": 3,
+              "y": 47.2,
+              "yHigh": 52.015,
+              "yLow": 47.985
+            },
+            {
+              "x": 3,
+              "y": 49.6,
+              "yHigh": 52.015,
+              "yLow": 47.985
+            },
+            {
+              "x": 3,
+              "y": 51.4,
+              "yHigh": 52.015,
+              "yLow": 47.985
+            },
+            {
+              "x": 3,
+              "y": 48.5,
+              "yHigh": 52.015,
+              "yLow": 47.985
+            },
+            {
+              "x": 3,
+              "y": 52.8,
+              "yHigh": 52.015,
+              "yLow": 47.985
+            },
+            {
+              "x": 3,
+              "y": 50.5,
+              "yHigh": 52.015,
+              "yLow": 47.985
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#009E73",
+          "id": "sg_adar",
+          "label": "sgADAR",
+          "points": [
+            {
+              "x": 4,
+              "y": 25.2,
+              "yHigh": 29.881,
+              "yLow": 26.119
+            },
+            {
+              "x": 4,
+              "y": 27.6,
+              "yHigh": 29.881,
+              "yLow": 26.119
+            },
+            {
+              "x": 4,
+              "y": 30.4,
+              "yHigh": 29.881,
+              "yLow": 26.119
+            },
+            {
+              "x": 4,
+              "y": 26.8,
+              "yHigh": 29.881,
+              "yLow": 26.119
+            },
+            {
+              "x": 4,
+              "y": 29.5,
+              "yHigh": 29.881,
+              "yLow": 26.119
+            },
+            {
+              "x": 4,
+              "y": 28.5,
+              "yHigh": 29.881,
+              "yLow": 26.119
+            }
+          ],
+          "shape": "diamond"
+        },
+        {
+          "color": "#0072B2",
+          "id": "sg_ptpn2",
+          "label": "sgPTPN2",
+          "points": [
+            {
+              "x": 5,
+              "y": 19.4,
+              "yHigh": 24.615,
+              "yLow": 20.185
+            },
+            {
+              "x": 5,
+              "y": 21.8,
+              "yHigh": 24.615,
+              "yLow": 20.185
+            },
+            {
+              "x": 5,
+              "y": 24.1,
+              "yHigh": 24.615,
+              "yLow": 20.185
+            },
+            {
+              "x": 5,
+              "y": 20.6,
+              "yHigh": 24.615,
+              "yLow": 20.185
+            },
+            {
+              "x": 5,
+              "y": 25.3,
+              "yHigh": 24.615,
+              "yLow": 20.185
+            },
+            {
+              "x": 5,
+              "y": 23.2,
+              "yHigh": 24.615,
+              "yLow": 20.185
+            }
+          ],
+          "shape": "square"
         }
       ],
       "showIndividuals": true,
       "showLegend": false,
       "showTrend": false,
       "sourceFile": "crispr_orthogonal_validation_n6.csv",
-      "sourceSha256": "0151eb02eea16c8a75062680fa9833ef72001dde8bcebc5e30255220f044a4b0",
-      "title": "Targeted Knockout Survival (n = 6 / sgRNA)",
+      "sourceSha256": "02ad965b280eae77a39c9c5e22205feda34ff32d7ded0e243d50b726e00b0901",
+      "title": "KO Survival (Synthetic, n = 6 / sgRNA)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 65,

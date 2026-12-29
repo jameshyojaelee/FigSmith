@@ -29,8 +29,8 @@ pub use figsmith_export;
 
 use crate::bridge::{
     default_figsmith_dir, discover_all_biosuite_peers, format_utc_rfc3339, start_loopback_bridge,
-    DesktopRuntimeHandle, DesktopRuntimeInfo, McpDocSyncEvent, ShadowProposalBranch,
-    VerifiedBioSuitePeer, DEFAULT_BRIDGE_PORT,
+    DesktopRuntimeHandle, DesktopRuntimeInfo, McpDocSyncEvent, ScopedAnimateToken,
+    ScopedBuildToken, ShadowProposalBranch, VerifiedBioSuitePeer, DEFAULT_BRIDGE_PORT,
 };
 use crate::clipboard::{
     ClipboardCopyMode, ClipboardSelectionPayload, ClipboardWriteReport, DesktopClipboardManager,
@@ -49,7 +49,8 @@ use crate::macos::{
 use crate::menu::{build_app_menu, dispatch_menu_event};
 use crate::motion_export::{atomic_write_companion_attribution, MotionExportState};
 use crate::privacy::{
-    append_privacy_audit_log, DocumentSensitivity, PrivacyAuditRecord, PrivacyState, PrivacyTier,
+    append_privacy_audit_log, is_webview_navigation_allowed, DocumentSensitivity,
+    PrivacyAuditRecord, PrivacyPolicyStatus, PrivacyState, PrivacyTier,
 };
 use crate::protocol::{handle_figasset_request, AssetProtocolStore, FIGASSET_SCHEME};
 use crate::updater::{
@@ -144,6 +145,13 @@ pub mod commands {
     #[tauri::command]
     pub fn get_privacy_tier(privacy: State<'_, PrivacyState>) -> Result<PrivacyTier, DesktopError> {
         privacy.get()
+    }
+
+    #[tauri::command]
+    pub fn get_privacy_policy_status(
+        privacy: State<'_, PrivacyState>,
+    ) -> Result<PrivacyPolicyStatus, DesktopError> {
+        privacy.status()
     }
 
     #[tauri::command]
@@ -391,12 +399,18 @@ pub mod commands {
         let mcp_url = runtime.mcp_http_url.clone();
         let audit_dir = default_figsmith_dir().ok();
 
+        #[allow(dead_code)]
+        enum ScopedCopilotTokenGuard {
+            Animate(ScopedAnimateToken),
+            Build(ScopedBuildToken),
+        }
+
         let is_dry_run = request.dry_run;
         let (
             bearer_token,
             extra_scrub_secrets,
             before_revs,
-            animate_scope_guard,
+            scoped_token_guard,
             pre_motion_snap,
             local_executor,
         ) = {
@@ -434,12 +448,19 @@ pub mod commands {
                 } else {
                     None
                 };
-                let (tok, scope_guard) = if animate_mode && !is_dry_run {
+                // R13 MAJOR-2: ALWAYS mint a separate scoped, drop-revoked MCP-only token for both
+                // Animate mode AND Build mode; NEVER hand the master BioSuite `handoff_token` to
+                // untrusted LLM tool loops!
+                let (tok, scope_guard) = if is_dry_run {
+                    (None, None)
+                } else if animate_mode {
                     let scoped = handle.register_animate_scope(synced_doc_id.clone())?;
                     let tok_str = scoped.token().to_string();
-                    (Some(tok_str), Some(scoped))
+                    (Some(tok_str), Some(ScopedCopilotTokenGuard::Animate(scoped)))
                 } else {
-                    (Some(handoff.clone()), None)
+                    let scoped = handle.register_build_scope(synced_doc_id.clone())?;
+                    let tok_str = scoped.token().to_string();
+                    (Some(tok_str), Some(ScopedCopilotTokenGuard::Build(scoped)))
                 };
                 let revs = if is_dry_run {
                     std::collections::HashMap::new()
@@ -510,9 +531,9 @@ pub mod commands {
         .await
         .map_err(|e| DesktopError::ToolError(format!("Copilot runner worker failed: {e}")))??;
 
-        // Revoke per-run Animate-mode bearer token and wait for any in-flight scoped `/mcp`
-        // dispatch to finish BEFORE evaluating rollback (`#53 #7`).
-        drop(animate_scope_guard);
+        // Revoke per-run scoped bearer token (Animate or Build) and wait for any in-flight scoped
+        // `/mcp` dispatch to finish BEFORE evaluating rollback (`#53 #7`, `R13 MAJOR-2`).
+        drop(scoped_token_guard);
 
         if !is_dry_run {
             if let Ok(guard) = bridge.0.lock() {
@@ -832,7 +853,40 @@ pub fn run() {
     .expect("failed to bind FigSmith loopback bridge");
     let runtime_info = bridge_handle.info.clone();
 
+    // R13 MAJOR-3: Global top-level WebView `on_navigation` guard covering both the config-created
+    // `"main"` window and every dynamically spawned `"doc-*"` window.
+    // Note: `tauri.conf.json` retains `withGlobalTauri: true` strictly for compatibility with
+    // `apps/web/src/bridge/platform.ts` (`window.__TAURI__.event.listen`), `osiHost.ts`, and
+    // `Chrome.tsx` (`window.__TAURI__.window.getCurrentWindow`), as `@tauri-apps/api` is not
+    // bundled in `apps/web/package.json`; attack surface is minimized via CSP, `capabilities/default.json`,
+    // and this global `on_navigation` air-gap firewall.
+    let nav_privacy = privacy_state.clone();
+    let nav_guard_plugin = tauri::plugin::Builder::<tauri::Wry, ()>::new("figsmith-navigation-guard")
+        .on_navigation(move |_webview, url| {
+            let tier = nav_privacy
+                .get()
+                .unwrap_or(PrivacyTier::AirgappedLocalOnly);
+            let allowed =
+                is_webview_navigation_allowed(url.as_str(), tier, cfg!(debug_assertions));
+            if !allowed && tier == PrivacyTier::AirgappedLocalOnly {
+                if let Ok(dir) = default_figsmith_dir() {
+                    let _ = append_privacy_audit_log(
+                        &dir,
+                        &PrivacyAuditRecord {
+                            timestamp_utc: format_utc_rfc3339(SystemTime::now()),
+                            tier,
+                            action: "webview_navigation".to_string(),
+                            outcome: "PRIVACY_AIRGAP_NAV_BLOCKED".to_string(),
+                        },
+                    );
+                }
+            }
+            allowed
+        })
+        .build();
+
     let app = tauri::Builder::default()
+        .plugin(nav_guard_plugin)
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(privacy_state)
@@ -898,6 +952,7 @@ pub fn run() {
             commands::get_desktop_runtime_info,
             commands::get_platform_capabilities,
             commands::get_privacy_tier,
+            commands::get_privacy_policy_status,
             commands::set_privacy_tier,
             commands::update_document_sensitivity,
             commands::copy_selection_to_clipboard,

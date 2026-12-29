@@ -8,7 +8,8 @@ use figsmith_core::schema::{FigSmithDocV1, Preset};
 use figsmith_export::figsmith_pdf::{AttributionEntry, PdfMetadata, PdfOptions};
 use figsmith_export::raster::{plos_tiff_step_down, PLOS_DPI_LADDER};
 use figsmith_export::{
-    check_aspect, ArtboardMm, ExportError, Exporter, RasterOptions, RasterTarget, SvgExportOptions,
+    check_aspect, ArtboardMm, EpsColorSpace, EpsOptions, ExportError, Exporter, RasterOptions,
+    RasterTarget, SvgExportOptions,
 };
 
 use crate::shaping::Fonts;
@@ -114,6 +115,7 @@ pub fn encode(doc: &FigSmithDocV1, svg: &str, target: Target, fonts: &Fonts) -> 
                 metadata: pdf_metadata(doc),
             };
             let s = ex.export_svg(svg, &opts).map_err(fail)?;
+            let s = crate::svg_out::inject_motion_hooks(&s, doc);
             Ok(Encoded {
                 bytes: s.into_bytes(),
                 mime: "image/svg+xml",
@@ -180,6 +182,36 @@ pub fn encode(doc: &FigSmithDocV1, svg: &str, target: Target, fonts: &Fonts) -> 
             }
         }
     }
+}
+
+/// Encode `svg` (the lowered scene at artboard size) into pure-Rust EPSF-3.0 Level 2 bytes
+/// (`DeviceRGB` or press-ready `DeviceCMYK`).
+pub fn encode_eps(
+    doc: &FigSmithDocV1,
+    svg: &str,
+    cmyk: bool,
+    fonts: &Fonts,
+) -> Result<Vec<u8>, Failure> {
+    let ex = Exporter::new(fonts.bundle.clone());
+    let ab = artboard(doc);
+    let meta = pdf_metadata(doc);
+    let bg_hex = doc.artboard.background_hex.effective_hex(doc.theme.palette_id);
+    let bg_rgb = figsmith_core::figsmith_bio::Rgb::from_hex(bg_hex.as_str())
+        .map(|c| [c.r, c.g, c.b]);
+    let opts = EpsOptions {
+        width_mm: ab.width_mm,
+        height_mm: ab.height_mm,
+        color_space: if cmyk {
+            EpsColorSpace::Cmyk
+        } else {
+            EpsColorSpace::Rgb
+        },
+        title: Some(doc.title.clone()),
+        background: bg_rgb,
+        attribution: meta.attribution,
+        ..EpsOptions::default()
+    };
+    ex.export_eps(svg, &opts).map_err(fail)
 }
 
 /// Container-level format check on staged bytes (FIG-014 `format_ok`).

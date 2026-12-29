@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""Worker P1-D: Full 77,020-Icon / 8-Pack (83,433-Entry) Catalog Reconciliation,
-Normalization IoU Separation (Attempted vs Identity Fallback), and 287-Query
-Ontology Search Scaling & Chemistry-Dilution Benchmark.
+"""Full 8-Pack & Web 2-Pack Catalog Reconciliation, Raw-vs-Idempotency Normalization
+IoU Separation, and 287-Query Ontology Search Scaling & Chemistry-Dilution Benchmark.
 
 Outputs:
   paper/data/catalog_83k_audit.json
 
-All temporary artifacts (bio-only filtered .fspack, scratch workspaces) are
-written strictly outside Git under /scratch/jameslee/paper-data/figsmith/external/.
+All paths are configurable via CLI flags or environment variables (`FIGSMITH_BIN`,
+`PAPER_DATA_DIR`, `FIGSMITH_NORM_BENCH`) with portable repo-relative defaults.
 """
 from __future__ import annotations
 
+import argparse
 import concurrent.futures
 import datetime
 import hashlib
-import importlib.util
 import io
 import json
 import math
@@ -26,6 +25,7 @@ import statistics
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -33,13 +33,45 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from lxml import etree
 
-REPO_ROOT = Path("/scratch/jameslee/projects/FigSmith")
+DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def resolve_figsmith_bin(repo_root: Path, explicit: Optional[str] = None) -> Path:
+    candidates: List[Path] = []
+    if explicit:
+        candidates.append(Path(explicit).expanduser())
+    if os.environ.get("FIGSMITH_BIN"):
+        candidates.append(Path(os.environ["FIGSMITH_BIN"]).expanduser())
+    candidates.extend([
+        repo_root / "target" / "release" / "figsmith",
+        repo_root / "target" / "debug" / "figsmith",
+    ])
+    which_bin = shutil.which("figsmith")
+    if which_bin:
+        candidates.append(Path(which_bin))
+    for cand in candidates:
+        if cand.exists() and os.access(cand, os.X_OK):
+            return cand.resolve()
+    return candidates[0].resolve() if candidates else (repo_root / "target" / "release" / "figsmith")
+
+
+def resolve_paper_data_dir(repo_root: Path, explicit: Optional[str] = None) -> Path:
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    for env_key in ("PAPER_DATA_DIR", "FIGSMITH_PAPER_DATA"):
+        if os.environ.get(env_key):
+            return Path(os.environ[env_key]).expanduser().resolve()
+    return (repo_root / "paper" / "_external_data").resolve()
+
+
+REPO_ROOT = DEFAULT_REPO_ROOT
 CORPUS_PACKS = REPO_ROOT / "corpus" / "packs"
 WEB_PACKS = REPO_ROOT / "apps" / "web" / "public" / "packs"
-EXT_ROOT = Path("/scratch/jameslee/paper-data/figsmith/external")
-FIGSMITH_BIN = Path("/scratch/jameslee/paper-data/figsmith/bin/figsmith-prefix")
+EXT_ROOT = resolve_paper_data_dir(REPO_ROOT) / "external"
+FIGSMITH_BIN = resolve_figsmith_bin(REPO_ROOT)
 NORM_BENCH_BIN = EXT_ROOT / "norm_target" / "release" / "norm_bench"
 OUT_JSON = REPO_ROOT / "paper" / "data" / "catalog_83k_audit.json"
+SCRATCH_WORK_DIR: Optional[Path] = None
 
 ZERO_ATTRIBUTION_LICENSES = {"CC0-1.0", "US-Gov-PD", "PDM-1.0"}
 ALLOWED_SPDX = {
@@ -144,25 +176,40 @@ def check_trademark_fields(
     icon_id: str,
     title: str,
     author: str,
+    synonyms: List[str],
     exact_brands: List[List[str]],
     software_logos: List[List[str]],
     hardware_td: List[List[str]],
 ) -> Optional[str]:
-    """Mirror crates/figsmith-svg/src/license.rs check_trademark_firewall token-phrase logic."""
+    """Mirror crates/figsmith-svg/src/license.rs check_trademark_firewall + scan public synonyms."""
     id_toks = normalize_tokens(icon_id)
     title_toks = normalize_tokens(title)
-    # Exact brands checked against full normalized title (standalone brand names like 'r', 'git')
-    for phrase in exact_brands:
-        if title_toks == phrase:
-            return " ".join(phrase)
-    # Software logos & hardware trade dress checked as contiguous token phrases in id or title
-    for phrase in software_logos + hardware_td:
+    author_toks = normalize_tokens(author)
+    syn_toks_list = [normalize_tokens(s) for s in synonyms if s]
+
+    def has_phrase(hay: List[str], phrase: List[str]) -> bool:
         n = len(phrase)
-        for hay in (id_toks, title_toks):
-            if n <= len(hay):
-                for i in range(len(hay) - n + 1):
-                    if hay[i : i + n] == phrase:
-                        return " ".join(phrase)
+        if n == 0 or n > len(hay):
+            return False
+        return any(hay[i : i + n] == phrase for i in range(len(hay) - n + 1))
+
+    # Exact brands checked against standalone id/title/synonym
+    for phrase in exact_brands:
+        if id_toks == phrase or title_toks == phrase or any(st == phrase for st in syn_toks_list):
+            return " ".join(phrase)
+    # Software logos checked in id, title, and public synonyms
+    for phrase in software_logos:
+        if has_phrase(id_toks, phrase) or has_phrase(title_toks, phrase) or any(has_phrase(st, phrase) for st in syn_toks_list):
+            return " ".join(phrase)
+    # Hardware trade dress checked in id, title, author, and public synonyms
+    for phrase in hardware_td:
+        if (
+            has_phrase(id_toks, phrase)
+            or has_phrase(title_toks, phrase)
+            or has_phrase(author_toks, phrase)
+            or any(has_phrase(st, phrase) for st in syn_toks_list)
+        ):
+            return " ".join(phrase)
     return None
 
 
@@ -222,7 +269,7 @@ def classify_collision_group(rows: List[Dict[str, Any]]) -> Tuple[str, str]:
 def part1_catalog_reconciliation() -> Tuple[Dict[str, Any], List[Dict[str, Any]], Path]:
     """Audit all 8 .fspack archives + web manifests + 184 shared hashes, and extract
     stratified 500 SVGs + build bio-only pack-core-hero for Task 1.3."""
-    log("=== PART 1: Full 8-Pack (83,433) & Web (77,020) Catalog Reconciliation ===")
+    log("=== PART 1: Full 8-Pack & Web 2-Pack Catalog Reconciliation ===")
     packs_index = json.loads((CORPUS_PACKS / "packs-index.json").read_text())
     web_manifest = json.loads((WEB_PACKS / "packs-manifest.json").read_text())
     v4_index = json.loads((WEB_PACKS / "v4-search-index.json").read_text())
@@ -245,13 +292,15 @@ def part1_catalog_reconciliation() -> Tuple[Dict[str, Any], List[Dict[str, Any]]
     rng = random.Random(20261228)
     sample_candidates_by_pack: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
 
-    # Also build bio-only pack directory (all 8 packs, with pack-core-hero minus 40,000 fs_ed_chm_*)
-    bio_packs_dir = EXT_ROOT / "tmp" / "bio_only_8_packs"
-    bio_packs_dir.mkdir(parents=True, exist_ok=True)
-    bio_web_dir = EXT_ROOT / "tmp" / "bio_only_web_2_packs"
-    bio_web_dir.mkdir(parents=True, exist_ok=True)
-    web_2_dir = EXT_ROOT / "tmp" / "web_2_packs"
-    web_2_dir.mkdir(parents=True, exist_ok=True)
+    # Always build fresh scratch packs for the bio-only vs full search arms so stale packs are never reused
+    work_tmp = SCRATCH_WORK_DIR if SCRATCH_WORK_DIR is not None else Path(tempfile.mkdtemp(prefix="figsmith_cat83k_"))
+    bio_packs_dir = work_tmp / "bio_only_8_packs"
+    bio_web_dir = work_tmp / "bio_only_web_2_packs"
+    web_2_dir = work_tmp / "web_2_packs"
+    for d in (bio_packs_dir, bio_web_dir, web_2_dir):
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True, exist_ok=True)
 
     pack_files = sorted(CORPUS_PACKS.glob("*.fspack"))
     assert len(pack_files) == 8, f"Expected 8 packs, found {len(pack_files)}"
@@ -333,8 +382,15 @@ def part1_catalog_reconciliation() -> Tuple[Dict[str, Any], List[Dict[str, Any]]
             if spdx not in ALLOWED_SPDX:
                 disallowed_licenses.append({"pack_id": pack_id, "id": ic_id, "spdx": spdx})
 
+            pub_syns = ic.get("semantics", {}).get("synonyms", []) if isinstance(ic.get("semantics"), dict) else []
             tm = check_trademark_fields(
-                ic_id, ic.get("title", ""), ic.get("author", ""), exact_brands, software_logos, hardware_td
+                ic_id,
+                ic.get("title", ""),
+                ic.get("author", ""),
+                pub_syns,
+                exact_brands,
+                software_logos,
+                hardware_td,
             )
             if tm is not None:
                 trademark_hits.append({"pack_id": pack_id, "id": ic_id, "title": ic.get("title", ""), "matched": tm})
@@ -381,63 +437,54 @@ def part1_catalog_reconciliation() -> Tuple[Dict[str, Any], List[Dict[str, Any]]
                 "zero_attribution": spdx in ZERO_ATTRIBUTION_LICENSES,
             })
 
-        # Build bio-only pack-core-hero.fspack (excluding 40,000 fs_ed_chm_* chemistry icons)
+        # Build fresh bio-only pack-core-hero.fspack (excluding 40,000 fs_ed_chm_* chemistry icons)
         if pack_id == "pack-core-hero":
             bio_hero_path = bio_packs_dir / pf.name
-            if not bio_hero_path.exists():
-                log("  Building bio-only pack-core-hero.fspack (excluding 40,000 fs_ed_chm_*)...")
-                bio_icons = [ic for ic in icons if not ic["id"].startswith("fs_ed_chm_")]
-                bio_id_set = {ic["id"] for ic in bio_icons}
-                bio_manifest = dict(manifest)
-                bio_manifest["icons"] = bio_icons
-                bio_manifest["icon_count"] = len(bio_icons)
+            log("  Building fresh bio-only pack-core-hero.fspack (excluding fs_ed_chm_*)...")
+            bio_icons = [ic for ic in icons if not ic["id"].startswith("fs_ed_chm_")]
+            bio_id_set = {ic["id"] for ic in bio_icons}
+            bio_manifest = dict(manifest)
+            bio_manifest["icons"] = bio_icons
+            bio_manifest["icon_count"] = len(bio_icons)
 
-                bio_ont = {}
-                if "ontology_index.json" in members:
-                    ont = json.loads(members["ontology_index.json"])
-                    for field in ("term_to_icons", "ontology_to_icons", "hidden_alias_to_icons"):
-                        filtered = {}
-                        for k, v in ont.get(field, {}).items():
-                            fv = [x for x in v if x in bio_id_set]
-                            if fv:
-                                filtered[k] = fv
-                        bio_ont[field] = filtered
+            bio_ont = {}
+            if "ontology_index.json" in members:
+                ont = json.loads(members["ontology_index.json"])
+                for field in ("term_to_icons", "ontology_to_icons", "hidden_alias_to_icons"):
+                    filtered = {}
+                    for k, v in ont.get(field, {}).items():
+                        fv = [x for x in v if x in bio_id_set]
+                        if fv:
+                            filtered[k] = fv
+                    bio_ont[field] = filtered
 
-                tar_buf = io.BytesIO()
-                with tarfile.open(fileobj=tar_buf, mode="w:") as out_tf:
-                    def add_bytes(name: str, data: bytes) -> None:
-                        ti = tarfile.TarInfo(name=name)
-                        ti.size = len(data)
-                        ti.mtime = 0
-                        out_tf.addfile(ti, io.BytesIO(data))
+            tar_buf = io.BytesIO()
+            with tarfile.open(fileobj=tar_buf, mode="w:") as out_tf:
+                def add_bytes(name: str, data: bytes) -> None:
+                    ti = tarfile.TarInfo(name=name)
+                    ti.size = len(data)
+                    ti.mtime = 0
+                    out_tf.addfile(ti, io.BytesIO(data))
 
-                    add_bytes("manifest.v1.json", json.dumps(bio_manifest).encode("utf-8"))
-                    if bio_ont:
-                        add_bytes("ontology_index.json", json.dumps(bio_ont).encode("utf-8"))
-                    for ic in bio_icons:
-                        sp = ic["svg_path"]
-                        add_bytes(sp, members[sp])
+                add_bytes("manifest.v1.json", json.dumps(bio_manifest).encode("utf-8"))
+                if bio_ont:
+                    add_bytes("ontology_index.json", json.dumps(bio_ont).encode("utf-8"))
+                for ic in bio_icons:
+                    sp = ic["svg_path"]
+                    add_bytes(sp, members[sp])
 
-                proc = subprocess.run(
-                    ["zstd", "-q", "-3", "-f", "-o", str(bio_hero_path)],
-                    input=tar_buf.getvalue(),
-                    check=True,
-                )
-                shutil.copy2(bio_hero_path, bio_web_dir / pf.name)
-            else:
-                if not (bio_web_dir / pf.name).exists():
-                    shutil.copy2(bio_hero_path, bio_web_dir / pf.name)
-            # Symlink/copy unmodified into web_2_dir
-            if not (web_2_dir / pf.name).exists():
-                shutil.copy2(pf, web_2_dir / pf.name)
+            subprocess.run(
+                ["zstd", "-q", "-3", "-f", "-o", str(bio_hero_path)],
+                input=tar_buf.getvalue(),
+                check=True,
+            )
+            shutil.copy2(bio_hero_path, bio_web_dir / pf.name)
+            shutil.copy2(pf, web_2_dir / pf.name)
         else:
-            if not (bio_packs_dir / pf.name).exists():
-                shutil.copy2(pf, bio_packs_dir / pf.name)
+            shutil.copy2(pf, bio_packs_dir / pf.name)
             if pack_id == "pack-editorial-v3":
-                if not (bio_web_dir / pf.name).exists():
-                    shutil.copy2(pf, bio_web_dir / pf.name)
-                if not (web_2_dir / pf.name).exists():
-                    shutil.copy2(pf, web_2_dir / pf.name)
+                shutil.copy2(pf, bio_web_dir / pf.name)
+                shutil.copy2(pf, web_2_dir / pf.name)
 
         dt = time.perf_counter() - t0
         log(f"  Audited {pf.name}: {len(icons)} icons (chm={chm_count}), sha_bad={pack_sha_bad}, xml_bad={pack_xml_bad} ({dt:.1f}s)")
@@ -578,14 +625,15 @@ def part1_catalog_reconciliation() -> Tuple[Dict[str, Any], List[Dict[str, Any]]
         "web_pack_sha256_parity": web_pack_parity,
         "packs": pack_summaries,
         "license_audit": {
-            "all_8_packs_83433_entries": license_summary(all_entries),
-            "all_8_packs_unique_79970_ids": license_summary(dedup_8),
-            "web_2_packs_77020_ids": license_summary(web_entries),
+            "all_8_packs_total_entries": license_summary(all_entries),
+            "all_8_packs_unique_ids": license_summary(dedup_8),
+            "web_2_packs_unique_ids": license_summary(web_entries),
             "disallowed_spdx_count": len(disallowed_licenses),
             "disallowed_spdx_examples": disallowed_licenses[:20],
         },
         "trademark_firewall_audit": {
             "total_entries_checked": len(all_entries),
+            "fields_checked": ["id", "title", "author", "semantics.synonyms"],
             "brand_leak_count": len(trademark_hits),
             "brand_leaks": trademark_hits[:50],
         },
@@ -598,8 +646,12 @@ def part1_catalog_reconciliation() -> Tuple[Dict[str, Any], List[Dict[str, Any]]
             "xml_or_firewall_failures_unique": len(xml_failures),
             "xml_failure_examples": xml_failures[:20],
         },
-        "shared_normalized_hashes_184_analysis": {
-            "note": "Exact same 166 collision groups (350 IDs, 184 extra entries) occur in both the 77,020 web catalog and the 79,970 unique-ID 8-pack catalog; zero additional hash collisions exist among the 2,950 specialty-only icons.",
+        "shared_normalized_hashes_analysis": {
+            "note": (
+                f"Web 2-pack catalog has {web_collisions['collision_group_count']} shared-hash groups "
+                f"({web_collisions['shared_hash_extra_entries']} extra entries); all-8-pack unique-ID catalog has "
+                f"{all8_dedup_collisions['collision_group_count']} groups ({all8_dedup_collisions['shared_hash_extra_entries']} extra entries)."
+            ),
             "web_and_all8_collision_groups_identical": (
                 web_collisions["collision_group_count"] == all8_dedup_collisions["collision_group_count"]
                 and web_collisions["shared_hash_extra_entries"] == all8_dedup_collisions["shared_hash_extra_entries"]
@@ -610,7 +662,7 @@ def part1_catalog_reconciliation() -> Tuple[Dict[str, Any], List[Dict[str, Any]]
             "all_collision_groups": web_collisions["all_collision_groups"],
         },
     }
-    return reconciliation, stratified_500, bio_packs_dir
+    return reconciliation, stratified_500, work_tmp
 
 
 def part2_normalization_iou_separation(stratified_500: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -732,17 +784,35 @@ def part2_normalization_iou_separation(stratified_500: List[Dict[str, Any]]) -> 
 
     corpus_rows = [r for r in results if r["cohort"] == "corpus_stratified_500"]
     unseen_rows = [r for r in results if r["cohort"] == "unseen_public_raw_30"]
+    corpus_summary = summarize_cohort(corpus_rows)
+    unseen_summary = summarize_cohort(unseen_rows)
+    ks_renorm = corpus_summary["kill_switch_identity_fallback"]["count"]
+    renorm_total = corpus_summary["passed_firewall_and_parse"]
     return {
+        "methodology_separation_note": (
+            "Raw upstream SVG normalization fidelity (`raw_to_norm_fidelity`) is strictly separated from "
+            "second-pass re-normalization idempotency (`renormalization_idempotency_norm_of_norm`, running "
+            "`norm(norm(x))` on already-normalized `.fspack` SVGs) so idempotency scores are never conflated "
+            "with raw->normalized restyling accuracy."
+        ),
         "normalizer_fallback_mechanism": {
             "source_file": "crates/figsmith-svg/src/normalizer.rs",
             "pre_classified_verbatim_rule": "preserve_semantic_colors || category contains 'amino-acid'/'chemistry' || title contains 'artery'/'vein' || path_count > 450",
             "kill_switch_trigger_rule": "before_recall < 0.96 || iou < effective_iou_floor (0.55 if stroke_lifted or add_contour else 0.90) || (light_ink < 0.01 && dark_ink < 0.01)",
             "kill_switch_action": "Downgrades tier to PreserveVerbatimSanitized, sets normalized_svg = verbatim_svg.clone(), and re-evaluates silhouette_iou (which trivially becomes 1.000).",
         },
-        "ingest_report_1206_raw_to_norm_separation": ingest_report_separation,
+        "raw_to_norm_fidelity": {
+            "ingest_report_1206_raw_to_norm": ingest_report_separation,
+            "live_unseen_public_raw_30": unseen_summary,
+        },
+        "renormalization_idempotency_norm_of_norm": {
+            "description": "Second-pass idempotency check `process_icon(norm(x))` across 500 stratified already-normalized `.fspack` SVGs.",
+            "kill_switch_drift_count": ks_renorm,
+            "kill_switch_drift_rate": round(ks_renorm / max(1, renorm_total), 6),
+            "live_corpus_stratified_500": corpus_summary,
+        },
+        "live_norm_bench_binary": str(NORM_BENCH_BIN),
         "live_norm_bench_elapsed_s": elapsed_s,
-        "live_corpus_stratified_500": summarize_cohort(corpus_rows),
-        "live_unseen_public_raw_30": summarize_cohort(unseen_rows),
     }
 
 
@@ -761,16 +831,29 @@ def extract_287_queries() -> Tuple[List[Tuple[str, List[str]]], List[str]]:
     return gold, extra
 
 
+def _token_boundary_match(blob: str, kw: str) -> bool:
+    """Match keyword on token boundaries so short tokens like 'er' never match 'servier'/'cancer'."""
+    kw_l = kw.strip().lower()
+    if not kw_l:
+        return False
+    words = re.sub(r"[_\-/]+", " ", blob.lower())
+    if len(kw_l) <= 3 and " " not in kw_l:
+        return bool(re.search(rf"\b{re.escape(kw_l)}\b", words))
+    return bool(re.search(rf"\b{re.escape(kw_l)}", words))
+
+
 def run_mcp_search_arm(
     arm_name: str,
     pack_dir: Path,
     gold: List[Tuple[str, List[str]]],
     extra: List[str],
+    work_tmp: Path,
 ) -> Dict[str, Any]:
-    """Run all 287 queries through a persistent live `figsmith-prefix mcp stdio` session."""
-    all_queries = [q for q, _ in gold] + extra
+    """Run all queries through a persistent live `figsmith mcp stdio` session."""
+    extra_brand_probes = ["illumina", "sybr", "matrigel", "ficoll", "sephadex", "tween-80"]
+    all_queries = [q for q, _ in gold] + extra + [b for b in extra_brand_probes if b not in extra]
     gold_map = {q: kws for q, kws in gold}
-    ws = EXT_ROOT / "tmp" / f"search_ws_{arm_name}"
+    ws = work_tmp / f"search_ws_{arm_name}"
     ws.mkdir(parents=True, exist_ok=True)
 
     t_start = time.perf_counter()
@@ -798,7 +881,7 @@ def run_mcp_search_arm(
     rpc(1, "initialize", {
         "protocolVersion": "2024-11-05",
         "capabilities": {},
-        "clientInfo": {"name": "audit-catalog-83k", "version": "1.0"},
+        "clientInfo": {"name": "audit-catalog-83k", "version": "2.0"},
     })
     proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}}) + "\n")
     proc.stdin.flush()
@@ -817,12 +900,19 @@ def run_mcp_search_arm(
     trademark_leaks: List[Dict[str, Any]] = []
     gold_details: List[Dict[str, Any]] = []
 
-    brand_terms = ("eppendorf", "biorender", "thermofisher", "corning", "beckman", "falcon")
-    brand_probes = {"eppendorf", "falcon", "biorender", "thermofisher"}
+    brand_terms = (
+        "eppendorf", "biorender", "thermofisher", "corning", "beckman",
+        "falcon", "illumina", "sybr", "matrigel", "ficoll", "sephadex", "tween-80",
+    )
+    brand_probes = {
+        "eppendorf", "falcon", "biorender", "thermofisher",
+        "illumina", "sybr", "matrigel", "ficoll", "sephadex", "tween-80",
+    }
 
     def is_rel(it: Dict[str, Any], kws: List[str]) -> bool:
-        blob = f"{it.get('iconId','')} {it.get('title','')} {' '.join(it.get('tags',[]))}".lower()
-        return any(k in blob for k in kws)
+        # Hit struct exposes iconId and title (no tags field); evaluate with token-boundary matching
+        blob = f"{it.get('iconId','')} {it.get('title','')}"
+        return any(_token_boundary_match(blob, k) for k in kws)
 
     rid = 2
     for q in all_queries:
@@ -876,9 +966,9 @@ def run_mcp_search_arm(
 
         if q in brand_probes:
             for it in items:
-                title_l = str(it.get("title", "")).lower()
+                blob = f"{it.get('iconId','')} {it.get('title','')}"
                 for bt in brand_terms:
-                    if bt in title_l:
+                    if _token_boundary_match(blob, bt):
                         trademark_leaks.append({"query": q, "iconId": it.get("iconId"), "title": it.get("title"), "brand": bt})
 
     proc.stdin.close()
@@ -902,15 +992,15 @@ def run_mcp_search_arm(
         "gold_top5_chem_slots": gold_top5_chem_slots,
         "gold_top5_total_slots": gold_top5_total_slots,
         "gold_top5_chem_dilution_rate": round(gold_top5_chem_slots / max(1, gold_top5_total_slots), 4),
-        "all287_top5_chem_slots": all_top5_chem_slots,
-        "all287_top5_total_slots": all_top5_total_slots,
-        "all287_top5_chem_dilution_rate": round(all_top5_chem_slots / max(1, all_top5_total_slots), 4),
+        "all_queries_top5_chem_slots": all_top5_chem_slots,
+        "all_queries_top5_total_slots": all_top5_total_slots,
+        "all_queries_top5_chem_dilution_rate": round(all_top5_chem_slots / max(1, all_top5_total_slots), 4),
         "trademark_leak_count": len(trademark_leaks),
         "trademark_leaks": trademark_leaks,
-        "latency_ms_p50": round(lat_sorted[n_lat // 2], 3),
-        "latency_ms_p95": round(lat_sorted[int(n_lat * 0.95)], 3),
-        "latency_ms_p99": round(lat_sorted[int(n_lat * 0.99)], 3),
-        "latency_ms_mean": round(statistics.fmean(latencies_ms), 3),
+        "latency_ms_p50": round(statistics.median(lat_sorted), 3) if lat_sorted else 0.0,
+        "latency_ms_p95": round(lat_sorted[min(n_lat - 1, int(n_lat * 0.95))], 3) if lat_sorted else 0.0,
+        "latency_ms_p99": round(lat_sorted[min(n_lat - 1, int(n_lat * 0.99))], 3) if lat_sorted else 0.0,
+        "latency_ms_mean": round(statistics.fmean(latencies_ms), 3) if latencies_ms else 0.0,
         "gold_query_details": gold_details,
     }
     log(
@@ -923,27 +1013,36 @@ def run_mcp_search_arm(
     return res
 
 
-def part3_search_benchmark(bio_packs_dir: Path) -> Dict[str, Any]:
-    log("=== PART 3: 287-Query Ontology Search Scaling & Chemistry-Dilution Benchmark ===")
+def part3_search_benchmark(work_tmp: Path, recon_counts: Dict[str, Any]) -> Dict[str, Any]:
+    log("=== PART 3: Ontology Search Scaling & Chemistry-Dilution Benchmark (Token-Bounded Scoring) ===")
     gold, extra = extract_287_queries()
     assert len(gold) == 50 and len(gold) + len(extra) == 287, f"Unexpected query count: {len(gold)} + {len(extra)}"
 
+    n_all8 = recon_counts["all_8_packs_total_entries"]
+    n_chm = recon_counts["chemistry_fs_ed_chm_icons_in_core_hero"]
+    n_bio8 = n_all8 - n_chm
+    n_web2 = recon_counts["web_2_packs_total_entries"]
+    n_web2_bio = recon_counts["non_chemistry_icons_in_web_2_packs"]
+
+    k_all8 = f"full_8_packs_{n_all8}"
+    k_bio8 = f"bio_only_8_packs_{n_bio8}"
+    k_web2 = f"web_2_packs_{n_web2}"
+    k_web2_bio = f"web_2_packs_bio_only_{n_web2_bio}"
+
     arms = [
-        ("full_8_packs_83433", CORPUS_PACKS),
-        ("bio_only_8_packs_43433", bio_packs_dir),
-        ("web_2_packs_77020", EXT_ROOT / "tmp" / "web_2_packs"),
-        ("web_2_packs_bio_only_37020", EXT_ROOT / "tmp" / "bio_only_web_2_packs"),
+        (k_all8, CORPUS_PACKS),
+        (k_bio8, work_tmp / "bio_only_8_packs"),
+        (k_web2, work_tmp / "web_2_packs"),
+        (k_web2_bio, work_tmp / "bio_only_web_2_packs"),
     ]
 
     results: Dict[str, Any] = {}
-    # Run the 4 independent MCP search arms concurrently (4 cores out of 32 -> zero contention)
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-        futs = {ex.submit(run_mcp_search_arm, name, pdir, gold, extra): name for name, pdir in arms}
+        futs = {ex.submit(run_mcp_search_arm, name, pdir, gold, extra, work_tmp): name for name, pdir in arms}
         for fut in concurrent.futures.as_completed(futs):
             name = futs[fut]
             results[name] = fut.result()
 
-    # Compute explicit chemistry-dilution deltas (full minus bio-only)
     def delta_block(full_k: str, bio_k: str) -> Dict[str, Any]:
         f = results[full_k]
         b = results[bio_k]
@@ -970,46 +1069,93 @@ def part3_search_benchmark(bio_packs_dir: Path) -> Dict[str, Any]:
             ],
         }
 
+    total_q = results[k_all8]["queries_total"]
     return {
         "query_set": {
-            "source": "scripts/validate_public_data.py::build_track_7_queries",
-            "total_queries": len(gold) + len(extra),
+            "source": "scripts/validate_public_data.py::build_track_7_queries + 6 reagent/sequencer trademark probes",
+            "total_queries": total_q,
             "gold_labeled_queries": len(gold),
             "extra_cl_go_mesh_wetlab_queries": len(extra) - 4,
-            "hidden_trademark_probes": 4,
+            "hidden_trademark_probes": 10,
+            "scoring_rule": "token_boundary_anchored (short <=3-char tokens require whole-word match; eliminates 'er' matching 'servier')",
         },
         "metric_definitions": {
-            "true_p_at_1": "Fraction of 50 gold queries where rank-1 returned icon matches ground-truth biomedical keywords.",
+            "true_p_at_1": "Fraction of 50 gold queries where rank-1 returned icon matches ground-truth biomedical keywords on token boundaries.",
             "true_p_at_5": "Mean over 50 gold queries of (count of relevant icons in top 5) / 5.0.",
-            "hit_at_5": "Fraction of 50 gold queries with at least 1 relevant icon in top 5 (previously mislabeled precision_at_5 in validate_public_data.py).",
+            "hit_at_5": "Fraction of 50 gold queries with at least 1 relevant icon in top 5.",
             "mrr_at_5": "Mean Reciprocal Rank over top-5 results across 50 gold queries.",
         },
         "arms": results,
         "chemistry_dilution_comparison": {
-            "all_8_packs_full_vs_bio_only": delta_block("full_8_packs_83433", "bio_only_8_packs_43433"),
-            "web_2_packs_full_vs_bio_only": delta_block("web_2_packs_77020", "web_2_packs_bio_only_37020"),
+            "all_8_packs_full_vs_bio_only": delta_block(k_all8, k_bio8),
+            "web_2_packs_full_vs_bio_only": delta_block(k_web2, k_web2_bio),
         },
     }
 
 
-def main() -> None:
-    t_all = time.perf_counter()
-    reconciliation, stratified_500, bio_packs_dir = part1_catalog_reconciliation()
-    norm_sep = part2_normalization_iou_separation(stratified_500)
-    search_bench = part3_search_benchmark(bio_packs_dir)
+def git_provenance(repo_root: Path) -> Dict[str, Any]:
+    try:
+        sha_full = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(repo_root), text=True).strip()
+        sha_short = subprocess.check_output(["git", "rev-parse", "--short=7", "HEAD"], cwd=str(repo_root), text=True).strip()
+        dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=str(repo_root), text=True).strip())
+        return {"commit_sha": sha_short, "commit_sha_full": sha_full, "git_dirty": dirty}
+    except Exception:
+        return {"commit_sha": None, "commit_sha_full": None, "git_dirty": None}
 
-    report = {
-        "schema_version": "figsmith.paper_catalog_83k_audit.v1",
-        "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "total_runtime_s": round(time.perf_counter() - t_all, 2),
-        "figsmith_binary": str(FIGSMITH_BIN),
-        "catalog_reconciliation": reconciliation,
-        "normalization_iou_separation": norm_sep,
-        "ontology_search_benchmark": search_bench,
-    }
-    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(report, indent=2) + "\n")
-    log(f"DONE! Wrote {OUT_JSON} ({OUT_JSON.stat().st_size:,} bytes) in {report['total_runtime_s']}s")
+
+def main() -> None:
+    global REPO_ROOT, CORPUS_PACKS, WEB_PACKS, EXT_ROOT, FIGSMITH_BIN, NORM_BENCH_BIN, OUT_JSON, SCRATCH_WORK_DIR
+    parser = argparse.ArgumentParser(description="8-pack catalog reconciliation, normalization fidelity/idempotency, and search scaling audit.")
+    parser.add_argument("--repo-root", default=str(DEFAULT_REPO_ROOT))
+    parser.add_argument("--paper-data-dir", default=None, help="External paper data root (default: $PAPER_DATA_DIR or repo/paper/_external_data)")
+    parser.add_argument("--binary", default=None, help="FigSmith CLI binary (default: $FIGSMITH_BIN or target/release/figsmith)")
+    parser.add_argument("--norm-bench", default=None, help="Path to norm_bench binary (default: $FIGSMITH_NORM_BENCH or <paper-data-dir>/external/norm_target/release/norm_bench)")
+    parser.add_argument("--scratch-dir", default=None, help="Scratch directory for temporary bio-only pack copies (cleaned on exit if created automatically)")
+    parser.add_argument("--out", default=None, help="Output JSON path (default: <repo-root>/paper/data/catalog_83k_audit.json)")
+    args = parser.parse_args()
+
+    REPO_ROOT = Path(args.repo_root).expanduser().resolve()
+    CORPUS_PACKS = REPO_ROOT / "corpus" / "packs"
+    WEB_PACKS = REPO_ROOT / "apps" / "web" / "public" / "packs"
+    paper_data = resolve_paper_data_dir(REPO_ROOT, args.paper_data_dir)
+    EXT_ROOT = paper_data / "external"
+    FIGSMITH_BIN = resolve_figsmith_bin(REPO_ROOT, args.binary)
+    if args.norm_bench:
+        NORM_BENCH_BIN = Path(args.norm_bench).expanduser().resolve()
+    elif os.environ.get("FIGSMITH_NORM_BENCH"):
+        NORM_BENCH_BIN = Path(os.environ["FIGSMITH_NORM_BENCH"]).expanduser().resolve()
+    else:
+        NORM_BENCH_BIN = EXT_ROOT / "norm_target" / "release" / "norm_bench"
+    OUT_JSON = Path(args.out).expanduser().resolve() if args.out else (REPO_ROOT / "paper" / "data" / "catalog_83k_audit.json")
+
+    auto_scratch = args.scratch_dir is None
+    SCRATCH_WORK_DIR = Path(args.scratch_dir).expanduser().resolve() if args.scratch_dir else Path(tempfile.mkdtemp(prefix="figsmith_cat83k_"))
+    SCRATCH_WORK_DIR.mkdir(parents=True, exist_ok=True)
+
+    t_all = time.perf_counter()
+    try:
+        reconciliation, stratified_500, work_tmp = part1_catalog_reconciliation()
+        norm_sep = part2_normalization_iou_separation(stratified_500)
+        search_bench = part3_search_benchmark(work_tmp, reconciliation["reconciliation_counts"])
+
+        bin_sha = sha256_bytes(FIGSMITH_BIN.read_bytes()) if FIGSMITH_BIN.exists() else None
+        report = {
+            "schema_version": "figsmith.paper_catalog_83k_audit.v2",
+            "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "total_runtime_s": round(time.perf_counter() - t_all, 2),
+            "git_provenance": git_provenance(REPO_ROOT),
+            "figsmith_binary": str(FIGSMITH_BIN),
+            "figsmith_binary_sha256": bin_sha,
+            "catalog_reconciliation": reconciliation,
+            "normalization_iou_separation": norm_sep,
+            "ontology_search_benchmark": search_bench,
+        }
+        OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+        OUT_JSON.write_text(json.dumps(report, indent=2) + "\n")
+        log(f"DONE! Wrote {OUT_JSON} ({OUT_JSON.stat().st_size:,} bytes) in {report['total_runtime_s']}s")
+    finally:
+        if auto_scratch and SCRATCH_WORK_DIR.exists():
+            shutil.rmtree(SCRATCH_WORK_DIR, ignore_errors=True)
 
 
 if __name__ == "__main__":

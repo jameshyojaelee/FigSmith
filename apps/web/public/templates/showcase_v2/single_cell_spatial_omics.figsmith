@@ -239,8 +239,8 @@
       "name": "Single-Cell & Spatial Transcriptomics Pipeline",
       "roots": [
         "panel_a",
-        "panel_b",
-        "panel_c"
+        "panel_c",
+        "panel_b"
       ],
       "visible": true
     }

@@ -12,8 +12,8 @@ use serde::{Deserialize, Serialize};
 use crate::canon::{canonicalize_artboard_guide, canonicalize_path_anchor, round_dp};
 use crate::error::{Failure, FailureCode};
 use crate::schema::{
-    validate, Artboard, ArtboardGuide, FigSmithDocV1, Id, Layer, ParentRef, PathAnchor, Preset,
-    RepeatSpec, SceneNode, SceneTree, Source, SymbolDef, Theme,
+    validate, Artboard, ArtboardGuide, ArtboardSpec, FigSmithDocV1, Id, Layer, MotionHook,
+    ParentRef, PathAnchor, Preset, RepeatSpec, SceneNode, SceneTree, Source, SymbolDef, Theme,
 };
 use crate::spatial::{HeuristicTextMetrics, SceneGeometry, TextMetrics};
 
@@ -53,6 +53,18 @@ pub enum Edit {
     Motion {
         #[serde(deserialize_with = "crate::schema::nullable")]
         motion: Option<crate::motion::Motion>,
+    },
+    Symbols {
+        #[serde(default)]
+        symbols: Option<BTreeMap<Id, SymbolDef>>,
+    },
+    Artboards {
+        #[serde(default)]
+        artboards: Option<Vec<ArtboardSpec>>,
+    },
+    MotionHooks {
+        #[serde(default, rename = "motionHooks")]
+        motion_hooks: Option<BTreeMap<Id, MotionHook>>,
     },
 }
 
@@ -426,6 +438,35 @@ impl Session {
         self.apply(base_rev, &edits)
     }
 
+    /// Replace or clear the document's `motionHooks` map atomically.
+    pub fn set_motion_hooks(
+        &mut self,
+        base_rev: u32,
+        motion_hooks: Option<BTreeMap<Id, MotionHook>>,
+    ) -> Result<Changed, Failure> {
+        self.apply(base_rev, &[Edit::MotionHooks { motion_hooks }])
+    }
+
+    /// Upsert (`Some(hook)`) or remove (`None`) a single node's `MotionHook` atomically.
+    pub fn set_motion_hook(
+        &mut self,
+        base_rev: u32,
+        node_id: Id,
+        hook: Option<MotionHook>,
+    ) -> Result<Changed, Failure> {
+        let mut hooks = self.doc.motion_hooks.clone().unwrap_or_default();
+        match hook {
+            Some(h) => {
+                hooks.insert(node_id, h);
+            }
+            None => {
+                hooks.remove(&node_id);
+            }
+        }
+        let next = (!hooks.is_empty()).then_some(hooks);
+        self.set_motion_hooks(base_rev, next)
+    }
+
     /// `delete_nodes` (§7 #20): reject dependents unless `cascade`; cascade removes
     /// descendants and dependent bars/connectors and detaches surviving dock partners.
     pub fn delete_nodes(
@@ -612,6 +653,12 @@ fn apply_edit(
                     cand.motion = Some(motion.without_nodes(&single));
                 }
             }
+            if let Some(hooks) = &mut cand.motion_hooks {
+                hooks.remove(node_id);
+                if hooks.is_empty() {
+                    cand.motion_hooks = None;
+                }
+            }
         }
         Edit::Layers { layers } => {
             for l in &base.layers {
@@ -635,6 +682,28 @@ fn apply_edit(
         Edit::Title { title } => cand.title = title.clone(),
         Edit::Caption { refs } => cand.caption_panel_refs = refs.clone(),
         Edit::Motion { motion } => cand.motion = motion.clone(),
+        Edit::Symbols { symbols } => {
+            let old_sym_nodes: BTreeSet<Id> = cand
+                .symbols
+                .iter()
+                .flat_map(|m| m.values())
+                .flat_map(|d| d.nodes.keys().cloned())
+                .collect();
+            cand.symbols = symbols.clone().filter(|m| !m.is_empty());
+            // Prune provenance entries exclusively owned by nodes removed with deleted/edited symbols.
+            let still_owned: BTreeSet<Id> = cand.all_nodes().map(|(k, _)| k.clone()).collect();
+            for old_id in old_sym_nodes {
+                if !still_owned.contains(&old_id) {
+                    cand.provenance.remove(&old_id);
+                }
+            }
+        }
+        Edit::Artboards { artboards } => {
+            cand.artboards = artboards.clone().filter(|v| !v.is_empty());
+        }
+        Edit::MotionHooks { motion_hooks } => {
+            cand.motion_hooks = motion_hooks.clone().filter(|m| !m.is_empty());
+        }
     }
     Ok(())
 }
@@ -720,6 +789,15 @@ fn diff_changed(old: &FigSmithDocV1, new: &FigSmithDocV1, new_tree: &SceneTree) 
                 .filter(|(_, n)| matches!(n, SceneNode::Group(g) if g.symbol_ref.is_some()))
                 .map(|(k, _)| k.clone()),
         );
+    }
+    if old.motion_hooks != new.motion_hooks {
+        for k in new.nodes.keys() {
+            let old_h = old.motion_hooks.as_ref().and_then(|m| m.get(k));
+            let new_h = new.motion_hooks.as_ref().and_then(|m| m.get(k));
+            if old_h != new_h {
+                ids.insert(k.clone());
+            }
+        }
     }
     // Derived dependencies: descendants of changed groups, connectors and bars, to a fixpoint.
     loop {

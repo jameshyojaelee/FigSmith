@@ -144,6 +144,18 @@ const VALID_SPECIES_MODES = new Set([
   "mgi",
   "bacterial",
   "prokaryotic",
+  "zebrafish_zfin",
+  "zebrafish",
+  "zfin",
+  "drosophila_flybase",
+  "drosophila",
+  "flybase",
+  "wormbase_celegans",
+  "wormbase",
+  "celegans",
+  "yeast_sgd",
+  "yeast",
+  "sgd",
 ]);
 const VALID_PROTEIN_FORMATS = new Set(["pdb", "mmcif", "cif"]);
 const STUDIO_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -202,15 +214,12 @@ const overrides: Spec = (v, p) => {
 };
 const well = obj({ value: nullable(num({ min: -1e9, max: 1e9 })), status: lit("ok", "missing", "overflow", "undetermined"), fill: nullable(paint) });
 const colorRamp = obj({ low: hex, high: hex, min: num({ min: -1e9, max: 1e9 }), max: num({ min: -1e9, max: 1e9 }) }, ["min", "max"]);
-const flexPaint: Spec = (v, p) => {
-  if (typeof v !== "string" || !/^(#[0-9A-Fa-f]{6}|slot[1-6]|stroke)$/.test(v)) fail("invalid paint", p);
-};
 const pathAnchor = obj(
   { x: mm, y: mm, inX: mm, inY: mm, outX: mm, outY: mm, smooth: bool },
   ["inX", "inY", "outX", "outY", "smooth"],
 );
 const strokeMarker = lit("none", "arrow", "tbar", "circle", "diamond");
-const dashArr = arr(num({ min: 0.001, max: 1000, places: 3 }), 0, 32);
+const dashArr = arr(num({ min: 0.001, max: 1000, places: 3 }), 1, 64);
 const artboardGuide = obj({ id, axis: lit("x", "y"), posMm: mm });
 
 const gradientStop = obj({ offset: unit, color: paint, opacity: unit }, ["opacity"]);
@@ -314,7 +323,10 @@ const cameraQuatSpec: Spec = (v, p) => {
   tuple(finiteF64(), finiteF64(), finiteF64(), finiteF64())(v, p);
   const q = v as [number, number, number, number];
   const norm2 = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
-  if (!Number.isFinite(norm2) || norm2 <= 1e-12) fail("cameraQuat must have non-zero finite norm", p);
+  const norm = Math.sqrt(norm2);
+  if (!Number.isFinite(norm2) || !Number.isFinite(norm) || norm <= 1e-9) {
+    fail("cameraQuat must have non-zero finite norm", p);
+  }
 };
 const proteinZoomSpec = finiteF64({ min: 0.05, max: 20 });
 const nonEmptyCleanStr = (maxChars: number): Spec => (v, p) => {
@@ -380,8 +392,8 @@ const dataPlotPoint = obj(
   {
     x: finiteF64(),
     y: finiteF64(),
-    size: finiteF64({ min: 0.001, max: 100 }),
-    label: cleanStr(120),
+    size: finiteF64({ min: 0 }),
+    label: cleanStr(256),
     highlight: bool,
     yLow: finiteF64(),
     yHigh: finiteF64(),
@@ -391,7 +403,7 @@ const dataPlotPoint = obj(
 const dataPlotSeries = obj(
   {
     id,
-    label: cleanStr(120),
+    label: cleanStr(256),
     color: tintHex,
     shape: dataPlotShape,
     points: arr(dataPlotPoint, 0, MAX_DATA_PLOT_POINTS),
@@ -402,7 +414,7 @@ const dataPlotRefLine = obj(
   {
     axis: lit("x", "y"),
     value: finiteF64(),
-    label: cleanStr(120),
+    label: cleanStr(256),
     dashed: bool,
     color: tintHex,
   },
@@ -439,8 +451,6 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       ...pose,
       type: lit("parametric_protein"),
       pdbOrCif: pdbOrCifSpec,
-      xMm: mm,
-      yMm: mm,
       widthMm: mmPos,
       heightMm: mmPos,
       format: proteinFormat,
@@ -452,8 +462,6 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
     },
     [
       ...POSE_OPT,
-      "xMm",
-      "yMm",
       "format",
       "renderStyle",
       "colorMode",
@@ -531,12 +539,12 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       ...base,
       ...pose,
       type: lit("vector_path"),
-      anchors: arr(pathAnchor, 1, 4096),
+      anchors: arr(pathAnchor, 2, 4096),
       closed: bool,
-      fill: nullable(flexPaint),
+      fill: nullable(paint),
       fillGradient,
       fillPattern,
-      stroke: nullable(flexPaint),
+      stroke: nullable(paint),
       strokePt: num({ min: 0, max: 10000, places: 3 }),
       extraStrokes,
       dash: dashArr,
@@ -587,24 +595,22 @@ const NODE_SPECS: Record<SceneNode["type"], Spec> = {
       widthMm: mmPos,
       heightMm: mmPos,
       plotKind: dataPlotKind,
-      title: cleanStr(240),
-      xLabel: cleanStr(120),
-      yLabel: cleanStr(120),
+      title: cleanStr(256),
+      xLabel: cleanStr(256),
+      yLabel: cleanStr(256),
       showIndividuals: bool,
       showLegend: bool,
       showTrend: bool,
       xRange: dataPlotRange,
       yRange: dataPlotRange,
       series: arr(dataPlotSeries, 0, 64),
-      referenceLines: arr(dataPlotRefLine, 0, 32),
-      sourceFile: cleanStr(260),
+      referenceLines: arr(dataPlotRefLine, 0, 64),
+      sourceFile: cleanStr(1024),
       sourceSha256: hash,
-      fontSizePt: num({ min: 4, max: 36, places: 3 }),
+      fontSizePt: pt,
     },
     [
       ...POSE_OPT,
-      "widthMm",
-      "heightMm",
       "title",
       "xLabel",
       "yLabel",
@@ -1137,7 +1143,20 @@ export function checkSemantics(doc: FigSmithDocV1): void {
       tr.actions.forEach((a, j) => {
         totalActions++;
         const ap = `${tp}/actions/${j}`;
-        if (a.startS + a.durationS > m.durationS + 1e-6) {
+        const stagger =
+          a.kind === "fade_in" ||
+          a.kind === "fade_out" ||
+          a.kind === "move_to" ||
+          a.kind === "clip_reveal" ||
+          a.kind === "scale_pop" ||
+          a.kind === "pulse_highlight"
+            ? a.staggerS
+            : undefined;
+        const effectiveEnd =
+          stagger !== undefined && stagger > 0 && targetNode.type === "group" && targetNode.children.length > 0
+            ? a.startS + (targetNode.children.length - 1) * stagger + a.durationS
+            : a.startS + a.durationS;
+        if (effectiveEnd > m.durationS + 1e-6) {
           fail("motion action exceeds motion durationS", ap);
         }
         if (a.kind === "caption_type" && !beatIds.has(a.beatId)) {

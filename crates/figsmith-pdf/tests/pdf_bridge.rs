@@ -68,17 +68,21 @@ fn all_text(pdf: &[u8]) -> Vec<u8> {
     v
 }
 
-fn media_box(pdf: &[u8]) -> [f64; 4] {
+fn page_box(pdf: &[u8], key: &str) -> Option<[f64; 4]> {
     let s = String::from_utf8_lossy(pdf);
-    let i = s.find("/MediaBox").expect("MediaBox present");
-    let rest = &s[i + 9..];
-    let open = rest.find('[').unwrap();
-    let close = rest.find(']').unwrap();
+    let i = s.find(key)?;
+    let rest = &s[i + key.len()..];
+    let open = rest.find('[')?;
+    let close = rest.find(']')?;
     let nums: Vec<f64> = rest[open + 1..close]
         .split_whitespace()
-        .map(|t| t.parse().unwrap())
-        .collect();
-    [nums[0], nums[1], nums[2], nums[3]]
+        .map(|t| t.parse().ok())
+        .collect::<Option<Vec<_>>>()?;
+    (nums.len() == 4).then(|| [nums[0], nums[1], nums[2], nums[3]])
+}
+
+fn media_box(pdf: &[u8]) -> [f64; 4] {
+    page_box(pdf, "/MediaBox").expect("MediaBox present")
 }
 
 /// Collect every Unicode scalar mapped by every `/ToUnicode` CMap (bfchar + bfrange).
@@ -469,4 +473,70 @@ fn math_fallback_is_per_codepoint_not_per_span() {
     }
     let chars: String = seen.iter().map(|x| x.0.as_str()).collect();
     assert_eq!(chars.replace(' ', ""), "IC50⇌K&⊣");
+}
+
+#[test]
+fn c1_m07_trim_box_is_always_emitted_at_zero_bleed_with_sub_0_00005pt_precision() {
+    let f = fonts();
+    for (w, h) in [(89.0, 60.0), (180.0, 90.0), (183.0, 247.0)] {
+        let opts = PdfOptions {
+            width_mm: w,
+            height_mm: h,
+            bleed_mm: 0.0,
+            ..PdfOptions::default()
+        };
+        let pdf = svg_str_to_pdf(TEXT_SVG, &f, &opts).unwrap();
+        let mb = media_box(&pdf);
+        let tb = page_box(&pdf, "/TrimBox").expect("/TrimBox must be emitted even when bleed_mm == 0");
+        assert!(
+            page_box(&pdf, "/BleedBox").is_none(),
+            "/BleedBox should be omitted when bleed_mm == 0"
+        );
+        let exp_w = mm_to_pt(w);
+        let exp_h = mm_to_pt(h);
+        for (label, bx) in [("MediaBox", mb), ("TrimBox", tb)] {
+            assert_eq!((bx[0], bx[1]), (0.0, 0.0), "{label} origin for {w}x{h}");
+            assert!(
+                (bx[2] - exp_w).abs() <= 0.00005,
+                "{label} width drift {} vs {exp_w} (diff {})",
+                bx[2],
+                (bx[2] - exp_w).abs()
+            );
+            assert!(
+                (bx[3] - exp_h).abs() <= 0.00005,
+                "{label} height drift {} vs {exp_h} (diff {})",
+                bx[3],
+                (bx[3] - exp_h).abs()
+            );
+        }
+        if let Some(cb) = page_box(&pdf, "/CropBox") {
+            assert!((cb[2] - exp_w).abs() <= 0.00005);
+            assert!((cb[3] - exp_h).abs() <= 0.00005);
+        }
+    }
+
+    // With bleed_mm = 3.0 on 180 x 90 mm: MediaBox & BleedBox = 186x96 mm, TrimBox = [3..183, 3..93]
+    let opts_bleed = PdfOptions {
+        width_mm: 180.0,
+        height_mm: 90.0,
+        bleed_mm: 3.0,
+        ..PdfOptions::default()
+    };
+    let pdf_b = svg_str_to_pdf(TEXT_SVG, &f, &opts_bleed).unwrap();
+    let mb = media_box(&pdf_b);
+    let bb = page_box(&pdf_b, "/BleedBox").expect("/BleedBox present when bleed_mm > 0");
+    let tb = page_box(&pdf_b, "/TrimBox").expect("/TrimBox present when bleed_mm > 0");
+    let exp_total_w = mm_to_pt(186.0);
+    let exp_total_h = mm_to_pt(96.0);
+    let exp_b = mm_to_pt(3.0);
+    let exp_x1 = mm_to_pt(183.0);
+    let exp_y1 = mm_to_pt(93.0);
+    assert!((mb[2] - exp_total_w).abs() <= 0.00005);
+    assert!((mb[3] - exp_total_h).abs() <= 0.00005);
+    assert!((bb[2] - exp_total_w).abs() <= 0.00005);
+    assert!((bb[3] - exp_total_h).abs() <= 0.00005);
+    assert!((tb[0] - exp_b).abs() <= 0.00005);
+    assert!((tb[1] - exp_b).abs() <= 0.00005);
+    assert!((tb[2] - exp_x1).abs() <= 0.00005);
+    assert!((tb[3] - exp_y1).abs() <= 0.00005);
 }

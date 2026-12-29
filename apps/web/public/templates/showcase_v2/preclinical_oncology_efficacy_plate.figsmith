@@ -269,7 +269,7 @@
     },
     "a_arm_ctrl_bg": {
       "creditIds": [],
-      "fill": "#FFFFFF",
+      "fill": "#E0F2FE",
       "heightMm": 6.2,
       "id": "a_arm_ctrl_bg",
       "kind": "rect",
@@ -287,6 +287,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 14.4
     },
     "a_arm_t_0": {
@@ -467,7 +468,7 @@
     },
     "a_arm_trt_bg": {
       "creditIds": [],
-      "fill": "#FFFFFF",
+      "fill": "#FEF3C7",
       "heightMm": 6.2,
       "id": "a_arm_trt_bg",
       "kind": "rect",
@@ -485,6 +486,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 14.4
     },
     "a_arms_box": {
@@ -574,7 +576,7 @@
     },
     "a_bg": {
       "creditIds": [],
-      "fill": "#FFFFFF",
+      "fill": "#F5FAFC",
       "heightMm": 45,
       "id": "a_bg",
       "kind": "rect",
@@ -592,6 +594,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 100
     },
     "a_c1": {
@@ -1151,7 +1154,7 @@
     },
     "b_bg": {
       "creditIds": [],
-      "fill": "#FFFFFF",
+      "fill": "#FBF9F4",
       "heightMm": 45,
       "id": "b_bg",
       "kind": "rect",
@@ -1169,10 +1172,249 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 100
     },
+    "b_cb_frame": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 25,
+      "id": "b_cb_frame",
+      "kind": "rect",
+      "locked": false,
+      "name": "Colorbar frame",
+      "opacity": 1,
+      "originMm": [
+        69,
+        76
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.5,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "b_cb_grad": {
+      "creditIds": [],
+      "fill": null,
+      "fillGradient": {
+        "angleDeg": 90,
+        "kind": "linear",
+        "stops": [
+          {
+            "color": "#12486F",
+            "offset": 0
+          },
+          {
+            "color": "#EDF6FA",
+            "offset": 1
+          }
+        ]
+      },
+      "heightMm": 25,
+      "id": "b_cb_grad",
+      "kind": "rect",
+      "locked": false,
+      "name": "Viability colorbar gradient",
+      "opacity": 1,
+      "originMm": [
+        69,
+        76
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": null,
+      "strokePt": 0,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 4
+    },
+    "b_cb_lb_0": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_cb_lb_0",
+      "locked": false,
+      "name": "CB label 0",
+      "opacity": 1,
+      "originMm": [
+        75,
+        101.85
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "0"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_cb_lb_100": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_cb_lb_100",
+      "locked": false,
+      "name": "CB label 100",
+      "opacity": 1,
+      "originMm": [
+        75,
+        76.85
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "100"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_cb_lb_50": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_cb_lb_50",
+      "locked": false,
+      "name": "CB label 50",
+      "opacity": 1,
+      "originMm": [
+        75,
+        89.35
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "50"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_cb_title": {
+      "align": "center",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_cb_title",
+      "locked": false,
+      "name": "Viability label",
+      "opacity": 1,
+      "originMm": [
+        91,
+        87.5
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": false,
+          "ink": "#111827",
+          "italic": false,
+          "text": "Viability\n(% viable)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_cb_tk_0": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_cb_tk_0",
+      "kind": "line",
+      "locked": false,
+      "name": "CB tick 0",
+      "opacity": 1,
+      "originMm": [
+        73,
+        101
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "b_cb_tk_100": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_cb_tk_100",
+      "kind": "line",
+      "locked": false,
+      "name": "CB tick 100",
+      "opacity": 1,
+      "originMm": [
+        73,
+        76
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
+    "b_cb_tk_50": {
+      "creditIds": [],
+      "fill": null,
+      "heightMm": 0,
+      "id": "b_cb_tk_50",
+      "kind": "line",
+      "locked": false,
+      "name": "CB tick 50",
+      "opacity": 1,
+      "originMm": [
+        73,
+        88.5
+      ],
+      "radiusMm": 0,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "#111827",
+      "strokePt": 0.55,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 1
+    },
     "b_colorbar": {
-      "children": [],
+      "children": [
+        "b_cb_grad",
+        "b_cb_frame",
+        "b_cb_tk_0",
+        "b_cb_tk_50",
+        "b_cb_tk_100",
+        "b_cb_lb_0",
+        "b_cb_lb_50",
+        "b_cb_lb_100",
+        "b_cb_title"
+      ],
       "creditIds": [],
       "id": "b_colorbar",
       "locked": false,
@@ -1260,10 +1502,10 @@
       ],
       "rotationDeg": 0,
       "scale": 1,
-      "showColorbar": true,
+      "showColorbar": false,
       "sourceId": null,
       "type": "microplate",
-      "units": "% viable",
+      "units": "Viability (%)",
       "visible": true,
       "wells": [
         {

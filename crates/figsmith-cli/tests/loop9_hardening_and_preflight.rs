@@ -64,7 +64,7 @@ fn parse_tool_error(res: rmcp::model::CallToolResult) -> Value {
 #[test]
 fn loop9_1_all_35_mcp_tools_enforce_recursive_closed_schemas_and_deep_unknown_arg_rejection() {
     let tools = FigSmithMcpServer::tools_list();
-    assert_eq!(tools.len(), 35);
+    assert_eq!(tools.len(), 38);
 
     // 1. Every published `tools/list` inputSchema enforces recursive `additionalProperties: false`
     //    at root AND on every nested object / `$defs` / `anyOf` / `oneOf` / `items` sub-schema.

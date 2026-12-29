@@ -34,6 +34,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
 from ingest_common import CORPUS_DIR, REPO_ROOT, VALID_VISUAL_CATEGORIES, check_trademark, normalize_spdx
+from ontology_synonyms import is_trademark_string, match_trademark_term
+
+LICENSE_URLS: Dict[str, str] = {
+    "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC-BY-3.0": "https://creativecommons.org/licenses/by/3.0/",
+    "MIT": "https://opensource.org/licenses/MIT",
+    "US-Gov-PD": "https://www.usa.gov/government-copyright",
+    "PDM-1.0": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "BSD-2-Clause": "https://opensource.org/licenses/BSD-2-Clause",
+    "BSD-3-Clause": "https://opensource.org/licenses/BSD-3-Clause",
+}
 
 HERO_PACK = CORPUS_DIR / "packs" / "pack-core-hero.fspack"
 OUT_JSON = CORPUS_DIR / "packs" / "core-web-catalog.json"
@@ -47,6 +59,7 @@ EDITORIAL_DEFAULTS: Dict[str, Any] = {
     "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
     "author": "FigSmith Editorial",
     "spdx": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "zero_attribution_eligible": True,
     "cc_by_3_strict_warning": False,
     "tier": "PreserveVerbatimSanitized",
@@ -406,8 +419,22 @@ def select_inline_icons(
 
 def build_compact_icon_row(ic: Dict[str, Any], has_inline: bool) -> Dict[str, Any]:
     sem = ic.get("semantics") or {}
-    tags = sorted(set((sem.get("ontology_ids") or []) + (sem.get("synonyms") or [])))[:8]
-    hidden_aliases = sorted(set(sem.get("hidden_search_aliases") or []))[:6]
+    allow_bio_np = ic["id"] == "fs_studio_protein_nanopore"
+    # Keep human synonyms BEFORE ontology CURIEs so ASCII sorting of CURIEs never drops
+    # English search terms (C3 MAJOR-7); preserve full deduplicated tags up to 24.
+    tags: List[str] = []
+    seen_low: Set[str] = set()
+    for raw_tag in list(sem.get("synonyms") or []) + list(sem.get("ontology_ids") or []):
+        t = str(raw_tag).strip()
+        if not t or is_trademark_string(t, allow_bio_nanopore=allow_bio_np):
+            continue
+        low = t.lower()
+        if low not in seen_low:
+            seen_low.add(low)
+            tags.append(t)
+        if len(tags) >= 24:
+            break
+    hidden_aliases = sorted(set(sem.get("hidden_search_aliases") or []))[:12]
     ports = [
         {"name": p["name"], "x": round(float(p["x"]), 1), "y": round(float(p["y"]), 1)}
         for p in (ic.get("anchor_ports") or [])
@@ -427,10 +454,12 @@ def build_compact_icon_row(ic: Dict[str, Any], has_inline: bool) -> Dict[str, An
         row["hidden_search_aliases"] = hidden_aliases
 
     vb = [round(float(ic["viewbox_width"]), 2), round(float(ic["viewbox_height"]), 2)]
+    lic_url = ic.get("license_url") or LICENSE_URLS.get(ic["spdx"], "")
     full_fields = {
         "source_url": ic["source_url"],
         "author": ic["author"],
         "spdx": ic["spdx"],
+        "license_url": lic_url,
         "zero_attribution_eligible": bool(ic["zero_attribution_eligible"]),
         "cc_by_3_strict_warning": bool(ic["cc_by_3_strict_warning"]),
         "tier": ic["tier"],
@@ -512,6 +541,13 @@ def validate_catalog(
             assert not row["zero_attribution_eligible"], f"NIAID HRA PD leak: {iid}"
         if not (row["source"] == "figsmith_studio" and iid == "fs_studio_protein_nanopore"):
             assert check_trademark(iid, row["title"], row["author"]) is None, f"Trademark leak: {iid}"
+            assert match_trademark_term(iid) is None, f"Trademark denylist leak in id: {iid}"
+            assert match_trademark_term(row["title"]) is None, f"Trademark denylist leak in title: {iid}"
+            for t in row.get("tags") or []:
+                assert match_trademark_term(t) is None, f"Trademark denylist leak in public tag {t!r} on {iid}"
+        assert row.get("license_url") and row["license_url"].startswith("https://"), (
+            f"Missing license_url on {iid}: {row.get('license_url')!r}"
+        )
         assert row.get("source_url") == hc["source_url"] and row["source_url"].startswith("https://"), (
             f"Missing or mismatched source_url on {iid}: {row.get('source_url')!r}"
         )

@@ -5,23 +5,30 @@
 //! badge paints last. Parametric biology goes through `figsmith-bio` using the §1 adapter
 //! (k = 96/25.4 px/mm; evaluate in px, divide by k before world placement).
 
+use std::collections::BTreeMap;
+
 use figsmith_core::appearance::{
     bezpath_to_segs, crop_placement, panel_clip, rich_fill, segs_to_bezpath, zoom_marks, RichFill,
 };
 use figsmith_core::editorial_shaders::{
     ambient_contact_shadow, bridson_blue_noise_stipple, directional_rim_bevel,
+    directional_rim_bevel_for_outline, DEFAULT_LIGHT_ANGLE_DEG,
 };
+use figsmith_core::figsmith_bio::color::{Colormap, Oklab};
 use figsmith_core::figsmith_bio::membrane::{build_bilayer, DockInterval, MembraneParams};
-use figsmith_core::figsmith_bio::microplate::PlateFormat;
+use figsmith_core::figsmith_bio::microplate::{
+    render_plate, PlateData, PlateFormat, PlateRenderParams, WellDatum, WellValue, PLATE_WIDTH_MM,
+};
 use figsmith_core::figsmith_bio::nucleic::{build_bdna, DnaParams, RungPalette};
+use figsmith_core::figsmith_bio::svg_emit::{Node as BioNode, TextNode as BioTextNode};
 use figsmith_core::figsmith_bio::{BioTheme, Rgb, Spine as BioSpine};
 use figsmith_core::outline::{compound_path_segs, node_outline, shape_segs, vector_path_segs};
 use figsmith_core::schema::{
     cubic_point, Baseline, BlendMode, BoxMm, ConnectorKind, ExtraStroke, FigSmithDocV1,
     FillGradient, FillPattern, GroupNode, IconStyle, Id, LabwareKind, LinkedPanelNode,
-    NormalizationTier, Paint, PathLineCap, PathLineJoin, Route, ScaleUnit, SceneNode, ShapeKind,
-    ShapeNode, Spine, StrokeDash, StrokeMarker, TextAlign, TextNode, VectorPathNode, WellStatus,
-    MM_PER_PT, PLATE_ASPECT,
+    MicroplateColorEncoding, NormalizationTier, Paint, PathLineCap, PathLineJoin, Route,
+    ScaleUnit, SceneNode, ShapeKind, ShapeNode, Spine, StrokeDash, StrokeMarker, TextAlign,
+    TextNode, VectorPathNode, WellStatus, MM_PER_PT,
 };
 use figsmith_core::spatial::{icon_height, scale_bar_local_box, Affine, SceneGeometry};
 use figsmith_core::typeset::{explicit_lines, path_runs, LineRun};
@@ -55,6 +62,7 @@ pub fn lower(doc: &FigSmithDocV1, geom: &SceneGeometry) -> DisplayList {
         for id in dl.items.iter_mut().filter_map(Item::id_mut) {
             *id = x.scene.owner_of(id).clone();
         }
+        dl.motion_hooks = doc.motion_hooks.clone().unwrap_or_default();
         return dl;
     }
     lower_plain(doc, geom)
@@ -86,6 +94,7 @@ fn lower_plain(doc: &FigSmithDocV1, geom: &SceneGeometry) -> DisplayList {
             0.0
         },
         background: doc.artboard.background_hex.as_str().to_owned(),
+        motion_hooks: doc.motion_hooks.clone().unwrap_or_default(),
         items: cx.items,
     }
 }
@@ -181,7 +190,22 @@ impl Cx<'_> {
         if !node.visible() || depth > 64 {
             return;
         }
-        self.isolated(node, |cx| cx.content(nid, node, depth));
+        let hook = self
+            .doc
+            .motion_hooks
+            .as_ref()
+            .and_then(|hooks| hooks.get(nid))
+            .cloned();
+        if let Some(h) = hook {
+            self.items.push(Item::MotionStart {
+                id: nid.clone(),
+                hook: h,
+            });
+            self.isolated(node, |cx| cx.content(nid, node, depth));
+            self.items.push(Item::MotionEnd);
+        } else {
+            self.isolated(node, |cx| cx.content(nid, node, depth));
+        }
     }
 
     /// Paint `f` inside the node's own opacity and blend group, if it needs one.
@@ -364,11 +388,25 @@ impl Cx<'_> {
     }
 
     /// Emit pure-vector filter-free editorial shader AFTER node artwork (`rim_bevel` or `stipple`).
-    /// Uses unified `135.0°` incident key-light angle matching `figsmith-cli/src/render.rs`.
+    /// Uses unified top-left `DEFAULT_LIGHT_ANGLE_DEG` (`45.0°`) and silhouette clipping.
     fn emit_shader_over(&mut self, nid: &Id, m: Affine, node: &SceneNode, b: BoxMm, radius_mm: f64) {
+        let outline_segs = match node {
+            SceneNode::Shape(s) if !matches!(s.kind, ShapeKind::Line | ShapeKind::Bracket) => {
+                Some(shape_segs(s))
+            }
+            SceneNode::VectorPath(vp) if vp.closed && !vp.anchors.is_empty() => {
+                Some(compound_path_segs(vp))
+            }
+            _ => None,
+        };
         match node.editorial_shader() {
             Some("rim_bevel") => {
-                let bevel = directional_rim_bevel(b, radius_mm, 135.0);
+                let bevel = match &outline_segs {
+                    Some(segs) if !segs.is_empty() => {
+                        directional_rim_bevel_for_outline(segs, b, DEFAULT_LIGHT_ANGLE_DEG)
+                    }
+                    _ => directional_rim_bevel(b, radius_mm, DEFAULT_LIGHT_ANGLE_DEG),
+                };
                 let clip = Clip::Path {
                     segs: geom::map(&bevel.clip_path, &m),
                     evenodd: false,
@@ -393,8 +431,16 @@ impl Cx<'_> {
             Some("stipple") => {
                 let min_dist = (b.w.min(b.h) * 0.08).clamp(0.45, 2.0);
                 let mut field = bridson_blue_noise_stipple(b, min_dist, 0x05EE_D571);
-                field.modulate_by_light(135.0, 0.08, 0.28);
+                field.modulate_by_light(DEFAULT_LIGHT_ANGLE_DEG, 0.08, 0.28);
                 if !field.dots.is_empty() {
+                    let clip_local = outline_segs.unwrap_or_else(|| {
+                        geom::rounded_rect(b.x, b.y, b.w, b.h, radius_mm)
+                    });
+                    let clip = Clip::Path {
+                        segs: geom::map(&clip_local, &m),
+                        evenodd: false,
+                    };
+                    self.items.push(push(1.0, Some(clip), None));
                     let mut segs = Vec::with_capacity(field.dots.len() * 6);
                     for dot in &field.dots {
                         segs.extend(geom::ellipse(
@@ -410,6 +456,7 @@ impl Cx<'_> {
                         alpha: 0.22,
                     });
                     self.path(nid, m, prim);
+                    self.items.push(Item::Pop);
                 }
             }
             _ => {}
@@ -1198,71 +1245,187 @@ impl Cx<'_> {
         let Some(fmt) = PlateFormat::from_well_count(n.format as usize) else {
             return;
         };
-        let s = n.width_mm / 127.76;
-        let h = n.width_mm / PLATE_ASPECT;
-        let ink = doc.theme.stroke.as_str().to_owned();
-        let sw = 0.35 * MM_PER_PT.max(s * 0.25);
-        self.path(
-            nid,
-            m,
-            PathPrim::fill_stroke(geom::rounded_rect(0.0, 0.0, n.width_mm, h, 3.0 * s), "#F8FAFC", &ink, sw),
-        );
-        let r = fmt.well_size_mm() * s / 2.0;
         let cols = fmt.cols();
+        let rows = fmt.rows();
+        let is_continuous = n.color_encoding == Some(MicroplateColorEncoding::Continuous)
+            || n.color_ramp.is_some();
+
+        let mut data_min = f64::INFINITY;
+        let mut data_max = f64::NEG_INFINITY;
+        let mut has_numeric = false;
+        let mut wells_map: BTreeMap<(usize, usize), WellDatum> = BTreeMap::new();
         for (i, w) in n.wells.iter().enumerate() {
             let (row, col) = (i / cols, i % cols);
-            let (cx, cy) = fmt.well_center_mm(row, col);
-            let (cx, cy) = (cx * s, cy * s);
-            let outline = if fmt.square_wells() {
-                geom::rect(cx - r, cy - r, 2.0 * r, 2.0 * r)
-            } else {
-                geom::ellipse(cx, cy, r, r)
-            };
-            let fill = match w.status {
-                WellStatus::Ok => Some(
-                    w.fill
-                        .as_ref()
-                        .map(|p| hex(doc, p))
-                        .unwrap_or_else(|| doc.theme.slots[0].as_str().to_owned()),
-                ),
-                WellStatus::Missing => None,
-                WellStatus::Overflow | WellStatus::Undetermined => Some("#FFFFFF".to_owned()),
-            };
-            let wsw = (0.25 * MM_PER_PT).max(r * 0.08);
-            self.path(
-                nid,
-                m,
-                PathPrim {
-                    segs: outline,
-                    fill: fill.map(Ink::solid),
-                    rich: None,
-                    stroke: Some(Ink::solid(ink.clone())),
-                    width: wsw,
-                    dash: None,
-                    evenodd: false,
-                    round: true,
-                    line_cap: None,
-                    line_join: None,
-                },
-            );
-            let d = r * 0.62;
-            match w.status {
-                WellStatus::Overflow => {
-                    let mut segs = Vec::new();
-                    for k in [-0.5, 0.0, 0.5] {
-                        let o = k * r;
-                        segs.extend(geom::line([cx - d + o, cy + d + o], [cx + d + o, cy - d + o]));
+            if row >= rows {
+                break;
+            }
+            let value = match w.status {
+                WellStatus::Ok => {
+                    if is_continuous {
+                        if let Some(v) = w.value.filter(|v| v.is_finite()) {
+                            data_min = data_min.min(v);
+                            data_max = data_max.max(v);
+                            has_numeric = true;
+                            WellValue::Number(v)
+                        } else {
+                            WellValue::Empty
+                        }
+                    } else {
+                        WellValue::Category(format!("w{i}"))
                     }
-                    self.path(nid, m, PathPrim::stroke(segs, &ink, wsw));
                 }
-                WellStatus::Undetermined => {
-                    let mut segs = geom::line([cx - d, cy - d], [cx + d, cy + d]);
-                    segs.extend(geom::line([cx - d, cy + d], [cx + d, cy - d]));
-                    self.path(nid, m, PathPrim::stroke(segs, &ink, wsw));
+                WellStatus::Missing => WellValue::Empty,
+                WellStatus::Overflow => WellValue::Overflow,
+                WellStatus::Undetermined => WellValue::Undetermined,
+            };
+            wells_map.insert((row, col), WellDatum { value, control: None });
+        }
+
+        let ramp_min = n.color_ramp.as_ref().and_then(|r| r.min).filter(|v| v.is_finite());
+        let ramp_max = n.color_ramp.as_ref().and_then(|r| r.max).filter(|v| v.is_finite());
+        let vmin_raw = ramp_min
+            .or_else(|| has_numeric.then_some(data_min))
+            .unwrap_or(0.0);
+        let vmax_raw = ramp_max
+            .or_else(|| has_numeric.then_some(data_max))
+            .unwrap_or(1.0);
+        let (vmin, vmax) = (vmin_raw.min(vmax_raw), vmin_raw.max(vmax_raw));
+
+        let show_legend = n.show_colorbar.unwrap_or(is_continuous && has_numeric) && has_numeric;
+        let k = PX_PER_MM;
+        let plate_data = PlateData {
+            format: Some(fmt),
+            name: n.name.clone(),
+            wells: wells_map,
+        };
+        let params = PlateRenderParams {
+            px_per_mm: k,
+            colormap: Colormap::Viridis,
+            category_map: Colormap::OkabeIto,
+            value_range: Some((vmin, vmax)),
+            labels: true,
+            legend: show_legend,
+            title: None,
+        };
+        let ink = doc.theme.stroke.as_str().to_owned();
+        let theme = BioTheme {
+            fill_primary: rgb(doc.theme.slots[0].as_str()),
+            fill_secondary: rgb(doc.theme.slots[1].as_str()),
+            stroke: rgb(&ink),
+            text: rgb(&ink),
+            canvas: rgb(doc.artboard.background_hex.as_str()),
+            ..BioTheme::default()
+        };
+
+        let Ok(mut rendered) = render_plate(&plate_data, &params, &theme) else {
+            return;
+        };
+
+        // Optional custom continuous OKLab `colorRamp` sampler (`low` -> `high`).
+        let custom_ramp = n.color_ramp.as_ref().map(|r| {
+            (
+                Oklab::from_rgb(rgb(r.low.as_str())),
+                Oklab::from_rgb(rgb(r.high.as_str())),
+            )
+        });
+        let sample_custom = |t: f64| -> Option<String> {
+            let (lo, hi) = custom_ramp?;
+            Some(lo.lerp(hi, t.clamp(0.0, 1.0)).to_rgb().to_hex())
+        };
+
+        // Reconcile per-well custom `colorRamp` / explicit `well.fill` and legend ramp + `units`.
+        let mut well_idx = 0usize;
+        for child in &mut rendered.group.children {
+            match child {
+                BioNode::Group(wg) if wg.token == "bio-plate-well" => {
+                    if let Some(w) = n.wells.get(well_idx) {
+                        if w.status == WellStatus::Ok {
+                            let override_hex: Option<String> = if is_continuous {
+                                if let Some(v) = w.value.filter(|v| v.is_finite()) {
+                                    let t = if (vmax - vmin).abs() > 1e-12 {
+                                        ((v - vmin) / (vmax - vmin)).clamp(0.0, 1.0)
+                                    } else {
+                                        0.5
+                                    };
+                                    sample_custom(t)
+                                } else {
+                                    w.fill.as_ref().map(|p| hex(doc, p))
+                                }
+                            } else {
+                                Some(
+                                    w.fill
+                                        .as_ref()
+                                        .map(|p| hex(doc, p))
+                                        .unwrap_or_else(|| doc.theme.slots[0].as_str().to_owned()),
+                                )
+                            };
+                            if let Some(fill_hex) = override_hex {
+                                for item in &mut wg.children {
+                                    match item {
+                                        BioNode::Circle { style, token, .. }
+                                        | BioNode::Rect { style, token, .. }
+                                            if token.starts_with("bio-plate-well-") =>
+                                        {
+                                            style.fill = Some(fill_hex.clone());
+                                            style.stroke = Some(ink.clone());
+                                            break;
+                                        }
+                                        _ => {}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    well_idx += 1;
+                }
+                BioNode::Group(lg) if lg.token == "bio-plate-legend" => {
+                    if custom_ramp.is_some() {
+                        let strip_total = lg
+                            .children
+                            .iter()
+                            .filter(|c| {
+                                matches!(c, BioNode::Rect { token, .. } if token == "bio-plate-colorbar-strip")
+                            })
+                            .count();
+                        if strip_total > 0 {
+                            let mut si = 0usize;
+                            for item in &mut lg.children {
+                                if let BioNode::Rect { style, token, .. } = item {
+                                    if token == "bio-plate-colorbar-strip" {
+                                        let t = 1.0 - (si as f64 + 0.5) / strip_total as f64;
+                                        if let Some(c) = sample_custom(t) {
+                                            style.fill = Some(c);
+                                        }
+                                        si += 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if let Some(units) = n.units.as_deref().map(str::trim).filter(|s| !s.is_empty())
+                    {
+                        let lx = (PLATE_WIDTH_MM + 8.0) * k;
+                        lg.text(
+                            BioTextNode::new(
+                                lx,
+                                -1.2 * k,
+                                units.to_owned(),
+                                3.0 * k,
+                                &ink,
+                                "bio-plate-colorbar-units",
+                            )
+                            .bold(),
+                        );
+                    }
                 }
                 _ => {}
             }
         }
+
+        let scale = n.width_mm / (PLATE_WIDTH_MM * k);
+        let mut flats = Vec::new();
+        bioflat::flatten(&rendered.group, Affine::scale(scale), &mut flats);
+        self.flats(nid, m, flats);
     }
 
     fn stroke_marker(
@@ -1399,7 +1562,9 @@ impl Cx<'_> {
                     PathPrim::fill_stroke(geom::ellipse(cpt[0], cpt[1], r, r), "#FFFFFF", &ink, sw),
                 );
             }
-            ConnectorKind::Binding => {}
+            ConnectorKind::Binding => {
+                heads.push(diamond(route[n - 1], end_dir, tip));
+            }
             ConnectorKind::Stimulation => {
                 self.path(
                     nid,
@@ -1443,18 +1608,44 @@ impl Cx<'_> {
         }
         if let Some(badge) = c.badge.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
             let mid = route_midpoint(c.route, route);
-            let font_mm = 6.5 * MM_PER_PT * parent_scale;
+            let font_mm = 6.0 * MM_PER_PT * parent_scale;
             let text_w = badge.chars().count() as f64 * 0.6 * font_mm;
-            let pw = text_w + 2.0 * parent_scale;
-            let ph = font_mm * 1.45;
+            let pw = (text_w + 2.0 * parent_scale).max(4.4 * parent_scale);
+            let ph = 3.5 * parent_scale;
+            let halo = 0.5 * parent_scale;
+            let is_phospho = badge.eq_ignore_ascii_case("+P") || badge.eq_ignore_ascii_case("-P");
+            let (pill_fill, pill_stroke, pill_ink) = if is_phospho {
+                ("#FEF2F2", "#B91C1C", "#991B1B")
+            } else {
+                ("#F1F5F9", ink.as_str(), "#1E293B")
+            };
+            let bg = self
+                .doc
+                .artboard
+                .background_hex
+                .effective_hex(self.doc.theme.palette_id);
+            self.path(
+                nid,
+                Affine::IDENTITY,
+                PathPrim::fill(
+                    geom::rounded_rect(
+                        mid[0] - pw / 2.0 - halo,
+                        mid[1] - ph / 2.0 - halo,
+                        pw + 2.0 * halo,
+                        ph + 2.0 * halo,
+                        (ph + 2.0 * halo) / 2.0,
+                    ),
+                    bg.as_str(),
+                ),
+            );
             self.path(
                 nid,
                 Affine::IDENTITY,
                 PathPrim::fill_stroke(
                     geom::rounded_rect(mid[0] - pw / 2.0, mid[1] - ph / 2.0, pw, ph, ph / 2.0),
-                    "#FFFFFF",
-                    &ink,
-                    sw * 0.8,
+                    pill_fill,
+                    pill_stroke,
+                    0.55 * MM_PER_PT * parent_scale,
                 ),
             );
             self.items.push(Item::Text {
@@ -1466,11 +1657,11 @@ impl Cx<'_> {
                         bold: true,
                         italic: false,
                         baseline: Baseline::Normal,
-                        fill: ink,
+                        fill: pill_ink.to_owned(),
                     }]],
                     size: font_mm,
                     align: TextAlign::Center,
-                    at: [mid[0], mid[1] + font_mm * 0.35],
+                    at: [mid[0], mid[1] + font_mm * 0.34],
                     style: TextStyle::default(),
                 },
             });
@@ -1571,8 +1762,8 @@ fn labware(kind: LabwareKind, w: f64, h: f64, fraction: f64, liquid: &str, ink: 
     };
     let mut out = Vec::new();
     let (liquid_top, travel) = match kind {
-        // Syringe: fraction is plunger travel; liquid fills the barrel below the plunger.
-        LabwareKind::Syringe => (0.86 * f, true),
+        // Syringe: `fraction` is filled volume fraction (0 = empty, 1 = full barrel [0..0.86]).
+        LabwareKind::Syringe => (0.86 * (1.0 - f), true),
         LabwareKind::Dish => (1.0 - 0.8 * f, false),
         _ => ((1.0 - f).max(0.0), false),
     };

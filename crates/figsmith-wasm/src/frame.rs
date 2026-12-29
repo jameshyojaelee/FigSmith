@@ -184,6 +184,7 @@ pub fn build_frame(dl: &DisplayList, fi: &FrameInputs<'_>, reg: &mut Registry) -
                 }),
             }),
             Item::Pop => draw.push(Draw::Pop),
+            Item::MotionStart { .. } | Item::MotionEnd => {}
             Item::Path { id, m, p } => path_draws(&mut draw, id, m, p),
             Item::Text { id, m, t } => {
                 if let Some(o) = fi.outliner {

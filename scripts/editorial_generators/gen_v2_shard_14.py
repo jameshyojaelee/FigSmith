@@ -192,19 +192,17 @@ def build_acyl_chain_smiles(
         if c in db_map and c + 1 <= n_carbons:
             geom = db_map[c]
             sub2 = sub_map.get(c + 1, "")
-            if geom == "Z":
-                # C(c-1) / C(c) = C(c+1) \ C(c+2)
-                if parts:
-                    parts.append("/")
+            if geom in ("Z", "E"):
+                # Handle conjugated dienes/trienes without ever emitting '//' or '\/'!
+                if parts and parts[-1] in ("/", "\\"):
+                    in_dir = parts[-1]
+                else:
+                    in_dir = "/"
+                    parts.append(in_dir)
+                out_dir = ("\\" if in_dir == "/" else "/") if geom == "Z" else in_dir
                 parts.append(f"C{sub}=C{sub2}")
                 if c + 2 <= n_carbons:
-                    parts.append("\\")
-            elif geom == "E":
-                if parts:
-                    parts.append("/")
-                parts.append(f"C{sub}=C{sub2}")
-                if c + 2 <= n_carbons:
-                    parts.append("/")
+                    parts.append(out_dir)
             else:
                 parts.append(f"C{sub}=C{sub2}")
             c += 2
@@ -242,6 +240,291 @@ def fa_smiles(
     return head + chain
 
 
+def build_sphingosine_tail_smiles(n_carbons: int, extra_cis: Sequence[int] = ()) -> str:
+    """Build C4..Cn sphingoid base tail starting with canonical (4E) trans alkene."""
+    n_c = max(6, n_carbons)
+    dbs: List[Tuple[int, str]] = [(4, "E")]
+    for p in sorted(set(extra_cis)):
+        if 6 <= p <= n_c - 2:
+            dbs.append((p, "Z"))
+    # Build C4..Cn as an acyl-like chain offset by 2 (C4 maps to c=2)
+    shifted_dbs = [(p - 2, g) for p, g in dbs]
+    return build_acyl_chain_smiles(n_c - 2, double_bonds=shifted_dbs)
+
+
+def hairpin_to_isomeric_smiles(
+    sn1_carbons: int,
+    sn1_cis: Sequence[int],
+    sn2_carbons: int,
+    sn2_cis: Sequence[int],
+    headgroup: str,
+) -> str:
+    """Build exact canonical isomeric SMILES for glycerophospholipids, sphingolipids, TAGs & PUFAs.
+
+    Guarantees exact acyl carbon chain counts (zero +1 off-by-one), true all-cis (Z) PUFAs,
+    natural (2R) sn-2 glycerophospholipids, natural (2S)-L-serine PS, true myo-inositol
+    PI/PIP/PIP2/PIP3, true (2S,3R,4E)-sphingosine SM/CER, and true 3-carbon glycerol PG.
+    """
+    ch1 = build_acyl_chain_smiles(sn1_carbons, double_bonds=[(p, "Z") for p in sn1_cis])
+    if headgroup == "FA":
+        return f"OC(=O){ch1}"
+    ch2 = build_acyl_chain_smiles(sn2_carbons, double_bonds=[(p, "Z") for p in sn2_cis])
+
+    if headgroup == "PC":
+        return f"C[N+](C)(C)CCOP(=O)([O-])OC[C@H](OC(=O){ch2})COC(=O){ch1}"
+    if headgroup == "PE":
+        return f"[NH3+]CCOP(=O)([O-])OC[C@H](OC(=O){ch2})COC(=O){ch1}"
+    if headgroup == "PS":
+        return f"N[C@H](C(=O)O)COP(=O)(O)OC[C@H](OC(=O){ch2})COC(=O){ch1}"
+    if headgroup == "PA":
+        return f"OP(=O)(O)OC[C@H](OC(=O){ch2})COC(=O){ch1}"
+    if headgroup == "PG":
+        return f"OC[C@@H](O)COP(=O)(O)OC[C@H](OC(=O){ch2})COC(=O){ch1}"
+    if headgroup == "PI":
+        return f"O[C@H]1[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)[C@H]1OP(=O)(O)OC[C@H](OC(=O){ch2})COC(=O){ch1}"
+    if headgroup == "PIP":
+        return f"O[C@H]1[C@H](OP(=O)(O)O)[C@@H](O)[C@H](O)[C@@H](O)[C@H]1OP(=O)(O)OC[C@H](OC(=O){ch2})COC(=O){ch1}"
+    if headgroup == "PIP2":
+        return f"O[C@H]1[C@H](OP(=O)(O)O)[C@@H](OP(=O)(O)O)[C@H](O)[C@@H](O)[C@H]1OP(=O)(O)OC[C@H](OC(=O){ch2})COC(=O){ch1}"
+    if headgroup == "PIP3":
+        return f"O[C@H]1[C@H](OP(=O)(O)O)[C@@H](OP(=O)(O)O)[C@H](OP(=O)(O)O)[C@@H](O)[C@H]1OP(=O)(O)OC[C@H](OC(=O){ch2})COC(=O){ch1}"
+    if headgroup == "CER":
+        sph = build_sphingosine_tail_smiles(sn1_carbons, sn1_cis)
+        return f"OC[C@H](NC(=O){ch2})[C@H](O){sph}"
+    if headgroup == "SM":
+        sph = build_sphingosine_tail_smiles(sn1_carbons, sn1_cis)
+        return f"C[N+](C)(C)CCOP(=O)([O-])OC[C@H](NC(=O){ch2})[C@H](O){sph}"
+    if headgroup == "TAG":
+        ch3 = build_acyl_chain_smiles(sn1_carbons)
+        return f"O=C({ch1})OCC(COC(=O){ch3})OC(=O){ch2}"
+    raise ValueError(f"Unsupported lipid headgroup: {headgroup}")
+
+
+_STEROID_STEREO_MAP: List[Tuple[str, str]] = [
+    # Bile acids (5beta-cholan-24-oic: 3alpha-OH, 5beta-H, 7alpha/beta-OH, 12alpha-OH, 20R)
+    ("C(C)C1CCC2C1(C(O)CC3C2[C@@H](O)CC4C3(CCC(O)C4)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1([C@@H](O)C[C@H]3[C@H]2[C@@H](O)C[C@H]4[C@@]3(CC[C@@H](O)C4)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2[C@@H](O)CC4C3(CCC(O)C4)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@@H](O)C[C@H]4[C@@]3(CC[C@@H](O)C4)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2[C@H](O)[C@H](O)C4C3(CCC(O)C4)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@H](O)[C@H](O)[C@H]4[C@@]3(CC[C@@H](O)C4)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2[C@@H](O)[C@H](O)C4C3(CCC(O)C4)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@@H](O)[C@H](O)[C@H]4[C@@]3(CC[C@@H](O)C4)C)C"),
+    ("C(C)C1CCC2C1(C(O)CC3C2C(O)CC4C3(CCC(",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1([C@@H](O)C[C@H]3[C@H]2[C@H](O)C[C@H]4[C@@]3(CC[C@@H]("),
+    ("C(C)C1CCC2C1(CCC3C2C(O)CC4C3(CCC(",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@H](O)C[C@H]4[C@@]3(CC[C@@H]("),
+    ("C(C)C1CCC2C1(C(O)CC3C2CCC4C3(CCC(",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1([C@@H](O)C[C@H]3[C@H]2CC[C@H]4[C@@]3(CC[C@@H]("),
+    ("C(C)C1CCC2C1(CCC3C2CCC4C3(CCC(O)C4)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@H]4[C@@]3(CC[C@@H](O)C4)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2CCC4C3(CCC(OS(=O)(=O)O)C4)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@H]4[C@@]3(CC[C@@H](OS(=O)(=O)O)C4)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2CC(O)C4C3(CCC(",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2C[C@H](O)[C@H]4[C@@]3(CC[C@@H]("),
+    ("C(C)C1CCC2C1(CCC3C2C(O)C(O)C4C3(CCC(",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@H](O)[C@H](O)[C@H]4[C@@]3(CC[C@@H]("),
+    ("C(C)C1CCC2C1(CCC3C2C(O)C(CC)C4C3(CCC(",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@H](O)[C@H](CC)[C@H]4[C@@]3(CC[C@@H]("),
+    ("C(C)C1CCC2C1(CCC3C2CCC4C3(CCC(=O)C4)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@H]4[C@@]3(CCC(=O)C4)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2C(=O)CC4C3(CCC(",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2C(=O)C[C@H]4[C@@]3(CC[C@@H]("),
+    ("C(C)C1CCC2C1(C(=O)CC3C2CCC4C3(CCC(",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(C(=O)C[C@H]3[C@H]2CC[C@H]4[C@@]3(CC[C@@H]("),
+    ("C(C)C1CCC2C1(C(O)CC3C2C(=O)CC4C3(CCC(",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1([C@@H](O)C[C@H]3[C@H]2C(=O)C[C@H]4[C@@]3(CC[C@@H]("),
+    ("C(C)C1CCC2C1(C(=O)CC3C2C(=O)CC4C3(CCC(=O)C4)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(C(=O)C[C@H]3[C@H]2C(=O)C[C@H]4[C@@]3(CCC(=O)C4)C)C"),
+    # Vitamin D & Secosteroids (5Z, 7E, 3beta-OH, 13beta-Me, 14alpha-H, 17beta-R, 20R)
+    ("C(C)C1CCC2C1(CCCC2=CC=C3CC(CCC3=C)",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CCC/C2=C\\C=C/3C[C@H](CCC3=C)"),
+    ("C(C)C1CCC2C1(CCCC2=CC=C3CC(O)CC(O)C3=C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CCC/C2=C\\C=C/3C[C@H](O)C[C@@H](O)C3=C)C"),
+    ("C(C)C1CCC2C1(CCCC2=CC=C3CC(O)CC(O)C3)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CCC/C2=C\\C=C/3C[C@H](O)C[C@@H](O)C3)C"),
+    ("C(C)C2CCC3C2(CCCC3=CC=C4CC(O)CC(O)C4=C)C",
+     "[C@@H](C)[C@H]2CC[C@@H]3[C@@]2(CCC/C3=C\\C=C/4C[C@H](O)C[C@@H](O)C4=C)C"),
+    ("C(C)(O)C1CCC2C1(CCCC2=CC=C3CC(CCC3=C)O)C",
+     "[C@](C)(O)[C@H]1CC[C@@H]2[C@@]1(CCC/C2=C\\C=C/3C[C@H](CCC3=C)O)C"),
+    ("C(C)C1CCC2=C(C=CC3=C(C)CC(O)CC3)CCC12C",
+     "[C@@H](C)[C@H]1CCC2=C(C=CC3=C(C)C[C@H](O)CC3)CC[C@@]12C"),
+    # Sterols, Phytosterols, Oxysterols, Sterol Esters
+    ("C(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)"),
+    ("C(C)C1CCC2C1(CCC3C2=CC=C4C3(CCC(C4)",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3C2=CC=C4[C@@]3(CC[C@@H](C4)"),
+    ("C(C)C1CCC2C1(CCC3C2=CCC4C3(CCC(C4)O)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3C2=CC[C@@H]4[C@@]3(CC[C@@H](C4)O)C)C"),
+    ("C(C)C1CCC2C1(CCC3=C2CCC4C3(CCC(C4)O)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CCC3=C2CC[C@@H]4[C@@]3(CC[C@@H](C4)O)C)C"),
+    ("C(C)C1CCC2(C1(CCC3=C2CCC4C3(CCC(C4(C)C)O)C)C)C",
+     "[C@@H](C)[C@H]1CC[C@@]2([C@@]1(CCC3=C2CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)C"),
+    ("C(C)C1CCC2(C1(CCC34C2CCC5C3(C4)CCC(C5(C)C)O)C)C",
+     "[C@@H](C)[C@H]1CC[C@@]2([C@@]1(CC[C@]34[C@H]2CC[C@@H]5[C@@]3(C4)CC[C@@H](C5(C)C)O)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2CCC4C3(CCC(C4)",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@@H]4[C@@]3(CC[C@@H](C4)"),
+    ("C(C)C1CCC2C1(CCC3C2CCC4C3(CCC(=O)C4)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@@H]4[C@@]3(CCC(=O)C4)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2CCC4=CC(=O)CCC34C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C"),
+    ("C(C)C1CCC2C1(CCC3C2C(=O)C=C4C3(CCC(C4)",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2C(=O)C=C4[C@@]3(CC[C@@H](C4)"),
+    ("C(C)C1CCC2C1(CCC3C2C(O)C=C4C3(CCC(C4)",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@H](O)C=C4[C@@]3(CC[C@@H](C4)"),
+    ("C(C)C1CCC2C1(CCC3C2C(O)CC4=CC(=O)CCC34C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@H](O)CC4=CC(=O)CC[C@]34C)C"),
+    ("C(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4O)O)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H]([C@H]4O)O)C)C"),
+    ("C(C)(O)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C",
+     "[C@](C)(O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C"),
+    ("C(C)C2CCC3C2(CCC4C3CC=C5C4(CCC(C5)O)C)C",
+     "[C@@H](C)[C@H]2CC[C@@H]3[C@@]2(CC[C@H]4[C@H]3CC=C5[C@@]4(CC[C@@H](C5)O)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2CC4OC45C3(CCC(C5)O)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2C[C@H]4O[C@]45[C@@]3(CC[C@@H](C5)O)C)C"),
+    ("C(C)C1CCC2C1(CCC3C2CC(O)C4(O)C3(CCC(C4)O)C)C",
+     "[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2C[C@@H](O)[C@]4(O)[C@@]3(CC[C@@H](C4)O)C)C"),
+    # Pregnanes & Corticosteroids
+    ("C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)",
+     "[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)"),
+    ("C1(O)CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C"),
+    ("C1CCC2C1(CCC3C2CCC4=CC(=O)CCC34C)C",
+     "[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C"),
+    ("C1(O)CCC2C1(CCC3C2CCC4=CC(=O)CCC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C"),
+    ("C1C(O)CC2C1(CCC3C2CCC4=CC(=O)CCC34C)C",
+     "[C@H]1[C@@H](O)C[C@@H]2[C@@]1(CC[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C"),
+    ("C1CCC2C1(CCC3C2CCC4CC(=O)CCC34C)C",
+     "[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@@H]4CC(=O)CC[C@]34C)C"),
+    ("C1CCC2C1(CCC3C2CCC4CC(O)CCC34C)C",
+     "[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@@H]4C[C@H](O)CC[C@]34C)C"),
+    ("C1CCC2C1(CCC3C2CCC4CC(",
+     "[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@@H]4C[C@H]("),
+    ("C1(O)CCC2C1(CCC3C2CCC4CC(O)CCC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@@H]4C[C@H](O)CC[C@]34C)C"),
+    ("C1CCC2C1(CC(O)C3C2CCC4=CC(=O)CCC34C)C",
+     "[C@H]1CC[C@@H]2[C@@]1(C[C@H](O)[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C"),
+    ("C1CCC2C1(CC(=O)C3C2CCC4=CC(=O)CCC34C)C",
+     "[C@H]1CC[C@@H]2[C@@]1(CC(=O)[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C"),
+    ("C1CCC2C1(CO)CC(O)C3C2CCC4=CC(=O)CCC34C",
+     "[C@H]1CC[C@@H]2[C@@]1(CO)C[C@H](O)[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C"),
+    ("C1CCC2C1(C=O)CC(O)C3C2CCC4=CC(=O)CCC34C",
+     "[C@H]1CC[C@@H]2[C@@]1(C=O)C[C@H](O)[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C"),
+    ("C1(O)CCC2C1(CC(O)C3C2CCC4=CC(=O)CCC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(C[C@H](O)[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C"),
+    ("C1(O)CCC2C1(CC(=O)C3C2CCC4=CC(=O)CCC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(CC(=O)[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C"),
+    ("C1(O)CCC2C1(CC(O)C3C2CCC4CC(O)CCC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(C[C@H](O)[C@H]3[C@H]2CC[C@H]4C[C@H](O)CC[C@]34C)C"),
+    ("C1(O)CCC2C1(CC(=O)C3C2CCC4CC(O)CCC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(CC(=O)[C@H]3[C@H]2CC[C@H]4C[C@H](O)CC[C@]34C)C"),
+    ("C1(O)CCC2C1(CC(O)C3C2CC(O)C4=CC(=O)CCC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(C[C@H](O)[C@H]3[C@H]2C[C@@H](O)C4=CC(=O)CC[C@]34C)C"),
+    ("C1(O)CCC2C1(CC(O)C3C2CCC4=CC(=O)C=CC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(C[C@H](O)[C@H]3[C@H]2CCC4=CC(=O)C=C[C@]34C)C"),
+    ("C1(O)CCC2C1(CC(=O)C3C2CCC4=CC(=O)C=CC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(CC(=O)[C@H]3[C@H]2CCC4=CC(=O)C=C[C@]34C)C"),
+    ("C1(O)CCC2C1(CC(O)C3C2CC(C)C4=CC(=O)C=CC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(C[C@H](O)[C@H]3[C@H]2C[C@H](C)C4=CC(=O)C=C[C@]34C)C"),
+    ("C1(O)C(C)CC2C1(CC(O)C3(F)C2CCC4=CC(=O)C=CC34C)C",
+     "[C@@]1(O)[C@@H](C)C[C@@H]2[C@@]1(C[C@H](O)[C@]3(F)[C@H]2CCC4=CC(=O)C=C[C@]34C)C"),
+    ("C1(O)CCC2C1(CC(O)C3(F)C2CCC4=CC(=O)CCC34C)C",
+     "[C@@]1(O)CC[C@@H]2[C@@]1(C[C@H](O)[C@]3(F)[C@H]2CCC4=CC(=O)CC[C@]34C)C"),
+    ("C1(O)C(O)CC2C1(CC(O)C3(F)C2CCC4=CC(=O)C=CC34C)C",
+     "[C@@]1(O)[C@@H](O)C[C@@H]2[C@@]1(C[C@H](O)[C@]3(F)[C@H]2CCC4=CC(=O)C=C[C@]34C)C"),
+    # Androstanes, Estranes & Conjugates
+    ("CC12CCC3C(C1CCC2=O)CC=C4C3(CCC(C4)",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CCC2=O)CC=C4[C@@]3(CC[C@@H](C4)"),
+    ("CC12CCC3C(C1CCC2O)CC=C4C3(CCC(C4)O)C",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CC=C4[C@@]3(CC[C@@H](C4)O)C"),
+    ("CC12CCC3C(C1CCC2=O)CCC4=CC(=O)CCC34C",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CCC2=O)CCC4=CC(=O)CC[C@]34C"),
+    ("CC12CCC3C(C1CCC2O)CCC4=CC(=O)CCC34C",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C"),
+    ("CC12CCC3C(C1CCC2O)CCC4CC(=O)CCC34C",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CC[C@@H]4CC(=O)CC[C@]34C"),
+    ("CC12CCC3C(C1CCC2=O)CCC4CC(",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CCC2=O)CC[C@@H]4C[C@H]("),
+    ("CC12CCC3C(C1CCC2O)CCC4CC(O)CCC34C",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CC[C@@H]4C[C@H](O)CC[C@]34C"),
+    ("CC12CC(O)C3C(C1CCC2=O)CCC4=CC(=O)CCC34C",
+     "C[C@]12C[C@H](O)[C@H]3[C@H]([C@@H]1CCC2=O)CCC4=CC(=O)CC[C@]34C"),
+    ("CC12CC(=O)C3C(C1CCC2O)CCC4=CC(=O)CCC34C",
+     "C[C@]12CC(=O)[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C"),
+    ("CC12CC(O)C3C(C1CCC2O)CCC4=CC(=O)CCC34C",
+     "C[C@]12C[C@H](O)[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C"),
+    ("CC12CC(=O)C3C(C1CCC2=O)CCC4=CC(=O)CCC34C",
+     "C[C@]12CC(=O)[C@H]3[C@H]([C@@H]1CCC2=O)CCC4=CC(=O)CC[C@]34C"),
+    ("CC12CC(=O)C3C(C1CCC2O)CCC4CC(=O)CCC34C",
+     "C[C@]12CC(=O)[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CC[C@@H]4CC(=O)CC[C@]34C"),
+    ("CC12CCC3C(C1CCC2O)CCC4=CC(=O)CCC34",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@H]34"),
+    ("CC12CCC3C(C1CCC2OC(=O)",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2OC(=O)"),
+    ("CC12CCC3C(C1CCC2OS(=O)(=O)O)CCC4=CC(=O)CCC34C",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2OS(=O)(=O)O)CCC4=CC(=O)CC[C@]34C"),
+    ("CC12CCC3C(C1CCC2OS(=O)(=O)O)CCC4CC(=O)CCC34C",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2OS(=O)(=O)O)CC[C@@H]4CC(=O)CC[C@]34C"),
+    ("CC12CCC3C(C1CCC2OC5",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2OC5"),
+    ("CC12CC(O)C3C(C1CCC2(O)C(=O)",
+     "C[C@]12C[C@H](O)[C@H]3[C@H]([C@@H]1CC[C@@]2(O)C(=O)"),
+    ("CC12CC(O)C3C(C1CCC2C(=O)",
+     "C[C@]12C[C@H](O)[C@H]3[C@H]([C@@H]1CC[C@@H]2C(=O)"),
+    (")CCC4=CC(=O)CCC34C",
+     ")CCC4=CC(=O)CC[C@]34C"),
+    (")CCC4CC(=O)CCC34C",
+     ")CC[C@@H]4CC(=O)CC[C@]34C"),
+    (")CCC4=CC(=O)CCC34",
+     ")CCC4=CC(=O)CC[C@H]34"),
+    ("CC12CCC3C(C1CCC2=O)CCC4=C3",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CCC2=O)CCC4=C3"),
+    ("CC12CCC3C(C1CCC2O)CCC4=C3",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=C3"),
+    ("CC12CCC3C(C1CC(O)C2O)CCC4=C3",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1C[C@@H](O)[C@@H]2O)CCC4=C3"),
+    ("CC12CCC3C(C1C(O)C(O)C2O)CCC4=C3",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1[C@@H](O)[C@@H](O)[C@@H]2O)CCC4=C3"),
+    ("CC12CCC3C(C1CC(O)C2=O)CCC4=C3",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1C[C@@H](O)C2=O)CCC4=C3"),
+    ("CC12CCC3C(C1CC(OC5",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1C[C@@H](OC5"),
+    ("C#CC1(O)CCC2C1(CCC3C2CCC4=C3",
+     "C#C[C@@]1(O)CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CCC4=C3"),
+    ("COc1cc2CCC3C(CCC4(C)C3CCC4O)c2cc1O",
+     "COc1cc2CC[C@@H]3[C@@H](CC[C@]4(C)[C@H]3CC[C@@H]4O)c2cc1O"),
+    ("COc1c(O)ccc2C3CCC4(C)C(CCC4O)C3CCc12",
+     "COc1c(O)ccc2[C@@H]3CC[C@]4(C)[C@@H](CC[C@@H]4O)[C@@H]3CCc12"),
+    ("CC(=O)SC1CC2=CC(=O)CCC2(C)C3CCC4(C)C(C31)CCC45CCC(=O)O5",
+     "CC(=O)S[C@@H]1CC2=CC(=O)CC[C@]2(C)[C@H]3CC[C@@]4(C)[C@@H]([C@@H]31)CC[C@]45CCC(=O)O5"),
+    ("CC12CCC3C(C1CC=C2c4cccnc4)CC=C5C3(CCC(C5)O)C",
+     "C[C@]12CC[C@H]3[C@H]([C@@H]1CC=C2c4cccnc4)CC=C5[C@@]3(CC[C@@H](C5)O)C"),
+    ("CC1CCC2(OC1)OC3CC4C5CC=C6CC(O)CCC6(C)C5CCC4(C)C3C2C",
+     "C[C@@H]1CC[C@@]2(OC1)O[C@H]3C[C@H]4[C@@H]5CC=C6C[C@@H](O)CC[C@]6(C)[C@H]5CC[C@]4(C)[C@H]3[C@@H]2C"),
+    ("CC1CCC2(NC1)OC3CC4C5CC=C6CC(O)CCC6(C)C5CCC4(C)C3C2C",
+     "C[C@@H]1CC[C@@]2(NC1)O[C@H]3C[C@H]4[C@@H]5CC=C6C[C@@H](O)CC[C@]6(C)[C@H]5CC[C@]4(C)[C@H]3[C@@H]2C"),
+    ("CC12CCC(O)CC1CCC3C2CCC4(C)C(C5=CC(=O)OC5)CCC34O",
+     "C[C@]12CC[C@@H](O)C[C@H]1CC[C@@H]3[C@@H]2CC[C@]4(C)[C@H](C5=CC(=O)OC5)CC[C@]34O"),
+    ("CC12CCC(O)CC1CCC3C2CCC4(C)C(c5ccc(=O)oc5)CCC34O",
+     "C[C@]12CC[C@@H](O)C[C@H]1CC[C@@H]3[C@@H]2CC[C@]4(C)[C@H](c5ccc(=O)oc5)CC[C@]34O"),
+    ("C1CCC2(O)C3=CC(=O)C4CC(O)C(O)CC4(C)C3CCC12C",
+     "[C@H]1CC[C@@]2(O)C3=CC(=O)[C@@H]4C[C@@H](O)[C@@H](O)C[C@]4(C)[C@H]3CC[C@@]12C"),
+    ("C1CCC2C3COC(=O)C4CC(O)C(O)CC4(C)C3CCC12C",
+     "[C@H]1CC[C@@H]2[C@@H]3COC(=O)[C@@H]4C[C@H](O)[C@H](O)C[C@]4(C)[C@H]3CC[C@@]12C"),
+    ("C1CCC2C3CC(=O)C4CC(O)C(O)CC4(C)C3CCC12C",
+     "[C@H]1CC[C@@H]2[C@@H]3CC(=O)[C@@H]4C[C@H](O)[C@H](O)C[C@]4(C)[C@H]3CC[C@@]12C"),
+]
+
+
+def _restore_steroid_stereo(smiles: str) -> str:
+    s = smiles
+    for old, new in _STEROID_STEREO_MAP:
+        if old in s:
+            s = s.replace(old, new)
+    return s
+
+
 # ---------------------------------------------------------------------------
 # Collector with strict real-time deduplication & validation
 # ---------------------------------------------------------------------------
@@ -250,8 +533,8 @@ class ShardCollector:
     def __init__(self, limit: int = TARGET_COUNT) -> None:
         self.limit = limit
         self.records: List[Dict[str, Any]] = []
-        self.seen_ids: set[str] = set()
-        self.seen_geom: set[str] = set()
+        prior_paths = [kit.EXPANSION_50K_DIR / "shard_v2_13.jsonl.zst"]
+        self.seen_ik, self.seen_geom, self.seen_ids = chem_kit.load_prior_shard_dedup(prior_paths)
         self.seen_smiles: set[str] = set()
         self.skipped_geom = 0
         self.skipped_err = 0
@@ -275,12 +558,17 @@ class ShardCollector:
     ) -> bool:
         if self.full():
             return False
+        smiles = _restore_steroid_stereo(smiles)
         iid = make_id(id_suffix)
         if iid in self.seen_ids:
             return False
         if smiles in self.seen_smiles:
             return False
         try:
+            ik = chem_kit.canonical_fixed_h_inchikey(smiles)
+            if ik in self.seen_ik:
+                self.skipped_geom += 1
+                return False
             svg, formula, mw = chem_kit.smiles_to_svg(
                 smiles,
                 title,
@@ -302,6 +590,7 @@ class ShardCollector:
         self.seen_ids.add(iid)
         self.seen_geom.add(h_geom)
         self.seen_smiles.add(smiles)
+        self.seen_ik.add(ik)
         self.records.append({
             "id": iid,
             "title": title,
@@ -336,44 +625,32 @@ class ShardCollector:
     ) -> bool:
         if self.full():
             return False
-        iid = make_id(id_suffix)
-        if iid in self.seen_ids:
+        if headgroup == "FA":
+            # Canonical PUFAs are already added via exact RDKit SMILES right above!
             return False
-        mol = chem_kit.lipid_bilayer_molecule(
-            sn1_carbons=sn1_carbons,
-            sn1_cis=sn1_cis,
-            sn2_carbons=sn2_carbons,
-            sn2_cis=sn2_cis,
-            headgroup=headgroup,
-        )
-        formula, mw = chem_kit.molecular_formula(mol)
-        svg = chem_kit.render_molecule_svg(
-            mol,
-            f"{title} | {formula} | MW {mw}",
-            palette=palette,
+        try:
+            smiles = hairpin_to_isomeric_smiles(
+                sn1_carbons=sn1_carbons,
+                sn1_cis=sn1_cis,
+                sn2_carbons=sn2_carbons,
+                sn2_cis=sn2_cis,
+                headgroup=headgroup,
+            )
+        except Exception:
+            self.skipped_err += 1
+            return False
+        clean_tags = [t for t in tags if t != "hairpin-lipid"]
+        return self.add_smiles(
+            id_suffix,
+            title,
+            smiles,
+            category,
+            collection,
+            palette,
+            clean_tags,
+            ontology,
             badge_accent=badge_accent,
         )
-        geom_only = kit.COMMENT_RE.sub("", svg).strip()
-        h_geom = hashlib.sha256(geom_only.encode("utf-8")).hexdigest()
-        if h_geom in self.seen_geom:
-            self.skipped_geom += 1
-            return False
-
-        self.seen_ids.add(iid)
-        self.seen_geom.add(h_geom)
-        self.records.append({
-            "id": iid,
-            "title": title,
-            "category": category,
-            "collection": collection,
-            "palette": palette,
-            "tags": list(dict.fromkeys(tags)),
-            "ontology": list(dict.fromkeys(ontology)),
-            "formula": formula,
-            "mw": mw,
-            "svg": svg,
-        })
-        return True
 
 
 # ---------------------------------------------------------------------------

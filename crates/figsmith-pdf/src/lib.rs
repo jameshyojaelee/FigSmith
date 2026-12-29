@@ -61,9 +61,10 @@ pub struct PdfOptions {
     /// Physical trim page height in millimetres (`height_mm`).
     pub height_mm: f64,
     /// Press bleed margin in millimetres (`>= 0.0`, default `0.0`).
-    /// When `bleed_mm > 0.0`, `/MediaBox` and `/BleedBox` span `(width_mm + 2 * bleed_mm)` by
-    /// `(height_mm + 2 * bleed_mm)` (in PostScript points) and `/TrimBox` is set to the inner
-    /// trim box `[bleed_pt, bleed_pt, bleed_pt + width_pt, bleed_pt + height_pt]`.
+    /// `/TrimBox` is always emitted matching the exact physical artboard (`[0, 0, width_pt,
+    /// height_pt]` when `bleed_mm == 0.0`). When `bleed_mm > 0.0`, `/MediaBox` and `/BleedBox`
+    /// span `(width_mm + 2 * bleed_mm)` by `(height_mm + 2 * bleed_mm)` (in PostScript points)
+    /// and `/TrimBox` is set to `[bleed_pt, bleed_pt, bleed_pt + width_pt, bleed_pt + height_pt]`.
     pub bleed_mm: f64,
     /// `false` (default): glyphs are embedded as selectable, searchable TrueType (Type 42 /
     /// CIDFontType2) text with `/ToUnicode` maps. `true`: glyphs are drawn as vector outlines.
@@ -114,9 +115,10 @@ pub fn svg_tree_to_pdf(tree: &usvg::Tree, options: &PdfOptions) -> Result<Vec<u8
     let total_h_mm = h_mm + 2.0 * b_mm;
     let total_w_pt = mm_to_pt(total_w_mm) as f32;
     let total_h_pt = mm_to_pt(total_h_mm) as f32;
-    let trim_w_pt = mm_to_pt(w_mm) as f32;
-    let trim_h_pt = mm_to_pt(h_mm) as f32;
-    let bleed_pt = mm_to_pt(b_mm) as f32;
+    let trim_x0_pt = mm_to_pt(b_mm) as f32;
+    let trim_y0_pt = mm_to_pt(b_mm) as f32;
+    let trim_x1_pt = mm_to_pt(b_mm + w_mm) as f32;
+    let trim_y1_pt = mm_to_pt(b_mm + h_mm) as f32;
 
     let serialize_settings = SerializeSettings {
         compress_content_streams: options.compress,
@@ -126,12 +128,18 @@ pub fn svg_tree_to_pdf(tree: &usvg::Tree, options: &PdfOptions) -> Result<Vec<u8
 
     let mut document = Document::new_with(serialize_settings);
     {
-        let mut page_settings = PageSettings::from_wh(total_w_pt, total_h_pt).ok_or(
+        let trim_rect = Rect::from_ltrb(trim_x0_pt, trim_y0_pt, trim_x1_pt, trim_y1_pt).ok_or(
             PdfBridgeError::InvalidPageSize {
-                width_mm: total_w_mm,
-                height_mm: total_h_mm,
+                width_mm: w_mm,
+                height_mm: h_mm,
             },
         )?;
+        let mut page_settings = PageSettings::from_wh(total_w_pt, total_h_pt)
+            .ok_or(PdfBridgeError::InvalidPageSize {
+                width_mm: total_w_mm,
+                height_mm: total_h_mm,
+            })?
+            .with_trim_box(Some(trim_rect));
         if b_mm > 0.0 {
             let bleed_rect = Rect::from_xywh(0.0, 0.0, total_w_pt, total_h_pt).ok_or(
                 PdfBridgeError::InvalidPageSize {
@@ -139,15 +147,7 @@ pub fn svg_tree_to_pdf(tree: &usvg::Tree, options: &PdfOptions) -> Result<Vec<u8
                     height_mm: total_h_mm,
                 },
             )?;
-            let trim_rect = Rect::from_xywh(bleed_pt, bleed_pt, trim_w_pt, trim_h_pt).ok_or(
-                PdfBridgeError::InvalidPageSize {
-                    width_mm: w_mm,
-                    height_mm: h_mm,
-                },
-            )?;
-            page_settings = page_settings
-                .with_bleed_box(Some(bleed_rect))
-                .with_trim_box(Some(trim_rect));
+            page_settings = page_settings.with_bleed_box(Some(bleed_rect));
         }
         let mut page = document.start_page_with(page_settings);
         let mut surface = page.surface();

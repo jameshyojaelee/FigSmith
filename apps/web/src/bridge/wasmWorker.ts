@@ -3,17 +3,25 @@
 // Implements Two-Stage Progressive OPFS Pack Streaming (Track C2):
 // - Stage 1 (Cold Boot): main thread owns `v4-search-index.json` inverted search index; Worker
 //   loads ONLY compact `packs-manifest.json` (~1 KB) without double-fetching or allocating a
-//   redundant 77,020-icon full-text index.
-// - Stage 2a (Background): hydrates `pack-core-hero.fspack` (57,020 icons) asynchronously into
+//   redundant 76,934-icon full-text index.
+// - Stage 2a (Background): hydrates `pack-core-hero.fspack` (56,934 icons) asynchronously into
 //   SHA-256 keyed OPFS -> IndexedDB -> memory and mounts it into `WasmSession`.
 // - Stage 2b (Lazy On-Demand): hydrates `pack-editorial-v3.fspack` (20,000 V3 CC0 icons, 9.62 MiB)
 //   strictly when a V3 icon (`fs_ed_*3_*`) is requested, previewed, placed, or exported.
 // Loads all 5 unmodified SIL OFL-1.1 fonts (Arimo 4 weights + STIX Two Math) via FontBundle::from_faces.
 import initWasm, {
   WasmSession,
+  bio_typeset_json,
+  boolean_op_svg_paths,
+  canonical_json,
   figsmith_build_info_json,
   figsmith_schema_version,
   figsmith_version,
+  project_protein_json,
+  render_data_plot_svg_json,
+  route_connectors_json,
+  spotlight_salience_json,
+  validate_doc_json,
 } from "../wasm/figsmith_wasm.js";
 import type { License, Tier } from "../scene/types";
 import {
@@ -107,9 +115,19 @@ type WorkerRequest =
   | { id: number; op: "get_icon_credits"; ids: string[]; packHints?: Record<string, string> }
   | { id: number; op: "sync_and_audit"; docJson: string; docId: string; target: Target; extraAssets: ExtraAsset[]; packHints?: Record<string, string> }
   | { id: number; op: "sync_and_export"; docJson: string; docId: string; target: Target; allowWarnings: boolean; extraAssets: ExtraAsset[]; packHints?: Record<string, string> }
+  | { id: number; op: "sync_and_export_eps"; docJson: string; docId: string; cmyk: boolean; extraAssets: ExtraAsset[]; packHints?: Record<string, string> }
+  | { id: number; op: "sync_and_export_svg"; docJson: string; docId: string; extraAssets: ExtraAsset[]; packHints?: Record<string, string> }
   | { id: number; op: "sync_and_save_portable"; docJson: string; docId: string; extraAssets: ExtraAsset[]; packHints?: Record<string, string> }
   | { id: number; op: "open_portable"; bytes: Uint8Array }
-  | { id: number; op: "decode_icon"; docJson: string; docId: string; packHints?: Record<string, string> };
+  | { id: number; op: "decode_icon"; docJson: string; docId: string; packHints?: Record<string, string> }
+  | { id: number; op: "project_protein"; specJson: string; wMm: number; hMm: number }
+  | { id: number; op: "render_data_plot_svg"; nodeJson: string }
+  | { id: number; op: "route_connectors"; reqJson: string }
+  | { id: number; op: "boolean_op_paths"; pathsJson: string; opStr: string }
+  | { id: number; op: "bio_typeset"; text: string; species: string; context: string }
+  | { id: number; op: "spotlight_salience"; docJson: string }
+  | { id: number; op: "canonical_json"; docJson: string }
+  | { id: number; op: "validate_doc"; docJson: string };
 
 type WorkerResponse =
   | { id: number; ok: true; result: unknown; buffer?: ArrayBuffer; reconciledCredits?: Record<string, WorkerIconCredit> }
@@ -123,17 +141,41 @@ const FONT_FILES = [
   "STIXTwoMath-Regular.ttf",
 ] as const;
 
-const PACK_CACHE_NAME = "pack-core-hero-v7.fspack";
+/**
+ * Per-pack fallback OPFS/IDB cache filename used only when `packs-manifest.json` (and therefore
+ * `expectedSha256`) is unavailable. Always scopes by `packId` so distinct packs like
+ * `pack-core-hero` and `pack-editorial-v3` never overwrite each other in OPFS/IDB (R15-MAJOR-6).
+ */
+export function fallbackPackCacheName(packId: string): string {
+  const safe = (packId || CORE_HERO_PACK_ID).replace(/[^a-zA-Z0-9._-]/g, "_");
+  return `${safe}-fallback.fspack`;
+}
+
+/**
+ * FIFO promise-chain mutex ensuring all mutable `WasmSession` operations (`stage_buffer`,
+ * `open`, `audit`, `export`, `export_eps_bytes`, `open_portable`, `decode_icon`) execute
+ * strictly sequentially without interleaving across async `await` boundaries (R15-MAJOR-6).
+ */
+export function createSerialQueue(): {
+  enqueue<T>(task: () => Promise<T>): Promise<T>;
+} {
+  let tail: Promise<unknown> = Promise.resolve();
+  return {
+    enqueue<T>(task: () => Promise<T>): Promise<T> {
+      const next = tail.then(task, task);
+      // Swallow rejection on the internal chain link so a failed op never poisons later ops.
+      tail = next.then(
+        () => undefined,
+        () => undefined,
+      );
+      return next;
+    },
+  };
+}
+
 const EDITORIAL_V3_ICON_RE = /^fs_ed_[a-z]+3_/i;
 const PLACEHOLDER_SHA256 = "0".repeat(64);
 const SHA256_RE = /^[0-9a-f]{64}$/i;
-const DEFAULT_EDITORIAL_MODIFICATION = "Canonicalized to 128x128 Editorial Flat-Scientific vector pack";
-const DEFAULT_CARDINAL_PORTS: { name: string; x: number; y: number }[] = [
-  { name: "north", x: 64, y: 14 },
-  { name: "east", x: 114, y: 64 },
-  { name: "south", x: 64, y: 114 },
-  { name: "west", x: 14, y: 64 },
-];
 const ZERO_ATTR_LICENSES = new Set<string>(["CC0-1.0", "PDM-1.0", "US-Gov-PD"]);
 const LICENSE_URLS: Record<string, string> = {
   "CC-BY-3.0": "https://creativecommons.org/licenses/by/3.0/",
@@ -322,37 +364,11 @@ async function queryIconCreditsFromSession(
         const norm = normalizeRawCredit(key, val);
         if (norm) credits[norm.id] = norm;
       }
-    } catch {
-      // Fall through to SVG hash synthesis fallback below
+    } catch (err) {
+      packErrors._credits = err instanceof Error ? err.message : String(err);
     }
   } else {
-    // Graceful fallback while WASM binary is being rebuilt with get_icon_credits_json:
-    // hash the mounted pack's exact normalized SVG bytes so digests still match Rust pack.icons!
-    const svgsGetter = (
-      sess as unknown as { get_icon_svgs_json?: (idsJson: string) => string }
-    ).get_icon_svgs_json;
-    if (typeof svgsGetter === "function") {
-      try {
-        const rawSvgs = JSON.parse(svgsGetter.call(sess, JSON.stringify(uniqueIds)) || "{}") as Record<
-          string,
-          string
-        >;
-        for (const [id, svg] of Object.entries(rawSvgs)) {
-          if (!svg) continue;
-          const sha = await sha256Hex(textEncoder.encode(svg));
-          credits[id] = {
-            id,
-            sha256Raw: sha,
-            sha256Norm: sha,
-            sha256Verbatim: sha,
-            ports: DEFAULT_CARDINAL_PORTS.map((p) => ({ ...p })),
-            modificationsHistory: [DEFAULT_EDITORIAL_MODIFICATION],
-          };
-        }
-      } catch {
-        // Ignore fallback failure
-      }
-    }
+    packErrors._credits = "WASM session does not expose get_icon_credits_json";
   }
 
   return { credits, packErrors };
@@ -363,8 +379,13 @@ async function reconcileDocJsonAttribution(
   docJson: string,
   packHints: Record<string, string> | undefined,
   strictPackMount: boolean,
-): Promise<{ docJson: string; reconciledCredits: Record<string, WorkerIconCredit> }> {
+): Promise<{
+  docJson: string;
+  reconciledCredits: Record<string, WorkerIconCredit>;
+  packErrors: Record<string, string>;
+}> {
   const needed = requiredPacksForDocJson(docJson, packHints).filter((p) => !mountedPacks.has(p));
+  const packErrors: Record<string, string> = {};
   if (needed.length > 0) {
     const mountErrors: string[] = [];
     await Promise.all(
@@ -372,7 +393,9 @@ async function reconcileDocJsonAttribution(
         try {
           await ensurePackMounted(p);
         } catch (err) {
-          mountErrors.push(`${p}: ${err instanceof Error ? err.message : String(err)}`);
+          const msg = err instanceof Error ? err.message : String(err);
+          packErrors[p] = msg;
+          mountErrors.push(`${p}: ${msg}`);
         }
       }),
     );
@@ -404,12 +427,12 @@ async function reconcileDocJsonAttribution(
   try {
     parsed = JSON.parse(docJson);
   } catch {
-    return { docJson, reconciledCredits: {} };
+    return { docJson, reconciledCredits: {}, packErrors };
   }
 
   const attribution = parsed?.attribution;
   if (!attribution || typeof attribution !== "object") {
-    return { docJson, reconciledCredits: {} };
+    return { docJson, reconciledCredits: {}, packErrors };
   }
 
   const staleKeys: { attrKey: string; iconId: string }[] = [];
@@ -428,14 +451,15 @@ async function reconcileDocJsonAttribution(
   }
 
   if (staleKeys.length === 0) {
-    return { docJson, reconciledCredits: {} };
+    return { docJson, reconciledCredits: {}, packErrors };
   }
 
-  const { credits } = await queryIconCreditsFromSession(
+  const { credits, packErrors: creditErrors } = await queryIconCreditsFromSession(
     sess,
     staleKeys.map((s) => s.iconId),
     packHints,
   );
+  Object.assign(packErrors, creditErrors);
 
   let mutated = false;
   for (const { attrKey, iconId } of staleKeys) {
@@ -451,8 +475,6 @@ async function reconcileDocJsonAttribution(
       }
       if (live.modificationsHistory.length > 0) {
         target.modifications_history = [...live.modificationsHistory];
-      } else if (!Array.isArray(target.modifications_history) || target.modifications_history.length === 0) {
-        target.modifications_history = [DEFAULT_EDITORIAL_MODIFICATION];
       }
       if (live.title) target.title = live.title;
       if (live.source) target.source = SOURCE_LABELS[live.source] ?? live.source;
@@ -467,15 +489,15 @@ async function reconcileDocJsonAttribution(
         }
       }
       mutated = true;
-    } else if (!Array.isArray(target.modifications_history) || target.modifications_history.length === 0) {
-      target.modifications_history = [DEFAULT_EDITORIAL_MODIFICATION];
-      mutated = true;
     }
+    // Never fabricate sha256 digests or modifications_history when pack lookup fails (R15-MAJOR-6):
+    // missing provenance stays honestly unverified so FIG-010 flags it explicitly.
   }
 
   return {
     docJson: mutated ? JSON.stringify(parsed) : docJson,
     reconciledCredits: credits,
+    packErrors,
   };
 }
 
@@ -533,7 +555,7 @@ async function readOrFetchPack(
   packId = CORE_HERO_PACK_ID,
   expectedSha256?: string | null,
 ): Promise<{ bytes: Uint8Array; tier: "opfs" | "indexeddb" | "memory" }> {
-  const cacheName = expectedSha256 ? opfsFilenameForPack(packId, expectedSha256) : PACK_CACHE_NAME;
+  const cacheName = expectedSha256 ? opfsFilenameForPack(packId, expectedSha256) : fallbackPackCacheName(packId);
   const remoteLen = await probeRemotePackLength(url);
   // 1. Try OPFS sync access handle (Dedicated Worker only)
   try {
@@ -863,7 +885,9 @@ async function handleInit(
   };
 }
 
-self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
+const workerSerialQueue = createSerialQueue();
+
+async function handleWorkerMessage(event: MessageEvent<WorkerRequest>): Promise<void> {
   const req = event.data;
   const reply = (msg: WorkerResponse, transfer: Transferable[] = []) => {
     self.postMessage(msg, transfer);
@@ -942,7 +966,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       }
 
       case "search": {
-        // Instant Stage-1 search if index present; otherwise WASM session search
+        // Instant Stage-1 search if index present; otherwise WASM scored cross-pack search
         const idx = packStream?.getIndex();
         if (idx) {
           const res = idx.search(req.query, { zeroOnly: req.zeroOnly, limit: req.limit });
@@ -953,6 +977,22 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
             viewBox: [128, 128],
             ports: [],
             tier: "PreserveVerbatimSanitized" as Tier,
+          }));
+          reply({ id: req.id, ok: true, result: items });
+          return;
+        }
+        if (typeof session.search_icons_scored === "function") {
+          const raw = session.search_icons_scored(req.query, req.zeroOnly, req.limit);
+          const scored = JSON.parse(raw || "[]") as Array<
+            Hit & { stage?: number; score?: number }
+          >;
+          const items: Hit[] = scored.map(({ iconId, title, spdx, viewBox, ports, tier }) => ({
+            iconId,
+            title,
+            spdx,
+            viewBox,
+            ports,
+            tier,
           }));
           reply({ id: req.id, ok: true, result: items });
           return;
@@ -972,7 +1012,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       }
 
       case "sync_and_audit": {
-        const { docJson: reconciledDocJson, reconciledCredits } = await reconcileDocJsonAttribution(
+        const { docJson: reconciledDocJson, reconciledCredits, packErrors } = await reconcileDocJsonAttribution(
           session,
           req.docJson,
           req.packHints,
@@ -984,7 +1024,38 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           reply({ id: req.id, ok: false, error: parsed.error?.code ?? "AUDIT_FAILED", code: parsed.error?.code });
           return;
         }
-        reply({ id: req.id, ok: true, result: parsed.result as Report, reconciledCredits });
+        const report = parsed.result as Report;
+        if (Object.keys(packErrors).length > 0) {
+          const hasIncompleteFig010 = report.checks.some((c) => c.rule === "FIG-010" && c.status === "incomplete");
+          if (!hasIncompleteFig010) {
+            report.status = "incomplete";
+            report.score = null;
+            report.checks = report.checks.map((c) =>
+              c.rule === "FIG-010" ? { ...c, status: "incomplete", reason: "missing_source" } : c,
+            );
+            report.warnings = [
+              ...report.warnings,
+              {
+                rule: "FIG-010",
+                severity: "warning",
+                code: "PACK_HYDRATION_INCOMPLETE",
+                nodeIds: [],
+                boundsMm: null,
+                metrics: [
+                  {
+                    name: "pack_errors",
+                    value: Object.keys(packErrors).length,
+                    unit: "count",
+                    relation: "gt",
+                    limit: 0,
+                  },
+                ],
+                fix: null,
+              },
+            ];
+          }
+        }
+        reply({ id: req.id, ok: true, result: report, reconciledCredits });
         return;
       }
 
@@ -1021,6 +1092,33 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           },
           [ab],
         );
+        return;
+      }
+
+      case "sync_and_export_eps": {
+        const { docJson: reconciledDocJson, reconciledCredits } = await reconcileDocJsonAttribution(
+          session,
+          req.docJson,
+          req.packHints,
+          true,
+        );
+        await ensureDocSynced(session, req.docId, reconciledDocJson, req.extraAssets);
+        const bytes = session.export_eps_bytes(Boolean(req.cmyk));
+        const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+        reply({ id: req.id, ok: true, result: { byteLength: bytes.byteLength }, buffer: ab, reconciledCredits }, [ab]);
+        return;
+      }
+
+      case "sync_and_export_svg": {
+        const { docJson: reconciledDocJson, reconciledCredits } = await reconcileDocJsonAttribution(
+          session,
+          req.docJson,
+          req.packHints,
+          true,
+        );
+        await ensureDocSynced(session, req.docId, reconciledDocJson, req.extraAssets);
+        const svg = session.export_svg();
+        reply({ id: req.id, ok: true, result: svg, reconciledCredits });
         return;
       }
 
@@ -1082,8 +1180,26 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
 
       case "decode_icon": {
         const needed = requiredPacksForDocJson(req.docJson, req.packHints).filter((p) => !mountedPacks.has(p));
+        const mountErrors: string[] = [];
         if (needed.length > 0) {
-          await Promise.all(needed.map((p) => ensurePackMounted(p).catch(() => {})));
+          await Promise.all(
+            needed.map(async (p) => {
+              try {
+                await ensurePackMounted(p);
+              } catch (err) {
+                mountErrors.push(`${p}: ${err instanceof Error ? err.message : String(err)}`);
+              }
+            }),
+          );
+        }
+        if (mountErrors.length > 0) {
+          reply({
+            id: req.id,
+            ok: false,
+            error: `Failed to mount icon pack(s): ${mountErrors.join("; ")}`,
+            code: "PACK_MOUNT_FAILED",
+          });
+          return;
         }
         await ensureDocSynced(session, req.docId, req.docJson, []);
         const frameRes = dispatchSession(session, req.docId, 0, "frame", {
@@ -1109,8 +1225,62 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         reply({ id: req.id, ok: true, result: svg });
         return;
       }
+
+      case "project_protein": {
+        const raw = project_protein_json(req.specJson, req.wMm, req.hMm);
+        reply({ id: req.id, ok: true, result: JSON.parse(raw) });
+        return;
+      }
+
+      case "render_data_plot_svg": {
+        const svg = render_data_plot_svg_json(req.nodeJson);
+        reply({ id: req.id, ok: true, result: svg });
+        return;
+      }
+
+      case "route_connectors": {
+        const raw = route_connectors_json(req.reqJson);
+        reply({ id: req.id, ok: true, result: JSON.parse(raw) });
+        return;
+      }
+
+      case "boolean_op_paths": {
+        const raw = boolean_op_svg_paths(req.pathsJson, req.opStr);
+        reply({ id: req.id, ok: true, result: JSON.parse(raw) });
+        return;
+      }
+
+      case "bio_typeset": {
+        const raw = bio_typeset_json(req.text, req.species, req.context);
+        reply({ id: req.id, ok: true, result: JSON.parse(raw) });
+        return;
+      }
+
+      case "spotlight_salience": {
+        const raw = spotlight_salience_json(req.docJson);
+        reply({ id: req.id, ok: true, result: JSON.parse(raw) });
+        return;
+      }
+
+      case "canonical_json": {
+        const out = canonical_json(req.docJson);
+        reply({ id: req.id, ok: true, result: out });
+        return;
+      }
+
+      case "validate_doc": {
+        const raw = validate_doc_json(req.docJson);
+        reply({ id: req.id, ok: true, result: JSON.parse(raw) });
+        return;
+      }
     }
   } catch (err) {
     reply({ id: req.id, ok: false, error: (err as Error)?.message ?? String(err) });
   }
-};
+}
+
+if (typeof self !== "undefined" && typeof (self as unknown as { postMessage?: unknown }).postMessage === "function") {
+  self.onmessage = (event: MessageEvent<WorkerRequest>) => {
+    void workerSerialQueue.enqueue(() => handleWorkerMessage(event));
+  };
+}

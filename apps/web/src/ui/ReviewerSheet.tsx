@@ -193,17 +193,7 @@ export function ReviewerSheet() {
       <Info size={14} className="muted" aria-label="Info" />
     );
 
-  const incompleteCount = report.checks.filter((c) => c.status === "incomplete").length;
-  const onlyTranslucentContrast =
-    fromRust &&
-    report.status === "incomplete" &&
-    report.errors.length === 0 &&
-    report.warnings.length === 0 &&
-    incompleteCount > 0 &&
-    report.checks.every((c) => c.status !== "incomplete" || (c.rule === "FIG-008" && c.reason === "unsupported"));
-  const summaryLabel = onlyTranslucentContrast
-    ? "0 errors · contrast check skipped on translucent fill"
-    : gateLabel(report);
+  const summaryLabel = gateLabel(report);
 
   return (
     <div className="curtain drawer" onClick={close}>

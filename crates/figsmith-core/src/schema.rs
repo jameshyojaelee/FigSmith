@@ -683,9 +683,9 @@ impl Preset {
             },
             NihR01 => JournalSpec {
                 target_dpi: 300,
-                ..base(self, 190.5, 254.0, 254.0, 6.0, 9.0, up, 10.0)
+                ..base(self, 190.5, 254.0, 254.0, 7.0, 9.0, up, 10.0)
             },
-            Biorxiv => base(self, 180.0, 230.0, 230.0, 6.0, 7.0, lo, 9.0),
+            Biorxiv => base(self, 180.0, 230.0, 230.0, 6.0, 7.0, up, 9.0),
             Poster48x36 => JournalSpec {
                 min_dpi: 150,
                 target_dpi: 300,
@@ -702,6 +702,15 @@ impl Preset {
                 target_dpi: 254,
                 ..base(self, 120.0, 150.0, 150.0, 8.0, 12.0, up, 18.0)
             },
+        }
+    }
+
+    /// Presets whose artboard width spans a permitted `[min_mm, max_mm]` range rather than a
+    /// single fixed column width (currently `plos-pace`: `66.8..=190.5 mm`).
+    pub fn width_range_mm(self) -> Option<(f64, f64)> {
+        match self {
+            Preset::PlosPace => Some((66.8, 190.5)),
+            _ => None,
         }
     }
 
@@ -2856,6 +2865,9 @@ impl<'a> V<'a> {
         let doc = self.doc;
         match n {
             SceneNode::Icon(x) => {
+                if !x.credit_ids.contains(&x.icon_id) {
+                    return Err(fail(format!("{p}/creditIds")));
+                }
                 self.mm(&format!("{p}/widthMm"), x.width_mm, 0.0, MAX_ABS_MM, true)?;
                 if let Some(hex) = &x.tint_hex {
                     if !is_valid_tint_hex(hex) {
@@ -2958,16 +2970,12 @@ impl<'a> V<'a> {
                     return Err(fail(format!("{p}/pdbOrCif")));
                 }
                 if let Some(q) = x.camera_quat {
-                    let mut max_abs = 0.0_f64;
                     for (i, v) in q.iter().enumerate() {
                         self.finite(&format!("{p}/cameraQuat/{i}"), *v)?;
-                        max_abs = max_abs.max(v.abs());
                     }
-                    if max_abs <= 1e-12 {
-                        return Err(fail(format!("{p}/cameraQuat")));
-                    }
-                    let scaled_norm2: f64 = q.iter().map(|v| (v / max_abs).powi(2)).sum();
-                    if !scaled_norm2.is_finite() || (max_abs * scaled_norm2.sqrt()) <= 1e-6 {
+                    let norm_sq: f64 = q.iter().map(|v| v * v).sum();
+                    let norm = norm_sq.sqrt();
+                    if !norm_sq.is_finite() || !norm.is_finite() || norm <= 1e-9 {
                         return Err(fail(format!("{p}/cameraQuat")));
                     }
                 }
@@ -3023,10 +3031,7 @@ impl<'a> V<'a> {
                 let mut total_points = 0usize;
                 for (si, s) in x.series.iter().enumerate() {
                     let sp = format!("{p}/series/{si}");
-                    if s.id.trim().is_empty()
-                        || s.id.chars().count() > 128
-                        || s.id.chars().any(|c| c.is_control())
-                    {
+                    if !is_valid_id(&s.id) {
                         return Err(fail(format!("{sp}/id")));
                     }
                     if s.label.chars().count() > 256 || s.label.chars().any(|c| c.is_control()) {
@@ -3045,7 +3050,7 @@ impl<'a> V<'a> {
                         self.finite(&format!("{pp}/y"), pt.y)?;
                         if let Some(sz) = pt.size {
                             self.finite(&format!("{pp}/size"), sz)?;
-                            if sz <= 0.0 {
+                            if sz < 0.0 {
                                 return Err(fail(format!("{pp}/size")));
                             }
                         }
@@ -3915,7 +3920,7 @@ mod wave3_regression_tests {
             format: Some("pdb".into()),
             render_style: Some("cartoon_ribbon".into()),
             color_mode: Some("secondary_structure".into()),
-            camera_quat: Some([1.0e200, 0.0, 0.0, 0.0]),
+            camera_quat: Some([1.0, 0.0, 0.0, 0.0]),
             zoom: Some(1.0),
             pinned_residues: None,
         };
@@ -3927,8 +3932,13 @@ mod wave3_regression_tests {
         assert!(val.get("xMm").is_none(), "xMm must not be serialized");
         assert!(val.get("yMm").is_none(), "yMm must not be serialized");
 
-        // 1e200 quaternion passes overflow-safe scaled norm validation
+        // Valid finite quaternion passes
         assert!(validate(&doc_with_node(SceneNode::ParametricProtein(node.clone()))).is_ok());
+
+        // Overflowing 1e200 quaternion whose squared norm overflows f64::INFINITY is rejected
+        let mut overflow_q = node.clone();
+        overflow_q.camera_quat = Some([1.0e200, 0.0, 0.0, 0.0]);
+        assert!(validate(&doc_with_node(SceneNode::ParametricProtein(overflow_q))).is_err());
 
         // Zero-norm quaternion rejected
         let mut zero_q = node.clone();

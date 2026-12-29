@@ -590,7 +590,7 @@
           <h1>Download FigSmith</h1>
           <p class="lead">
             Local-first, MIT-licensed biological schematic, manuscript plate, and scientific animation studio.
-            Explore 77,020 indexed illustrations, journal templates and Reviewer #2 preflight.
+            Explore 76,934 deduplicated web illustrations (83,341 across 8 packs), 95 journal templates, 38 MCP tools, and Reviewer #2 preflight.
           </p>
 
           <div class="os-tabs" role="tablist" aria-label="Operating system and architecture">
@@ -641,14 +641,14 @@
 
         <div class="cmd-box" id="cmd-box">
           <div class="cmd-head">
-            <span class="cmd-label" id="cmd-label">macOS First-Launch Gatekeeper Command (Unsigned MIT Build)</span>
+            <span class="cmd-label" id="cmd-label">macOS SHA-256 Verification &amp; First-Launch Command (Unsigned MIT Build)</span>
           </div>
           <div class="cmd-row">
-            <code id="cmd-code">xattr -cr /Applications/FigSmith.app</code>
+            <code id="cmd-code">shasum -a 256 -c SHA256SUMS.txt --ignore-missing && xattr -cr /Applications/FigSmith.app</code>
             <button type="button" class="copy-btn" id="cmd-copy">Copy</button>
           </div>
           <p class="cmd-note" id="cmd-note">
-            Prefer GUI? Open <strong>System Settings → Privacy &amp; Security → Open Anyway</strong> after dragging FigSmith to Applications.
+            Verify the DMG against <strong>SHA256SUMS.txt</strong> first. Prefer GUI over <code>xattr</code>? Drag FigSmith to Applications, then open <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.
           </p>
         </div>
 
@@ -824,7 +824,7 @@
         <a href="https://github.com/jameshyojaelee/FigSmith/releases/latest">Release Notes</a> ·
         <a href="https://github.com/jameshyojaelee/FigSmith/blob/main/docs/THIRD_PARTY_NOTICES.md">Third-Party Notices</a> ·
         <a href="https://github.com/jameshyojaelee/FigSmith/blob/main/LICENSE">MIT License</a> ·
-        <a href="https://openscienceinfra.com">Open Science Infra</a>
+        <a href="https://github.com/jameshyojaelee/FigSmith">GitHub</a>
       </span>
     </footer>
 
@@ -838,15 +838,15 @@
           buttonLabel: 'Download FigSmith for macOS (Apple Silicon)',
           file: 'FigSmith-macOS-arm64.dmg',
           matcher: (n) => n === 'FigSmith-macOS-arm64.dmg' || n.endsWith('_arm64.dmg'),
-          meta: 'Native Apple Silicon (M1–M4) · macOS 13+ · Offline icons &amp; Motion Studio',
+          meta: 'Native Apple Silicon (M1–M4) · macOS 13+ · Offline icons & Motion Studio',
           alts: [
             { label: 'Intel Mac (.dmg x64)', switchOs: 'macos-x64' },
           ],
           stepsTitle: 'How to install on macOS Apple Silicon (3 quick steps)',
           steps: [
             {
-              title: 'Open the DMG',
-              body: 'Double-click <code>FigSmith-macOS-arm64.dmg</code> in your Downloads folder.',
+              title: 'Verify SHA-256 & open DMG',
+              body: 'Check <code>FigSmith-macOS-arm64.dmg</code> against <code>SHA256SUMS.txt</code> (command below), then double-click the DMG in Downloads.',
             },
             {
               title: 'Drag to Applications',
@@ -854,12 +854,12 @@
             },
             {
               title: 'Allow first launch',
-              body: 'Unsigned MIT build: run the quarantine clear command below, or click <strong>Open Anyway</strong> in <strong>System Settings → Privacy &amp; Security</strong>.',
+              body: 'After verifying the SHA-256 checksum, click <strong>Open Anyway</strong> in <strong>System Settings → Privacy &amp; Security</strong> or run the quarantine command below.',
             },
           ],
-          cmdLabel: 'macOS Gatekeeper First-Launch Command (Terminal)',
-          cmdCode: 'xattr -cr /Applications/FigSmith.app',
-          cmdNote: 'Clears the macOS download quarantine flag on unsigned open-source builds. Safe to run once after copying to /Applications.',
+          cmdLabel: 'macOS SHA-256 Verification & First-Launch Command (Terminal)',
+          cmdCode: 'shasum -a 256 -c SHA256SUMS.txt --ignore-missing && xattr -cr /Applications/FigSmith.app',
+          cmdNote: 'Download SHA256SUMS.txt beside the DMG, verify the checksum first, then clear the macOS quarantine flag once after copying to /Applications.',
           verifyCode: 'shasum -a 256 -c SHA256SUMS.txt --ignore-missing',
         },
         'macos-x64': {
@@ -867,15 +867,15 @@
           buttonLabel: 'Download FigSmith for macOS (Intel)',
           file: 'FigSmith-macOS-x64.dmg',
           matcher: (n) => n === 'FigSmith-macOS-x64.dmg' || n.endsWith('_x64.dmg'),
-          meta: 'Intel x86_64 Mac · macOS 13+ · Offline icons &amp; Motion Studio',
+          meta: 'Intel x86_64 Mac · macOS 13+ · Offline icons & Motion Studio',
           alts: [
             { label: 'Apple Silicon Mac (M1–M4 .dmg)', switchOs: 'macos-arm64' },
           ],
           stepsTitle: 'How to install on macOS Intel (3 quick steps)',
           steps: [
             {
-              title: 'Open the DMG',
-              body: 'Double-click <code>FigSmith-macOS-x64.dmg</code> in your Downloads folder.',
+              title: 'Verify SHA-256 & open DMG',
+              body: 'Check <code>FigSmith-macOS-x64.dmg</code> against <code>SHA256SUMS.txt</code> (command below), then double-click the DMG in Downloads.',
             },
             {
               title: 'Drag to Applications',
@@ -883,12 +883,12 @@
             },
             {
               title: 'Allow first launch',
-              body: 'Unsigned MIT build: run the quarantine clear command below, or click <strong>Open Anyway</strong> in <strong>System Settings → Privacy &amp; Security</strong>.',
+              body: 'After verifying the SHA-256 checksum, click <strong>Open Anyway</strong> in <strong>System Settings → Privacy &amp; Security</strong> or run the quarantine command below.',
             },
           ],
-          cmdLabel: 'macOS Gatekeeper First-Launch Command (Terminal)',
-          cmdCode: 'xattr -cr /Applications/FigSmith.app',
-          cmdNote: 'Clears the macOS download quarantine flag on unsigned open-source builds. Safe to run once after copying to /Applications.',
+          cmdLabel: 'macOS SHA-256 Verification & First-Launch Command (Terminal)',
+          cmdCode: 'shasum -a 256 -c SHA256SUMS.txt --ignore-missing && xattr -cr /Applications/FigSmith.app',
+          cmdNote: 'Download SHA256SUMS.txt beside the DMG, verify the checksum first, then clear the macOS quarantine flag once after copying to /Applications.',
           verifyCode: 'shasum -a 256 -c SHA256SUMS.txt --ignore-missing',
         },
         windows: {
@@ -896,7 +896,7 @@
           buttonLabel: 'Download FigSmith for Windows (x64)',
           file: 'FigSmith-Windows-x64-Setup.exe',
           matcher: (n) => n === 'FigSmith-Windows-x64-Setup.exe' || n.endsWith('_x64-setup.exe'),
-          meta: 'Windows 10 / 11 64-bit NSIS Setup · Enterprise MSI &amp; ARM64 below',
+          meta: 'Windows 10 / 11 64-bit NSIS Setup · Enterprise MSI & ARM64 below',
           alts: [
             {
               label: 'Enterprise MSI (x64)',
@@ -926,7 +926,7 @@
             },
             {
               title: 'Launch FigSmith',
-              body: 'Open from the Start Menu. Includes bundled icon packs, 52 templates, Motion Studio, and local <code>:47861/mcp</code>.',
+              body: 'Open from the Start Menu. Includes bundled icon packs, 95 templates, Motion Studio, and local <code>:47861/mcp</code>.',
             },
           ],
           cmdLabel: 'Verify SHA-256 Checksum in PowerShell (Optional)',
@@ -939,7 +939,7 @@
           buttonLabel: 'Download for Ubuntu / Debian (.deb)',
           file: 'FigSmith-Linux-x64.deb',
           matcher: (n) => n === 'FigSmith-Linux-x64.deb' || n.endsWith('_amd64.deb'),
-          meta: 'Ubuntu 22.04+ / Debian x86_64 · AppImage, RPM &amp; ARM64 below',
+          meta: 'Ubuntu 22.04+ / Debian x86_64 · AppImage, RPM & ARM64 below',
           alts: [
             {
               label: 'Portable AppImage (x64)',
@@ -1003,16 +1003,16 @@
             },
             {
               title: 'Render &amp; preflight in CI',
-              body: 'Run <code>./figsmith audit fig1.figsmith</code> (exit code <code>4</code> on blocking issues) and <code>./figsmith export fig1.figsmith --format pdf</code>.',
+              body: 'Run <code>./figsmith audit fig1.figsmith</code> (exit code <code>4</code> on blocking issues) and <code>./figsmith export fig1.figsmith --format pdf --out fig1.pdf</code>.',
             },
             {
               title: 'Run MCP over stdio',
-              body: 'Start <code>./figsmith mcp stdio</code> to expose all 34 grounded vector &amp; motion tools to AI agents.',
+              body: 'Start <code>./figsmith mcp stdio</code> to expose all 38 grounded vector, data, protein &amp; motion tools to AI agents.',
             },
           ],
-          cmdLabel: 'Extract &amp; Verify Static HPC Binary',
+          cmdLabel: 'Extract & Verify Static HPC Binary',
           cmdCode: 'tar -xzf figsmith-hpc-linux-x64.tar.gz && ./figsmith --version',
-          cmdNote: 'Fully static musl build with embedded SIL OFL-1.1 Arimo &amp; STIX Two Math fonts for deterministic headless PDF/SVG/PNG/TIFF rendering.',
+          cmdNote: 'Fully static musl build with embedded SIL OFL-1.1 Arimo & STIX Two Math fonts for deterministic headless PDF/SVG/PNG/TIFF rendering.',
           verifyCode: 'sha256sum -c SHA256SUMS.txt --ignore-missing',
         },
       };
@@ -1086,11 +1086,27 @@
         return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
       }
 
+      function safeDownloadUrl(rawUrl, fallbackFile) {
+        try {
+          const parsed = new URL(String(rawUrl || ''));
+          if (parsed.protocol === 'https:' && (parsed.hostname === 'github.com' || parsed.hostname.endsWith('.githubusercontent.com'))) {
+            return parsed.href;
+          }
+        } catch {
+          // fall back to canonical release URL
+        }
+        return `${LATEST_DL}${fallbackFile}`;
+      }
+
       function resolveAsset(matcher, fallbackFile) {
         if (releaseData && Array.isArray(releaseData.assets)) {
-          const match = releaseData.assets.find((a) => matcher(a.name));
+          const match = releaseData.assets.find((a) => typeof a.name === 'string' && matcher(a.name));
           if (match) {
-            return { url: match.browser_download_url, name: match.name, size: match.size };
+            return {
+              url: safeDownloadUrl(match.browser_download_url, fallbackFile),
+              name: match.name,
+              size: typeof match.size === 'number' ? match.size : null,
+            };
           }
         }
         return { url: `${LATEST_DL}${fallbackFile}`, name: fallbackFile, size: null };
@@ -1137,13 +1153,19 @@
         const primary = resolveAsset(cfg.matcher, cfg.file);
         document.getElementById('primary-btn').href = primary.url;
         document.getElementById('primary-label').textContent = cfg.buttonLabel;
-        document.getElementById('primary-meta').innerHTML =
-          `<strong>${primary.name}</strong>` +
-          (primary.size ? ` (${fmtMb(primary.size)})` : '') +
-          ` · ${cfg.meta}`;
+        const primaryMetaEl = document.getElementById('primary-meta');
+        primaryMetaEl.textContent = '';
+        const primaryNameStrong = document.createElement('strong');
+        primaryNameStrong.textContent = primary.name;
+        primaryMetaEl.appendChild(primaryNameStrong);
+        primaryMetaEl.appendChild(
+          document.createTextNode(
+            (primary.size ? ` (${fmtMb(primary.size)})` : '') + ` · ${cfg.meta}`
+          )
+        );
 
         const altContainer = document.getElementById('alt-links');
-        altContainer.innerHTML = '';
+        altContainer.textContent = '';
         cfg.alts.forEach((alt) => {
           if (alt.switchOs) {
             const btn = document.createElement('button');
@@ -1190,8 +1212,8 @@
             const name = a.dataset.asset;
             const found = releaseData.assets.find((item) => item.name === name);
             if (found) {
-              a.href = found.browser_download_url;
-              if (found.size && name !== 'SHA256SUMS.txt' && a.textContent.trim() !== '.rpm') {
+              a.href = safeDownloadUrl(found.browser_download_url, name);
+              if (typeof found.size === 'number' && name !== 'SHA256SUMS.txt' && a.textContent.trim() !== '.rpm') {
                 a.textContent = `${found.name} (${fmtMb(found.size)})`;
               }
             }

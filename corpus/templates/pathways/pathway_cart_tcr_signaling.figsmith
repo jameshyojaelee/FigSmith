@@ -7,91 +7,6 @@
     "widthMm": 183
   },
   "attribution": {
-    "niaid_342": {
-      "author": "Ryan Kissinger",
-      "id": "niaid_342",
-      "modifications_history": [
-        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
-        "FigSmith v1.0: stripped 324B metadata, canonicalized to 128x256 tight viewBox, tier=CompositeMultiSlot, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "CompositeMultiSlot",
-      "notice": "MHC Class ICD8 TCR Complex by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 11.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 124.5
-        },
-        {
-          "name": "west",
-          "x": 35.5,
-          "y": 127.5
-        },
-        {
-          "name": "east",
-          "x": 103.5,
-          "y": 127.5
-        },
-        {
-          "name": "extracellular",
-          "x": 68.5,
-          "y": 6.5
-        },
-        {
-          "name": "membrane_mid",
-          "x": 69.5,
-          "y": 127.5
-        },
-        {
-          "name": "intracellular",
-          "x": 93.5,
-          "y": 249.5
-        }
-      ],
-      "sha256_norm": "993589fc7ce7bac141b008acf5e43e4c615d011ec79ae82ff76bd6fb1dab018a",
-      "sha256_raw": "69d9e114d5061514a1b878aa485a0a0fd9ff2b0a6ab34dae5f2283ca072db58d",
-      "sha256_verbatim": "993589fc7ce7bac141b008acf5e43e4c615d011ec79ae82ff76bd6fb1dab018a",
-      "source": "niaid_bioart",
-      "source_url": "https://bioart.niaid.nih.gov/bioart/342",
-      "spdx": "US-Gov-PD",
-      "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
-        "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
-        "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
-        "MESH:D011956",
-        "MESH:D013601",
-        "NHEJ",
-        "RT-qPCR"
-      ],
-      "title": "MHC Class ICD8 TCR Complex",
-      "viewBox": [
-        128,
-        256
-      ],
-      "zero_attribution_eligible": true
-    },
     "niaid_438": {
       "author": "Ryan Kissinger",
       "id": "niaid_438",
@@ -145,30 +60,75 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/438",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
         "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "NHEJ",
-        "PD-1",
-        "PD-L1",
-        "RT-qPCR",
-        "RTK",
-        "SO:0000352",
-        "TCR"
+        "receptor",
+        "signaling"
+      ],
+      "title": "Receptor Protein",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_762": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_762",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Receptor Protein by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 32.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 95.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 63.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "91f2459e087a1e01547543bad71116e802709884326a303497a08add0150eb9e",
+      "sha256_raw": "03bb4e454a6037403adfd5f1c0099c0359173bce90d97e160fa98e34ffaa52c8",
+      "sha256_verbatim": "91f2459e087a1e01547543bad71116e802709884326a303497a08add0150eb9e",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/762",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "GO:0004888",
+        "MESH:D011956",
+        "receptor",
+        "signaling"
       ],
       "title": "Receptor Protein",
       "viewBox": [
@@ -215,30 +175,8 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/765",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "Cryo-EM",
-        "DNA",
-        "GO:0003674",
-        "GO:0005694",
-        "HDR",
         "Line Art",
-        "MESH:D004247",
-        "MESH:D011506",
-        "NHEJ",
-        "Proteins",
-        "RT-qPCR",
-        "SO:0000352",
-        "Vector",
-        "cytokine",
-        "dsDNA",
-        "enzyme",
-        "kinase",
-        "plasmid",
-        "protein"
+        "proteins"
       ],
       "title": "Signaling Protein",
       "viewBox": [
@@ -285,30 +223,8 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/873",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "Cryo-EM",
-        "DNA",
-        "GO:0003674",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
-        "NHEJ",
         "Proteins",
-        "RT-qPCR",
-        "SO:0000352",
-        "Vector",
-        "cytokine",
-        "dsDNA",
-        "enzyme",
-        "kinase",
-        "plasmid",
-        "protein",
-        "proteomics"
+        "two sided protein"
       ],
       "title": "Linker Protein",
       "viewBox": [
@@ -370,30 +286,16 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/891",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
-        "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
-        "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
-        "MESH:D011956",
-        "MESH:D013601",
-        "NHEJ",
-        "RT-qPCR"
+        "GO:0042101",
+        "GO:0042611",
+        "HLA",
+        "MESH:D008285",
+        "MESH:D011948",
+        "MHC",
+        "T cell receptor",
+        "TCR",
+        "antigen presentation",
+        "receptor"
       ],
       "title": "MHC TCR",
       "viewBox": [
@@ -540,12 +442,12 @@
     },
     "cd8": {
       "creditIds": [
-        "niaid_342"
+        "niaid_762"
       ],
-      "iconId": "niaid_342",
+      "iconId": "niaid_762",
       "id": "cd8",
       "locked": false,
-      "name": "CD8 Coreceptor",
+      "name": "LCK Src Kinase",
       "opacity": 1,
       "originMm": [
         36,

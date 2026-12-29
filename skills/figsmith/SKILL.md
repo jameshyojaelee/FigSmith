@@ -9,11 +9,11 @@ Establish the claim, source material, intended reading order, final size, journa
 
 ## Check capabilities
 
-The skill pack for Claude Code, Codex and OpenCode is discoverable with `npx skills@latest add jameshyojaelee/FigSmith`. Check the FigSmith executable and host connection separately. Use `figsmith doctor --json` to inspect version, privacy, fonts, `catalog.packs`, `catalog.totalIcons` and `catalog.errors`. The reference catalog has 77,020 vetted icons across `pack-core-hero` (57,020) and `pack-editorial-v3` (20,000). Report the actual local inventory.
+The skill pack for Claude Code, Codex and OpenCode is discoverable with `npx skills@latest add jameshyojaelee/FigSmith`. Check the FigSmith executable and host connection separately. Use `figsmith doctor --json` to inspect version, privacy, fonts, `catalog.packs`, `catalog.totalIcons` and `catalog.errors`. The reference catalog has 76,934 deduplicated web icons across `pack-core-hero` (56,934) and `pack-editorial-v3` (20,000), and 83,341 entries across all 8 `.fspack` archives (including 39,400 RDKit-depicted IUPAC 2006 organic/biochemical structures plus 1,600 typed inorganic schematics). Report the actual local inventory.
 
 Check `figsmith render --help` before promising a batch or strict build. If the binary lacks the compiler, report the missing capability. For a single approved file, `figsmith export fig1.figsmith --out fig1.pdf --format pdf --json` can produce a PDF, but it does not perform manuscript prose checks.
 
-For an approved local MCP connection, the server command is `figsmith mcp stdio`. Inspect advertised schemas. Use `list_journal_presets`, then `open_document` and `get_scene_summary` for existing work. Carry forward the returned `documentId` and latest `rev`. Resync on a conflict. Never weaken privacy to obtain a preview.
+For an approved local MCP connection, the server command is `figsmith mcp stdio`, exposing 38 closed-schema tools (`29` V1 static + `6` Motion Studio + `3` V4 authoring: `add_data_plot`, `add_protein`, `add_vector_path`). Inspect advertised schemas. Use `list_journal_presets` (18 presets including `card-16x10` and `card-4x5`), then `open_document` and `get_scene_summary` for existing work. Carry forward the returned `documentId` and latest `rev`. Resync on a conflict. Never weaken privacy to obtain a preview.
 
 ## Choose the workflow
 

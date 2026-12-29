@@ -1156,6 +1156,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 77.5
     },
     "a_lbl_c1": {
@@ -1713,6 +1714,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 77.5
     },
     "b_paneth": {
@@ -2091,6 +2093,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 77.5
     },
     "c_ilc3": {
@@ -2412,7 +2415,7 @@
     "c_t1": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 10,
       "id": "c_t1",
       "locked": false,
       "name": "Label: Foxp3+ Treg",
@@ -2746,6 +2749,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 77.5
     },
     "d_lbl_c1": {
@@ -3065,7 +3069,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": true,
-          "text": "Cell Host & Microbe 2-col: mucus fermentation, epithelial sIgA, Treg/Th17-ILC3 & vagal-portal axis"
+          "text": "Mucus fermentation, epithelial sIgA, Treg/Th17-ILC3 & vagal-portal axis"
         }
       ],
       "scale": 1,

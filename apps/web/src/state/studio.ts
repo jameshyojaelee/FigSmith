@@ -958,6 +958,7 @@ export function openTemplate(id: string) {
 
 /** Apply a live document creation or edit emitted by the local Desktop MCP server (`:47861/mcp`). */
 let activeCopilotSquashKey: string | null = null;
+let activeShadowDocId: string | null = null;
 let lastMcpAppliedKey = "";
 let suppressUiSyncUntil = 0;
 
@@ -965,12 +966,30 @@ export function setActiveCopilotRunKey(key: string | null) {
   activeCopilotSquashKey = key;
 }
 
+/**
+ * Guard live MCP document sync events for `docId` while a ShadowProposalBranch / GhostDiff run
+ * is executing so proposals never mutate the user's live canvas, `docStore.rev`, or `localStorage`
+ * until explicitly reviewed and accepted (R13-FATAL-4, R15-MAJOR-7).
+ */
+export function setShadowProposalGuard(docId: string | null) {
+  activeShadowDocId = docId;
+}
+
+export function isShadowProposalGuardActive(docId?: string): boolean {
+  if (!activeShadowDocId) return false;
+  return docId === undefined ? true : activeShadowDocId === docId;
+}
+
 export function shouldSuppressUiMcpEcho(): boolean {
-  return Date.now() < suppressUiSyncUntil || activeCopilotSquashKey !== null;
+  return Date.now() < suppressUiSyncUntil || activeCopilotSquashKey !== null || activeShadowDocId !== null;
 }
 
 export function applyMcpDocSync(ev: McpDocSyncEvent, squashKey?: string): boolean {
   try {
+    if (activeShadowDocId && !ev.created && ev.documentId === activeShadowDocId) {
+      // Held strictly inside ShadowProposalBranch until Ghost Diff review completes
+      return true;
+    }
     const dedupeKey = `${ev.documentId}:${ev.rev}:${ev.docJson.length}`;
     if (dedupeKey === lastMcpAppliedKey && docStore.doc.documentId === ev.documentId) {
       return true;

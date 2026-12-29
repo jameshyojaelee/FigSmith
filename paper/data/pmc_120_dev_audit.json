@@ -1,14 +1,21 @@
 {
-  "schema_version": "figsmith.pmc_dev_audit/1",
-  "created_utc": "2026-12-28T18:51:39Z",
+  "schema_version": "figsmith.pmc_dev_audit/2",
+  "created_utc": "2026-12-29T02:02:07Z",
   "binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+  "binary_sha256": "a208167e4e01f07baa7574c9c92ac0de715bda56125973190fbe41e0a2badddf",
   "manifest": "/scratch/jameslee/projects/FigSmith/paper/manifests/pmc_600.json",
   "split_audited": "dev",
   "locked_split_touched": false,
   "n_figures": 120,
-  "wall_time_sec": 465.76,
-  "raster_assessment_note": "Raw published PMC figures are raster images wrapped as single-panel LinkedPanel nodes without vector DOM or OCR. Consequently, vector-typography/layout/color/icon rules (FIG-001, FIG-002, FIG-004, FIG-005, FIG-007, FIG-008, FIG-010, FIG-012) are marked `not_applicable` (unassessable on raster-only inputs without OCR/vector extraction), whereas raster DPI/aspect (FIG-003), artboard bounds (FIG-006), microscopy scale-bar provenance (FIG-009), cache/source provenance (FIG-011), cross-panel duplication (FIG-013), target format (FIG-014), and plot distortion (FIG-015) are directly assessed.",
-  "pmc_s3_web_rendition_caveat": "Diagnostic check of pixel widths reveals that s3://pmc-oa-opendata/ stores PMC web-display JPEG renditions capped at <= 800 px wide (median 734 px, range 202-800 px), even when JPEG EXIF headers still report 300/600 DPI from original publisher submissions. Placing these <=800 px web renditions at full journal column width (132.1-183.0 mm) yields effective print DPI 49.5-273.6 (median 110.3), causing FIG-003 LOW_DPI to trigger on 120/120 dev figures. For full-resolution DPI evaluation of original publisher submissions, archival high-res TIFF/PDF source packages (PMC OA tar.gz or publisher full-res assets) are required.",
+  "wall_time_sec": 3.59,
+  "decoupled_phase2_design": {
+    "summary": "Diagnostic dev-120 evaluation confirms a fundamental modality mismatch when passing flattened single-panel PMC web JPEGs through an authoring-time scene-graph auditor: 0/8 human rubric defect categories have a valid, non-constant automated FigSmith classifier on single-panel wrapped rasters (vector rules FIG-001/002/004/005/007/008/010/012 are not_applicable; FIG-003 LOW_DPI saturates at 120/120 due to <=800 px web thumbnails and forced 2-col width; FIG-009 NO_BAR fires deterministically on 24/24 regex-microscopy wrappers solely because embeddedBarVerified=False is hardcoded; FIG-013 has 0 panel pairs on single-panel wrappers). Consequently, Phase 2 strictly decouples (a) the blinded human PMC OA defect-prevalence study on archival full-resolution TIFF/PDF figures from (b) automated Reviewer #2 precision/recall validation on native multi-panel vector/hybrid .figsmith scenes. The 480 locked PMC figures remain strictly untouched and unblinded.",
+    "human_pmc_oa_study_role": "Baseline defect prevalence estimation in published OA literature (archival high-res, leak-free anonymized sheets, cluster-bootstrap CIs).",
+    "automated_reviewer2_validation_role": "Evaluated on native multi-panel vector/hybrid .figsmith scenes (where all 15 rules are assessable) + deduplicated adversarial conformance suite.",
+    "fig009_raw_raster_status": "unassessable_without_metadata (24/24 triggers on dev_120 reflect hardcoded embeddedBarVerified=False, not pixel-level scale-bar detection)"
+  },
+  "raster_assessment_note": "Raw published PMC figures are raster images wrapped as single-panel LinkedPanel nodes without vector DOM or OCR. Vector-DOM rules (FIG-001, FIG-002, FIG-004, FIG-005, FIG-007, FIG-008, FIG-010, FIG-012) are marked `not_applicable`; FIG-009 is unassessable on raw unannotated rasters without external metadata; FIG-013 requires >=2 raster panels.",
+  "pmc_s3_web_rendition_caveat": "In the dev-120 split, s3://pmc-oa-opendata/ JPEG widths range 202-800 px (median 733.5 px; note: 9 of 480 locked figures in pmc_600.json exceed 800 px up to 6,633x7,837 px, so <=800 px applies to 591/600 manifest figures and 120/120 dev figures, not universally to the entire S3 bucket). Placing 120/120 dev web renditions at 132.1-183.0 mm column widths yields effective print DPI 49.53-273.56 (median 110.275), triggering FIG-003 LOW_DPI on 120/120 dev figures.",
   "summary": {
     "audit_status": {
       "pass": 0,
@@ -47,13 +54,13 @@
     "pixel_dimensions_distribution": {
       "width_px": {
         "min": 202,
-        "p50": 734,
-        "p90": 790,
+        "p50": 733.5,
+        "p90": 790.4,
         "max": 800
       },
       "height_px": {
         "min": 147,
-        "p50": 560,
+        "p50": 559.5,
         "max": 2154
       },
       "embedded_dpi_metadata_counts": {
@@ -72,19 +79,19 @@
     "effective_print_dpi_distribution": {
       "min": 49.53,
       "p25": 103.72,
-      "p50": 110.34,
-      "p75": 134.59,
+      "p50": 110.275,
+      "p75": 134.593,
       "max": 273.56,
       "below_300_count": 120,
       "above_600_count": 0
     },
     "latency_ms": {
-      "audit_p50": 29756.53,
-      "audit_p95": 38621.99,
-      "audit_p99": 40790.83,
-      "preflight_p50": 31401.83,
-      "preflight_p95": 53938.62,
-      "preflight_p99": 62109.15
+      "audit_p50": 82.535,
+      "audit_p95": 168.941,
+      "audit_p99": 225.223,
+      "preflight_p50": 85.99,
+      "preflight_p95": 1346.391,
+      "preflight_p99": 1562.571
     },
     "per_rule": {
       "FIG-001": {
@@ -315,7 +322,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 19174.74,
+        "latency_ms": 81.8,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -406,7 +413,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 40183.3,
+        "latency_ms": 723.52,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -438,7 +445,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 15252.03,
+        "latency_ms": 73.07,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -529,7 +536,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 39701.17,
+        "latency_ms": 753.05,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -561,7 +568,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 24505.16,
+        "latency_ms": 94.67,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -652,7 +659,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 49807.7,
+        "latency_ms": 1202.35,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -684,7 +691,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 25440.28,
+        "latency_ms": 41.5,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -775,7 +782,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 31022.43,
+        "latency_ms": 523.7,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -807,7 +814,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 33336.13,
+        "latency_ms": 52.12,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -898,7 +905,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 20836.53,
+        "latency_ms": 386.52,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -930,7 +937,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 35020.15,
+        "latency_ms": 153.12,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -1027,7 +1034,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 28215.93,
+        "latency_ms": 1575.12,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -1059,7 +1066,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 16809.52,
+        "latency_ms": 118.51,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -1150,7 +1157,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 32992.72,
+        "latency_ms": 1179.05,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -1182,7 +1189,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 34713.25,
+        "latency_ms": 91.0,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -1273,7 +1280,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 37919.5,
+        "latency_ms": 1281.74,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -1305,7 +1312,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 35465.15,
+        "latency_ms": 72.09,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -1402,7 +1409,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 40707.58,
+        "latency_ms": 665.55,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -1434,7 +1441,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 18699.72,
+        "latency_ms": 77.4,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -1525,7 +1532,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 22065.76,
+        "latency_ms": 716.76,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -1557,7 +1564,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 31412.12,
+        "latency_ms": 92.5,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -1648,7 +1655,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 43127.18,
+        "latency_ms": 944.1,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -1680,7 +1687,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 30657.43,
+        "latency_ms": 66.39,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -1771,7 +1778,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 42186.01,
+        "latency_ms": 738.88,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -1803,7 +1810,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 32951.05,
+        "latency_ms": 68.52,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -1894,7 +1901,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 58969.29,
+        "latency_ms": 1466.4,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -1926,7 +1933,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 24775.04,
+        "latency_ms": 55.18,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -2032,7 +2039,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 21170.32,
+        "latency_ms": 889.4,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -2064,7 +2071,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 25900.56,
+        "latency_ms": 95.21,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -2170,7 +2177,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 45618.87,
+        "latency_ms": 928.2,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -2202,7 +2209,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 24879.41,
+        "latency_ms": 78.09,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -2299,7 +2306,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 15993.44,
+        "latency_ms": 700.47,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -2331,7 +2338,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 17058.41,
+        "latency_ms": 96.2,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -2437,7 +2444,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 49302.46,
+        "latency_ms": 1217.22,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -2469,7 +2476,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 19555.96,
+        "latency_ms": 81.91,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -2575,7 +2582,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 22920.76,
+        "latency_ms": 721.4,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -2607,7 +2614,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 35663.08,
+        "latency_ms": 229.5,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -2704,7 +2711,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 33613.77,
+        "latency_ms": 1357.62,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -2736,7 +2743,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 31989.36,
+        "latency_ms": 116.22,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -2827,7 +2834,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 31401.83,
+        "latency_ms": 899.53,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -2859,7 +2866,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 29351.3,
+        "latency_ms": 88.84,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -2950,7 +2957,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 51534.09,
+        "latency_ms": 715.99,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -2982,7 +2989,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 14668.08,
+        "latency_ms": 179.98,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -3088,7 +3095,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 62109.15,
+        "latency_ms": 1744.54,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -3120,7 +3127,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 33036.0,
+        "latency_ms": 134.92,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -3226,7 +3233,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 51943.28,
+        "latency_ms": 1509.07,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -3258,7 +3265,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 25950.15,
+        "latency_ms": 126.33,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -3355,7 +3362,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 49455.49,
+        "latency_ms": 1345.8,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -3387,7 +3394,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 28749.56,
+        "latency_ms": 82.89,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -3478,7 +3485,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 46562.3,
+        "latency_ms": 633.36,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -3510,7 +3517,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 25248.66,
+        "latency_ms": 54.2,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -3616,7 +3623,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 24647.14,
+        "latency_ms": 408.96,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -3648,7 +3655,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 15900.5,
+        "latency_ms": 127.0,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -3745,7 +3752,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 68263.31,
+        "latency_ms": 1446.65,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -3777,7 +3784,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 31334.81,
+        "latency_ms": 122.49,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -3874,7 +3881,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 48079.47,
+        "latency_ms": 911.06,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -3906,7 +3913,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 30635.05,
+        "latency_ms": 87.44,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -3997,7 +4004,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 20896.94,
+        "latency_ms": 997.93,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -4029,7 +4036,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 14571.64,
+        "latency_ms": 85.42,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -4120,7 +4127,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 40060.71,
+        "latency_ms": 400.04,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -4152,7 +4159,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 15634.32,
+        "latency_ms": 114.05,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -4258,7 +4265,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 50544.84,
+        "latency_ms": 986.6,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -4290,7 +4297,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 19306.24,
+        "latency_ms": 147.86,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -4387,7 +4394,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 57939.14,
+        "latency_ms": 1080.57,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -4419,7 +4426,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 38158.41,
+        "latency_ms": 53.82,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -4525,7 +4532,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 49923.07,
+        "latency_ms": 985.58,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -4557,7 +4564,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 20103.42,
+        "latency_ms": 113.1,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -4648,7 +4655,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 57256.2,
+        "latency_ms": 1198.82,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -4680,7 +4687,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 40385.36,
+        "latency_ms": 54.71,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -4786,7 +4793,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 25793.54,
+        "latency_ms": 689.44,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -4818,7 +4825,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 42581.51,
+        "latency_ms": 56.27,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -4909,7 +4916,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 37233.23,
+        "latency_ms": 589.7,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -4941,7 +4948,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 15000.78,
+        "latency_ms": 36.12,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -5047,7 +5054,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 16313.21,
+        "latency_ms": 301.81,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -5079,7 +5086,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 38621.99,
+        "latency_ms": 185.79,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -5170,7 +5177,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 54572.9,
+        "latency_ms": 1230.67,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -5202,7 +5209,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 37440.02,
+        "latency_ms": 106.89,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -5293,7 +5300,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 19806.3,
+        "latency_ms": 1336.83,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -5325,7 +5332,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 17196.39,
+        "latency_ms": 96.41,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -5416,7 +5423,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 53938.62,
+        "latency_ms": 1224.03,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -5448,7 +5455,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 16463.71,
+        "latency_ms": 56.08,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -5545,7 +5552,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 38763.7,
+        "latency_ms": 66.7,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -5574,7 +5581,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 36571.93,
+        "latency_ms": 76.14,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -5665,7 +5672,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 33854.27,
+        "latency_ms": 81.83,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -5697,7 +5704,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 38959.81,
+        "latency_ms": 135.58,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -5794,7 +5801,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 33295.31,
+        "latency_ms": 113.07,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -5826,7 +5833,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 20865.31,
+        "latency_ms": 25.45,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -5932,7 +5939,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 37635.68,
+        "latency_ms": 23.14,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -5961,7 +5968,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 26360.63,
+        "latency_ms": 47.2,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -6052,7 +6059,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 16160.61,
+        "latency_ms": 36.2,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -6081,7 +6088,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 14622.08,
+        "latency_ms": 63.19,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -6172,7 +6179,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 33280.86,
+        "latency_ms": 41.86,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -6204,7 +6211,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 22649.59,
+        "latency_ms": 58.34,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -6295,7 +6302,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 35273.92,
+        "latency_ms": 49.5,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -6327,7 +6334,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 32536.58,
+        "latency_ms": 41.02,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -6424,7 +6431,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 33384.03,
+        "latency_ms": 36.08,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -6456,7 +6463,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 36764.8,
+        "latency_ms": 206.99,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -6553,7 +6560,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 20619.8,
+        "latency_ms": 206.86,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -6582,7 +6589,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 28473.04,
+        "latency_ms": 206.24,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -6679,7 +6686,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 14700.56,
+        "latency_ms": 193.41,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -6711,7 +6718,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 31563.96,
+        "latency_ms": 29.7,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -6802,7 +6809,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 21326.34,
+        "latency_ms": 32.92,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -6834,7 +6841,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 20698.22,
+        "latency_ms": 58.37,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -6925,7 +6932,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 23432.09,
+        "latency_ms": 51.11,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -6954,7 +6961,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 34566.44,
+        "latency_ms": 117.78,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -7060,7 +7067,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 32953.54,
+        "latency_ms": 86.55,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -7092,7 +7099,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 35113.44,
+        "latency_ms": 66.87,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -7198,7 +7205,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 30291.97,
+        "latency_ms": 56.85,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -7230,7 +7237,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 31377.25,
+        "latency_ms": 97.87,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -7321,7 +7328,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 19258.92,
+        "latency_ms": 82.5,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -7350,7 +7357,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 18003.69,
+        "latency_ms": 168.36,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -7447,7 +7454,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 25255.78,
+        "latency_ms": 143.16,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -7479,7 +7486,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 12531.7,
+        "latency_ms": 118.58,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -7570,7 +7577,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 30726.47,
+        "latency_ms": 132.85,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -7602,7 +7609,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 14507.19,
+        "latency_ms": 281.43,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -7708,7 +7715,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 10523.46,
+        "latency_ms": 243.78,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -7740,7 +7747,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 28825.05,
+        "latency_ms": 116.93,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -7831,7 +7838,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 31693.15,
+        "latency_ms": 93.66,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -7863,7 +7870,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 12038.51,
+        "latency_ms": 105.46,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -7954,7 +7961,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 17414.06,
+        "latency_ms": 92.27,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -7983,7 +7990,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 30113.02,
+        "latency_ms": 98.64,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -8074,7 +8081,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 17488.17,
+        "latency_ms": 78.67,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -8103,7 +8110,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 32199.68,
+        "latency_ms": 53.62,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -8194,7 +8201,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 26519.67,
+        "latency_ms": 45.91,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -8226,7 +8233,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 18156.38,
+        "latency_ms": 42.39,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -8317,7 +8324,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 37428.09,
+        "latency_ms": 32.79,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -8349,7 +8356,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 32799.8,
+        "latency_ms": 94.27,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -8440,7 +8447,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 27631.97,
+        "latency_ms": 85.43,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -8472,7 +8479,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 36676.14,
+        "latency_ms": 88.61,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -8563,7 +8570,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 16659.32,
+        "latency_ms": 76.18,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -8592,7 +8599,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 30368.09,
+        "latency_ms": 62.7,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -8683,7 +8690,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 34720.31,
+        "latency_ms": 48.89,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -8712,7 +8719,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 40790.83,
+        "latency_ms": 34.41,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -8803,7 +8810,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 32836.48,
+        "latency_ms": 39.95,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -8835,7 +8842,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 24547.99,
+        "latency_ms": 93.42,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -8926,7 +8933,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 31520.08,
+        "latency_ms": 80.27,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -8958,7 +8965,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 36605.37,
+        "latency_ms": 118.3,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -9064,7 +9071,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 15655.07,
+        "latency_ms": 101.71,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -9096,7 +9103,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 39494.26,
+        "latency_ms": 139.32,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -9202,7 +9209,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 28903.84,
+        "latency_ms": 131.07,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -9231,7 +9238,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 34542.83,
+        "latency_ms": 58.67,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -9337,7 +9344,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 37530.73,
+        "latency_ms": 52.5,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -9369,7 +9376,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 33308.38,
+        "latency_ms": 71.73,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -9460,7 +9467,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 21231.41,
+        "latency_ms": 60.84,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -9489,7 +9496,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 26515.93,
+        "latency_ms": 75.04,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -9580,7 +9587,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 34408.15,
+        "latency_ms": 46.43,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -9612,7 +9619,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 25405.19,
+        "latency_ms": 63.94,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -9703,7 +9710,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 34812.71,
+        "latency_ms": 55.85,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -9735,7 +9742,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 26053.95,
+        "latency_ms": 95.35,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -9826,7 +9833,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 27231.38,
+        "latency_ms": 81.8,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -9855,7 +9862,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 24988.0,
+        "latency_ms": 31.32,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -9952,7 +9959,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 36714.38,
+        "latency_ms": 22.24,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -9981,7 +9988,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 14482.93,
+        "latency_ms": 67.8,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -10087,7 +10094,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 31270.9,
+        "latency_ms": 55.97,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -10116,7 +10123,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 20951.91,
+        "latency_ms": 44.37,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -10222,7 +10229,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 35019.39,
+        "latency_ms": 39.52,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -10254,7 +10261,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 32634.35,
+        "latency_ms": 107.13,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -10351,7 +10358,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 24366.26,
+        "latency_ms": 107.19,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -10380,7 +10387,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 19832.3,
+        "latency_ms": 85.1,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -10471,7 +10478,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 23662.62,
+        "latency_ms": 53.76,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -10503,7 +10510,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 38496.87,
+        "latency_ms": 97.53,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -10594,7 +10601,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 29166.79,
+        "latency_ms": 84.26,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -10626,7 +10633,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 34122.17,
+        "latency_ms": 78.05,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -10732,7 +10739,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 26149.5,
+        "latency_ms": 70.41,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -10764,7 +10771,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 35692.72,
+        "latency_ms": 64.6,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -10861,7 +10868,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 29583.89,
+        "latency_ms": 56.8,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -10893,7 +10900,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 35174.08,
+        "latency_ms": 37.13,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -10999,7 +11006,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 30904.46,
+        "latency_ms": 28.94,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -11031,7 +11038,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 32799.87,
+        "latency_ms": 135.77,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -11137,7 +11144,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 31500.89,
+        "latency_ms": 122.31,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -11169,7 +11176,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 21968.69,
+        "latency_ms": 57.79,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -11266,7 +11273,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 34772.1,
+        "latency_ms": 49.48,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -11298,7 +11305,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 31655.61,
+        "latency_ms": 55.36,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -11404,7 +11411,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 27596.43,
+        "latency_ms": 38.41,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -11436,7 +11443,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 31353.11,
+        "latency_ms": 69.16,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -11527,7 +11534,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 17973.51,
+        "latency_ms": 60.96,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -11559,7 +11566,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 30964.69,
+        "latency_ms": 65.02,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -11650,7 +11657,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 29019.84,
+        "latency_ms": 55.16,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -11682,7 +11689,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 15704.64,
+        "latency_ms": 56.12,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -11773,7 +11780,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 28473.16,
+        "latency_ms": 46.77,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -11805,7 +11812,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 34133.86,
+        "latency_ms": 78.52,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -11896,7 +11903,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 34099.1,
+        "latency_ms": 66.3,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -11928,7 +11935,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 22089.84,
+        "latency_ms": 76.56,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -12025,7 +12032,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 36259.76,
+        "latency_ms": 69.76,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -12057,7 +12064,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 15767.42,
+        "latency_ms": 54.42,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -12148,7 +12155,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 17873.68,
+        "latency_ms": 60.38,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -12180,7 +12187,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 23382.36,
+        "latency_ms": 83.02,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -12271,7 +12278,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 16953.17,
+        "latency_ms": 50.01,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -12303,7 +12310,7 @@
       "audit": {
         "status": "blocked",
         "score": 86,
-        "latency_ms": 29490.65,
+        "latency_ms": 110.51,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -12423,7 +12430,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 31980.0,
+        "latency_ms": 94.97,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -12455,7 +12462,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 30688.36,
+        "latency_ms": 112.83,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -12552,7 +12559,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 22833.05,
+        "latency_ms": 110.06,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -12584,7 +12591,7 @@
       "audit": {
         "status": "blocked",
         "score": 78,
-        "latency_ms": 32832.34,
+        "latency_ms": 159.15,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -12696,7 +12703,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 36823.43,
+        "latency_ms": 194.53,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -12728,7 +12735,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 24733.82,
+        "latency_ms": 116.18,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -12825,7 +12832,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 25164.11,
+        "latency_ms": 130.1,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -12857,7 +12864,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 27069.51,
+        "latency_ms": 36.62,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -12948,7 +12955,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 29832.06,
+        "latency_ms": 29.07,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -12980,7 +12987,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 18232.07,
+        "latency_ms": 63.86,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -13086,7 +13093,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 14641.41,
+        "latency_ms": 37.98,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -13118,7 +13125,7 @@
       "audit": {
         "status": "blocked",
         "score": 86,
-        "latency_ms": 31457.0,
+        "latency_ms": 86.67,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -13238,7 +13245,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 37110.65,
+        "latency_ms": 70.48,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -13270,7 +13277,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 23888.97,
+        "latency_ms": 140.36,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -13367,7 +13374,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 25567.96,
+        "latency_ms": 95.72,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -13399,7 +13406,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 30878.98,
+        "latency_ms": 83.06,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -13505,7 +13512,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 37614.3,
+        "latency_ms": 72.2,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -13537,7 +13544,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 21966.76,
+        "latency_ms": 60.79,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -13643,7 +13650,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 28945.48,
+        "latency_ms": 55.35,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -13675,7 +13682,7 @@
       "audit": {
         "status": "blocked",
         "score": 80,
-        "latency_ms": 27388.13,
+        "latency_ms": 82.18,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -13772,7 +13779,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 26229.66,
+        "latency_ms": 72.34,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -13804,7 +13811,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 30114.99,
+        "latency_ms": 102.59,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -13895,7 +13902,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 36413.59,
+        "latency_ms": 82.2,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -13927,7 +13934,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 27947.83,
+        "latency_ms": 49.26,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -14018,7 +14025,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 42039.77,
+        "latency_ms": 65.11,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -14050,7 +14057,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 32408.84,
+        "latency_ms": 35.55,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -14141,7 +14148,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 17338.26,
+        "latency_ms": 29.41,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -14173,7 +14180,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 23525.96,
+        "latency_ms": 39.29,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -14264,7 +14271,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 42809.79,
+        "latency_ms": 22.63,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -14296,7 +14303,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 29756.53,
+        "latency_ms": 94.47,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -14387,7 +14394,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 36106.75,
+        "latency_ms": 82.0,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -14419,7 +14426,7 @@
       "audit": {
         "status": "blocked",
         "score": 86,
-        "latency_ms": 27484.94,
+        "latency_ms": 107.21,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -14539,7 +14546,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 35066.82,
+        "latency_ms": 96.09,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -14571,7 +14578,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 36034.09,
+        "latency_ms": 91.2,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -14662,7 +14669,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 18911.92,
+        "latency_ms": 41.23,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -14691,7 +14698,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 12737.02,
+        "latency_ms": 32.9,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -14782,7 +14789,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 35313.77,
+        "latency_ms": 26.42,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -14814,7 +14821,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 39322.95,
+        "latency_ms": 47.76,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -14920,7 +14927,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 20580.04,
+        "latency_ms": 39.38,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -14952,7 +14959,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 36221.11,
+        "latency_ms": 44.93,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -15058,7 +15065,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 21903.89,
+        "latency_ms": 36.14,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -15090,7 +15097,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 37395.08,
+        "latency_ms": 96.84,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -15196,7 +15203,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 21667.15,
+        "latency_ms": 66.1,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -15228,7 +15235,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 34481.38,
+        "latency_ms": 137.08,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -15319,7 +15326,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 18885.45,
+        "latency_ms": 100.91,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -15351,7 +15358,7 @@
       "audit": {
         "status": "blocked",
         "score": 88,
-        "latency_ms": 31164.81,
+        "latency_ms": 66.26,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -15457,7 +15464,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 20456.13,
+        "latency_ms": 44.66,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -15489,7 +15496,7 @@
       "audit": {
         "status": "blocked",
         "score": 86,
-        "latency_ms": 34322.69,
+        "latency_ms": 107.33,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -15609,7 +15616,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 12019.37,
+        "latency_ms": 71.07,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,
@@ -15641,7 +15648,7 @@
       "audit": {
         "status": "blocked",
         "score": 90,
-        "latency_ms": 33692.5,
+        "latency_ms": 53.56,
         "checks": {
           "FIG-001": {
             "status": "not_applicable",
@@ -15732,7 +15739,7 @@
       "preflight": {
         "passed": false,
         "status": "blocked",
-        "latency_ms": 15738.09,
+        "latency_ms": 45.06,
         "blocking_reasons": [],
         "dpi_ok": null,
         "trim_ok": null,

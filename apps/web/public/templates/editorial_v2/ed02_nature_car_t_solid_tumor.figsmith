@@ -1047,7 +1047,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         21,
         91.962
@@ -1069,7 +1069,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         33.1,
         88.955
@@ -1091,7 +1091,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         45.2,
         84.336
@@ -1113,7 +1113,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         57.3,
         79.438
@@ -1135,7 +1135,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         69.4,
         75.935
@@ -1157,7 +1157,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         81.5,
         74.54
@@ -1179,7 +1179,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         20.35,
         93.078
@@ -1201,7 +1201,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         32.45,
         90.505
@@ -1223,7 +1223,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         44.55,
         86.444
@@ -1245,7 +1245,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         56.65,
         82.042
@@ -1267,7 +1267,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         68.75,
         78.725
@@ -1289,7 +1289,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         80.85,
         77.02
@@ -1311,7 +1311,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         20.35,
         91.962
@@ -1333,7 +1333,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         32.45,
         88.955
@@ -1355,7 +1355,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         44.55,
         84.336
@@ -1377,7 +1377,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         56.65,
         79.438
@@ -1399,7 +1399,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         68.75,
         75.935
@@ -1421,7 +1421,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         80.85,
         74.54
@@ -1685,7 +1685,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         21,
         90.288
@@ -1707,7 +1707,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         33.1,
         85.7
@@ -1729,7 +1729,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         45.2,
         78.57
@@ -1751,7 +1751,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         57.3,
         71.564
@@ -1773,7 +1773,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         69.4,
         67.782
@@ -1795,7 +1795,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         81.5,
         66.418
@@ -1817,7 +1817,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         20.35,
         91.652
@@ -1839,7 +1839,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         32.45,
         87.56
@@ -1861,7 +1861,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         44.55,
         81.05
@@ -1883,7 +1883,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         56.65,
         74.416
@@ -1905,7 +1905,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         68.75,
         70.138
@@ -1927,7 +1927,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         80.85,
         68.402
@@ -1949,7 +1949,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         20.35,
         90.288
@@ -1971,7 +1971,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         32.45,
         85.7
@@ -1993,7 +1993,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         44.55,
         78.57
@@ -2015,7 +2015,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         56.65,
         71.564
@@ -2037,7 +2037,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         68.75,
         67.782
@@ -2059,7 +2059,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         80.85,
         66.418
@@ -3263,7 +3263,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         110.5,
         89.42
@@ -3285,7 +3285,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         119.143,
         88.593
@@ -3307,7 +3307,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         127.786,
         87.715
@@ -3329,7 +3329,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         136.429,
         85.752
@@ -3351,7 +3351,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         145.071,
         83.013
@@ -3373,7 +3373,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         153.714,
         78.26
@@ -3395,7 +3395,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 6",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         162.357,
         72.628
@@ -3417,7 +3417,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err 7",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         171,
         64.723
@@ -3439,7 +3439,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         109.85,
         90.247
@@ -3461,7 +3461,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         118.493,
         89.627
@@ -3483,7 +3483,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         127.136,
         89.058
@@ -3505,7 +3505,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         135.779,
         87.612
@@ -3527,7 +3527,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         144.421,
         85.493
@@ -3549,7 +3549,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         153.064,
         81.567
@@ -3571,7 +3571,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 6",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         161.707,
         76.762
@@ -3593,7 +3593,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err bot 7",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         170.35,
         69.683
@@ -3615,7 +3615,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         109.85,
         89.42
@@ -3637,7 +3637,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         118.493,
         88.593
@@ -3659,7 +3659,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         127.136,
         87.715
@@ -3681,7 +3681,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         135.779,
         85.752
@@ -3703,7 +3703,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         144.421,
         83.013
@@ -3725,7 +3725,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         153.064,
         78.26
@@ -3747,7 +3747,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 6",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         161.707,
         72.628
@@ -3769,7 +3769,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T err top 7",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         170.35,
         64.723
@@ -4121,7 +4121,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         110.5,
         89.42
@@ -4143,7 +4143,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         119.143,
         88.955
@@ -4165,7 +4165,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         127.786,
         89.162
@@ -4187,7 +4187,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         136.429,
         89.885
@@ -4209,7 +4209,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         145.071,
         90.557
@@ -4231,7 +4231,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         153.714,
         91.073
@@ -4253,7 +4253,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 6",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         162.357,
         91.538
@@ -4275,7 +4275,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err 7",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         171,
         91.848
@@ -4297,7 +4297,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         109.85,
         90.247
@@ -4319,7 +4319,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         118.493,
         89.885
@@ -4341,7 +4341,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         127.136,
         90.195
@@ -4363,7 +4363,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         135.779,
         91.022
@@ -4385,7 +4385,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         144.421,
         91.59
@@ -4407,7 +4407,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         153.064,
         92.003
@@ -4429,7 +4429,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 6",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         161.707,
         92.365
@@ -4451,7 +4451,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err bot 7",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         170.35,
         92.572
@@ -4473,7 +4473,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 0",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         109.85,
         89.42
@@ -4495,7 +4495,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         118.493,
         88.955
@@ -4517,7 +4517,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         127.136,
         89.162
@@ -4539,7 +4539,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         135.779,
         89.885
@@ -4561,7 +4561,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         144.421,
         90.557
@@ -4583,7 +4583,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         153.064,
         91.073
@@ -4605,7 +4605,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 6",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         161.707,
         91.538
@@ -4627,7 +4627,7 @@
       "kind": "line",
       "locked": false,
       "name": "CAR-T + anti-PD-1 err top 7",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         170.35,
         91.848
@@ -5723,7 +5723,7 @@
     "c_ylabel": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "c_ylabel",
       "locked": false,
       "name": "Y axis title",

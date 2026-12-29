@@ -38,9 +38,9 @@
           "y": 59.5
         }
       ],
-      "sha256_norm": "375decd9b4c895b13ca10fa4b4e4f4e8273b59447905657cb3c254cea8ed069b",
+      "sha256_norm": "b82c6decd4c8a8cb2deeb3d8ecb778c3e6b37e67f1ad6ec7fefb6a16fff79b3a",
       "sha256_raw": "6efd41f5b35741bd07eb398784ebfc852c032f0cef804552219e1757eb057214",
-      "sha256_verbatim": "375decd9b4c895b13ca10fa4b4e4f4e8273b59447905657cb3c254cea8ed069b",
+      "sha256_verbatim": "b82c6decd4c8a8cb2deeb3d8ecb778c3e6b37e67f1ad6ec7fefb6a16fff79b3a",
       "source": "niaid_bioart",
       "source_url": "https://bioart.niaid.nih.gov/bioart/124",
       "spdx": "US-Gov-PD",
@@ -76,8 +76,8 @@
       "name": "Manuscript Plate",
       "roots": [
         "panel_a",
-        "panel_b",
-        "panel_c"
+        "panel_c",
+        "panel_b"
       ],
       "visible": true
     }
@@ -215,6 +215,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 18
     },
     "a_brk_gap": {
@@ -238,6 +239,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.4
     },
     "a_brk_gap_ol": {
@@ -503,6 +505,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 18
     },
     "a_cas9_cut_line": {
@@ -681,6 +684,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 3.6
     },
     "a_cas9_hnh_ol": {
@@ -725,6 +729,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 14.2
     },
     "a_cas9_nuc_ol": {
@@ -757,7 +762,7 @@
       "kind": "rect",
       "locked": false,
       "name": "PAM site",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         59.6,
         30.8
@@ -791,6 +796,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 14.8
     },
     "a_cas9_rec_ol": {
@@ -1011,6 +1017,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 3.6
     },
     "a_cas9_ruvc_ol": {
@@ -1055,6 +1062,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.6
     },
     "a_cas9_sgrna_loop_ol": {
@@ -1365,6 +1373,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.8
     },
     "a_rep_del_ol": {
@@ -1714,6 +1723,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 18
     },
     "b_be_chem": {
@@ -1744,13 +1754,13 @@
     },
     "b_be_cyt": {
       "creditIds": [],
-      "fill": "#CC79A7",
+      "fill": "#9E1B52",
       "heightMm": 1.8,
       "id": "b_be_cyt",
       "kind": "ellipse",
       "locked": false,
       "name": "Target C base",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         53.1,
         83.3
@@ -1766,7 +1776,7 @@
     },
     "b_be_deam": {
       "creditIds": [],
-      "fill": "#CC79A7",
+      "fill": "#9E1B52",
       "heightMm": 4.8,
       "id": "b_be_deam",
       "kind": "ellipse",
@@ -1784,6 +1794,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.6
     },
     "b_be_deam_ol": {
@@ -1802,7 +1813,7 @@
       "radiusMm": 0,
       "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#CC79A7",
+      "stroke": "#9E1B52",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
@@ -1846,7 +1857,7 @@
       "radiusMm": 0,
       "rotationDeg": 90,
       "scale": 1,
-      "stroke": "#CC79A7",
+      "stroke": "#9E1B52",
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
@@ -1894,6 +1905,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 14.4
     },
     "b_be_ncas9_ol": {
@@ -2351,6 +2363,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 18
     },
     "b_pe_edit_dot": {
@@ -2361,7 +2374,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Edit site",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         88.6,
         82.4
@@ -2461,6 +2474,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 13.6
     },
     "b_pe_ncas9_ol": {
@@ -2769,6 +2783,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.6
     },
     "b_pe_rt_dom_ol": {

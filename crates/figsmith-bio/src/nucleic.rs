@@ -29,7 +29,7 @@ pub const B_DNA_GROOVE_OFFSET_RAD: f64 = 130.0 * PI / 180.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RungPalette {
-    /// Classic A/T/G/C color code (A green, T red, G amber, C blue).
+    /// CVD-safe & grayscale-distinct A/T/G/C palette (A deep blue, T/U amber-gold, G deep plum, C sky blue).
     Nucleotide,
     /// Theme-harmonized: A/T in primary shades, G/C in secondary shades.
     Harmonized,
@@ -173,6 +173,10 @@ pub struct DnaHelix {
     pub segments: Vec<StrandSegment>,
     pub rungs: Vec<Rung>,
     pub crossings: Vec<f64>,
+    /// Localized knockout halo paths around strand crossings.
+    crossing_halos: Vec<PathData>,
+    /// Endpoints `(p_start, tan_start, p_end, tan_end)` for strand 1 (5'->3') and strand 2 (3'->5').
+    strand_ends: [(Point, Vec2, Point, Vec2); 2],
 }
 
 /// Watson-Crick complement (U pairs with A; unknown -> N).
@@ -188,11 +192,14 @@ pub fn complement(b: char) -> char {
 
 fn base_color(b: char, palette: RungPalette, theme: &BioTheme) -> String {
     match palette {
+        // Okabe-Ito / Tol CVD-safe & grayscale-separated base colors:
+        // A (#0072B2) vs T/U (#E69F00) and G (#882255) vs C (#56B4E9) all achieve
+        // Protanopia, Deuteranopia, and Grayscale CIEDE2000 >> 12.
         RungPalette::Nucleotide => match b {
-            'A' => "#3BA55C".into(),
-            'T' | 'U' => "#E0524B".into(),
-            'G' => "#F2B33D".into(),
-            'C' => "#3D7DD8".into(),
+            'A' => "#0072B2".into(),
+            'T' | 'U' => "#E69F00".into(),
+            'G' => "#882255".into(),
+            'C' => "#56B4E9".into(),
             _ => "#9AA0A6".into(),
         },
         RungPalette::Harmonized => match b {
@@ -315,18 +322,63 @@ pub fn build_bdna(spine: &Spine, params: &DnaParams) -> BioResult<DnaHelix> {
         }
     }
 
+    let crossings = params.crossings(len);
+    let mut crossing_halos = Vec::with_capacity(crossings.len());
+    if params.halo {
+        let halo_half_span = (1.6 * params.ribbon_width).max(3.0);
+        for &c in &crossings {
+            let (_, z1, _, z2) = params.strand_offsets(c);
+            let front_strand = if z1 >= z2 { 1u8 } else { 2u8 };
+            let s0 = (c - halo_half_span).max(0.0);
+            let s1 = (c + halo_half_span).min(len);
+            if s1 - s0 < 1e-4 {
+                continue;
+            }
+            let n = 6usize;
+            let mut left = Vec::with_capacity(n + 1);
+            let mut right = Vec::with_capacity(n + 1);
+            for i in 0..=n {
+                let s = s0 + (s1 - s0) * i as f64 / n as f64;
+                let (p, nrm, z) = strand_pt(s, front_strand);
+                let half = 0.5 * params.ribbon_width * (0.78 + 0.22 * z);
+                left.push(p + nrm * half);
+                right.push(p - nrm * half);
+            }
+            crossing_halos.push(ribbon_path(&left, &right));
+        }
+    }
+
+    let f0 = spine.frame_at(0.0);
+    let f1 = spine.frame_at(len);
+    let (p1_s, _, _) = strand_pt(0.0, 1);
+    let (p1_e, _, _) = strand_pt(len, 1);
+    let (p2_s, _, _) = strand_pt(0.0, 2);
+    let (p2_e, _, _) = strand_pt(len, 2);
+    let strand_ends = [
+        (p1_s, f0.tangent, p1_e, f1.tangent),
+        (p2_s, f0.tangent, p2_e, f1.tangent),
+    ];
+
     Ok(DnaHelix {
         params: params.clone(),
         length: len,
         segments,
         rungs,
-        crossings: params.crossings(len),
+        crossings,
+        crossing_halos,
+        strand_ends,
     })
 }
 
 impl DnaHelix {
-    /// Layered render: back ribbons, rungs, halos, front ribbons.
+    /// Layered render: back ribbons, non-degenerate rungs, localized crossing halos,
+    /// front ribbons, and antiparallel `5′`/`3′` polarity labels.
     pub fn to_group(&self, theme: &BioTheme) -> Group {
+        self.to_group_with_polarity(theme, true)
+    }
+
+    /// Layered render with explicit control over antiparallel `5′`/`3′` polarity annotations.
+    pub fn to_group_with_polarity(&self, theme: &BioTheme, show_polarity: bool) -> Group {
         let mut g = Group::new("bio-dna");
         g.attr("data-bio-kind", "b-dna");
         g.attr(
@@ -347,7 +399,14 @@ impl DnaHelix {
                 &tok,
             ));
         }
+        let min_rung_len = 1.2 * self.params.ribbon_width;
         for r in &self.rungs {
+            let dist = (r.p1 - r.p2).hypot();
+            let (y1, _, y2, _) = self.params.strand_offsets(r.s);
+            // Skip degenerate crossing stubs and same-side rungs that do not span across the helix axis
+            if dist < min_rung_len || y1 * y2 > 0.0 {
+                continue;
+            }
             let mid = r.p1.midpoint(r.p2);
             g.push(Node::line(
                 r.p1,
@@ -362,20 +421,53 @@ impl DnaHelix {
                 &format!("bio-dna-rung-{}", r.base2),
             ));
         }
-        for seg in self.segments.iter().filter(|s| s.front) {
-            if self.params.halo {
+        if self.params.halo {
+            for halo in &self.crossing_halos {
                 g.push(Node::path(
-                    seg.ribbon.clone(),
-                    Style::fill_stroke(&theme.canvas_hex(), &theme.canvas_hex(), 1.4 + 2.4).round(),
+                    halo.clone(),
+                    Style::fill_stroke(&theme.canvas_hex(), &theme.canvas_hex(), 1.4 + 2.0).round(),
                     "bio-dna-halo",
                 ));
             }
+        }
+        for seg in self.segments.iter().filter(|s| s.front) {
             let tok = format!("bio-dna-strand{}-front", seg.strand);
             g.push(Node::path(
                 seg.ribbon.clone(),
                 Style::fill_stroke(&fill(seg.strand, true), &theme.ink(), 1.4).round(),
                 &tok,
             ));
+        }
+        if show_polarity && self.length > 2.0 * self.params.ribbon_width {
+            let fs = (self.params.amplitude * 0.58).clamp(5.5, 11.0);
+            let pad = (self.params.ribbon_width * 1.4).max(5.5);
+            let (p1_s, t1_s, p1_e, t1_e) = self.strand_ends[0];
+            let (p2_s, t2_s, p2_e, t2_e) = self.strand_ends[1];
+
+            // Separate labels slightly if both strands terminate near a crossing
+            let mut sep_s1 = p1_s - t1_s * pad;
+            let mut sep_s2 = p2_s - t2_s * pad;
+            if (sep_s1 - sep_s2).hypot() < fs * 0.9 {
+                let n = Vec2::new(-t1_s.y, t1_s.x);
+                sep_s1 += n * (0.55 * fs);
+                sep_s2 -= n * (0.55 * fs);
+            }
+            let mut sep_e1 = p1_e + t1_e * pad;
+            let mut sep_e2 = p2_e + t2_e * pad;
+            if (sep_e1 - sep_e2).hypot() < fs * 0.9 {
+                let n = Vec2::new(-t1_e.y, t1_e.x);
+                sep_e1 += n * (0.55 * fs);
+                sep_e2 -= n * (0.55 * fs);
+            }
+
+            for (pt, label, tok) in [
+                (sep_s1, "5\u{2032}", "bio-dna-polarity-5p"),
+                (sep_e1, "3\u{2032}", "bio-dna-polarity-3p"),
+                (sep_s2, "3\u{2032}", "bio-dna-polarity-3p"),
+                (sep_e2, "5\u{2032}", "bio-dna-polarity-5p"),
+            ] {
+                g.text(TextNode::new(pt.x, pt.y, label, fs, &theme.text_hex(), tok).bold());
+            }
         }
         g
     }

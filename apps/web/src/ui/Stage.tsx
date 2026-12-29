@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { assets } from "../bridge/assets";
 import { engine, wasmRuntime } from "../bridge/engine";
 import { osiPlatform } from "../bridge/osiHost";
-import { iconById } from "../catalog/catalog";
+import { creditFor, iconById } from "../catalog/catalog";
 import { highChromaMask, proofPixels } from "../color/color";
 import { recolorSpec } from "../color/recolor";
 import { compileMotionPlan, evaluateMotion } from "../motion/evaluator";
@@ -46,6 +46,7 @@ import {
   updateArtboardGuide,
   updateNode,
 } from "../state/actions";
+import { commitProposalBranch } from "../state/ghostDiff";
 import { computeAllArtboards } from "../state/proActions";
 import { docStore, studio, toast, useDoc, useStudio, type Tool } from "../state/studio";
 import { useViewport, viewport } from "../state/viewport";
@@ -461,11 +462,23 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
     };
   }, [motionDockOpen, doc.documentId, renderStyle]);
 
+  // Materialize live accepted GhostDiff After document for true dual-canvas curtain rendering (R15-FATAL-7)
+  const ghostAfterDoc = useMemo(() => {
+    const br = proposalBranchState.branch;
+    if (!br) return null;
+    try {
+      return commitProposalBranch(br, { resolveCredit: creditFor }).doc;
+    } catch {
+      return br.proposedDoc;
+    }
+  }, [proposalBranchState.branch]);
+
   // Static vs paused motion frame rendering (strict 0 Hz idle!)
   useEffect(() => {
     const r = rendererRef.current;
     if (!r) return;
     if (hasActiveMotion) {
+      r.setGhostDiffScene(null);
       paintMotionAt.current(playbackStore.getState().tSec);
     } else {
       motionCamRef.current = null;
@@ -475,9 +488,37 @@ export function Stage({ floatingLibraryInset = 0 }: { floatingLibraryInset?: num
         setCreditSlateVisible(false);
       }
       r.setAnimating(false);
-      r.setScene(engine.frame(doc, mediaFor, renderStyle), doc.artboard, doc.artboards);
+      const activeBranch = proposalBranchState.branch;
+      if (activeBranch && ghostAfterDoc) {
+        r.setScene(
+          engine.frame(activeBranch.baseDoc, mediaFor, renderStyle),
+          activeBranch.baseDoc.artboard,
+          activeBranch.baseDoc.artboards,
+        );
+        r.setGhostDiffScene({
+          list: engine.frame(ghostAfterDoc, mediaFor, renderStyle),
+          artboard: ghostAfterDoc.artboard,
+          extraArtboards: ghostAfterDoc.artboards,
+          splitPct: proposalBranchState.curtainPct,
+          showCurtain: proposalBranchState.showCurtain,
+        });
+      } else {
+        r.setGhostDiffScene(null);
+        r.setScene(engine.frame(doc, mediaFor, renderStyle), doc.artboard, doc.artboards);
+      }
     }
-  }, [doc, assetTick, renderStyle, hasActiveMotion, compiledMotionPlan, framingRect]);
+  }, [
+    doc,
+    assetTick,
+    renderStyle,
+    hasActiveMotion,
+    compiledMotionPlan,
+    framingRect,
+    proposalBranchState.branch,
+    proposalBranchState.curtainPct,
+    proposalBranchState.showCurtain,
+    ghostAfterDoc,
+  ]);
 
   useEffect(() => {
     const r = rendererRef.current;

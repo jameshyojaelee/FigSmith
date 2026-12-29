@@ -28,11 +28,109 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import chem_kit as ck
 import svg_kit as sk
+from rdkit import Chem
 
 PREFIX = "fs_ed_chm_gly_"
 DOMAIN_TITLE = "Carbohydrates, Glycans & Nucleoside Analogs"
 SHARD_INDEX = 15
 TARGET_TOTAL = 5000
+
+# 3D Haworth pyranose ring (O5 top-right-back, C1..C5 clockwise from above; z+ = UP, z- = DOWN)
+_HAWORTH_RING_3D: List[Tuple[float, float, float]] = [
+    (0.75, 1.25, 0.0),   # O5 / S5 / N5
+    (1.50, 0.00, 0.0),   # C1
+    (0.75, -1.25, 0.0),  # C2
+    (-0.75, -1.25, 0.0), # C3
+    (-1.50, 0.00, 0.0),  # C4
+    (-0.75, 1.25, 0.0),  # C5
+]
+
+_HAWORTH_GROUP_SMILES: Dict[str, Optional[str]] = {
+    "H": None,
+    "OH": "O",
+    "CH2OH": "CO",
+    "CH3": "C",
+    "COOH": "C(=O)O",
+    "NH2": "N",
+    "NHAc": "NC(=O)C",
+    "NS": "NS(=O)(=O)O",
+    "OSO3": "OS(=O)(=O)O",
+    "OPO3": "OP(=O)(O)O",
+    "CH2OSO3": "COS(=O)(=O)O",
+    "CH2OPO3": "COP(=O)(O)O",
+    "CH2F": "CF",
+    "CH2OMe": "COC",
+    "CH2N3": "CN=[N+]=[N-]",
+    "OMe": "OC",
+    "OEt": "OCC",
+    "SMe": "SC",
+    "N3": "N=[N+]=[N-]",
+    "F": "F",
+}
+
+
+def _haworth_to_isomeric_smiles(
+    substituents: Sequence[Tuple[str, str]],
+    ring_atom: str = "O",
+) -> str:
+    """Convert Haworth (up, down) C1..C5 substituent specs to exact 3D-verified isomeric SMILES."""
+    rw = Chem.RWMol()
+    coords: List[Tuple[float, float, float]] = []
+    for idx, (x, y, z) in enumerate(_HAWORTH_RING_3D):
+        rw.AddAtom(Chem.Atom(ring_atom if idx == 0 else "C"))
+        coords.append((x, y, z))
+    for k in range(6):
+        rw.AddBond(k, (k + 1) % 6, Chem.BondType.SINGLE)
+
+    subst_specs: List[Tuple[int, str]] = []
+    for c_i, (up_g, dn_g) in enumerate(substituents[:5], start=1):
+        cx, cy, _ = _HAWORTH_RING_3D[c_i]
+        for z_dir, grp in ((1.2, up_g), (-1.2, dn_g)):
+            gsmi = _HAWORTH_GROUP_SMILES.get(grp) if grp else None
+            if not gsmi:
+                h_idx = rw.AddAtom(Chem.Atom(1))
+                rw.AddBond(c_i, h_idx, Chem.BondType.SINGLE)
+                coords.append((cx * 1.15, cy * 1.15, z_dir))
+            else:
+                tag = len(subst_specs) + 1
+                da = Chem.Atom(0)
+                da.SetIsotope(tag)
+                d_idx = rw.AddAtom(da)
+                rw.AddBond(c_i, d_idx, Chem.BondType.SINGLE)
+                coords.append((cx * 1.15, cy * 1.15, z_dir))
+                subst_specs.append((tag, gsmi))
+
+    m = rw.GetMol()
+    conf = Chem.Conformer(m.GetNumAtoms())
+    for i, (x, y, z) in enumerate(coords):
+        conf.SetAtomPosition(i, (x, y, z))
+    m.AddConformer(conf)
+    Chem.SanitizeMol(m)
+    Chem.AssignStereochemistryFrom3D(m)
+
+    rw2 = Chem.RWMol(m)
+    for tag, gsmi in subst_specs:
+        d_idx = next(a.GetIdx() for a in rw2.GetAtoms() if a.GetAtomicNum() == 0 and a.GetIsotope() == tag)
+        gmol = Chem.MolFromSmiles(gsmi)
+        if gmol is None:
+            raise ValueError(f"Invalid Haworth substituent SMILES: {gsmi}")
+        a0 = gmol.GetAtomWithIdx(0)
+        da = rw2.GetAtomWithIdx(d_idx)
+        da.SetAtomicNum(a0.GetAtomicNum())
+        da.SetFormalCharge(a0.GetFormalCharge())
+        da.SetIsotope(0)
+        amap = {0: d_idx}
+        for gi in range(1, gmol.GetNumAtoms()):
+            ga = gmol.GetAtomWithIdx(gi)
+            na = Chem.Atom(ga.GetAtomicNum())
+            na.SetFormalCharge(ga.GetFormalCharge())
+            amap[gi] = rw2.AddAtom(na)
+        for gb in gmol.GetBonds():
+            rw2.AddBond(amap[gb.GetBeginAtomIdx()], amap[gb.GetEndAtomIdx()], gb.GetBondType())
+    final = Chem.RemoveHs(rw2.GetMol())
+    Chem.SanitizeMol(final)
+    Chem.AssignStereochemistry(final, cleanIt=True, force=True)
+    return Chem.MolToSmiles(final, isomericSmiles=True, canonical=True)
 
 
 def slugify(text: str) -> str:
@@ -47,9 +145,9 @@ class ShardCollector:
 
     def __init__(self) -> None:
         self.records: List[Dict[str, Any]] = []
-        self.seen_ids: set[str] = set()
+        prior_paths = [sk.EXPANSION_50K_DIR / f"shard_v2_{i:02d}.jsonl.zst" for i in range(13, SHARD_INDEX)]
+        self.seen_ik, self.seen_geom, self.seen_ids = ck.load_prior_shard_dedup(prior_paths)
         self.seen_full: set[str] = set()
-        self.seen_geom: set[str] = set()
         self.skipped_dup_geom = 0
         self.skipped_valence = 0
         self.skipped_lint = 0
@@ -132,32 +230,32 @@ class ShardCollector:
         chair: bool = False,
         palette: str = "slate_blue",
         category: str = "proteins-molecules",
-        collection: str = "Monosaccharides (Haworth & Chair)",
+        collection: str = "Monosaccharides (Stereospecific Pyranoses)",
         tags: Sequence[str] = (),
         ontology: Sequence[str] = (),
         badge_accent: Optional[str] = None,
     ) -> bool:
-        mol = ck.haworth_pyranose(substituents, ring_atom=ring_atom, chair=chair)
-        ok, _msg = ck.validate_valence(mol)
-        if not ok:
+        if chair:
+            # Deduplicate: each monosaccharide is rendered once via exact 3D-verified RDKit isomeric SMILES
+            return False
+        clean_title = re.sub(r"\s*\((?:Haworth|4C1 Chair|Chair)\)\s*$", "", title).strip()
+        clean_slug = re.sub(r"_(?:haworth|chair)$", "", raw_slug)
+        try:
+            smi = _haworth_to_isomeric_smiles(substituents, ring_atom=ring_atom)
+        except Exception:
             self.skipped_valence += 1
             return False
-        proj = "4C1 chair" if chair else "Haworth"
-        svg_text = ck.render_molecule_svg(
-            mol,
-            f"{title} ({proj})",
+        clean_tags = [t for t in tags if t not in ("haworth", "chair")]
+        return self.add_smiles(
+            clean_slug,
+            clean_title,
+            smi,
             palette=palette,
+            category=category,
+            collection=collection,
+            tags=clean_tags,
+            ontology=ontology,
             badge_accent=badge_accent,
-        )
-        return self._register(
-            raw_slug,
-            title,
-            category,
-            collection,
-            palette,
-            tags,
-            ontology,
-            svg_text,
         )
 
     def add_smiles(
@@ -175,6 +273,10 @@ class ShardCollector:
         show_terminal_ch3: bool = False,
     ) -> bool:
         try:
+            ik = ck.canonical_fixed_h_inchikey(smiles)
+            if ik in self.seen_ik:
+                self.skipped_dup_geom += 1
+                return False
             svg_text, formula, mw = ck.smiles_to_svg(
                 smiles,
                 title,
@@ -186,7 +288,7 @@ class ShardCollector:
         except Exception:
             self.skipped_valence += 1
             return False
-        return self._register(
+        ok = self._register(
             raw_slug,
             title,
             category,
@@ -199,6 +301,9 @@ class ShardCollector:
             smiles=smiles,
             mw=mw,
         )
+        if ok:
+            self.seen_ik.add(ik)
+        return ok
 
 
 # ===========================================================================
@@ -494,33 +599,33 @@ def generate_pillar_1_monosaccharides(col: ShardCollector, target: int = 800) ->
     ]
 
     mod_specs: List[Tuple[str, str, Dict[str, str], str, str]] = [
-        ("6_phosphate", "6-Phosphate", {"c5_grp": "OPO3"}, "dusty_plum", "O"),
+        ("6_phosphate", "6-Phosphate", {"c5_grp": "CH2OPO3"}, "dusty_plum", "O"),
         ("1_phosphate", "1-Phosphate", {"c1_grp": "OPO3"}, "dusty_plum", "O"),
         ("2_phosphate", "2-Phosphate", {"c2_grp": "OPO3"}, "dusty_plum", "O"),
         ("3_phosphate", "3-Phosphate", {"c3_grp": "OPO3"}, "dusty_plum", "O"),
         ("4_phosphate", "4-Phosphate", {"c4_grp": "OPO3"}, "dusty_plum", "O"),
-        ("1_6_bisphosphate", "1,6-Bisphosphate", {"c1_grp": "OPO3", "c5_grp": "OPO3"}, "dusty_plum", "O"),
-        ("6_sulfate", "6-O-Sulfate", {"c5_grp": "OSO3"}, "muted_ochre", "O"),
+        ("1_6_bisphosphate", "1,6-Bisphosphate", {"c1_grp": "OPO3", "c5_grp": "CH2OPO3"}, "dusty_plum", "O"),
+        ("6_sulfate", "6-O-Sulfate", {"c5_grp": "CH2OSO3"}, "muted_ochre", "O"),
         ("3_sulfate", "3-O-Sulfate", {"c3_grp": "OSO3"}, "muted_ochre", "O"),
         ("4_sulfate", "4-O-Sulfate", {"c4_grp": "OSO3"}, "muted_ochre", "O"),
         ("2_sulfate", "2-O-Sulfate", {"c2_grp": "OSO3"}, "muted_ochre", "O"),
-        ("3_6_disulfate", "3,6-Di-O-sulfate", {"c3_grp": "OSO3", "c5_grp": "OSO3"}, "muted_ochre", "O"),
-        ("4_6_disulfate", "4,6-Di-O-sulfate", {"c4_grp": "OSO3", "c5_grp": "OSO3"}, "muted_ochre", "O"),
+        ("3_6_disulfate", "3,6-Di-O-sulfate", {"c3_grp": "OSO3", "c5_grp": "CH2OSO3"}, "muted_ochre", "O"),
+        ("4_6_disulfate", "4,6-Di-O-sulfate", {"c4_grp": "OSO3", "c5_grp": "CH2OSO3"}, "muted_ochre", "O"),
         ("2_fluoro", "2-Deoxy-2-fluoro", {"c2_grp": "F"}, "sage_teal", "O"),
         ("3_fluoro", "3-Deoxy-3-fluoro", {"c3_grp": "F"}, "sage_teal", "O"),
         ("4_fluoro", "4-Deoxy-4-fluoro", {"c4_grp": "F"}, "sage_teal", "O"),
-        ("6_fluoro", "6-Deoxy-6-fluoro", {"c5_grp": "F"}, "sage_teal", "O"),
+        ("6_fluoro", "6-Deoxy-6-fluoro", {"c5_grp": "CH2F"}, "sage_teal", "O"),
         ("1_fluoro", "1-Fluoro", {"c1_grp": "F"}, "sage_teal", "O"),
         ("2_ome", "2-O-Methyl", {"c2_grp": "OMe"}, "slate_blue", "O"),
         ("3_ome", "3-O-Methyl", {"c3_grp": "OMe"}, "slate_blue", "O"),
         ("4_ome", "4-O-Methyl", {"c4_grp": "OMe"}, "slate_blue", "O"),
-        ("6_ome", "6-O-Methyl", {"c5_grp": "OMe"}, "slate_blue", "O"),
+        ("6_ome", "6-O-Methyl", {"c5_grp": "CH2OMe"}, "slate_blue", "O"),
         ("1_ome", "1-O-Methyl", {"c1_grp": "OMe"}, "slate_blue", "O"),
         ("1_oet", "1-O-Ethyl", {"c1_grp": "OEt"}, "slate_blue", "O"),
         ("1_sme", "1-Methylthio", {"c1_grp": "SMe"}, "muted_ochre", "O"),
         ("1_azido", "1-Azido-1-deoxy", {"c1_grp": "N3"}, "dusty_plum", "O"),
         ("2_azido", "2-Azido-2-deoxy", {"c2_grp": "N3"}, "dusty_plum", "O"),
-        ("6_azido", "6-Azido-6-deoxy", {"c5_grp": "N3"}, "dusty_plum", "O"),
+        ("6_azido", "6-Azido-6-deoxy", {"c5_grp": "CH2N3"}, "dusty_plum", "O"),
         ("5_thio", "5-Thio", {}, "muted_ochre", "S"),
         ("5_aza", "5-Aza (Iminosugar)", {}, "sage_teal", "N"),
     ]
@@ -612,10 +717,10 @@ DISACCH_ACCEPTORS: List[Tuple[str, str, str, str]] = [
     ("1_4_d_man", "(1->4)-D-Mannose", "[C@@H]2[C@@H](CO)O[C@H](O)[C@@H](O)[C@H]2O", "1,4"),
     ("1_4_d_glcnac", "(1->4)-D-GlcNAc", "[C@@H]2[C@@H](CO)O[C@H](O)[C@H](NC(=O)C)[C@H]2O", "1,4"),
     ("1_4_d_galnac", "(1->4)-D-GalNAc", "[C@H]2[C@@H](CO)O[C@H](O)[C@H](NC(=O)C)[C@H]2O", "1,4"),
-    ("1_3_d_glc", "(1->3)-D-Glucose", "[C@@H]2[C@@H](O)[C@@H](CO)O[C@H](O)[C@H]2O", "1,3"),
-    ("1_3_d_gal", "(1->3)-D-Galactose", "[C@@H]2[C@H](O)[C@@H](CO)O[C@H](O)[C@H]2O", "1,3"),
-    ("1_3_d_glcnac", "(1->3)-D-GlcNAc", "[C@@H]2[C@@H](O)[C@@H](CO)O[C@H](O)[C@H]2NC(=O)C", "1,3"),
-    ("1_3_d_galnac", "(1->3)-D-GalNAc", "[C@@H]2[C@H](O)[C@@H](CO)O[C@H](O)[C@H]2NC(=O)C", "1,3"),
+    ("1_3_d_glc", "(1->3)-D-Glucose", "[C@H]2[C@H](O)[C@@H](CO)O[C@H](O)[C@@H]2O", "1,3"),
+    ("1_3_d_gal", "(1->3)-D-Galactose", "[C@H]2[C@@H](O)[C@@H](CO)O[C@H](O)[C@@H]2O", "1,3"),
+    ("1_3_d_glcnac", "(1->3)-D-GlcNAc", "[C@H]2[C@H](O)[C@@H](CO)O[C@H](O)[C@@H]2NC(=O)C", "1,3"),
+    ("1_3_d_galnac", "(1->3)-D-GalNAc", "[C@H]2[C@@H](O)[C@@H](CO)O[C@H](O)[C@@H]2NC(=O)C", "1,3"),
     ("1_6_d_glc", "(1->6)-D-Glucose", "C[C@H]2O[C@H](O)[C@H](O)[C@@H](O)[C@@H]2O", "1,6"),
     ("1_6_d_gal", "(1->6)-D-Galactose", "C[C@H]2O[C@H](O)[C@H](O)[C@@H](O)[C@H]2O", "1,6"),
     ("1_6_d_man", "(1->6)-D-Mannose", "C[C@H]2O[C@H](O)[C@@H](O)[C@@H](O)[C@@H]2O", "1,6"),
@@ -648,16 +753,16 @@ def generate_pillar_2_oligosaccharides_and_conjugates(col: ShardCollector, targe
         ("chitobiose", "N,N'-Diacetylchitobiose", "CC(=O)N[C@@H]1[C@@H](O)[C@H](O[C@@H]2[C@@H](CO)O[C@H](O)[C@H](NC(=O)C)[C@H]2O)[C@@H](CO)O[C@H]1O", "sage_teal"),
         ("kojibiose", "Kojibiose (alpha-D-Glc-(1->2)-D-Glc)", "OC[C@H]1O[C@H](O[C@H]2[C@H](O)O[C@H](CO)[C@@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "slate_blue"),
         ("sophorose", "Sophorose (beta-D-Glc-(1->2)-D-Glc)", "OC[C@H]1O[C@@H](O[C@H]2[C@H](O)O[C@H](CO)[C@@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "slate_blue"),
-        ("nigerose", "Nigerose (alpha-D-Glc-(1->3)-D-Glc)", "OC[C@H]1O[C@H](O[C@@H]2[C@@H](O)[C@@H](CO)O[C@H](O)[C@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "slate_blue"),
-        ("laminaribiose", "Laminaribiose (beta-D-Glc-(1->3)-D-Glc)", "OC[C@H]1O[C@@H](O[C@@H]2[C@@H](O)[C@@H](CO)O[C@H](O)[C@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "slate_blue"),
+        ("nigerose", "Nigerose (alpha-D-Glc-(1->3)-D-Glc)", "OC[C@H]1O[C@H](O[C@H]2[C@H](O)[C@@H](CO)O[C@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "slate_blue"),
+        ("laminaribiose", "Laminaribiose (beta-D-Glc-(1->3)-D-Glc)", "OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](CO)O[C@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "slate_blue"),
         ("lacnac_type2", "N-Acetyllactosamine (Type 2 LacNAc)", "OC[C@H]1O[C@@H](O[C@@H]2[C@@H](CO)O[C@H](O)[C@H](NC(=O)C)[C@H]2O)[C@H](O)[C@@H](O)[C@H]1O", "sage_teal"),
-        ("lacnac_type1", "Type 1 LacNAc (Gal-beta1,3-GlcNAc)", "OC[C@H]1O[C@@H](O[C@@H]2[C@@H](O)[C@@H](CO)O[C@H](O)[C@H]2NC(=O)C)[C@H](O)[C@@H](O)[C@H]1O", "sage_teal"),
+        ("lacnac_type1", "Type 1 LacNAc (Gal-beta1,3-GlcNAc)", "OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](CO)O[C@H](O)[C@@H]2NC(=O)C)[C@H](O)[C@@H](O)[C@H]1O", "sage_teal"),
         ("lacdinac", "LacdiNAc (GalNAc-beta1,4-GlcNAc)", "OC[C@H]1O[C@@H](O[C@@H]2[C@@H](CO)O[C@H](O)[C@H](NC(=O)C)[C@H]2O)[C@H](NC(=O)C)[C@@H](O)[C@H]1O", "sage_teal"),
         ("rutinose", "Rutinose (alpha-L-Rha-(1->6)-D-Glc)", "C[C@@H]1O[C@@H](OC[C@H]2O[C@H](O)[C@H](O)[C@@H](O)[C@@H]2O)[C@H](O)[C@H](O)[C@H]1O", "muted_ochre"),
         ("neohesperidose", "Neohesperidose (alpha-L-Rha-(1->2)-D-Glc)", "C[C@@H]1O[C@@H](O[C@H]2[C@H](O)O[C@H](CO)[C@@H](O)[C@@H]2O)[C@H](O)[C@H](O)[C@H]1O", "muted_ochre"),
         ("xylobiose", "Xylobiose (beta-D-Xyl-(1->4)-D-Xyl)", "O1[C@@H](O[C@@H]2CO[C@H](O)[C@H](O)[C@H]2O)[C@H](O)[C@@H](O)[C@@H](O)C1", "muted_ochre"),
         ("2_fucosyllactose", "2'-Fucosyllactose (2'-FL HMO)", "C[C@@H]1O[C@@H](O[C@H]2[C@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](O)[C@H]3O)O[C@H](CO)[C@H](O)[C@@H]2O)[C@@H](O)[C@H](O)[C@@H]1O", "dusty_plum"),
-        ("3_sialyllactose", "3'-Sialyllactose (3'-SL)", "CC(=O)N[C@@H]1[C@@H](O)C[C@](O[C@@H]2[C@H](O)[C@@H](CO)O[C@@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](O)[C@H]3O)[C@H]2O)(C(=O)O)O[C@H]1[C@H](O)[C@H](O)CO", "terracotta"),
+        ("3_sialyllactose", "3'-Sialyllactose (3'-SL)", "CC(=O)N[C@@H]1[C@@H](O)C[C@](O[C@H]2[C@@H](O)[C@@H](CO)O[C@@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](O)[C@H]3O)[C@@H]2O)(C(=O)O)O[C@H]1[C@H](O)[C@H](O)CO", "terracotta"),
         ("6_sialyllactose", "6'-Sialyllactose (6'-SL)", "CC(=O)N[C@@H]1[C@@H](O)C[C@](OC[C@H]2O[C@@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](O)[C@H]3O)[C@H](O)[C@@H](O)[C@H]2O)(C(=O)O)O[C@H]1[C@H](O)[C@H](O)CO", "terracotta"),
         ("maltotriose", "Maltotriose", "OC[C@H]1O[C@H](O[C@@H]2[C@@H](CO)O[C@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](O)[C@H]3O)[C@H](O)[C@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "slate_blue"),
         ("cellotriose", "Cellotriose", "OC[C@H]1O[C@@H](O[C@@H]2[C@@H](CO)O[C@@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](O)[C@H]3O)[C@H](O)[C@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "slate_blue"),
@@ -665,7 +770,7 @@ def generate_pillar_2_oligosaccharides_and_conjugates(col: ShardCollector, targe
         ("panose", "Panose (Glc-alpha1,6-Glc-alpha1,4-Glc)", "OC[C@H]1O[C@H](OC[C@H]2O[C@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](O)[C@H]3O)[C@H](O)[C@@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "slate_blue"),
         ("1_kestose", "1-Kestose (Fructooligosaccharide)", "OC[C@H]1O[C@H](O[C@]2(CO[C@]3(CO)O[C@H](CO)[C@@H](O)[C@@H]3O)O[C@H](CO)[C@@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@@H]1O", "muted_ochre"),
         ("chitotriose", "N,N',N''-Triacetylchitotriose", "OC[C@H]1O[C@@H](O[C@@H]2[C@@H](CO)O[C@@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](NC(=O)C)[C@H]3O)[C@H](NC(=O)C)[C@H]2O)[C@H](NC(=O)C)[C@@H](O)[C@@H]1O", "sage_teal"),
-        ("alpha_gal_epitope", "Alpha-Gal Epitope (Gal-alpha1,3-Gal-beta1,4-GlcNAc)", "OC[C@H]1O[C@H](O[C@@H]2[C@H](O)[C@@H](CO)O[C@@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](NC(=O)C)[C@H]3O)[C@H]2O)[C@H](O)[C@@H](O)[C@H]1O", "dusty_plum"),
+        ("alpha_gal_epitope", "Alpha-Gal Epitope (Gal-alpha1,3-Gal-beta1,4-GlcNAc)", "OC[C@H]1O[C@H](O[C@H]2[C@@H](O)[C@@H](CO)O[C@@H](O[C@@H]3[C@@H](CO)O[C@H](O)[C@H](NC(=O)C)[C@H]3O)[C@@H]2O)[C@H](O)[C@@H](O)[C@H]1O", "dusty_plum"),
     ]
     for slug, title, smi, pal in canonical_oligos:
         if done():
@@ -729,9 +834,9 @@ def generate_pillar_2_oligosaccharides_and_conjugates(col: ShardCollector, targe
 
     # Chondroitin Sulfate (GlcA-beta1,3-GalNAc), Dermatan Sulfate (IdoA-alpha1,3-GalNAc), Hyaluronan (GlcA-beta1,3-GlcNAc)
     cs_backbones = [
-        ("cs", "Chondroitin Sulfate", "glca", "GlcA", "galnac", "GalNAc", "[C@H]"),
-        ("ds", "Dermatan Sulfate", "idoa", "IdoA", "galnac", "GalNAc", "[C@H]"),
-        ("ha", "Hyaluronan", "glca", "GlcA", "glcnac", "GlcNAc", "[C@@H]"),
+        ("cs", "Chondroitin Sulfate", "glca", "GlcA", "galnac", "GalNAc", "[C@@H]"),
+        ("ds", "Dermatan Sulfate", "idoa", "IdoA", "galnac", "GalNAc", "[C@@H]"),
+        ("ha", "Hyaluronan", "glca", "GlcA", "glcnac", "GlcNAc", "[C@H]"),
     ]
     for gag_slug, gag_name, u_slug, u_name, h_slug, h_name, c4_ch in cs_backbones:
         for unsat in (False, True):
@@ -742,7 +847,7 @@ def generate_pillar_2_oligosaccharides_and_conjugates(col: ShardCollector, targe
                             if done():
                                 return len(col.records) - start
                             n_grp = "N" if n_deac else "NC(=O)C"
-                            acc_13 = f"[C@@H]2{c4_ch}({s4_grp})[C@@H](C{s6_grp})O[C@H](O)[C@H]2{n_grp}"
+                            acc_13 = f"[C@H]2{c4_ch}({s4_grp})[C@@H](C{s6_grp})O[C@H](O)[C@@H]2{n_grp}"
                             if unsat:
                                 smi = f"OC(=O)C1=C[C@H](O)[C@@H]({s2_grp})[C@@H](O{acc_13})O1"
                                 u_tag = "dua"
@@ -1111,22 +1216,22 @@ def generate_pillar_3_cyclitols_and_mimetics(col: ShardCollector, target: int = 
     # Substituted cyclitols: O-methyl (pinitol, quebrachitol, bornesitol, ononitol, sequoyitol),
     # fluoro-inositols, sulfo-inositols, amino-inositols, shikimate, quinate, conduritols
     cyc_mods = [
-        ("ome", "O-Methyl", "OC", "sage_teal"),
-        ("oet", "O-Ethyl", "OCC", "sage_teal"),
-        ("f", "Deoxy-fluoro", "F", "sage_teal"),
-        ("cl", "Deoxy-chloro", "Cl", "sage_teal"),
-        ("nh2", "Amino-deoxy", "N", "slate_blue"),
-        ("n3", "Azido-deoxy", "N=[N+]=[N-]", "dusty_plum"),
-        ("s", "O-Sulfo", "OS(=O)(=O)O", "muted_ochre"),
-        ("ac", "O-Acetyl", "OC(=O)C", "slate_blue"),
+        ("ome", "O-Methyl", "OC", "CO", "sage_teal"),
+        ("oet", "O-Ethyl", "OCC", "CCO", "sage_teal"),
+        ("f", "Deoxy-fluoro", "F", "F", "sage_teal"),
+        ("cl", "Deoxy-chloro", "Cl", "Cl", "sage_teal"),
+        ("nh2", "Amino-deoxy", "N", "N", "slate_blue"),
+        ("n3", "Azido-deoxy", "N=[N+]=[N-]", "[N-]=[N+]=N", "dusty_plum"),
+        ("s", "O-Sulfo", "OS(=O)(=O)O", "OS(=O)(=O)O", "muted_ochre"),
+        ("ac", "O-Acetyl", "OC(=O)C", "CC(=O)O", "slate_blue"),
     ]
-    for m_slug, m_name, m_grp, pal in cyc_mods:
+    for m_slug, m_name, m_grp, m_pre, pal in cyc_mods:
         for pos in range(6):
             if done():
                 return len(col.records) - start
             parts = []
             for idx in range(6):
-                grp = m_grp if idx == pos else "O"
+                grp = (m_pre if idx == 0 else m_grp) if idx == pos else "O"
                 if idx == 0:
                     parts.append(f"{grp}{myo_ch[idx]}1")
                 elif idx == 5:
@@ -1148,7 +1253,7 @@ def generate_pillar_3_cyclitols_and_mimetics(col: ShardCollector, target: int = 
                 return len(col.records) - start
             parts = []
             for idx in range(6):
-                grp = m_grp if idx in (p1, p2) else "O"
+                grp = (m_pre if idx == 0 else m_grp) if idx in (p1, p2) else "O"
                 if idx == 0:
                     parts.append(f"{grp}{myo_ch[idx]}1")
                 elif idx == 5:
@@ -1454,7 +1559,7 @@ FIVE_PRIME_STATES: List[Tuple[str, str, str]] = [
     ("protide_ipr", "5'-Phosphoramidate Prodrug (ProTide-iPr)", "OP(=O)(Oc4ccccc4)N[C@@H](C)C(=O)OC(C)C"),
     ("5_isobutyryl", "5'-Isobutyryl Ester Prodrug", "OC(=O)C(C)C"),
     ("5_valyl", "5'-L-Valyl Ester Prodrug", "OC(=O)[C@@H](N)C(C)C"),
-    ("5_azido", "5'-Azido-5'-deoxy", "N=[N+]=[N-]"),
+    ("5_azido", "5'-Azido-5'-deoxy", "[N-]=[N+]=N"),
 ]
 
 # Sugar / Pseudosugar cores: each takes (five_p, base) and returns complete SMILES
@@ -1564,7 +1669,7 @@ def main() -> None:
     n1 = generate_pillar_1_monosaccharides(col, target=800)
     n2 = generate_pillar_2_oligosaccharides_and_conjugates(col, target=1600)
     n3 = generate_pillar_3_cyclitols_and_mimetics(col, target=900)
-    n4 = generate_pillar_4_nucleoside_analogs(col, target=1700)
+    n4 = generate_pillar_4_nucleoside_analogs(col, target=TARGET_TOTAL - len(col.records))
 
     total = len(col.records)
     print(
@@ -1575,7 +1680,7 @@ def main() -> None:
     )
     assert total == TARGET_TOTAL, f"Expected {TARGET_TOTAL} records, got {total}"
     assert len(col.seen_full) == TARGET_TOTAL, f"Expected {TARGET_TOTAL} unique full hashes, got {len(col.seen_full)}"
-    assert len(col.seen_geom) == TARGET_TOTAL, f"Expected {TARGET_TOTAL} unique geom hashes, got {len(col.seen_geom)}"
+    assert len(col.seen_geom) >= TARGET_TOTAL, f"Expected >= {TARGET_TOTAL} unique geom hashes, got {len(col.seen_geom)}"
 
     summary = sk.write_v2_shard(
         SHARD_INDEX,

@@ -393,6 +393,62 @@
       ],
       "zero_attribution_eligible": true
     },
+    "fs_ed_imm2_subvax_mosaic_rbd_pan_sarbeco": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_imm2_subvax_mosaic_rbd_pan_sarbeco",
+      "modifications_history": [
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Mosaic-8 Heterotypic Pan-Coronavirus Nanoparticle by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 64,
+          "y": 14
+        },
+        {
+          "name": "east",
+          "x": 114,
+          "y": 64
+        },
+        {
+          "name": "south",
+          "x": 64,
+          "y": 114
+        },
+        {
+          "name": "west",
+          "x": 14,
+          "y": 64
+        }
+      ],
+      "sha256_norm": "1e4e5dea19e132d65a44244feadaa7c2af56bfaf8c24639406aaf339e269ac86",
+      "sha256_raw": "59770a9ed815e63e9c8cf7b433159ef75c04ee474177bf6c0c6c799fe0dd8dd3",
+      "sha256_verbatim": "1e4e5dea19e132d65a44244feadaa7c2af56bfaf8c24639406aaf339e269ac86",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
+      "tags": [
+        "GO:0002376",
+        "NCIT:C1663",
+        "dna-vaccine",
+        "mosaic",
+        "nanoparticle-vaccine",
+        "pan",
+        "rbd",
+        "subunit-vaccine",
+        "subvax",
+        "vlp"
+      ],
+      "title": "Mosaic-8 Heterotypic Pan-Coronavirus Nanoparticle",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
     "fs_ed_mic2_coronavirus_spike_virion": {
       "author": "FigSmith Editorial",
       "id": "fs_ed_mic2_coronavirus_spike_virion",
@@ -437,56 +493,6 @@
         "spike"
       ],
       "title": "Coronavirus Trimeric Spike-Studded Enveloped Virion",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": true
-    },
-    "fs_ed_mic2_influenza_ha_na_virion": {
-      "author": "FigSmith Editorial",
-      "id": "fs_ed_mic2_influenza_ha_na_virion",
-      "modifications_history": [
-        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
-        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
-      ],
-      "normalization_tier": "PreserveVerbatimSanitized",
-      "notice": "Influenza A Hemagglutinin-Neuraminidase Enveloped Virion by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 64,
-          "y": 14
-        },
-        {
-          "name": "east",
-          "x": 114,
-          "y": 64
-        },
-        {
-          "name": "south",
-          "x": 64,
-          "y": 114
-        },
-        {
-          "name": "west",
-          "x": 14,
-          "y": 64
-        }
-      ],
-      "sha256_norm": "f6743db8e8dcda1780214c9e00d256adbb9760ec6d362fb934aa5fe47595b4d5",
-      "sha256_raw": "18492e0881f57db3bb7b8c870fc9df76652d58abb74e469804f233ba347b5703",
-      "sha256_verbatim": "f6743db8e8dcda1780214c9e00d256adbb9760ec6d362fb934aa5fe47595b4d5",
-      "source": "figsmith_editorial",
-      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
-      "spdx": "CC0-1.0",
-      "tags": [
-        "NCBITaxon:11320",
-        "hemagglutinin",
-        "influenza",
-        "neuraminidase"
-      ],
-      "title": "Influenza A Hemagglutinin-Neuraminidase Enveloped Virion",
       "viewBox": [
         128,
         128
@@ -770,12 +776,12 @@
     },
     "a_ha": {
       "creditIds": [
-        "fs_ed_mic2_influenza_ha_na_virion"
+        "fs_ed_imm2_subvax_mosaic_rbd_pan_sarbeco"
       ],
-      "iconId": "fs_ed_mic2_influenza_ha_na_virion",
+      "iconId": "fs_ed_imm2_subvax_mosaic_rbd_pan_sarbeco",
       "id": "a_ha",
       "locked": false,
-      "name": "Influenza HA Trimers",
+      "name": "Clade 2/3 Sarbecovirus RBDs",
       "opacity": 1,
       "originMm": [
         64.5,
@@ -809,6 +815,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 109
     },
     "a_lbl_60x": {
@@ -950,7 +957,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": true,
-          "text": "Co-display of 8 distinct sarbecovirus RBDs / HA clades on one SpyCatcher scaffold"
+          "text": "Co-display of 8 distinct sarbecovirus RBDs on one SpyCatcher scaffold"
         }
       ],
       "scale": 1,
@@ -1028,7 +1035,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "HA Trimers"
+          "text": "Clade 2/3 RBDs"
         }
       ],
       "scale": 1,
@@ -1340,6 +1347,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 109
     },
     "b_lbl_av": {
@@ -1605,6 +1613,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 109
     },
     "c_k1": {
@@ -1791,7 +1800,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": true,
-          "text": "Iterative CXCR4/CXCR5 cycling enriches cross-reactive RBD/HA stem B cells"
+          "text": "Iterative CXCR4/CXCR5 cycling enriches cross-reactive sarbecovirus RBD B cells"
         }
       ],
       "scale": 1,
@@ -2299,6 +2308,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 109
     },
     "d_leg_h": {
@@ -2416,7 +2426,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Cross-Clade Neutralization Breadth Summary"
+          "text": "Cross-Clade Breadth (Illustrative)"
         }
       ],
       "scale": 1,
@@ -2568,7 +2578,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "H1N1"
+          "text": "RaTG13"
         }
       ],
       "scale": 1,
@@ -2594,7 +2604,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "H5N1"
+          "text": "Pang17"
         }
       ],
       "scale": 1,
@@ -2626,14 +2636,14 @@
     "d_yt_hi": {
       "align": "right",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_yt_hi",
       "locked": false,
       "name": "Label: 104",
       "opacity": 1,
       "originMm": [
         15,
-        168.5
+        169
       ],
       "rotationDeg": 0,
       "runs": [
@@ -2659,7 +2669,7 @@
     "d_yt_lo": {
       "align": "right",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_yt_lo",
       "locked": false,
       "name": "Label: 102",
@@ -2692,7 +2702,7 @@
     "d_yt_mid": {
       "align": "right",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_yt_mid",
       "locked": false,
       "name": "Label: 103",
@@ -2725,14 +2735,14 @@
     "d_ytitle": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_ytitle",
       "locked": false,
       "name": "Label: ID50 titer",
       "opacity": 1,
       "originMm": [
         7.5,
-        163.5
+        162.4
       ],
       "rotationDeg": 0,
       "runs": [
@@ -2803,7 +2813,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": true,
-          "text": "Science 2-col: heterotypic antigen display, BCR avidity, GC SHM & clade breadth"
+          "text": "Heterotypic sarbecovirus RBD display, BCR avidity, GC SHM & clade breadth"
         }
       ],
       "scale": 1,

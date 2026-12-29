@@ -1,6 +1,6 @@
 # FigSmith for Antigravity & OpenAI Codex CLI
 
-Drop-in setup for connecting FigSmith's **34 vetted-vector MCP tools** (`28` static + `6` Motion Studio) and **7 bundled prompts** along with the canonical [`skills/figsmith-figure-harness/SKILL.md`](../../skills/figsmith-figure-harness/SKILL.md) skill to **Google Antigravity** and **OpenAI Codex CLI** — using your own personal subscription with zero extra API keys.
+Drop-in setup for connecting FigSmith's **38 vetted-vector MCP tools** (`29` V1 static + `6` Motion Studio + `3` V4 authoring: `add_data_plot`, `add_protein`, `add_vector_path`) and **7 bundled prompts** along with the canonical [`skills/figsmith-figure-harness/SKILL.md`](../../skills/figsmith-figure-harness/SKILL.md) skill to **Google Antigravity** and **OpenAI Codex CLI** — using your own personal subscription with zero extra API keys.
 
 ## Automated One-Command Setup (Recommended)
 

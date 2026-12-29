@@ -46,7 +46,13 @@
       "spdx": "CC-BY-3.0",
       "tags": [
         "Blood_Immunology",
-        "Servier"
+        "GO:0019814",
+        "IgG",
+        "MESH:D000906",
+        "Servier",
+        "antibody",
+        "immunoglobulin",
+        "mAb"
       ],
       "title": "antibody 1",
       "viewBox": [
@@ -97,12 +103,8 @@
         "EFO:0000001",
         "MESH:D004864",
         "Servier",
-        "centrifuge",
-        "conical tube",
-        "microcentrifuge tube",
-        "sample prep",
         "sample tube",
-        "wet-lab"
+        "test tube"
       ],
       "title": "testtube pink",
       "viewBox": [
@@ -149,30 +151,16 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/282",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "BALB/c",
-        "C57BL/6",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0005694",
-        "HDR",
         "Immunity",
         "Lab",
-        "MESH:D004247",
         "MESH:D051379",
         "NCBITaxon:10090",
-        "NHEJ",
-        "PDX",
-        "RT-qPCR",
-        "SO:0000352",
         "biology",
-        "dsDNA",
         "mice",
         "mouse",
-        "murine"
+        "murine",
+        "rodent",
+        "science"
       ],
       "title": "Lab Mouse",
       "viewBox": [
@@ -219,30 +207,14 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/505",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
         "EFO:0000001",
-        "GO:0005694",
-        "HDR",
-        "IP",
-        "MESH:D004247",
         "MESH:D013594",
-        "NHEJ",
-        "RT-qPCR",
-        "SO:0000352",
-        "dosing",
-        "dsDNA",
         "equipment",
         "injection",
         "lab equipment",
         "liquid",
-        "liquid handling",
-        "micropipette",
-        "multicolor"
+        "multicolor",
+        "syringe"
       ],
       "title": "Syringe",
       "viewBox": [
@@ -289,30 +261,10 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/966",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
         "CHEBI:23888",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "EFO:0000001",
-        "GO:0005694",
-        "HDR",
-        "LNP",
-        "MESH:D004247",
         "MESH:D004364",
-        "MESH:D004864",
-        "NHEJ",
-        "RT-qPCR",
-        "SO:0000352",
-        "centrifuge",
-        "compound",
-        "conical tube",
-        "drug",
-        "dsDNA",
-        "microcentrifuge tube",
-        "plasmid"
+        "pharmacology",
+        "therapeutic"
       ],
       "title": "Prescription Vaccine Vial",
       "viewBox": [
@@ -527,7 +479,7 @@
       "opacity": 1,
       "originMm": [
         46,
-        56
+        68
       ],
       "rotationDeg": 0,
       "runs": [
@@ -553,7 +505,7 @@
       "opacity": 1,
       "originMm": [
         78,
-        56
+        68
       ],
       "rotationDeg": 0,
       "runs": [
@@ -579,7 +531,7 @@
       "opacity": 1,
       "originMm": [
         112,
-        56
+        68
       ],
       "rotationDeg": 0,
       "runs": [

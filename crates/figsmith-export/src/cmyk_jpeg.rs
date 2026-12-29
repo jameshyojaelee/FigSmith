@@ -90,20 +90,21 @@ impl GcrParams {
         }
     }
 
-    /// Commercial coated offset press profile (SWOP / journal print, 300% TAC limit).
+    /// Commercial coated offset press profile (SWOP / ISO Coated journal print:
+    /// 100% GCR K-only pure neutrals & dark neutral text/strokes, strict 280% TAC limit).
     pub const fn offset_coated() -> Self {
         Self {
-            black_generation: 0.85,
-            ucr_amount: 0.85,
-            max_ink_coverage: 3.0,
+            black_generation: 1.0,
+            ucr_amount: 1.0,
+            max_ink_coverage: 2.8,
         }
     }
 
-    /// Uncoated / newsprint profile (240% TAC limit to prevent ink set-off).
+    /// Uncoated / newsprint profile (K-only pure neutrals, 240% TAC limit to prevent ink set-off).
     pub const fn newsprint() -> Self {
         Self {
-            black_generation: 0.90,
-            ucr_amount: 0.90,
+            black_generation: 1.0,
+            ucr_amount: 1.0,
             max_ink_coverage: 2.4,
         }
     }
@@ -119,12 +120,25 @@ pub fn rgb_to_cmyk(r: u8, g: u8, b: u8) -> (f64, f64, f64, f64) {
     (out.c, out.m, out.y, out.k)
 }
 
-/// Tunable GCR / UCR RGB → CMYK conversion with Total Area Coverage (TAC) clamping.
-pub fn rgb_to_cmyk_gcr(r: u8, g: u8, b: u8, params: GcrParams) -> Cmyk {
-    let c0 = 1.0 - (r as f64 / 255.0);
-    let m0 = 1.0 - (g as f64 / 255.0);
-    let y0 = 1.0 - (b as f64 / 255.0);
+/// Returns `true` for dark near-neutral slate typography/axis colors (e.g. `#0F172A`, `#111827`,
+/// `#1E293B`, `#334155`, `#1A1917`, `#4B4843`) that should separate to K-only black in commercial
+/// press profiles so small text and hairlines never suffer 4-plate registration fringing.
+fn is_dark_near_neutral(r: u8, g: u8, b: u8) -> bool {
+    let max_c = r.max(g).max(b);
+    let min_c = r.min(g).min(b);
+    let chroma = max_c - min_c;
+    max_c <= 90 && chroma <= 36 && (chroma as f64) <= 0.70 * (max_c as f64)
+}
 
+/// Tunable GCR / UCR RGB → CMYK conversion with Total Area Coverage (TAC) clamping.
+///
+/// - Pure neutral grays/blacks (`R == G == B`, whenever `black_generation > 0`) always separate
+///   to K-only (`C = M = Y = 0`, `K = 1 - R/255`, `TAC <= 100%`).
+/// - Under press-limited profiles (`max_ink_coverage < 4.0`, e.g. `GcrParams::offset_coated()`),
+///   dark near-neutral text/axis slates (`#111827`, `#1E293B`, `#334155`) also snap to K-only
+///   black to prevent 3/4-plate misregistration on fine typography and ticks.
+/// - Chromatic colors apply GCR/UCR and enforce `C + M + Y + K <= max_ink_coverage`.
+pub fn rgb_to_cmyk_gcr(r: u8, g: u8, b: u8, params: GcrParams) -> Cmyk {
     let std_p = GcrParams::standard();
     let bg = if params.black_generation.is_finite() {
         params.black_generation.clamp(0.0, 1.0)
@@ -142,18 +156,47 @@ pub fn rgb_to_cmyk_gcr(r: u8, g: u8, b: u8, params: GcrParams) -> Cmyk {
         std_p.max_ink_coverage
     };
 
+    // Pure neutral gray/black (R == G == B) -> strict K-only (100% GCR, TAC <= 100%).
+    if bg > 0.0 && r == g && g == b {
+        let k = (1.0 - (r as f64 / 255.0)).clamp(0.0, 1.0).min(tac);
+        return Cmyk {
+            c: 0.0,
+            m: 0.0,
+            y: 0.0,
+            k,
+        };
+    }
+
+    // Press-profile dark near-neutral slates (e.g. #111827, #1E293B, #334155) -> K-only black.
+    if bg > 0.0 && tac < 4.0 - 1e-9 && is_dark_near_neutral(r, g, b) {
+        let lum = (0.2126 * r as f64 + 0.7152 * g as f64 + 0.0722 * b as f64) / 255.0;
+        let k = (1.0 - lum).clamp(0.0, 1.0).min(tac);
+        return Cmyk {
+            c: 0.0,
+            m: 0.0,
+            y: 0.0,
+            k,
+        };
+    }
+
+    let c0 = 1.0 - (r as f64 / 255.0);
+    let m0 = 1.0 - (g as f64 / 255.0);
+    let y0 = 1.0 - (b as f64 / 255.0);
+
     let k_max = c0.min(m0).min(y0);
     let k = (k_max * bg).clamp(0.0, 1.0);
-    let k_removed = (k * ucr).clamp(0.0, 1.0);
 
-    let (mut c, mut m, mut y) = if k_removed >= 1.0 - 1e-12 {
+    let (mut c, mut m, mut y) = if k >= 1.0 - 1e-12 {
         (0.0, 0.0, 0.0)
     } else {
-        let denom = 1.0 - k_removed;
+        let denom = 1.0 - k;
+        let c_full = ((c0 - k) / denom).clamp(0.0, 1.0);
+        let m_full = ((m0 - k) / denom).clamp(0.0, 1.0);
+        let y_full = ((y0 - k) / denom).clamp(0.0, 1.0);
         (
-            ((c0 - k_removed) / denom).clamp(0.0, 1.0),
-            ((m0 - k_removed) / denom).clamp(0.0, 1.0),
-            ((y0 - k_removed) / denom).clamp(0.0, 1.0),
+            (c0 * (1.0 - ucr) + c_full * ucr).clamp(0.0, 1.0),
+            (m0 * (1.0 - ucr) + m_full * ucr).clamp(0.0, 1.0),
+            (y0 * (1.0 - ucr) + y_full * ucr).clamp(0.0, 1.0),
         )
     };
 
@@ -344,9 +387,11 @@ pub fn encode_jpeg_cmyk8(
     let q = quality.clamp(1, 100);
     let luma_q = scale_qtable(&STD_LUMA_QTABLE, q);
 
-    let mut out = Vec::with_capacity((expected_len / 6).saturating_add(1024));
+    let mut out = Vec::with_capacity((expected_len / 6).saturating_add(9216));
     out.extend_from_slice(&[0xFF, 0xD8]);
     write_exif_dpi_app1(&mut out, dpi);
+    let icc = crate::icc::cmyk_icc_v2();
+    write_icc_profile_app2(&mut out, &icc);
     write_adobe_app14_cmyk(&mut out);
     write_dqt(&mut out, 0, &luma_q);
     write_sof0(
@@ -653,6 +698,86 @@ fn write_adobe_app14_cmyk(out: &mut Vec<u8>) {
     out.extend_from_slice(&0u16.to_be_bytes()); // flags0
     out.extend_from_slice(&0u16.to_be_bytes()); // flags1
     out.push(0); // transform = 0 (raw CMYK for 4-component frame)
+}
+
+/// Write an ICC profile into JPEG `APP2` (`0xFF 0xE2`) `ICC_PROFILE\0` chunk(s) per ICC.1 Annex B.4.
+fn write_icc_profile_app2(out: &mut Vec<u8>, icc: &[u8]) {
+    if icc.is_empty() {
+        return;
+    }
+    const HEADER_ID: &[u8; 12] = b"ICC_PROFILE\0";
+    // Max APP2 payload = 65535 - 2 (len) - 12 (id) - 2 (seq/total) = 65519 bytes.
+    const MAX_CHUNK: usize = 65_519;
+    let total_chunks = icc.len().div_ceil(MAX_CHUNK);
+    debug_assert!(total_chunks <= 255);
+    for (idx, chunk) in icc.chunks(MAX_CHUNK).enumerate() {
+        let seg_len = (2 + HEADER_ID.len() + 2 + chunk.len()) as u16;
+        out.extend_from_slice(&[0xFF, 0xE2]);
+        out.extend_from_slice(&seg_len.to_be_bytes());
+        out.extend_from_slice(HEADER_ID);
+        out.push((idx + 1) as u8);
+        out.push(total_chunks as u8);
+        out.extend_from_slice(chunk);
+    }
+}
+
+/// Extract the reassembled ICC profile bytes from JPEG `APP2` (`ICC_PROFILE\0`) marker segments.
+pub fn extract_jpeg_icc_profile(jpeg: &[u8]) -> Option<Vec<u8>> {
+    if jpeg.len() < 4 || jpeg[0] != 0xFF || jpeg[1] != 0xD8 {
+        return None;
+    }
+    const HEADER_ID: &[u8; 12] = b"ICC_PROFILE\0";
+    let mut chunks: Vec<(u8, &[u8])> = Vec::new();
+    let mut expected_total: Option<u8> = None;
+    let mut pos = 2usize;
+    while pos + 4 <= jpeg.len() {
+        if jpeg[pos] != 0xFF {
+            break;
+        }
+        while pos < jpeg.len() && jpeg[pos] == 0xFF {
+            pos += 1;
+        }
+        if pos >= jpeg.len() {
+            break;
+        }
+        let marker = jpeg[pos];
+        pos += 1;
+        if marker == 0xDA || marker == 0xD9 {
+            break;
+        }
+        if (0xD0..=0xD8).contains(&marker) || marker == 0x01 {
+            continue;
+        }
+        if pos + 2 > jpeg.len() {
+            break;
+        }
+        let seg_len = u16::from_be_bytes([jpeg[pos], jpeg[pos + 1]]) as usize;
+        if seg_len < 2 || pos + seg_len > jpeg.len() {
+            break;
+        }
+        if marker == 0xE2 && seg_len >= 16 && &jpeg[pos + 2..pos + 14] == HEADER_ID {
+            let seq = jpeg[pos + 14];
+            let total = jpeg[pos + 15];
+            if seq >= 1 && total >= seq {
+                expected_total = Some(total);
+                chunks.push((seq, &jpeg[pos + 16..pos + seg_len]));
+            }
+        }
+        pos += seg_len;
+    }
+    let total = expected_total?;
+    if chunks.len() != total as usize {
+        return None;
+    }
+    chunks.sort_by_key(|(seq, _)| *seq);
+    let mut out = Vec::new();
+    for (idx, (seq, data)) in chunks.into_iter().enumerate() {
+        if seq as usize != idx + 1 {
+            return None;
+        }
+        out.extend_from_slice(data);
+    }
+    Some(out)
 }
 
 fn write_dqt(out: &mut Vec<u8>, table_id: u8, qtable_zigzag: &[u8; 64]) {
@@ -1495,12 +1620,12 @@ mod tests {
             assert_eq!(cmyk_to_rgb(c, m, y, k), (r, g, b));
         }
 
-        // Offset coated TAC clamping caps rich black <= 300%
+        // Offset coated uses K-only (100% GCR) for pure black (#000000 -> 0/0/0/100%, TAC = 100%)
         let coated = rgb_to_cmyk_gcr(0, 0, 0, GcrParams::offset_coated());
-        assert!(coated.total_ink_coverage() <= 3.0 + 1e-9);
-        assert!((coated.k - 0.85).abs() < 1e-9);
-        assert_eq!(coated.to_u8()[3], 217);
-        assert!((coated.to_percent()[3] - 85.0).abs() < 1e-9);
+        assert_eq!((coated.c, coated.m, coated.y, coated.k), (0.0, 0.0, 0.0, 1.0));
+        assert!(coated.total_ink_coverage() <= 1.0 + 1e-9);
+        assert_eq!(coated.to_u8(), [0, 0, 0, 255]);
+        assert!((coated.to_percent()[3] - 100.0).abs() < 1e-9);
     }
 
     #[test]

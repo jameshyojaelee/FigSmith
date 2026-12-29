@@ -737,7 +737,7 @@
     "a_e_ca": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "a_e_ca",
       "locked": false,
       "name": "Label: Ca2+",
@@ -862,7 +862,7 @@
     "a_l_cav": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "a_l_cav",
       "locked": false,
       "name": "Label: Cav2.1",
@@ -1319,7 +1319,7 @@
     "b_e_ca": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_e_ca",
       "locked": false,
       "name": "Label: Ca2+",
@@ -1378,7 +1378,7 @@
     "b_l_ampa": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_l_ampa",
       "locked": false,
       "name": "Label: AMPAR (Na+)",
@@ -1608,7 +1608,7 @@
     "b_z_cleft": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_z_cleft",
       "locked": false,
       "name": "Label: Glutamate binding & Mg2+",
@@ -1830,7 +1830,7 @@
     "c_l_ca": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "c_l_ca",
       "locked": false,
       "name": "Label: Ca2+ signaling",
@@ -2735,7 +2735,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Early vs late LTP fEPSP potentiation"
+          "text": "Early vs late LTP fEPSP potentiation (illustrative)"
         }
       ],
       "scale": 1,

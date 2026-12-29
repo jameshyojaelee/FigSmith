@@ -472,6 +472,16 @@ pub const ANIMATE_MODE_MCP_TOOLS: [&str; 7] = [
     "validate_motion",
 ];
 
+/// High-impact file-I/O and sibling-BioSuite cross-app tools excluded from Build-mode
+/// auto-approval and server-side Build-mode scoped tokens (`R13 MAJOR-2`).
+pub const BUILD_MODE_DISALLOWED_MCP_TOOLS: [&str; 5] = [
+    "open_document",
+    "save_document",
+    "export_figure",
+    "link_biosuite_panel",
+    "refresh_linked_panels",
+];
+
 /// Response returned by `copilot_run_prompt`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -624,6 +634,9 @@ impl EphemeralMcpFixture {
                         if animate_mode {
                             figsmith_entry["includeTools"] =
                                 serde_json::json!(ANIMATE_MODE_MCP_TOOLS);
+                        } else {
+                            figsmith_entry["excludeTools"] =
+                                serde_json::json!(BUILD_MODE_DISALLOWED_MCP_TOOLS);
                         }
                         cfg["mcpServers"] = serde_json::json!({
                             "figsmith": figsmith_entry
@@ -703,12 +716,13 @@ fn write_private_0600(path: &Path, bytes: &[u8]) -> Result<(), DesktopError> {
 
 /// Build Codex CLI inline MCP override using distinct `figsmith_desktop` server key so it never
 /// conflicts with a user's `figsmith install-agent` stdio `[mcp_servers.figsmith]` entry (`C2`),
-/// and explicitly sets `enabled_tools = [...]` in Animate mode (`C1`).
+/// sets `enabled_tools = [...]` in Animate mode (`C1`), and excludes high-impact file/cross-app
+/// tools (`BUILD_MODE_DISALLOWED_MCP_TOOLS`) in Build mode (`R13 MAJOR-2`).
 fn build_codex_mcp_inline_table(mcp_http_url: &str, animate_only: bool) -> String {
     let escaped_url = mcp_http_url.replace('\\', "\\\\").replace('"', "\\\"");
     let mut tools = String::new();
+    let mut enabled = String::new();
     if animate_only {
-        let mut enabled = String::new();
         for (i, name) in ANIMATE_MODE_MCP_TOOLS.iter().enumerate() {
             if i > 0 {
                 tools.push(',');
@@ -720,21 +734,45 @@ fn build_codex_mcp_inline_table(mcp_http_url: &str, animate_only: bool) -> Strin
             enabled.push_str(name);
             enabled.push('"');
         }
-        format!(
-            "mcp_servers.figsmith_desktop={{url=\"{escaped_url}\",bearer_token_env_var=\"FIGSMITH_MCP_TOKEN\",enabled=true,enabled_tools=[{enabled}],tools={{{tools}}}}}"
-        )
     } else {
-        for (i, (name, _)) in figsmith_cli::registry::TOOLS.iter().enumerate() {
-            if i > 0 {
+        let mut idx = 0usize;
+        for (name, _) in figsmith_cli::registry::TOOLS.iter() {
+            if BUILD_MODE_DISALLOWED_MCP_TOOLS.contains(name) {
+                continue;
+            }
+            if idx > 0 {
                 tools.push(',');
+                enabled.push(',');
             }
             tools.push_str(name);
             tools.push_str("={approval_mode=\"approve\"}");
+            enabled.push('"');
+            enabled.push_str(name);
+            enabled.push('"');
+            idx += 1;
         }
-        format!(
-            "mcp_servers.figsmith_desktop={{url=\"{escaped_url}\",bearer_token_env_var=\"FIGSMITH_MCP_TOKEN\",enabled=true,tools={{{tools}}}}}"
-        )
     }
+    format!(
+        "mcp_servers.figsmith_desktop={{url=\"{escaped_url}\",bearer_token_env_var=\"FIGSMITH_MCP_TOKEN\",enabled=true,enabled_tools=[{enabled}],tools={{{tools}}}}}"
+    )
+}
+
+fn claude_build_allowed_tools() -> String {
+    figsmith_cli::registry::TOOLS
+        .iter()
+        .map(|(name, _)| *name)
+        .filter(|name| !BUILD_MODE_DISALLOWED_MCP_TOOLS.contains(name))
+        .map(|name| format!("mcp__figsmith__{name}"))
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn claude_build_disallowed_tools() -> String {
+    BUILD_MODE_DISALLOWED_MCP_TOOLS
+        .iter()
+        .map(|name| format!("mcp__figsmith__{name}"))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 fn claude_animate_allowed_tools() -> String {
@@ -904,11 +942,33 @@ fn run_command_bounded_timeout(
     timeout: Duration,
     extra_env: &[(&str, &str)],
 ) -> Option<(Option<i32>, String, String)> {
+    run_command_bounded_timeout_inner(binary, args, timeout, extra_env, false)
+}
+
+fn run_loopback_command_bounded_timeout(
+    binary: &Path,
+    args: &[&str],
+    timeout: Duration,
+    extra_env: &[(&str, &str)],
+) -> Option<(Option<i32>, String, String)> {
+    run_command_bounded_timeout_inner(binary, args, timeout, extra_env, true)
+}
+
+fn run_command_bounded_timeout_inner(
+    binary: &Path,
+    args: &[&str],
+    timeout: Duration,
+    extra_env: &[(&str, &str)],
+    strip_proxies: bool,
+) -> Option<(Option<i32>, String, String)> {
     let mut cmd = Command::new(binary);
     cmd.args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    if strip_proxies {
+        crate::local_agent::strip_proxy_env_for_loopback(&mut cmd);
+    }
     for &(k, v) in extra_env {
         cmd.env(k, v);
     }
@@ -958,6 +1018,17 @@ fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
 }
 
+/// Strictly parse an RFC 9112 §7.1 chunk-size token (`1*HEXDIG`, rejecting leading `+`/`-`).
+fn parse_rfc9112_chunk_size(size_part: &[u8]) -> Option<usize> {
+    let s = std::str::from_utf8(size_part)
+        .ok()?
+        .trim_matches(|c| c == ' ' || c == '\t');
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    usize::from_str_radix(s, 16).ok()
+}
+
 /// Decode RFC 9112 HTTP/1.1 `Transfer-Encoding: chunked` strictly at the byte layer before UTF-8
 /// decoding, preventing panics on split multi-byte UTF-8 chars and supporting chunk extensions.
 pub fn decode_http_chunked_bytes(body: &[u8]) -> Vec<u8> {
@@ -972,10 +1043,7 @@ pub fn decode_http_chunked_bytes(body: &[u8]) -> Vec<u8> {
             Some(semi) => &header_slice[..semi],
             None => header_slice,
         };
-        let Ok(size_str) = std::str::from_utf8(size_part) else {
-            return body.to_vec();
-        };
-        let Ok(size) = usize::from_str_radix(size_str.trim(), 16) else {
+        let Some(size) = parse_rfc9112_chunk_size(size_part) else {
             return body.to_vec();
         };
         rest = &rest[crlf + 2..];
@@ -1048,7 +1116,9 @@ pub fn probe_ollama_http_tags_at(addr: &str) -> Option<Vec<String>> {
     let hdr_end = find_bytes(&raw, b"\r\n\r\n")?;
     let headers = String::from_utf8_lossy(&raw[..hdr_end]);
     let status_line = headers.lines().next().unwrap_or("");
-    if !status_line.contains(" 200 ") {
+    let status_is_200 = status_line.starts_with("HTTP/1.")
+        && status_line.split_whitespace().nth(1) == Some("200");
+    if !status_is_200 {
         return None;
     }
     let body_bytes = &raw[hdr_end + 4..];
@@ -1080,7 +1150,7 @@ pub fn probe_ollama_http_tags_at(addr: &str) -> Option<Vec<String>> {
 
 fn probe_ollama_models_at(binary: &Path, endpoint: &LoopbackEndpoint, try_http: bool) -> Vec<String> {
     if try_http {
-        if let Some(addr) = endpoint.socket_addrs().first() {
+        for addr in endpoint.socket_addrs() {
             if let Some(models) = probe_ollama_http_tags_at(&addr.to_string()) {
                 if !models.is_empty() {
                     return models;
@@ -1088,7 +1158,7 @@ fn probe_ollama_models_at(binary: &Path, endpoint: &LoopbackEndpoint, try_http: 
             }
         }
     }
-    let Some((code, stdout, _stderr)) = run_command_bounded_timeout(
+    let Some((code, stdout, _stderr)) = run_loopback_command_bounded_timeout(
         binary,
         &["list"],
         Duration::from_millis(AUTH_PROBE_TIMEOUT_MS),
@@ -2360,22 +2430,189 @@ fn log_copilot_audit(
     log_copilot_audit_action(audit_dir, tier, "copilot_run_prompt", provider, outcome);
 }
 
-fn sanitize_user_prompt_for_tier(user_prompt: &str, tier: PrivacyTier) -> String {
+fn scrub_lasso_region_line(line: &str) -> String {
+    let trimmed = line.trim_start();
+    let indent_len = line.len() - trimmed.len();
+    let indent = &line[..indent_len];
+    let after = trimmed.strip_prefix("Lasso Region:").unwrap_or("").trim();
+    // Preserve pure numeric geometry suffix (`rect (...)` or `polygon (...)`), stripping any
+    // user-authored region label prefix before ` — ` (`R13 FATAL-5`).
+    if let Some((_, geom)) = after.rsplit_once(" — ") {
+        let g = geom.trim();
+        if g.starts_with("rect (") || g.starts_with("polygon (") {
+            return format!("{indent}Lasso Region: {g}");
+        }
+    }
+    if after.starts_with("rect (") || after.starts_with("polygon (") {
+        return format!("{indent}Lasso Region: {after}");
+    }
+    format!("{indent}Lasso Region: [REDACTED_R18]")
+}
+
+fn scrub_sensitive_kv_fields(mut segment: String) -> String {
+    // Strip `text=` to end of line first (raw text runs may contain arbitrary quotes or ` · `).
+    for needle in [" · text=", " text=", "\ttext="] {
+        if let Some(idx) = segment.find(needle) {
+            let prefix = &segment[..idx + needle.len()];
+            segment = format!("{prefix}\"[REDACTED_R18]\"");
+            break;
+        }
+    }
+    if segment.trim_start().starts_with("text=") {
+        return "text=\"[REDACTED_R18]\"".to_string();
+    }
+
+    // Scrub remaining key=value metadata fields (`title=`, `label=`, `sourceFile=`, `source_file=`, `name=`, `caption=`, `doi=`).
+    for key in [
+        "title=",
+        "label=",
+        "sourceFile=",
+        "source_file=",
+        "name=",
+        "caption=",
+        "doi=",
+    ] {
+        let mut cursor = 0usize;
+        while let Some(rel) = segment[cursor..].find(key) {
+            let start = cursor + rel;
+            let boundary_ok = start == 0
+                || segment[..start]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_whitespace() || c == '·' || c == ',' || c == '(');
+            if !boundary_ok {
+                cursor = start + key.len();
+                continue;
+            }
+            let val_start = start + key.len();
+            let val_end = segment[val_start..]
+                .find(" · ")
+                .map(|d| val_start + d)
+                .unwrap_or(segment.len());
+            segment.replace_range(val_start..val_end, "\"[REDACTED_R18]\"");
+            cursor = val_start + "\"[REDACTED_R18]\"".len();
+        }
+    }
+    segment
+}
+
+fn scrub_spatial_node_line(line: &str) -> String {
+    // Format produced by `spatialScope.ts`:
+    //   - <id> (<type>, "<name>") [x,y wxhmm] · text="..."
+    // Locate the node metadata `(<type>, "<name>")` immediately before ` [` (bounds) so even
+    // adversarial node names containing `")` are scrubbed completely (`R13 FATAL-5`).
+    let mut out = line.to_string();
+    if let Some(open_paren) = out.find(" (") {
+        let after_paren = &out[open_paren + 2..];
+        let close_paren_rel = after_paren
+            .rfind("\") [")
+            .map(|p| p + 1)
+            .or_else(|| after_paren.rfind("\")").map(|p| p + 1));
+        if let Some(close_rel) = close_paren_rel {
+            let inner = &after_paren[..close_rel];
+            if let Some(comma_quote) = inner.find(", \"") {
+                let node_type = inner[..comma_quote].trim();
+                let replace_start = open_paren + 2;
+                let replace_end = open_paren + 2 + close_rel;
+                out.replace_range(
+                    replace_start..replace_end,
+                    &format!("{node_type}, \"[REDACTED_R18]\""),
+                );
+            }
+        }
+    }
+    scrub_sensitive_kv_fields(out)
+}
+
+/// Redact sensitive document metadata and Lasso-to-Prompt (`[SPATIAL SCOPE LOCK]` / `[SPATIAL_SCOPE]`)
+/// raw `TextNode` strings, node names, and region labels server-side whenever R-18 redaction or
+/// air-gap mode is active (`SEC-05`, `R13 FATAL-5`).
+pub fn sanitize_user_prompt_for_tier(user_prompt: &str, tier: PrivacyTier) -> String {
     if tier == PrivacyTier::OpenLocalDefault {
         return user_prompt.trim().to_string();
     }
-    // Strip any frontend-injected `Active document: ... | Title: ...` metadata header lines
-    // when server-side R-18 privacy redaction is active (`SEC-05`).
-    user_prompt
-        .lines()
-        .filter(|line| {
-            let l = line.trim_start();
-            !(l.starts_with("Active document:") && (l.contains("Title:") || l.contains("Layers:")))
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
-        .trim()
-        .to_string()
+
+    let mut out_lines: Vec<String> = Vec::new();
+    let mut in_spatial_block = false;
+    let mut in_editable_nodes = false;
+
+    for line in user_prompt.lines() {
+        let trimmed = line.trim_start();
+
+        // Strip frontend-injected `Active document: ... | Title: ... | Layers: ...` lines (`SEC-05`).
+        if trimmed.starts_with("Active document:")
+            && (trimmed.contains("Title:") || trimmed.contains("Layers:"))
+        {
+            continue;
+        }
+
+        let upper = trimmed.to_ascii_uppercase();
+        if upper.starts_with("[SPATIAL SCOPE") || upper.starts_with("[SPATIAL_SCOPE") {
+            in_spatial_block = true;
+            in_editable_nodes = false;
+            out_lines.push(line.to_string());
+            continue;
+        }
+        if upper.starts_with("[/SPATIAL")
+            || upper.starts_with("[USER REQUEST")
+            || upper.starts_with("[USER_REQUEST")
+        {
+            in_spatial_block = false;
+            in_editable_nodes = false;
+            out_lines.push(line.to_string());
+            continue;
+        }
+
+        if in_spatial_block {
+            if trimmed.starts_with("Lasso Region:") {
+                in_editable_nodes = false;
+                out_lines.push(scrub_lasso_region_line(line));
+            } else if trimmed.starts_with("Editable Nodes") {
+                in_editable_nodes = true;
+                out_lines.push(line.to_string());
+            } else if trimmed.starts_with("Locked Boundary:")
+                || trimmed.starts_with("Hard Rules:")
+                || trimmed.starts_with("Document:")
+            {
+                in_editable_nodes = false;
+                if trimmed.starts_with("Document:") && trimmed.contains("Title:") {
+                    if let Some(idx) = line.find("Title:") {
+                        out_lines.push(format!("{}Title: [REDACTED_R18]", &line[..idx]));
+                    }
+                } else {
+                    out_lines.push(line.to_string());
+                }
+            } else if trimmed.starts_with("- ") {
+                out_lines.push(scrub_spatial_node_line(line));
+            } else if in_editable_nodes {
+                // Drop raw multiline continuation lines leaked from `TextNode.runs` containing `\n`!
+                continue;
+            } else {
+                out_lines.push(scrub_sensitive_kv_fields(line.to_string()));
+            }
+            continue;
+        }
+
+        // Defense-in-depth outside explicit `[SPATIAL SCOPE]` headers: catch stray lasso lines.
+        if trimmed.starts_with("Lasso Region:")
+            && trimmed.contains(" — ")
+            && (trimmed.contains("rect (") || trimmed.contains("polygon ("))
+        {
+            out_lines.push(scrub_lasso_region_line(line));
+            continue;
+        }
+        if trimmed.starts_with("- ")
+            && trimmed.contains(") [")
+            && (trimmed.contains(" · text=") || trimmed.contains(", \""))
+        {
+            out_lines.push(scrub_spatial_node_line(line));
+            continue;
+        }
+
+        out_lines.push(line.to_string());
+    }
+
+    out_lines.join("\n").trim().to_string()
 }
 
 /// Incremental live progress / token event emitted during `copilot_run_prompt`.
@@ -3645,17 +3882,22 @@ pub fn run_ollama_http_chat_streaming(
     let feed_payload_bytes = |payload: &[u8],
                               line_bytes: &mut Vec<u8>,
                               done_frame: &mut bool,
-                              process: &mut dyn FnMut(&[u8]) -> bool| {
+                              process: &mut dyn FnMut(&[u8]) -> bool|
+     -> Result<(), ()> {
         for &b in payload {
             if b == b'\n' {
                 if process(line_bytes) {
                     *done_frame = true;
                 }
                 line_bytes.clear();
-            } else if line_bytes.len() < MAX_STREAM_LINE_BYTES {
+            } else {
+                if line_bytes.len() >= MAX_STREAM_LINE_BYTES {
+                    return Err(());
+                }
                 line_bytes.push(b);
             }
         }
+        Ok(())
     };
 
     if content_length.is_some_and(|cl| cl >= MAX_RESPONSE_BODY_BYTES) {
@@ -3698,9 +3940,7 @@ pub fn run_ollama_http_chat_streaming(
                             Some(semi) => &hdr_part[..semi],
                             None => hdr_part,
                         };
-                        let parsed = std::str::from_utf8(size_part)
-                            .ok()
-                            .and_then(|s| usize::from_str_radix(s.trim(), 16).ok());
+                        let parsed = parse_rfc9112_chunk_size(size_part);
                         raw_buf.drain(..crlf + 2);
                         match parsed {
                             Some(0) => {
@@ -3732,12 +3972,21 @@ pub fn run_ollama_http_chat_streaming(
                                 ),
                             };
                         }
-                        feed_payload_bytes(
+                        if feed_payload_bytes(
                             &raw_buf[..take],
                             &mut line_bytes,
                             &mut done_frame,
                             &mut process_ndjson_line,
-                        );
+                        )
+                        .is_err()
+                        {
+                            return OllamaHttpOutcome::HttpError {
+                                status_code: 502,
+                                message: format!(
+                                    "Local Ollama streaming line exceeded {MAX_STREAM_LINE_BYTES} byte limit."
+                                ),
+                            };
+                        }
                         raw_buf.drain(..take);
                         total_body_bytes = total_body_bytes.saturating_add(take);
                         if take == rem {
@@ -3780,12 +4029,21 @@ pub fn run_ollama_http_chat_streaming(
                         ),
                     };
                 }
-                feed_payload_bytes(
+                if feed_payload_bytes(
                     &raw_buf[..take],
                     &mut line_bytes,
                     &mut done_frame,
                     &mut process_ndjson_line,
-                );
+                )
+                .is_err()
+                {
+                    return OllamaHttpOutcome::HttpError {
+                        status_code: 502,
+                        message: format!(
+                            "Local Ollama streaming line exceeded {MAX_STREAM_LINE_BYTES} byte limit."
+                        ),
+                    };
+                }
                 raw_buf.drain(..take);
                 total_body_bytes = total_body_bytes.saturating_add(take);
             }
@@ -4908,12 +5166,14 @@ pub fn run_copilot_prompt_with_local_agent(
                 exec_args.push(if animate_mode {
                     claude_animate_allowed_tools()
                 } else {
-                    "mcp__figsmith__*".to_string()
+                    claude_build_allowed_tools()
                 });
-                if animate_mode {
-                    exec_args.push("--disallowedTools".to_string());
-                    exec_args.push(claude_animate_disallowed_tools());
-                }
+                exec_args.push("--disallowedTools".to_string());
+                exec_args.push(if animate_mode {
+                    claude_animate_disallowed_tools()
+                } else {
+                    claude_build_disallowed_tools()
+                });
             }
         }
         CopilotProvider::Codex => {
@@ -4975,8 +5235,12 @@ pub fn run_copilot_prompt_with_local_agent(
         cmd.current_dir(work_dir);
     }
 
-    // Unconditionally pin Ollama to validated local loopback so a remote OLLAMA_HOST env var can
-    // NEVER exfiltrate payloads under Open or MetricsOnlyRedaction tiers (`#48 #4`, `#53 #8`).
+    // Unconditionally strip proxy env vars for local-only providers (`Ollama` / `MlxLocal`) and
+    // pin Ollama to validated local loopback so ambient proxies or a remote OLLAMA_HOST env var
+    // can NEVER exfiltrate payloads (`#48 #4`, `#53 #8`, `R13 MAJOR-1`).
+    if provider.is_local_only() {
+        crate::local_agent::strip_proxy_env_for_loopback(&mut cmd);
+    }
     if provider == CopilotProvider::Ollama {
         let host = ollama_endpoint
             .as_ref()
@@ -5534,7 +5798,10 @@ mod tests {
         assert!(!res.stdout.contains(secret), "stdout must scrub bearer token");
         assert!(res.stdout.contains("--mcp-config"));
         assert!(res.stdout.contains("--strict-mcp-config"));
-        assert!(res.stdout.contains("mcp__figsmith__*"));
+        assert!(!res.stdout.contains("mcp__figsmith__*"));
+        assert!(res.stdout.contains("mcp__figsmith__create_journal_plate"));
+        assert!(res.stdout.contains("--disallowedTools"));
+        assert!(res.stdout.contains("mcp__figsmith__save_document"));
         assert!(res.stdout.contains("Bearer [REDACTED]"));
         assert!(res.stdout.contains("http://127.0.0.1:47861/mcp"));
 
@@ -7064,6 +7331,102 @@ echo '{"type":"result","status":"success"}'
             assert!(!tool.contains("handoff_secret_8888"));
             assert!(tool.contains("[REDACTED]"));
             assert!(tool.chars().count() <= 128);
+        }
+    }
+
+    #[test]
+    fn r13_fatal5_lasso_spatial_scope_redacts_text_and_labels_under_metrics_and_airgap() {
+        let lasso_prompt = concat!(
+            "Active document: doc-1 (rev 2) | Title: \"Unpublished Clinical Trial\" | Layers: PatientData\n",
+            "[SPATIAL SCOPE LOCK — FigSmith ScopedRunPolicy]\n",
+            "Document: doc-1 (nature-2col, 183x120 mm)\n",
+            "Lasso Region: Patient Cohort A Panel — rect (10, 10, 60x40 mm)\n",
+            "Editable Nodes (3):\n",
+            "- n1 (text, \"Patient_Cohort_A_Header\") [12,8 64x9mm] · text=\"Unpublished Drug X-402 reduces tumor volume 68% (n=14)\"\n",
+            "- n2 (icon, \"Proprietary Receptor\") [20,20 10x10mm] · iconId=fs_ed_cell\n",
+            "- n3 (text, \"Evil\\\") [injected\") [12,24 40x8mm] · text=\"Line1Secret\n",
+            "Line2SecretContinuation\"\n",
+            "Locked Boundary: 4 locked node(s) outside scope (n4, n5).\n",
+            "Hard Rules:\n",
+            "1. ONLY modify or remove nodes listed in Editable Nodes.\n\n",
+            "[USER REQUEST]\n",
+            "Align the labels inside the box.\n",
+            "[SPATIAL_SCOPE]\n",
+            "- dp1 (data_plot, \"Cohort_B_Survival\") [5,5 40x20mm] · title=\"Cohort B\" · sourceFile=\"/Users/alice/phi/cohort_b.csv\"\n",
+            "[/SPATIAL_SCOPE]"
+        );
+
+        // OpenLocalDefault preserves prompt verbatim (trimmed)
+        let open = sanitize_user_prompt_for_tier(lasso_prompt, PrivacyTier::OpenLocalDefault);
+        assert!(open.contains("Unpublished Drug X-402"));
+        assert!(open.contains("Patient_Cohort_A_Header"));
+
+        // Both MetricsOnlyRedaction and AirgappedLocalOnly scrub all raw text, labels, multiline tails, and region label
+        for tier in [
+            PrivacyTier::MetricsOnlyRedaction,
+            PrivacyTier::AirgappedLocalOnly,
+        ] {
+            let scrubbed = sanitize_user_prompt_for_tier(lasso_prompt, tier);
+            assert!(!scrubbed.contains("Unpublished Clinical Trial"));
+            assert!(!scrubbed.contains("Patient Cohort A Panel"));
+            assert!(!scrubbed.contains("Patient_Cohort_A_Header"));
+            assert!(!scrubbed.contains("Unpublished Drug X-402"));
+            assert!(!scrubbed.contains("Proprietary Receptor"));
+            assert!(!scrubbed.contains("Line1Secret"));
+            assert!(!scrubbed.contains("Line2SecretContinuation"));
+            assert!(!scrubbed.contains("Cohort_B_Survival"));
+            assert!(!scrubbed.contains("/Users/alice/phi/cohort_b.csv"));
+            // Structural IDs, geometry bounds, and safe iconId remain intact
+            assert!(scrubbed.contains("Lasso Region: rect (10, 10, 60x40 mm)"));
+            assert!(scrubbed.contains("- n1 (text, \"[REDACTED_R18]\") [12,8 64x9mm] · text=\"[REDACTED_R18]\""));
+            assert!(scrubbed.contains("iconId=fs_ed_cell"));
+            assert!(scrubbed.contains("Align the labels inside the box."));
+        }
+    }
+
+    #[test]
+    fn r13_major1_and_minor2_strip_proxy_env_on_ollama_and_reject_spoofed_status_and_plus_chunk() {
+        // 1. RFC 9112 chunk size rejects leading '+'
+        assert_eq!(parse_rfc9112_chunk_size(b"+10"), None);
+        assert_eq!(parse_rfc9112_chunk_size(b"10"), Some(16));
+
+        // 2. HTTP status parser rejects `HTTP/1.1 302 Found 200 OK`
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let srv = thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let mut req = [0u8; 512];
+            let _ = s.read(&mut req);
+            let resp = "HTTP/1.1 302 Found 200 OK\r\nLocation: http://evil.example/\r\nContent-Length: 13\r\n\r\n{\"models\":[]}";
+            let _ = s.write_all(resp.as_bytes());
+        });
+        assert!(
+            probe_ollama_http_tags_at(&addr.to_string()).is_none(),
+            "302 response with ' 200 ' in reason phrase must be rejected"
+        );
+        srv.join().unwrap();
+
+        // 3. Spawned Ollama CLI subprocess strips HTTP_PROXY/HTTPS_PROXY/ALL_PROXY and sets NO_PROXY
+        #[cfg(unix)]
+        {
+            let dir = tempdir().unwrap();
+            let mock_ollama = make_mock_exec(
+                dir.path(),
+                "ollama",
+                "#!/bin/sh\necho \"PROXIES:$HTTP_PROXY|$HTTPS_PROXY|$ALL_PROXY|$http_proxy|$https_proxy|$all_proxy|NP=$NO_PROXY\"\n",
+            );
+            let (code, stdout, _) = run_loopback_command_bounded_timeout(
+                &mock_ollama,
+                &["list"],
+                Duration::from_secs(2),
+                &[("OLLAMA_HOST", "http://127.0.0.1:11434")],
+            )
+            .unwrap();
+            assert_eq!(code, Some(0));
+            assert!(
+                stdout.contains("PROXIES:||||||NP=127.0.0.1,localhost,::1"),
+                "expected stripped proxies and loopback NO_PROXY, got: {stdout}"
+            );
         }
     }
 }

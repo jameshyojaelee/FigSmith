@@ -127,6 +127,21 @@ local function reject_leading_dash(val, label)
   end
 end
 
+local function reject_unsafe_path_chars(val, label)
+  if type(val) ~= "string" or val == "" then
+    error(string.format("[figsmith.lua] Invalid %s path", label))
+  end
+  if val:find("[%z\r\n;|&`$<>(){}]") then
+    error(string.format("[figsmith.lua] Unsafe shell/control characters in %s path: '%s'", label, val))
+  end
+  local norm_slashes = val:gsub("\\", "/")
+  for seg in norm_slashes:gmatch("[^/]+") do
+    if seg == ".." then
+      error(string.format("[figsmith.lua] Path traversal ('..') rejected in %s path: '%s'", label, val))
+    end
+  end
+end
+
 local function validate_format(fmt)
   if type(fmt) ~= "string" then
     error("[figsmith.lua] Invalid figure format (expected string)")
@@ -201,6 +216,7 @@ local function Meta(meta)
     for _, p in ipairs(fs_meta["packs"]) do
       local pack_str = utils.stringify(p)
       reject_leading_dash(pack_str, "pack path")
+      reject_unsafe_path_chars(pack_str, "pack")
       table.insert(config.packs, pack_str)
     end
   end
@@ -315,6 +331,7 @@ local function confine_path_to_root(candidate, root_dir, label)
   if type(candidate) ~= "string" or candidate == "" or candidate:find("\0", 1, true) then
     error(string.format("[figsmith.lua] Invalid %s path", label))
   end
+  reject_unsafe_path_chars(candidate, label)
   local abs_cand = candidate
   if not path.is_absolute(abs_cand) then
     abs_cand = path.join({ root_dir, abs_cand })
@@ -326,7 +343,75 @@ local function confine_path_to_root(candidate, root_dir, label)
       label, candidate, root_dir
     ))
   end
+  local ok_lfs, lfs = pcall(require, "lfs")
+  if ok_lfs and lfs and lfs.symlinkattributes then
+    local lattr = lfs.symlinkattributes(abs_cand)
+    if lattr and lattr.mode == "link" then
+      local target = lattr.target
+      if type(target) == "string" and target ~= "" then
+        local resolved_target = path.is_absolute(target)
+          and path.normalize(target)
+          or path.normalize(path.join({ path.directory(abs_cand), target }))
+        if not is_confined_to_root(resolved_target, root_dir) then
+          error(string.format(
+            "[figsmith.lua] Security violation: symlinked %s path '%s' escapes project root '%s'",
+            label, candidate, root_dir
+          ))
+        end
+      else
+        error(string.format("[figsmith.lua] Security violation: refusing unresolved symlink for %s '%s'", label, candidate))
+      end
+    end
+  end
   return abs_cand
+end
+
+local function split_path_segments(p)
+  local norm = path.normalize(p):gsub("\\", "/")
+  local parts = {}
+  for seg in norm:gmatch("[^/]+") do
+    if seg ~= "." then
+      table.insert(parts, seg)
+    end
+  end
+  return parts
+end
+
+local function relative_path(abs_target, abs_base)
+  local t_parts = split_path_segments(abs_target)
+  local b_parts = split_path_segments(abs_base)
+  local i = 1
+  while i <= #t_parts and i <= #b_parts and t_parts[i] == b_parts[i] do
+    i = i + 1
+  end
+  local rel = {}
+  for _ = i, #b_parts do
+    table.insert(rel, "..")
+  end
+  for j = i, #t_parts do
+    table.insert(rel, t_parts[j])
+  end
+  if #rel == 0 then
+    return "."
+  end
+  return table.concat(rel, "/")
+end
+
+local function get_output_base_dir(project_root)
+  local cwd = (system and system.get_working_directory and system.get_working_directory()) or project_root
+  if PANDOC_STATE and PANDOC_STATE.output_file and PANDOC_STATE.output_file ~= "" then
+    local out_dir = path.directory(PANDOC_STATE.output_file)
+    if out_dir and out_dir ~= "" and out_dir ~= "." then
+      return path.normalize(path.is_absolute(out_dir) and out_dir or path.join({ cwd, out_dir }))
+    end
+  end
+  if PANDOC_STATE and PANDOC_STATE.input_files and PANDOC_STATE.input_files[1] then
+    local in_dir = path.directory(PANDOC_STATE.input_files[1])
+    if in_dir and in_dir ~= "" and in_dir ~= "." then
+      return path.normalize(path.is_absolute(in_dir) and in_dir or path.join({ cwd, in_dir }))
+    end
+  end
+  return project_root
 end
 
 local function resolve_source_path(src, project_root)
@@ -436,10 +521,14 @@ local function Image(img)
   end
   local dpi = validate_dpi((img.attributes and img.attributes["dpi"]) or config.dpi)
 
+  local confined_packs = {}
   local pack_fingerprints = {}
   for _, pack in ipairs(config.packs) do
     reject_leading_dash(pack, "pack path")
-    table.insert(pack_fingerprints, pack_cache_fingerprint(pack))
+    local confined_pack = confine_path_to_root(pack, project_root, "pack")
+    reject_leading_dash(confined_pack, "pack path")
+    table.insert(confined_packs, confined_pack)
+    table.insert(pack_fingerprints, pack_cache_fingerprint(confined_pack))
   end
 
   -- Content-addressed cache key covering scene bytes, render options, and pack mtime/size
@@ -461,7 +550,8 @@ local function Image(img)
   local cached_path = path.join({ cache_root, cached_filename })
 
   if not file_exists(cached_path) then
-    local stage_dir = path.join({ cache_root, "stage-" .. content_hash:sub(1, 12) })
+    local nonce = string.format("%06x", math.floor((os.clock() * 1e6) % 0xffffff))
+    local stage_dir = path.join({ cache_root, "stage-" .. content_hash:sub(1, 12) .. "-" .. nonce })
     reject_leading_dash(stage_dir, "stage-dir")
     ensure_dir(stage_dir)
 
@@ -473,7 +563,7 @@ local function Image(img)
       table.insert(args, "--dpi")
       table.insert(args, dpi)
     end
-    for _, pack in ipairs(config.packs) do
+    for _, pack in ipairs(confined_packs) do
       table.insert(args, "--pack")
       table.insert(args, pack)
     end
@@ -498,24 +588,43 @@ local function Image(img)
         staged_output, tostring(stage_err)
       ))
     end
-    local wrote, write_err = write_all_bytes(cached_path, rendered_bytes)
+    local tmp_cache_path = cached_path .. ".tmp-" .. nonce
+    local wrote, write_err = write_all_bytes(tmp_cache_path, rendered_bytes)
     os.remove(staged_output)
     remove_dir_recursive(stage_dir)
     if not wrote then
+      pcall(os.remove, tmp_cache_path)
       error(string.format(
         "[figsmith.lua] Failed writing cache artifact '%s': %s",
         cached_path, tostring(write_err)
       ))
     end
+    local renamed = os.rename(tmp_cache_path, cached_path)
+    if not renamed then
+      -- Another parallel Quarto worker may have won the race; fall back to existing or direct write.
+      if not file_exists(cached_path) then
+        local fallback_ok, fallback_err = write_all_bytes(cached_path, rendered_bytes)
+        pcall(os.remove, tmp_cache_path)
+        if not fallback_ok then
+          error(string.format(
+            "[figsmith.lua] Failed finalizing cache artifact '%s': %s",
+            cached_path, tostring(fallback_err)
+          ))
+        end
+      else
+        pcall(os.remove, tmp_cache_path)
+      end
+    end
   end
 
-  -- Rewrite image src to the compiled vector PDF/SVG artifact
-  img.src = cached_path
+  -- Rewrite image src to a portable relative path (never leak host-specific absolute paths)
+  local output_base_dir = get_output_base_dir(project_root)
+  img.src = relative_path(cached_path, output_base_dir)
 
   -- Propagate scene metadata (title, alt text, panel labels) without overwriting author overrides
   local scene = extract_scene_metadata(raw_bytes)
   img.attributes["data-figsmith-source"] = orig_src
-  img.attributes["data-figsmith-input"] = src_path
+  img.attributes["data-figsmith-input"] = relative_path(src_path, project_root)
   img.attributes["data-figsmith-sha256"] = content_hash
 
   if scene then

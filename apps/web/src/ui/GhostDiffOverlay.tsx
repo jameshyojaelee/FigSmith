@@ -2,9 +2,15 @@
 // Draws green added halos, red dashed removed ghosts, displacement arrows, a draggable
 // Before/After swipe curtain, and dependency-closed per-hunk Accept/Reject controls committing
 // in 1 atomic Undo step via `docStore.commit`.
-import { Check, Columns2, GitCompare, Undo2, X } from "lucide-react";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Check, ChevronDown, ChevronRight, Columns2, GitCompare, Undo2, X } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  acceptShadowProposal,
+  discardShadowProposal,
+  syncNativeActiveDocument,
+} from "../bridge/platform";
 import { creditFor } from "../catalog/catalog";
+import { encodeCanonical } from "../scene/canonical";
 import type { FigSmithDocV1, Point } from "../scene/types";
 import {
   buildGhostOverlayItems,
@@ -12,7 +18,9 @@ import {
   createProposalBranch,
   toggleBranchHunk,
   type ApplyHunksResult,
+  type GhostHunk,
   type GhostOverlayItem,
+  type PropertyDiff,
   type ProposalBranch,
 } from "../state/ghostDiff";
 import { docStore, toast } from "../state/studio";
@@ -20,6 +28,7 @@ import { docStore, toast } from "../state/studio";
 export type ProposalBranchUiState = {
   branch: ProposalBranch | null;
   baseRev: number | null;
+  shadowProposalId: string | null;
   curtainPct: number;
   showCurtain: boolean;
 };
@@ -27,6 +36,7 @@ export type ProposalBranchUiState = {
 let branchState: ProposalBranchUiState = {
   branch: null,
   baseRev: null,
+  shadowProposalId: null,
   curtainPct: 50,
   showCurtain: true,
 };
@@ -43,8 +53,10 @@ docStore.subscribe(() => {
   if (curDocId !== lastTrackedGhostDocId) {
     lastTrackedGhostDocId = curDocId;
     if (branchState.branch && branchState.branch.baseDoc.documentId !== curDocId) {
+      const staleShadowId = branchState.shadowProposalId;
       docStore.preview(null);
-      branchState = { ...branchState, branch: null, baseRev: null };
+      branchState = { ...branchState, branch: null, baseRev: null, shadowProposalId: null };
+      if (staleShadowId) void discardShadowProposal(staleShadowId);
       notifyBranch();
     }
   }
@@ -59,8 +71,12 @@ export const proposalBranchStore = {
   openProposal(
     baseDoc: FigSmithDocV1,
     proposedDoc: FigSmithDocV1,
-    meta: { id?: string; label?: string; baseRev?: number } = {},
+    meta: { id?: string; label?: string; baseRev?: number; shadowProposalId?: string | null } = {},
   ): ProposalBranch {
+    const prevShadowId = branchState.shadowProposalId;
+    if (prevShadowId && prevShadowId !== meta.shadowProposalId) {
+      void discardShadowProposal(prevShadowId);
+    }
     const branch = createProposalBranch(baseDoc, proposedDoc, meta);
     const baseRev =
       meta.baseRev !== undefined
@@ -71,13 +87,14 @@ export const proposalBranchStore = {
     branchState = {
       branch,
       baseRev,
+      shadowProposalId: meta.shadowProposalId ?? null,
       curtainPct: 50,
       showCurtain: true,
     };
     notifyBranch();
     return branch;
   },
-  setBranch(branch: ProposalBranch | null, baseRev?: number | null): void {
+  setBranch(branch: ProposalBranch | null, baseRev?: number | null, shadowProposalId?: string | null): void {
     branchState = {
       ...branchState,
       branch,
@@ -89,6 +106,7 @@ export const proposalBranchStore = {
             : docStore.doc.documentId === branch.baseDoc.documentId
               ? docStore.rev
               : null,
+      shadowProposalId: branch === null ? null : shadowProposalId !== undefined ? shadowProposalId : branchState.shadowProposalId,
     };
     notifyBranch();
   },
@@ -131,6 +149,7 @@ export const proposalBranchStore = {
   commitActiveBranch(): ApplyHunksResult | null {
     const active = branchState.branch;
     if (!active) return null;
+    const shadowProposalId = branchState.shadowProposalId;
     if (docStore.doc.documentId !== active.baseDoc.documentId) {
       toast(
         "Ghost Diff belongs to another document — switched tabs before committing. Proposal was not applied.",
@@ -147,35 +166,56 @@ export const proposalBranchStore = {
     }
     const result = commitProposalBranch(active, { resolveCredit: creditFor });
     if (result.appliedCount > 0) {
-      const committed = docStore.commitReplace(
-        result.doc,
-        `Accept ${result.appliedCount} Copilot diff ${result.appliedCount === 1 ? "hunk" : "hunks"}`,
-      );
+      const label = `Accept ${result.appliedCount} Copilot diff ${result.appliedCount === 1 ? "hunk" : "hunks"}`;
+      const hasCreditOverride = active.acceptedHunkIds.some((id) => id.startsWith("modify-credits:"));
+      // Prefer atomic editBatch commit when editBatch captures the full diff; fall back cleanly to commitReplace
+      const committed =
+        result.editBatch.length > 0 && !hasCreditOverride
+          ? docStore.commit(result.editBatch, label, branchState.baseRev ?? docStore.rev)
+          : docStore.commitReplace(result.doc, label);
       if (!committed.ok) {
-        toast(`Could not apply Ghost Diff: ${committed.error}`, "error");
-        return null;
+        const fallback = docStore.commitReplace(result.doc, label);
+        if (!fallback.ok) {
+          toast(`Could not apply Ghost Diff: ${fallback.error}`, "error");
+          return null;
+        }
       }
+      try {
+        void syncNativeActiveDocument(encodeCanonical(docStore.doc), docStore.rev);
+      } catch {
+        /* ignore sync errors */
+      }
+      if (shadowProposalId) void acceptShadowProposal(shadowProposalId);
       toast(
         `Applied ${result.appliedCount} ${result.appliedCount === 1 ? "hunk" : "hunks"} in 1 atomic Undo step.`,
       );
     } else {
+      if (shadowProposalId) void discardShadowProposal(shadowProposalId);
       toast("No diff hunks selected — canvas unchanged.");
     }
     docStore.preview(null);
-    branchState = { ...branchState, branch: null, baseRev: null };
+    branchState = { ...branchState, branch: null, baseRev: null, shadowProposalId: null };
     notifyBranch();
     return result;
   },
   discardBranch(): void {
     docStore.preview(null);
-    if (!branchState.branch) return;
-    branchState = { ...branchState, branch: null, baseRev: null };
+    const shadowProposalId = branchState.shadowProposalId;
+    if (shadowProposalId) {
+      void discardShadowProposal(shadowProposalId);
+    }
+    if (!branchState.branch && !shadowProposalId) return;
+    branchState = { ...branchState, branch: null, baseRev: null, shadowProposalId: null };
     notifyBranch();
   },
 };
 
 export function useProposalBranch(): ProposalBranchUiState {
-  return useSyncExternalStore(proposalBranchStore.subscribe, proposalBranchStore.get);
+  return useSyncExternalStore(
+    proposalBranchStore.subscribe,
+    proposalBranchStore.get,
+    proposalBranchStore.get,
+  );
 }
 
 /** Pure helper returning overlay items + counts for a ProposalBranch (used by SVG layer & tests). */
@@ -186,6 +226,7 @@ export function summarizeGhostDiffOverlay(branch: ProposalBranch): {
   addedCount: number;
   removedCount: number;
   modifiedCount: number;
+  otherCount: number;
 } {
   const items = buildGhostOverlayItems(
     branch.baseDoc,
@@ -193,6 +234,10 @@ export function summarizeGhostDiffOverlay(branch: ProposalBranch): {
     branch.report,
     branch.acceptedHunkIds,
   );
+  const nodeTotal =
+    branch.report.summary.addedNodes +
+    branch.report.summary.removedNodes +
+    branch.report.summary.modifiedNodes;
   return {
     items,
     acceptedCount: branch.acceptedHunkIds.length,
@@ -200,7 +245,28 @@ export function summarizeGhostDiffOverlay(branch: ProposalBranch): {
     addedCount: branch.report.summary.addedNodes,
     removedCount: branch.report.summary.removedNodes,
     modifiedCount: branch.report.summary.modifiedNodes,
+    otherCount: Math.max(0, branch.report.hunks.length - nodeTotal),
   };
+}
+
+function getHunkPropertyDiffs(hunk: GhostHunk): PropertyDiff[] {
+  if ("propertyDiffs" in hunk && Array.isArray(hunk.propertyDiffs)) {
+    return hunk.propertyDiffs;
+  }
+  return [];
+}
+
+function formatDiffVal(v: unknown): string {
+  if (v === undefined) return "∅";
+  if (v === null) return "null";
+  if (typeof v === "string") return v.length > 28 ? `"${v.slice(0, 25)}…"` : `"${v}"`;
+  if (typeof v === "number" || typeof v === "boolean") return String(v);
+  try {
+    const s = JSON.stringify(v);
+    return s.length > 34 ? `${s.slice(0, 31)}…` : s;
+  } catch {
+    return String(v);
+  }
 }
 
 /** SVG overlay layer mounted inside Stage's `<svg>` for ghost halos, dashed removals, arrows & curtain clip. */
@@ -240,12 +306,11 @@ export function GhostDiffSvgLayer({
   return (
     <g className="ghost-diff-svg-layer" data-testid="ghost-diff-svg-layer">
       <defs>
-        {/* After = left 0..splitX so sliding curtain 0% → 100% smoothly reveals After */}
-        <clipPath id={afterClipId}>
+        {/* Before (`baseDoc`) = LEFT 0..splitX; After (`proposedDoc`) = RIGHT splitX..cssW */}
+        <clipPath id={beforeClipId}>
           <rect x={0} y={0} width={showCurtain ? splitX : cssW} height={cssH} />
         </clipPath>
-        {/* Before = right splitX..cssW */}
-        <clipPath id={beforeClipId}>
+        <clipPath id={afterClipId}>
           <rect x={showCurtain ? splitX : 0} y={0} width={showCurtain ? Math.max(0, cssW - splitX) : cssW} height={cssH} />
         </clipPath>
         <marker
@@ -476,23 +541,10 @@ export function GhostDiffSvgLayer({
             stroke="var(--accent)"
             strokeWidth={1.2}
           />
-          {/* Left badge = AFTER (0..splitX) */}
-          <rect x={Math.max(8, splitX - 66)} y={10} width={58} height={20} rx={4} fill="var(--panel)" stroke="var(--accent)" />
+          {/* Left badge = BEFORE (0..splitX) */}
+          <rect x={Math.max(8, splitX - 66)} y={10} width={58} height={20} rx={4} fill="var(--panel)" stroke="var(--rim)" />
           <text
             x={Math.max(8, splitX - 66) + 29}
-            y={23}
-            textAnchor="middle"
-            fontSize={10}
-            fontWeight={600}
-            fill="var(--accent)"
-            style={{ fontFamily: "var(--mono)" }}
-          >
-            AFTER
-          </text>
-          {/* Right badge = BEFORE (splitX..cssW) */}
-          <rect x={Math.min(Math.max(8, cssW - 66), splitX + 8)} y={10} width={58} height={20} rx={4} fill="var(--panel)" stroke="var(--rim)" />
-          <text
-            x={Math.min(Math.max(8, cssW - 66), splitX + 8) + 29}
             y={23}
             textAnchor="middle"
             fontSize={10}
@@ -501,6 +553,19 @@ export function GhostDiffSvgLayer({
             style={{ fontFamily: "var(--mono)" }}
           >
             BEFORE
+          </text>
+          {/* Right badge = AFTER (splitX..cssW) */}
+          <rect x={Math.min(Math.max(8, cssW - 66), splitX + 8)} y={10} width={58} height={20} rx={4} fill="var(--panel)" stroke="var(--accent)" />
+          <text
+            x={Math.min(Math.max(8, cssW - 66), splitX + 8) + 29}
+            y={23}
+            textAnchor="middle"
+            fontSize={10}
+            fontWeight={600}
+            fill="var(--accent)"
+            style={{ fontFamily: "var(--mono)" }}
+          >
+            AFTER
           </text>
         </g>
       )}
@@ -525,6 +590,7 @@ export function GhostDiffOverlay(props: GhostDiffOverlayProps = {}) {
   const branch = props.branch !== undefined ? props.branch : storeState.branch;
   const curtainPct = props.curtainPct ?? storeState.curtainPct;
   const showCurtain = props.showCurtain ?? storeState.showCurtain;
+  const [expandedHunks, setExpandedHunks] = useState<Record<string, boolean>>({});
   const onDiscardRef = useRef(props.onDiscard);
   onDiscardRef.current = props.onDiscard;
 
@@ -606,6 +672,7 @@ export function GhostDiffOverlay(props: GhostDiffOverlayProps = {}) {
         <strong style={{ fontSize: 12.5 }}>{branch.label}</strong>
         <span className="tag" style={{ fontFamily: "var(--mono)", fontSize: 11 }}>
           +{summary.addedCount} · −{summary.removedCount} · ~{summary.modifiedCount}
+          {summary.otherCount > 0 ? ` · ⚙${summary.otherCount}` : ""}
         </span>
         <span style={{ fontSize: 11, color: "var(--muted)", fontFamily: "var(--mono)" }}>
           {summary.acceptedCount}/{summary.totalCount} selected
@@ -673,20 +740,24 @@ export function GhostDiffOverlay(props: GhostDiffOverlayProps = {}) {
           const accepted = acceptedSet.has(hunk.id);
           const autoIn = autoIncludedSet.has(hunk.id);
           const autoOut = autoExcludedSet.has(hunk.id);
+          const propDiffs = getHunkPropertyDiffs(hunk);
+          const isExpanded = Boolean(expandedHunks[hunk.id]);
           const badgeColor =
             hunk.kind === "AddNode"
               ? "#10B981"
               : hunk.kind === "RemoveNode"
                 ? "#EF4444"
-                : "#3B82F6";
+                : hunk.kind === "ModifyNode"
+                  ? "#3B82F6"
+                  : "#F59E0B";
           return (
             <div
               key={hunk.id}
               data-testid={`ghost-hunk-row-${hunk.id}`}
               style={{
                 display: "flex",
-                alignItems: "center",
-                gap: 8,
+                flexDirection: "column",
+                gap: 4,
                 padding: "4px 8px",
                 borderRadius: 6,
                 border: "1px solid var(--line)",
@@ -695,50 +766,90 @@ export function GhostDiffOverlay(props: GhostDiffOverlayProps = {}) {
                 fontSize: 11.5,
               }}
             >
-              <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: 99,
-                  background: badgeColor,
-                  flexShrink: 0,
-                }}
-              />
-              <span className="truncate" style={{ flex: 1 }} title={hunk.label}>
-                {hunk.label}
-              </span>
-              {autoIn && (
-                <span className="tag" style={{ fontSize: 10 }} title={branch.resolution.reasons[hunk.id]}>
-                  auto-dep
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: 99,
+                    background: badgeColor,
+                    flexShrink: 0,
+                  }}
+                />
+                {propDiffs.length > 0 && (
+                  <button
+                    type="button"
+                    className="secondary xs"
+                    aria-expanded={isExpanded}
+                    aria-label={`Toggle property diffs for ${hunk.label}`}
+                    data-testid={`ghost-hunk-expand-${hunk.id}`}
+                    onClick={() => setExpandedHunks((prev) => ({ ...prev, [hunk.id]: !prev[hunk.id] }))}
+                    style={{ padding: "1px 4px", minWidth: 0 }}
+                  >
+                    {isExpanded ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
+                    <span className="mono" style={{ fontSize: 9.5 }}>{propDiffs.length}</span>
+                  </button>
+                )}
+                <span className="truncate" style={{ flex: 1 }} title={hunk.label}>
+                  {hunk.label}
                 </span>
-              )}
-              {autoOut && (
-                <span className="tag" style={{ fontSize: 10 }} title={branch.resolution.reasons[hunk.id]}>
-                  dep-excluded
-                </span>
-              )}
-              <div style={{ display: "flex", gap: 4 }}>
-                <button
-                  type="button"
-                  className={accepted ? "primary xs" : "secondary xs"}
-                  data-testid={`ghost-hunk-accept-${hunk.id}`}
-                  aria-pressed={accepted}
-                  onClick={() => handleToggle(hunk.id, true)}
-                >
-                  <Check size={10} />
-                  Accept
-                </button>
-                <button
-                  type="button"
-                  className={!accepted ? "secondary xs active" : "secondary xs"}
-                  data-testid={`ghost-hunk-reject-${hunk.id}`}
-                  aria-pressed={!accepted}
-                  onClick={() => handleToggle(hunk.id, false)}
-                >
-                  <Undo2 size={10} />
-                  Reject
-                </button>
+                {autoIn && (
+                  <span className="tag" style={{ fontSize: 10 }} title={branch.resolution.reasons[hunk.id]}>
+                    auto-dep
+                  </span>
+                )}
+                {autoOut && (
+                  <span className="tag" style={{ fontSize: 10 }} title={branch.resolution.reasons[hunk.id]}>
+                    dep-excluded
+                  </span>
+                )}
+                <div style={{ display: "flex", gap: 4 }}>
+                  <button
+                    type="button"
+                    className={accepted ? "primary xs" : "secondary xs"}
+                    data-testid={`ghost-hunk-accept-${hunk.id}`}
+                    aria-pressed={accepted}
+                    onClick={() => handleToggle(hunk.id, true)}
+                  >
+                    <Check size={10} />
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    className={!accepted ? "secondary xs active" : "secondary xs"}
+                    data-testid={`ghost-hunk-reject-${hunk.id}`}
+                    aria-pressed={!accepted}
+                    onClick={() => handleToggle(hunk.id, false)}
+                  >
+                    <Undo2 size={10} />
+                    Reject
+                  </button>
+                </div>
               </div>
+              {propDiffs.length > 0 && isExpanded && (
+                <div
+                  data-testid={`ghost-hunk-diffs-${hunk.id}`}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 2,
+                    paddingLeft: 18,
+                    fontSize: 10.5,
+                    fontFamily: "var(--mono)",
+                    color: "var(--muted)",
+                  }}
+                >
+                  {propDiffs.slice(0, 8).map((pd) => (
+                    <div key={pd.property} className="truncate">
+                      <span style={{ color: "var(--text)" }}>{pd.property}:</span>{" "}
+                      <span>{formatDiffVal(pd.before)}</span> → <span style={{ color: "var(--accent)" }}>{formatDiffVal(pd.after)}</span>
+                    </div>
+                  ))}
+                  {propDiffs.length > 8 && (
+                    <div>+{propDiffs.length - 8} more property change(s)</div>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}

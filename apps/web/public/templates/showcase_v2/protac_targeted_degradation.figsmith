@@ -196,8 +196,8 @@
       "name": "PROTAC Targeted Degradation",
       "roots": [
         "panel_a",
-        "panel_b",
-        "panel_c"
+        "panel_c",
+        "panel_b"
       ],
       "visible": true
     }
@@ -978,7 +978,7 @@
     },
     "b_tern_e3": {
       "creditIds": [],
-      "fill": "#CC79A7",
+      "fill": "#9E1B52",
       "heightMm": 7,
       "id": "b_tern_e3",
       "kind": "rect",
@@ -2470,7 +2470,7 @@
     "c_dc50_lbl": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "c_dc50_lbl",
       "locked": false,
       "name": "DC50 annotation",

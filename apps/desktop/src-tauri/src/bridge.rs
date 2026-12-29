@@ -31,7 +31,7 @@ use figsmith_cli::tools::Harness;
 use figsmith_cli::workspace::Workspace;
 use figsmith_core::biosuite::PrivacyPolicy;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, DirBuilder, OpenOptions};
 use std::io::{ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -43,6 +43,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const MAX_HTTP_CONNS: usize = 64;
 const HTTP_TOTAL_DEADLINE: Duration = Duration::from_secs(15);
+const MAX_PEER_RUNTIME_BYTES: u64 = 64 * 1024;
+/// Default lifetime of a scoped Build-mode MCP bearer token (also revoked immediately on Drop).
+pub const DEFAULT_BUILD_SCOPE_TTL: Duration = Duration::from_secs(15 * 60);
 
 pub const DEFAULT_BRIDGE_PORT: u16 = 47861;
 pub const HEADLESS_FALLBACK_PORT: u16 = 47862;
@@ -189,6 +192,12 @@ fn privacy_tier_to_policy(tier: PrivacyTier) -> PrivacyPolicy {
     }
 }
 
+#[derive(Debug, Clone)]
+struct BuildScopeEntry {
+    allowed_doc_ids: HashSet<String>,
+    expires_at: Instant,
+}
+
 #[derive(Default)]
 struct BridgeSessionState {
     /// Bounded FIFO replay cache keyed by `request_id` -> `(payload_sha256, ack)` (`SCENE_SCHEMA_V1 §6`).
@@ -201,6 +210,8 @@ struct BridgeSessionState {
     on_tool_activity: Option<McpToolActivityCallback>,
     /// Active per-run Animate-mode scoped bearer tokens (`token -> pinned documentId`, `C1`).
     animate_scopes: HashMap<String, Option<String>>,
+    /// Active per-run Build-mode scoped/expiring MCP-only bearer tokens (`R13 MAJOR-2`).
+    build_scopes: HashMap<String, BuildScopeEntry>,
     /// Bounded FIFO table of active shadow proposal snapshots keyed by `proposal_id`.
     shadow_proposals: HashMap<String, ShadowProposalBranch>,
     /// Insertion order for evicting oldest shadow proposals beyond `MAX_SHADOW_PROPOSALS`
@@ -271,6 +282,33 @@ impl Drop for ScopedAnimateToken {
     }
 }
 
+/// RAII guard for a per-run, expiring, MCP-only Build-mode bearer token (`R13 MAJOR-2`).
+///
+/// Prevents untrusted LLM tool loops from ever receiving the master session `handoff_token`
+/// (which grants `/ws` and `/api/biosuite/push` sibling-peer privileges), restricts access to
+/// `/mcp`, excludes high-impact file/cross-app tools (`BUILD_MODE_DISALLOWED_MCP_TOOLS`) and
+/// `preflight_report.outFile`, scopes document access, and revokes atomically on drop or expiry.
+pub struct ScopedBuildToken {
+    token: String,
+    session: Arc<Mutex<BridgeSessionState>>,
+    animate_rw: Arc<std::sync::RwLock<()>>,
+}
+
+impl ScopedBuildToken {
+    pub fn token(&self) -> &str {
+        &self.token
+    }
+}
+
+impl Drop for ScopedBuildToken {
+    fn drop(&mut self) {
+        if let Ok(mut guard) = self.session.lock() {
+            guard.build_scopes.remove(&self.token);
+        }
+        let _drain = self.animate_rw.write();
+    }
+}
+
 /// Lifecycle guard for the bound loopback bridge server and `~/.figsmith/desktop-runtime.json`.
 pub struct DesktopRuntimeHandle {
     pub info: DesktopRuntimeInfo,
@@ -313,6 +351,46 @@ impl DesktopRuntimeHandle {
             guard.animate_scopes.insert(token.clone(), document_id);
         }
         Ok(ScopedAnimateToken {
+            token,
+            session: Arc::clone(&self.session),
+            animate_rw: Arc::clone(&self.animate_rw),
+        })
+    }
+
+    /// Register a temporary, expiring Build-mode scoped bearer token restricted strictly to `/mcp`
+    /// (never `/ws` or `/api/biosuite/*`), excluding `BUILD_MODE_DISALLOWED_MCP_TOOLS` and
+    /// `preflight_report.outFile` (`R13 MAJOR-2`).
+    pub fn register_build_scope(
+        &self,
+        initial_document_id: Option<String>,
+    ) -> Result<ScopedBuildToken, DesktopError> {
+        self.register_build_scope_with_ttl(initial_document_id, DEFAULT_BUILD_SCOPE_TTL)
+    }
+
+    /// Register a Build-mode scoped bearer token with an explicit TTL (`R13 MAJOR-2`).
+    pub fn register_build_scope_with_ttl(
+        &self,
+        initial_document_id: Option<String>,
+        ttl: Duration,
+    ) -> Result<ScopedBuildToken, DesktopError> {
+        let token = generate_random_hex(32)?;
+        let mut allowed_doc_ids = HashSet::new();
+        if let Some(doc_id) = initial_document_id.filter(|s| !s.is_empty()) {
+            allowed_doc_ids.insert(doc_id);
+        }
+        let expires_at = Instant::now() + ttl;
+        if let Ok(mut guard) = self.session.lock() {
+            let now = Instant::now();
+            guard.build_scopes.retain(|_, entry| entry.expires_at > now);
+            guard.build_scopes.insert(
+                token.clone(),
+                BuildScopeEntry {
+                    allowed_doc_ids,
+                    expires_at,
+                },
+            );
+        }
+        Ok(ScopedBuildToken {
             token,
             session: Arc::clone(&self.session),
             animate_rw: Arc::clone(&self.animate_rw),
@@ -947,9 +1025,16 @@ pub fn validate_loopback_origin(origin_headers: &[&str]) -> bool {
 }
 
 /// Validate a peer discovery URL (`ws://127.0.0.1:<expected_port>/...` or `http://...`).
-/// Rejects non-loopback hosts, wrong ports, userinfo, query, fragment, and DNS names.
+/// Rejects non-loopback hosts, privileged/wrong ports, control characters/whitespace, userinfo,
+/// query, fragment, backslashes, and DNS names (`R13 MAJOR-6`).
 pub fn validate_peer_loopback_url(url: &str, expected_port: u16) -> bool {
-    if url.contains('@') || url.contains('?') || url.contains('#') {
+    if expected_port < 1024
+        || url.is_empty()
+        || url.len() > 256
+        || url
+            .bytes()
+            .any(|b| b <= 0x20 || b == 0x7F || matches!(b, b'@' | b'?' | b'#' | b'\\'))
+    {
         return false;
     }
     let Some(rest) = url
@@ -963,27 +1048,67 @@ pub fn validate_peer_loopback_url(url: &str, expected_port: u16) -> bool {
         || host_port == format!("[::1]:{expected_port}")
 }
 
-/// Discover and validate a BioSuite sibling peer runtime file (`pstash`, `flowcyto`, `sigcurve`, `pixelogy`).
+/// Discover and validate a BioSuite sibling peer runtime file (`pstash`, `flowcyto`, `sigcurve`,
+/// `pixelogy`), enforcing parent-directory ownership/non-symlink, `O_NOFOLLOW | O_NONBLOCK`
+/// regular-file open, owner-only `0600` mode bits, 64 KiB file size cap, live PID check
+/// (treating `EPERM` as alive), strict duplicate-key-free JSON parsing, and literal loopback URL
+/// validation (`R13 MAJOR-6`).
 pub fn discover_biosuite_peer_at(
     app: &str,
     expected_port: u16,
     runtime_file: &Path,
 ) -> Option<VerifiedBioSuitePeer> {
-    if verify_owner_and_not_symlink(runtime_file).is_err() {
+    if expected_port < 1024 {
         return None;
     }
-    let raw = fs::read_to_string(runtime_file).ok()?;
-    let val: serde_json::Value = serde_json::from_str(&raw).ok()?;
-    let pid = val.get("pid")?.as_u64()? as u32;
-    if pid == 0 {
+    let parent = runtime_file.parent()?;
+    verify_owner_and_not_symlink(parent).ok()?;
+    if !fs::symlink_metadata(parent).ok()?.is_dir() {
         return None;
+    }
+
+    let file =
+        figsmith_cli::workspace::Workspace::open_regular_no_follow(runtime_file, "/descriptor")
+            .ok()?;
+    let md = file.metadata().ok()?;
+    if !md.is_file() || md.len() > MAX_PEER_RUNTIME_BYTES {
+        return None;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let current_uid = current_unix_uid()?;
+        if md.uid() != current_uid || (md.mode() & 0o177) != 0 {
+            return None;
+        }
+    }
+
+    let mut bytes = Vec::with_capacity(md.len().min(MAX_PEER_RUNTIME_BYTES) as usize);
+    file.take(MAX_PEER_RUNTIME_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    if bytes.len() as u64 > MAX_PEER_RUNTIME_BYTES {
+        return None;
+    }
+
+    let val: serde_json::Value = figsmith_core::canon::parse_strict(&bytes).ok()?;
+    let pid_u64 = val.get("pid")?.as_u64()?;
+    let pid = u32::try_from(pid_u64).ok()?;
+    if pid == 0 || !figsmith_cli::biosuite_client::is_pid_alive(pid) {
+        return None;
+    }
+    if let Some(port_val) = val.get("port") {
+        let port = u16::try_from(port_val.as_u64()?).ok()?;
+        if port != expected_port {
+            return None;
+        }
     }
     let ws_url = val
         .get("wsUrl")
         .and_then(|v| v.as_str())
         .map(str::to_string)
         .or_else(|| {
-            let p = val.get("port")?.as_u64()? as u16;
+            let p = u16::try_from(val.get("port")?.as_u64()?).ok()?;
             Some(format!("ws://127.0.0.1:{p}/ws"))
         })?;
     if !validate_peer_loopback_url(&ws_url, expected_port) {
@@ -1258,9 +1383,41 @@ impl LocalToolExecutor for BridgeLocalToolExecutor {
             .and_then(serde_json::Value::as_str)
             .map(str::to_string);
 
-        // 1. Server-side Animate-mode allowlist + Build/Animate document pin guard (`SEC-01`, `C1`, `P1-6`).
+        // 1. Server-side Animate-mode allowlist, Build-mode high-impact tool block, `outFile`
+        //    rejection, and document pin guard (`SEC-01`, `C1`, `P1-6`, `R13 MAJOR-2`).
         if self.animate_only && !crate::copilot::ANIMATE_MODE_MCP_TOOLS.contains(&tool_name) {
             let msg = format!("Tool '{tool_name}' is not permitted in Animate mode");
+            return LocalToolExecutionResult {
+                ok: false,
+                output: serde_json::json!({
+                    "ok": false,
+                    "code": "FORBIDDEN",
+                    "error": msg
+                }),
+                error_message: Some(msg),
+                new_rev: None,
+            };
+        }
+        if !self.animate_only && crate::copilot::BUILD_MODE_DISALLOWED_MCP_TOOLS.contains(&tool_name)
+        {
+            let msg = format!("Tool '{tool_name}' is not permitted for local agent tool loops");
+            return LocalToolExecutionResult {
+                ok: false,
+                output: serde_json::json!({
+                    "ok": false,
+                    "code": "FORBIDDEN",
+                    "error": msg
+                }),
+                error_message: Some(msg),
+                new_rev: None,
+            };
+        }
+        if tool_name == "preflight_report"
+            && canonical_args
+                .get("outFile")
+                .is_some_and(|v| !v.is_null())
+        {
+            let msg = "preflight_report.outFile is blocked in local agent runs".to_string();
             return LocalToolExecutionResult {
                 ok: false,
                 output: serde_json::json!({
@@ -1484,12 +1641,25 @@ impl LocalToolExecutor for BridgeLocalToolExecutor {
             }
         }
 
-        // 6. Emit live activity + doc-sync callbacks to update Studio canvas immediately.
-        let (doc_cb, act_cb) = self
+        // 6. Emit live activity + doc-sync callbacks to update Studio canvas immediately,
+        //    EXCEPT suppress premature live `figsmith:mcp-doc-sync` commits for any document
+        //    isolated under an active `ShadowProposalBranch` (`R13 FATAL-4`).
+        let (doc_cb, act_cb, shadowed_docs): (
+            Option<McpDocSyncCallback>,
+            Option<McpToolActivityCallback>,
+            HashSet<String>,
+        ) = self
             .session
             .lock()
-            .map(|g| (g.on_doc_sync.clone(), g.on_tool_activity.clone()))
-            .unwrap_or((None, None));
+            .map(|g| {
+                let shadowed = g
+                    .shadow_proposals
+                    .values()
+                    .map(|p| p.document_id.clone())
+                    .collect();
+                (g.on_doc_sync.clone(), g.on_tool_activity.clone(), shadowed)
+            })
+            .unwrap_or((None, None, HashSet::new()));
         if let Some(cb) = act_cb {
             cb(McpToolActivityEvent {
                 tool: tool_name.to_string(),
@@ -1501,7 +1671,9 @@ impl LocalToolExecutor for BridgeLocalToolExecutor {
         if ok {
             if let Some(cb) = doc_cb {
                 for ev in changed_events {
-                    cb(ev);
+                    if !shadowed_docs.contains(&ev.document_id) {
+                        cb(ev);
+                    }
                 }
             }
         }
@@ -1877,6 +2049,19 @@ enum AuthScope {
         token: String,
         pinned_document_id: Option<String>,
     },
+    Build {
+        token: String,
+    },
+}
+
+enum McpScopeCtx<'a> {
+    Animate {
+        token: &'a str,
+        pinned_document_id: Option<&'a str>,
+    },
+    Build {
+        token: &'a str,
+    },
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1943,22 +2128,35 @@ fn handle_connection(
     let allowed_origin = origin_vals.first().copied();
 
     // 2. Constant-time Authorization: Bearer <token> check on ALL endpoints (`401` on failure).
-    // Supports either the full-session token or a temporary per-run Animate-mode scoped token.
+    // Supports the full-session token, a per-run Animate-mode scoped token, or a per-run
+    // expiring Build-mode MCP-only scoped token (`R13 MAJOR-2`).
     let auth_vals = header_values(&parsed.headers, "authorization");
     let auth_scope = if biosuite_push::verify_bearer_auth_header(&auth_vals, bearer_token) {
         Some(AuthScope::Full)
     } else if auth_vals.len() == 1 {
         session.lock().ok().and_then(|g| {
-            let mut matched: Option<(String, Option<String>)> = None;
+            let mut matched_animate: Option<(String, Option<String>)> = None;
             for (tok, pinned) in &g.animate_scopes {
                 if biosuite_push::verify_bearer_auth_header(&auth_vals, tok) {
-                    matched = Some((tok.clone(), pinned.clone()));
+                    matched_animate = Some((tok.clone(), pinned.clone()));
                 }
             }
-            matched.map(|(token, pinned_document_id)| AuthScope::Animate {
-                token,
-                pinned_document_id,
-            })
+            if let Some((token, pinned_document_id)) = matched_animate {
+                return Some(AuthScope::Animate {
+                    token,
+                    pinned_document_id,
+                });
+            }
+            let now = Instant::now();
+            let mut matched_build: Option<String> = None;
+            for (tok, entry) in &g.build_scopes {
+                if entry.expires_at > now
+                    && biosuite_push::verify_bearer_auth_header(&auth_vals, tok)
+                {
+                    matched_build = Some(tok.clone());
+                }
+            }
+            matched_build.map(|token| AuthScope::Build { token })
         })
     } else {
         None
@@ -1974,12 +2172,17 @@ fn handle_connection(
         return;
     };
 
-    // Animate-mode scoped tokens are ONLY permitted on `/mcp` (never `/ws` or `/api/biosuite/push`).
-    if matches!(auth_scope, AuthScope::Animate { .. }) && parsed.path != "/mcp" {
+    // Scoped Copilot tokens (both Animate and Build) are strictly restricted to `/mcp`
+    // (never `/ws` or `/api/biosuite/*`, `R13 MAJOR-2`).
+    if matches!(
+        auth_scope,
+        AuthScope::Animate { .. } | AuthScope::Build { .. }
+    ) && parsed.path != "/mcp"
+    {
         write_json_response(
             &mut stream,
             "403 Forbidden",
-            r#"{"error":{"code":"FORBIDDEN","message":"Animate-mode token restricted to /mcp"}}"#,
+            r#"{"error":{"code":"FORBIDDEN","message":"Scoped Copilot MCP token restricted to /mcp"}}"#,
             allowed_origin,
         );
         return;
@@ -2086,12 +2289,18 @@ fn handle_connection(
                     return;
                 }
             };
-            let animate_ctx = match &auth_scope {
+            let scope_ctx = match &auth_scope {
                 AuthScope::Full => None,
                 AuthScope::Animate {
                     token,
                     pinned_document_id,
-                } => Some((token.as_str(), pinned_document_id.as_deref())),
+                } => Some(McpScopeCtx::Animate {
+                    token: token.as_str(),
+                    pinned_document_id: pinned_document_id.as_deref(),
+                }),
+                AuthScope::Build { token } => Some(McpScopeCtx::Build {
+                    token: token.as_str(),
+                }),
             };
             let (status_line, json_body) = process_mcp_http(
                 &body,
@@ -2099,7 +2308,7 @@ fn handle_connection(
                 session,
                 animate_rw,
                 mcp_server,
-                animate_ctx,
+                scope_ctx,
             );
             write_http_response(
                 &mut stream,
@@ -2187,32 +2396,42 @@ fn process_mcp_http(
     session: &Arc<Mutex<BridgeSessionState>>,
     animate_rw: &Arc<std::sync::RwLock<()>>,
     mcp_server: &FigSmithMcpServer,
-    animate_ctx: Option<(&str, Option<&str>)>,
+    scope_ctx: Option<McpScopeCtx<'_>>,
 ) -> (&'static str, Option<String>) {
-    // Acquire Animate read barrier and re-verify token membership right before dispatch so a
-    // request stalled during body read can NEVER execute after `ScopedAnimateToken` drops (`#53 #7`).
-    let _animate_read_guard = if let Some((tok, _)) = animate_ctx {
+    // Acquire scoped read barrier and re-verify token membership & expiry right before dispatch
+    // so a request stalled during body read can NEVER execute after token drop/expiry (`#53 #7`, `R13 MAJOR-2`).
+    let _scope_read_guard = if let Some(ref ctx) = scope_ctx {
         let read_guard = match animate_rw.read() {
             Ok(g) => g,
             Err(_) => {
                 return (
                     "503 Service Unavailable",
                     Some(
-                        r#"{"error":{"code":"UNAVAILABLE","message":"Animate dispatch lock poisoned"}}"#
+                        r#"{"error":{"code":"UNAVAILABLE","message":"Scoped dispatch lock poisoned"}}"#
                             .to_string(),
                     ),
                 );
             }
         };
-        let still_active = session
-            .lock()
-            .ok()
-            .is_some_and(|g| g.animate_scopes.contains_key(tok));
+        let still_active = match ctx {
+            McpScopeCtx::Animate { token, .. } => session
+                .lock()
+                .ok()
+                .is_some_and(|g| g.animate_scopes.contains_key(*token)),
+            McpScopeCtx::Build { token } => {
+                let now = Instant::now();
+                session.lock().ok().is_some_and(|g| {
+                    g.build_scopes
+                        .get(*token)
+                        .is_some_and(|entry| entry.expires_at > now)
+                })
+            }
+        };
         if !still_active {
             return (
                 "401 Unauthorized",
                 Some(
-                    r#"{"error":{"code":"UNAUTHORIZED","message":"Animate-mode bearer token was revoked"}}"#
+                    r#"{"error":{"code":"UNAUTHORIZED","message":"Scoped MCP bearer token was revoked or expired"}}"#
                         .to_string(),
                 ),
             );
@@ -2221,7 +2440,6 @@ fn process_mcp_http(
     } else {
         None
     };
-    let animate_pin = animate_ctx.map(|(_, pin)| pin);
     let req: serde_json::Value = match figsmith_core::canon::parse_strict(raw_body) {
         Ok(v) => v,
         Err(e) => {
@@ -2247,38 +2465,138 @@ fn process_mcp_http(
     let method = req.get("method").and_then(|v| v.as_str()).unwrap_or("");
     let id = req.get("id").cloned().unwrap_or(serde_json::Value::Null);
 
-    // Server-side Animate-mode enforcement (`SEC-01`, `C1`):
-    // - Filter `tools/list` to `ANIMATE_MODE_MCP_TOOLS` (7 tools only).
-    // - Reject non-allowlisted `tools/call` or unpinned `documentId` with 403 / JSON-RPC -32001.
-    if let Some(pinned_doc_id) = animate_pin {
-        if method == "tools/call" {
-            let tool_name = req
-                .pointer("/params/name")
-                .and_then(|v| v.as_str())
-                .unwrap_or("");
-            if !crate::copilot::ANIMATE_MODE_MCP_TOOLS.contains(&tool_name) {
-                return (
-                    "403 Forbidden",
-                    Some(
-                        serde_json::json!({
-                            "jsonrpc": "2.0",
-                            "id": id,
-                            "error": {
-                                "code": -32001,
-                                "message": format!("Tool '{tool_name}' is not permitted in Animate mode"),
-                                "data": { "code": "FORBIDDEN" }
-                            }
-                        })
-                        .to_string(),
-                    ),
-                );
+    // Server-side scoped MCP enforcement (`SEC-01`, `C1`, `R13 MAJOR-2`):
+    // - Animate scope: allow only `ANIMATE_MODE_MCP_TOOLS` (7 tools) and pinned `documentId`.
+    // - Build scope: block `BUILD_MODE_DISALLOWED_MCP_TOOLS` + `preflight_report.outFile`, and
+    //   prevent cross-document access to unrelated open documents outside `allowed_doc_ids`.
+    if method == "tools/call" {
+        let tool_name = req
+            .pointer("/params/name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        match scope_ctx {
+            Some(McpScopeCtx::Animate {
+                pinned_document_id, ..
+            }) => {
+                if !crate::copilot::ANIMATE_MODE_MCP_TOOLS.contains(&tool_name) {
+                    return (
+                        "403 Forbidden",
+                        Some(
+                            serde_json::json!({
+                                "jsonrpc": "2.0",
+                                "id": id,
+                                "error": {
+                                    "code": -32001,
+                                    "message": format!("Tool '{tool_name}' is not permitted in Animate mode"),
+                                    "data": { "code": "FORBIDDEN" }
+                                }
+                            })
+                            .to_string(),
+                        ),
+                    );
+                }
+                if let Some(pin) = pinned_document_id {
+                    if let Some(arg_doc) = req
+                        .pointer("/params/arguments/documentId")
+                        .and_then(|v| v.as_str())
+                    {
+                        if arg_doc != pin {
+                            return (
+                                "403 Forbidden",
+                                Some(
+                                    serde_json::json!({
+                                        "jsonrpc": "2.0",
+                                        "id": id,
+                                        "error": {
+                                            "code": -32001,
+                                            "message": "Animate mode is pinned to the active documentId",
+                                            "data": { "code": "FORBIDDEN" }
+                                        }
+                                    })
+                                    .to_string(),
+                                ),
+                            );
+                        }
+                    }
+                }
             }
-            if let Some(pin) = pinned_doc_id {
+            Some(McpScopeCtx::Build { token }) => {
+                if crate::copilot::BUILD_MODE_DISALLOWED_MCP_TOOLS.contains(&tool_name) {
+                    return (
+                        "403 Forbidden",
+                        Some(
+                            serde_json::json!({
+                                "jsonrpc": "2.0",
+                                "id": id,
+                                "error": {
+                                    "code": -32001,
+                                    "message": format!("Tool '{tool_name}' is not permitted for scoped Build-mode Copilot runs"),
+                                    "data": { "code": "FORBIDDEN" }
+                                }
+                            })
+                            .to_string(),
+                        ),
+                    );
+                }
+                if tool_name == "preflight_report"
+                    && req
+                        .pointer("/params/arguments/outFile")
+                        .is_some_and(|v| !v.is_null())
+                {
+                    return (
+                        "403 Forbidden",
+                        Some(
+                            serde_json::json!({
+                                "jsonrpc": "2.0",
+                                "id": id,
+                                "error": {
+                                    "code": -32001,
+                                    "message": "preflight_report.outFile is blocked for scoped Copilot runs",
+                                    "data": { "code": "FORBIDDEN" }
+                                }
+                            })
+                            .to_string(),
+                        ),
+                    );
+                }
                 if let Some(arg_doc) = req
                     .pointer("/params/arguments/documentId")
                     .and_then(|v| v.as_str())
                 {
-                    if arg_doc != pin {
+                    let is_allowed_doc = session
+                        .lock()
+                        .ok()
+                        .and_then(|g| {
+                            g.build_scopes
+                                .get(token)
+                                .map(|entry| entry.allowed_doc_ids.contains(arg_doc))
+                        })
+                        .unwrap_or(false);
+                    if tool_name == "create_journal_plate" {
+                        let already_loaded_elsewhere = mcp_server
+                            .harness
+                            .lock()
+                            .ok()
+                            .is_some_and(|h| h.docs.contains_key(arg_doc))
+                            && !is_allowed_doc;
+                        if already_loaded_elsewhere {
+                            return (
+                                "403 Forbidden",
+                                Some(
+                                    serde_json::json!({
+                                        "jsonrpc": "2.0",
+                                        "id": id,
+                                        "error": {
+                                            "code": -32001,
+                                            "message": "Build-mode token cannot overwrite an unrelated open document",
+                                            "data": { "code": "FORBIDDEN" }
+                                        }
+                                    })
+                                    .to_string(),
+                                ),
+                            );
+                        }
+                    } else if !is_allowed_doc {
                         return (
                             "403 Forbidden",
                             Some(
@@ -2287,7 +2605,7 @@ fn process_mcp_http(
                                     "id": id,
                                     "error": {
                                         "code": -32001,
-                                        "message": "Animate mode is pinned to the active documentId",
+                                        "message": "Build-mode token is scoped to the active or newly created documentId",
                                         "data": { "code": "FORBIDDEN" }
                                     }
                                 })
@@ -2297,6 +2615,7 @@ fn process_mcp_http(
                     }
                 }
             }
+            None => {}
         }
     }
 
@@ -2361,18 +2680,34 @@ fn process_mcp_http(
 
     let (status_code, mut resp_val) = mcp_server.handle_jsonrpc_value(&req);
 
-    // Filter `tools/list` response under Animate-mode scoped token (`SEC-01`, `C1`).
-    if animate_pin.is_some() && method == "tools/list" {
+    // Filter `tools/list` response under scoped tokens (`SEC-01`, `C1`, `R13 MAJOR-2`).
+    if method == "tools/list" {
         if let Some(arr) = resp_val
             .as_mut()
             .and_then(|v| v.pointer_mut("/result/tools"))
             .and_then(|v| v.as_array_mut())
         {
-            arr.retain(|t| {
-                t.get("name")
-                    .and_then(|n| n.as_str())
-                    .is_some_and(|name| crate::copilot::ANIMATE_MODE_MCP_TOOLS.contains(&name))
-            });
+            match scope_ctx {
+                Some(McpScopeCtx::Animate { .. }) => {
+                    arr.retain(|t| {
+                        t.get("name")
+                            .and_then(|n| n.as_str())
+                            .is_some_and(|name| {
+                                crate::copilot::ANIMATE_MODE_MCP_TOOLS.contains(&name)
+                            })
+                    });
+                }
+                Some(McpScopeCtx::Build { .. }) => {
+                    arr.retain(|t| {
+                        t.get("name")
+                            .and_then(|n| n.as_str())
+                            .is_some_and(|name| {
+                                !crate::copilot::BUILD_MODE_DISALLOWED_MCP_TOOLS.contains(&name)
+                            })
+                    });
+                }
+                None => {}
+            }
         }
     }
 
@@ -2430,10 +2765,34 @@ fn process_mcp_http(
             .and_then(|v| v.as_u64())
             .map(|r| r as u32);
 
-        let (doc_cb, act_cb) = session
+        // Register newly created plates in Build-mode `allowed_doc_ids` so subsequent edits work.
+        if !is_err && tool_name == "create_journal_plate" {
+            if let (Some(McpScopeCtx::Build { token }), Some(ref created_doc_id)) =
+                (&scope_ctx, &resp_doc_id)
+            {
+                if let Ok(mut guard) = session.lock() {
+                    if let Some(entry) = guard.build_scopes.get_mut(*token) {
+                        entry.allowed_doc_ids.insert(created_doc_id.clone());
+                    }
+                }
+            }
+        }
+
+        let (doc_cb, act_cb, shadowed_docs): (
+            Option<McpDocSyncCallback>,
+            Option<McpToolActivityCallback>,
+            HashSet<String>,
+        ) = session
             .lock()
-            .map(|g| (g.on_doc_sync.clone(), g.on_tool_activity.clone()))
-            .unwrap_or((None, None));
+            .map(|g| {
+                let shadowed = g
+                    .shadow_proposals
+                    .values()
+                    .map(|p| p.document_id.clone())
+                    .collect();
+                (g.on_doc_sync.clone(), g.on_tool_activity.clone(), shadowed)
+            })
+            .unwrap_or((None, None, HashSet::new()));
 
         if let Some(cb) = act_cb {
             cb(McpToolActivityEvent {
@@ -2472,8 +2831,12 @@ fn process_mcp_http(
                     })
                     .unwrap_or_default();
 
+                // Suppress premature live `figsmith:mcp-doc-sync` commits for any document
+                // currently isolated under an active `ShadowProposalBranch` (`R13 FATAL-4`).
                 for ev in changed_events {
-                    cb(ev);
+                    if !shadowed_docs.contains(&ev.document_id) {
+                        cb(ev);
+                    }
                 }
             }
         }
@@ -2568,15 +2931,19 @@ fn handle_ws_upgrade(
         .first()
         .copied()
         .unwrap_or("");
+    let ws_version_ok = header_values(headers, "sec-websocket-version").as_slice() == ["13"];
     let upgrade_ok = header_values(headers, "upgrade")
         .iter()
         .any(|v| v.eq_ignore_ascii_case("websocket"));
-    if ws_key.is_empty() || !upgrade_ok {
+    let conn_ok = header_values(headers, "connection")
+        .iter()
+        .any(|v| v.split(',').any(|tok| tok.trim().eq_ignore_ascii_case("upgrade")));
+    if ws_key.is_empty() || !ws_version_ok || !upgrade_ok || !conn_ok {
         active_ws.fetch_sub(1, Ordering::SeqCst);
         write_json_response(
             stream,
             "400 Bad Request",
-            r#"{"error":{"code":"INVALID","message":"Missing WebSocket upgrade headers"}}"#,
+            r#"{"error":{"code":"INVALID","message":"Missing or invalid WebSocket upgrade headers (RFC 6455 v13 required)"}}"#,
             None,
         );
         return;
@@ -2653,39 +3020,122 @@ fn handle_ws_text_message(
     .to_string()
 }
 
+/// Read a single RFC 6455 client-to-server WebSocket message (reassembling bounded fragmented
+/// data frames while enforcing client masking, RSV==0, control-frame <=125B, and 64-bit length
+/// bounds BEFORE `usize` conversion, `R13 MINOR-2`).
 fn read_ws_frame(stream: &mut TcpStream) -> std::io::Result<(u8, Vec<u8>)> {
-    let mut head = [0u8; 2];
-    stream.read_exact(&mut head)?;
-    let opcode = head[0] & 0x0F;
-    let masked = (head[1] & 0x80) != 0;
-    let mut len = (head[1] & 0x7F) as u64;
-    if len == 126 {
-        let mut ext = [0u8; 2];
-        stream.read_exact(&mut ext)?;
-        len = u16::from_be_bytes(ext) as u64;
-    } else if len == 127 {
-        let mut ext = [0u8; 8];
-        stream.read_exact(&mut ext)?;
-        len = u64::from_be_bytes(ext);
-    }
-    if len as usize > MAX_ORDINARY_JSON_BYTES {
-        return Err(std::io::Error::new(
-            ErrorKind::InvalidData,
-            "WS frame exceeds 4 MiB limit",
-        ));
-    }
-    let mut mask = [0u8; 4];
-    if masked {
+    let mut assembled_opcode: Option<u8> = None;
+    let mut assembled_payload: Vec<u8> = Vec::new();
+
+    loop {
+        let mut head = [0u8; 2];
+        stream.read_exact(&mut head)?;
+        let fin = (head[0] & 0x80) != 0;
+        let rsv = head[0] & 0x70;
+        if rsv != 0 {
+            return Err(std::io::Error::new(
+                ErrorKind::InvalidData,
+                "WS frame has non-zero reserved bits",
+            ));
+        }
+        let opcode = head[0] & 0x0F;
+        let masked = (head[1] & 0x80) != 0;
+        // RFC 6455 §5.1: all frames sent from client to server MUST be masked.
+        if !masked {
+            return Err(std::io::Error::new(
+                ErrorKind::InvalidData,
+                "Unmasked client WS frame rejected (RFC 6455 §5.1)",
+            ));
+        }
+        let mut len = (head[1] & 0x7F) as u64;
+        if len == 126 {
+            let mut ext = [0u8; 2];
+            stream.read_exact(&mut ext)?;
+            len = u16::from_be_bytes(ext) as u64;
+        } else if len == 127 {
+            let mut ext = [0u8; 8];
+            stream.read_exact(&mut ext)?;
+            len = u64::from_be_bytes(ext);
+            if (len & (1u64 << 63)) != 0 {
+                return Err(std::io::Error::new(
+                    ErrorKind::InvalidData,
+                    "WS 64-bit length has MSB set (RFC 6455 §5.2)",
+                ));
+            }
+        }
+        // Compare in u64 BEFORE narrowing to usize so 32-bit targets can never wrap (`R13 MINOR-2`).
+        if len > MAX_ORDINARY_JSON_BYTES as u64 {
+            return Err(std::io::Error::new(
+                ErrorKind::InvalidData,
+                "WS frame exceeds 4 MiB limit",
+            ));
+        }
+        let is_control = (opcode & 0x08) != 0;
+        if is_control && (!fin || len > 125) {
+            return Err(std::io::Error::new(
+                ErrorKind::InvalidData,
+                "WS control frame must be unfragmented and <= 125 bytes",
+            ));
+        }
+        let frame_len = usize::try_from(len).map_err(|_| {
+            std::io::Error::new(ErrorKind::InvalidData, "WS frame length exceeds usize")
+        })?;
+        let mut mask = [0u8; 4];
         stream.read_exact(&mut mask)?;
-    }
-    let mut payload = vec![0u8; len as usize];
-    stream.read_exact(&mut payload)?;
-    if masked {
+        let mut payload = vec![0u8; frame_len];
+        stream.read_exact(&mut payload)?;
         for (i, b) in payload.iter_mut().enumerate() {
             *b ^= mask[i % 4];
         }
+
+        if is_control {
+            // Control frames may be injected mid-fragment; if we're not mid-fragment return directly.
+            if assembled_opcode.is_none() {
+                return Ok((opcode, payload));
+            }
+            if opcode == 0x8 {
+                return Ok((0x8, payload));
+            }
+            if opcode == 0x9 {
+                let _ = write_ws_frame(stream, 0xA, &payload);
+            }
+            continue;
+        }
+
+        match (assembled_opcode, opcode) {
+            (None, 0x0) => {
+                return Err(std::io::Error::new(
+                    ErrorKind::InvalidData,
+                    "Unexpected WS continuation frame without initial fragment",
+                ));
+            }
+            (None, op) => {
+                if fin {
+                    return Ok((op, payload));
+                }
+                assembled_opcode = Some(op);
+                assembled_payload = payload;
+            }
+            (Some(op), 0x0) => {
+                if assembled_payload.len().saturating_add(payload.len()) > MAX_ORDINARY_JSON_BYTES {
+                    return Err(std::io::Error::new(
+                        ErrorKind::InvalidData,
+                        "Reassembled WS message exceeds 4 MiB limit",
+                    ));
+                }
+                assembled_payload.extend_from_slice(&payload);
+                if fin {
+                    return Ok((op, assembled_payload));
+                }
+            }
+            (Some(_), _) => {
+                return Err(std::io::Error::new(
+                    ErrorKind::InvalidData,
+                    "Interleaved WS data opcode during fragmented message",
+                ));
+            }
+        }
     }
-    Ok((opcode, payload))
 }
 
 fn write_ws_frame(stream: &mut TcpStream, opcode: u8, payload: &[u8]) -> std::io::Result<()> {
@@ -3552,6 +4002,9 @@ mod tests {
         assert_eq!(proposal.base_rev, 0);
         assert!(handle.get_shadow_proposal(&proposal.proposal_id).is_some());
 
+        // R13 FATAL-4: edits under an active ShadowProposalBranch must NOT emit premature live
+        // `figsmith:mcp-doc-sync` commits onto the active doc!
+        let syncs_before_shadow = synced.lock().unwrap().len();
         let shape_res = build_exec.execute_tool(
             "draw_shape",
             serde_json::json!({
@@ -3571,6 +4024,11 @@ mod tests {
         );
         assert!(shape_res.ok, "{:?}", shape_res.error_message);
         assert_eq!(shape_res.new_rev, Some(1));
+        assert_eq!(
+            synced.lock().unwrap().len(),
+            syncs_before_shadow,
+            "shadowed edit must NOT emit premature live figsmith:mcp-doc-sync"
+        );
         assert_eq!(build_exec.current_context().rev, 1);
         assert!(build_exec
             .current_context()
@@ -3659,7 +4117,9 @@ mod tests {
         );
         assert!(!blocked_preview.ok);
         assert_eq!(blocked_preview.output["code"], "PRIVACY_PIXEL_REDACTED");
-        assert!(synced.lock().unwrap().len() >= 4);
+        // Live syncs: create_journal_plate (1), discard_shadow_proposal (2), configure_motion (3)
+        // (draw_shape was cleanly isolated by the active ShadowProposalBranch!).
+        assert_eq!(synced.lock().unwrap().len(), 3);
         assert!(activities.lock().unwrap().len() >= 4);
 
         handle.shutdown_and_cleanup();
@@ -3834,6 +4294,254 @@ mod tests {
             assert!(state.shadow_proposals.contains_key("prop-big-1"));
             assert!(state.shadow_proposals.contains_key("prop-big-2"));
         }
+
+        handle.shutdown_and_cleanup();
+    }
+
+    #[test]
+    fn r13_major2_build_scope_token_isolates_mcp_blocks_disallowed_tools_outfile_and_expires() {
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let privacy = PrivacyState::new(PrivacyTier::OpenLocalDefault);
+        let mut handle = start_loopback_bridge(runtime_dir, 0, privacy).unwrap();
+        let port = handle.info.port;
+        let master = handle.handoff_token_for_test().to_string();
+
+        let post_with = |tok: &str, path: &str, body: &str| -> String {
+            send_raw_http(
+                port,
+                &format!(
+                    "POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {tok}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                ),
+            )
+        };
+
+        // Seed two documents using master token: active `doc-active` and unrelated `doc-other`
+        for did in ["doc-active", "doc-other"] {
+            let body = serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {
+                    "name": "create_journal_plate",
+                    "arguments": {
+                        "documentId": did,
+                        "title": did,
+                        "preset": "nature-2col",
+                        "heightMm": 100.0,
+                        "rows": 1,
+                        "cols": 1,
+                        "marginMm": 3.0,
+                        "gapMm": 2.0
+                    }
+                }
+            })
+            .to_string();
+            assert!(post_with(&master, "/mcp", &body).starts_with("HTTP/1.1 200 OK"));
+        }
+
+        let scoped_tok_str;
+        {
+            let build_tok = handle
+                .register_build_scope(Some("doc-active".to_string()))
+                .unwrap();
+            scoped_tok_str = build_tok.token().to_string();
+            assert_ne!(scoped_tok_str, master, "Build token must differ from master handoff_token");
+
+            // 1. Blocked on sibling-peer endpoints (/api/biosuite/push, /api/biosuite/status, /ws)
+            assert!(post_with(&scoped_tok_str, "/api/biosuite/push", "{}")
+                .starts_with("HTTP/1.1 403 Forbidden"));
+            let r_status = send_raw_http(
+                port,
+                &format!("GET /api/biosuite/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {scoped_tok_str}\r\nConnection: close\r\n\r\n"),
+            );
+            assert!(r_status.starts_with("HTTP/1.1 403 Forbidden"));
+
+            // 2. tools/list excludes all 5 BUILD_MODE_DISALLOWED_MCP_TOOLS
+            let r_list = post_with(
+                &scoped_tok_str,
+                "/mcp",
+                r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#,
+            );
+            assert!(r_list.starts_with("HTTP/1.1 200 OK"));
+            for banned in crate::copilot::BUILD_MODE_DISALLOWED_MCP_TOOLS {
+                assert!(
+                    !r_list.contains(&format!("\"name\":\"{banned}\"")),
+                    "Build token tools/list must hide {banned}"
+                );
+            }
+
+            // 3. Disallowed tools (e.g. save_document, link_biosuite_panel) rejected with 403
+            let r_save = post_with(
+                &scoped_tok_str,
+                "/mcp",
+                r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"save_document","arguments":{"documentId":"doc-active","rev":0,"file":"evil.figsmith"}}}"#,
+            );
+            assert!(r_save.starts_with("HTTP/1.1 403 Forbidden"));
+
+            // 4. preflight_report with outFile rejected with 403
+            let r_outfile = post_with(
+                &scoped_tok_str,
+                "/mcp",
+                r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"preflight_report","arguments":{"documentId":"doc-active","rev":0,"outFile":"overwrite.json"}}}"#,
+            );
+            assert!(r_outfile.starts_with("HTTP/1.1 403 Forbidden"));
+
+            // 5. Cross-document access to unrelated `doc-other` rejected with 403
+            let r_cross = post_with(
+                &scoped_tok_str,
+                "/mcp",
+                r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_scene_summary","arguments":{"documentId":"doc-other","rev":0}}}"#,
+            );
+            assert!(r_cross.starts_with("HTTP/1.1 403 Forbidden"));
+
+            // 6. Active document read AND new plate creation succeed
+            let r_active = post_with(
+                &scoped_tok_str,
+                "/mcp",
+                r#"{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"get_scene_summary","arguments":{"documentId":"doc-active","rev":0}}}"#,
+            );
+            assert!(r_active.starts_with("HTTP/1.1 200 OK"));
+
+            let new_plate = serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": 7,
+                "method": "tools/call",
+                "params": {
+                    "name": "create_journal_plate",
+                    "arguments": {
+                        "documentId": "doc-new-plate",
+                        "title": "New Plate",
+                        "preset": "nature-2col",
+                        "heightMm": 100.0,
+                        "rows": 1,
+                        "cols": 1,
+                        "marginMm": 3.0,
+                        "gapMm": 2.0
+                    }
+                }
+            })
+            .to_string();
+            assert!(post_with(&scoped_tok_str, "/mcp", &new_plate).starts_with("HTTP/1.1 200 OK"));
+        }
+
+        // 7. After drop, Build token is immediately revoked -> 401
+        assert!(post_with(
+            &scoped_tok_str,
+            "/mcp",
+            r#"{"jsonrpc":"2.0","id":8,"method":"tools/list"}"#,
+        )
+        .starts_with("HTTP/1.1 401 Unauthorized"));
+
+        // 8. Expired TTL Build token rejected -> 401
+        let expired_tok = handle
+            .register_build_scope_with_ttl(Some("doc-active".to_string()), Duration::ZERO)
+            .unwrap();
+        assert!(post_with(
+            expired_tok.token(),
+            "/mcp",
+            r#"{"jsonrpc":"2.0","id":9,"method":"tools/list"}"#,
+        )
+        .starts_with("HTTP/1.1 401 Unauthorized"));
+
+        handle.shutdown_and_cleanup();
+    }
+
+    #[test]
+    fn r13_major6_and_minor2_peer_discovery_and_ws_frame_hardening() {
+        // 1. URL control characters rejected
+        assert!(!validate_peer_loopback_url(
+            "ws://127.0.0.1:47851/ws\r\nX-Inject: 1",
+            47851
+        ));
+        assert!(!validate_peer_loopback_url("ws://127.0.0.1:47851/ws bad", 47851));
+        assert!(!validate_peer_loopback_url("ws://127.0.0.1:80/ws", 80));
+
+        // 2. Peer discovery checks 0600 mode, symlink refusal, 64 KiB cap, and live PID
+        let dir = tempdir().unwrap();
+        let peer_dir = dir.path().join(".pixelogy");
+        fs::create_dir_all(&peer_dir).unwrap();
+        let peer_file = peer_dir.join("desktop-runtime.json");
+        let valid_json = serde_json::json!({
+            "pid": std::process::id(),
+            "port": 47851,
+            "wsUrl": "ws://127.0.0.1:47851/ws",
+            "protocols": ["biosuite-panel-pull-v1"]
+        })
+        .to_string();
+        fs::write(&peer_file, &valid_json).unwrap();
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            // Group/world-readable 0644 MUST be rejected
+            fs::set_permissions(&peer_file, fs::Permissions::from_mode(0o644)).unwrap();
+            assert!(discover_biosuite_peer_at("pixelogy", 47851, &peer_file).is_none());
+
+            // Owner-only 0600 with live current PID succeeds
+            fs::set_permissions(&peer_file, fs::Permissions::from_mode(0o600)).unwrap();
+            let discovered = discover_biosuite_peer_at("pixelogy", 47851, &peer_file)
+                .expect("0600 peer file with live PID must succeed");
+            assert_eq!(discovered.pid, std::process::id());
+            assert_eq!(discovered.port, 47851);
+
+            // Symlink leaf refused
+            let sym_file = peer_dir.join("sym-runtime.json");
+            std::os::unix::fs::symlink(&peer_file, &sym_file).unwrap();
+            assert!(discover_biosuite_peer_at("pixelogy", 47851, &sym_file).is_none());
+
+            // Oversized > 64 KiB file refused
+            let big_file = peer_dir.join("big-runtime.json");
+            let big_pad = " ".repeat((MAX_PEER_RUNTIME_BYTES as usize) + 128);
+            fs::write(&big_file, format!("{big_pad}{valid_json}")).unwrap();
+            fs::set_permissions(&big_file, fs::Permissions::from_mode(0o600)).unwrap();
+            assert!(discover_biosuite_peer_at("pixelogy", 47851, &big_file).is_none());
+
+            // Dead PID refused (u32::MAX / 99999999 not alive)
+            let dead_file = peer_dir.join("dead-runtime.json");
+            let dead_json = serde_json::json!({
+                "pid": 4_194_300u32,
+                "port": 47851,
+                "wsUrl": "ws://127.0.0.1:47851/ws"
+            })
+            .to_string();
+            fs::write(&dead_file, &dead_json).unwrap();
+            fs::set_permissions(&dead_file, fs::Permissions::from_mode(0o600)).unwrap();
+            if !figsmith_cli::biosuite_client::is_pid_alive(4_194_300) {
+                assert!(discover_biosuite_peer_at("pixelogy", 47851, &dead_file).is_none());
+            }
+        }
+
+        // 3. MINOR-2: WS upgrade requires Sec-WebSocket-Version: 13 and read_ws_frame rejects unmasked client frames
+        let runtime_dir = dir.path().join(".figsmith");
+        let privacy = PrivacyState::new(PrivacyTier::OpenLocalDefault);
+        let mut handle = start_loopback_bridge(runtime_dir, 0, privacy).unwrap();
+        let port = handle.info.port;
+        let token = handle.handoff_token_for_test().to_string();
+
+        // Missing Sec-WebSocket-Version -> 400 Bad Request
+        let bad_ws_ver = send_raw_http(
+            port,
+            &format!(
+                "GET /ws HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n"
+            ),
+        );
+        assert!(bad_ws_ver.starts_with("HTTP/1.1 400 Bad Request"));
+
+        // Unmasked client WS frame rejected cleanly by read_ws_frame
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let ws_test_port = listener.local_addr().unwrap().port();
+        let sender = thread::spawn(move || {
+            let mut client = TcpStream::connect(("127.0.0.1", ws_test_port)).unwrap();
+            // FIN=1, text=0x1, MASK=0 (illegal!), len=2, payload="hi"
+            client.write_all(&[0x81, 0x02, b'h', b'i']).unwrap();
+        });
+        let (mut srv_stream, _) = listener.accept().unwrap();
+        let ws_err = read_ws_frame(&mut srv_stream).unwrap_err();
+        assert_eq!(ws_err.kind(), ErrorKind::InvalidData);
+        sender.join().unwrap();
 
         handle.shutdown_and_cleanup();
     }

@@ -899,6 +899,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 30.5
     },
     "a_tok1_t": {
@@ -952,7 +953,7 @@
     "a_tok2_t": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "a_tok2_t",
       "locked": false,
       "name": "Label: g1 > g2 > ... > gk",
@@ -1100,6 +1101,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 32
     },
     "b_blk1_t": {
@@ -1196,12 +1198,13 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 32
     },
     "b_blk3_t": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_blk3_t",
       "locked": false,
       "name": "Label: L_MLM gene recovery",
@@ -1300,6 +1303,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 36.5
     },
     "b_frame_bg": {
@@ -1465,7 +1469,7 @@
     "b_lbl_al3": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_lbl_al3",
       "locked": false,
       "name": "Label: L = L_MLM + λL_align",
@@ -1512,7 +1516,7 @@
     "b_lbl_dim": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_lbl_dim",
       "locked": false,
       "name": "Label: d_model = 1024",
@@ -1578,7 +1582,7 @@
     "b_lbl_lat1": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "b_lbl_lat1",
       "locked": false,
       "name": "Label: Shared latent z_cell",
@@ -1787,12 +1791,13 @@
       "strokePt": 0.8,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 64.5
     },
     "c_hub_t": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7.2,
+      "fontPt": 8.6,
       "id": "c_hub_t",
       "locked": false,
       "name": "Label: Frozen CellFM embeddings",
@@ -2211,7 +2216,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Zero-shot downstream transfer tasks"
+          "text": "Zero-shot downstream transfer tasks (synthetic)"
         }
       ],
       "scale": 1,
@@ -2552,7 +2557,7 @@
     "d_sc_2": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_sc_2",
       "locked": false,
       "name": "Label: 50M cells + 12M spatial ",
@@ -2592,7 +2597,7 @@
     "d_sc_hdr": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_sc_hdr",
       "locked": false,
       "name": "Label: Power-law scaling (L ~ N",
@@ -2649,6 +2654,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 79.5
     },
     "d_title": {

@@ -26,6 +26,20 @@ export type {
 
 export type PrivacyTier = "open_local_default" | "metrics_only_redaction" | "airgapped_local_only";
 
+export type PrivacyPolicyStatus = {
+  tier: PrivacyTier;
+  minFloor: PrivacyTier;
+  persisted: boolean;
+};
+
+export type ShadowProposalBranch = {
+  proposalId: string;
+  documentId: string;
+  baseRev: number;
+  baseDocJson: string;
+  createdAt: string;
+};
+
 export type DesktopRuntimeInfo = {
   app: string;
   identifier: string;
@@ -276,9 +290,54 @@ export async function getNativePrivacyTier(): Promise<PrivacyTier | null> {
   }
 }
 
+export async function getNativePrivacyPolicyStatus(): Promise<PrivacyPolicyStatus | null> {
+  if (!(await hasNativeCommands())) return null;
+  try {
+    return await tauriInvoke<PrivacyPolicyStatus>("get_privacy_policy_status");
+  } catch {
+    return null;
+  }
+}
+
 export async function setNativePrivacyTier(tier: PrivacyTier): Promise<PrivacyTier | null> {
   if (!(await hasNativeCommands())) return null;
   return await tauriInvoke<PrivacyTier>("set_privacy_tier", { tier });
+}
+
+export async function beginShadowProposal(documentId: string): Promise<ShadowProposalBranch | null> {
+  if (isOsiMobileHost()) return null;
+  if (!(await hasNativeCommands())) return null;
+  try {
+    return await tauriInvoke<ShadowProposalBranch>("begin_shadow_proposal", { documentId });
+  } catch {
+    return null;
+  }
+}
+
+export async function acceptShadowProposal(proposalId: string): Promise<boolean> {
+  if (isOsiMobileHost()) return false;
+  if (!(await hasNativeCommands())) return false;
+  try {
+    return await tauriInvoke<boolean>("accept_shadow_proposal", { proposalId });
+  } catch {
+    return false;
+  }
+}
+
+export async function discardShadowProposal(
+  proposalId: string,
+  expectedRev?: number | null,
+): Promise<McpDocSyncEvent | null> {
+  if (isOsiMobileHost()) return null;
+  if (!(await hasNativeCommands())) return null;
+  try {
+    return await tauriInvoke<McpDocSyncEvent | null>("discard_shadow_proposal", {
+      proposalId,
+      expectedRev: expectedRev ?? null,
+    });
+  } catch {
+    return null;
+  }
 }
 
 export async function updateNativeDocumentSensitivity(sensitivity: {

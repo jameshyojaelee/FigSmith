@@ -32,11 +32,11 @@ figsmith render fig1.figsmithz --format pdf --strict-audit --out-dir proof --jso
 Use the source checkout for the integrations. A skills-only install may lack those files. Resolve the actual project paths before running a build.
 
 - **Quarto**. The shipped filter is in `plugins/quarto`. If vendoring it under `extensions/quarto/figsmith`, verify `_extension.yml` and `figsmith.lua` there. Install both in the manuscript's `_extensions/figsmith/`, enable `filters: [figsmith]`, reference the scene in a Markdown image and keep strict auditing enabled. Check the rendered caption, alternative text and panel references.
-- **Typst**. The shipped helper is `plugins/typst/lib.typ`. If vendored into `packages/typst/figsmith`, adjust the import to the actual file. Precompile SVG beside the source and use `#import "plugins/typst/lib.typ": figsmith-figure` with `#figsmith-figure("/figures/fig1.figsmith", format: "svg")` in a project rooted at the checkout. Confirm the sidecar resolves inside that project.
+- **Typst**. The shipped helper is `plugins/typst/lib.typ`. If vendored into `packages/typst/figsmith`, adjust the import to the actual file. Precompile SVG with `figsmith render` (`--out-dir build/figures` when setting `out-dir: "build/figures"`, or beside the source when `out-dir` is omitted) and use `#import "plugins/typst/lib.typ": figsmith-figure` with `#figsmith-figure("figures/fig1.figsmith", format: "svg", out-dir: "build/figures")` in a project rooted at the checkout. Confirm the sidecar resolves inside that project.
 
 ```sh
 figsmith render figures/ --format pdf,svg --strict-audit --prose manuscript.qmd --depfile build/figures.d --out-dir build --json
-figsmith render figures/ --format svg --strict-audit --prose manuscript.typ --json
+figsmith render figures/ --format svg --strict-audit --prose manuscript.typ --out-dir build/figures --json
 ```
 
 Run the applicable command with the real manuscript, then compile it in its native toolchain. Fail the build on nonzero exit. Record the CLI version, pack hashes, input and output SHA-256 values, build manifest, credits and archive reopen result. Report any difference on a clean rebuild.

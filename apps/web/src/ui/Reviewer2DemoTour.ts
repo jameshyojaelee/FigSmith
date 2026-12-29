@@ -6,6 +6,7 @@
 
 import { editsForFix } from "../audit/fixes";
 import { panelSequence, runReviewer, type AuditContext } from "../audit/reviewer";
+import { wasmRuntime } from "../bridge/engine";
 import { isGreen, isRed } from "../color/color";
 import { mm3 } from "../scene/canonical";
 import { emptyDoc, makeConnector, makePanel, makeShape, makeText } from "../scene/factory";
@@ -70,13 +71,17 @@ export type Reviewer2DemoAuditSummary = {
   errorCount: number;
   warningCount: number;
   /**
-   * Authoritative score: uses `report.score` when all 15 checks completed (WASM/text-free),
-   * or computes the identical Reviewer #2 formula `max(0, 100 - 10E - 2W)` when the only
-   * incomplete check is browser-side `FIG-002` (`missing_engine` without Rust shaper).
+   * Authoritative Reviewer #2 score from `report.score`: strictly `null` whenever any rule
+   * is `incomplete` (e.g., TS fallback without Rust `FIG-002` font shaping) so an incomplete
+   * audit is NEVER misrepresented as a synthetic `100/100 Pass` (R15-MAJOR-5).
    */
-  effectiveScore: number;
-  statusLabel: "Blocked" | "Review" | "Pass";
+  effectiveScore: number | null;
+  /** Indicative local formula score (`max(0, 100 - 10E - 2W)`) used only for Before/After progress display. */
+  estimatedScore: number;
+  statusLabel: "Blocked" | "Incomplete" | "Review" | "Pass";
   isCleanPass: boolean;
+  /** Rules whose check status is `"incomplete"`. */
+  incompleteRules: Rule[];
   /** Distinct rule codes currently failing (errors + warnings). */
   failingRules: Rule[];
 };
@@ -117,13 +122,30 @@ export function runReviewer2Audit(
 export function summarizeReviewer2Audit(report: Report): Reviewer2DemoAuditSummary {
   const errorCount = report.errors.length;
   const warningCount = report.warnings.length;
-  const effectiveScore =
+  const incompleteRules = report.checks
+    .filter((c) => c.status === "incomplete")
+    .map((c) => c.rule);
+  const hasIncomplete =
+    incompleteRules.length > 0 || report.status === "incomplete" || report.score === null;
+  const effectiveScore = hasIncomplete ? null : report.score;
+  const estimatedScore =
     report.score !== null
       ? report.score
       : Math.max(0, 100 - 10 * errorCount - 2 * warningCount);
-  const isCleanPass = errorCount === 0 && warningCount === 0;
+  const isCleanPass =
+    errorCount === 0 &&
+    warningCount === 0 &&
+    !hasIncomplete &&
+    report.status === "pass" &&
+    effectiveScore !== null;
   const statusLabel: Reviewer2DemoAuditSummary["statusLabel"] =
-    errorCount > 0 ? "Blocked" : warningCount > 0 ? "Review" : "Pass";
+    errorCount > 0
+      ? "Blocked"
+      : hasIncomplete
+        ? "Incomplete"
+        : warningCount > 0
+          ? "Review"
+          : "Pass";
   const failingRules = [
     ...new Set<Rule>([
       ...report.errors.map((e) => e.rule),
@@ -136,8 +158,10 @@ export function summarizeReviewer2Audit(report: Report): Reviewer2DemoAuditSumma
     errorCount,
     warningCount,
     effectiveScore,
+    estimatedScore,
     statusLabel,
     isCleanPass,
+    incompleteRules,
     failingRules,
   };
 }
@@ -148,6 +172,28 @@ export function auditReviewer2DemoDoc(
   target: Target = REVIEWER2_DEMO_SVG_TARGET,
   ctx: AuditContext = DEFAULT_AUDIT_CTX,
 ): Reviewer2DemoAuditSummary {
+  return summarizeReviewer2Audit(runReviewer2Audit(doc, rev, target, ctx));
+}
+
+/**
+ * Authoritative async Reviewer #2 demo audit: runs pure-Rust `wasmRuntime.audit` (all 15 rules
+ * including `FIG-002` font shaping) whenever WASM is loaded, falling back honestly to the TS
+ * `runReviewer` report (`statusLabel: "Incomplete"`, `effectiveScore: null`) when offline.
+ */
+export async function auditReviewer2DemoDocAsync(
+  doc: FigSmithDocV1,
+  rev = 0,
+  target: Target = REVIEWER2_DEMO_SVG_TARGET,
+  ctx: AuditContext = DEFAULT_AUDIT_CTX,
+): Promise<Reviewer2DemoAuditSummary> {
+  if (wasmRuntime.isReady()) {
+    try {
+      const wasmReport = await wasmRuntime.audit(doc, target);
+      return summarizeReviewer2Audit(wasmReport);
+    } catch {
+      // Fall back honestly to TS auditor below
+    }
+  }
   return summarizeReviewer2Audit(runReviewer2Audit(doc, rev, target, ctx));
 }
 

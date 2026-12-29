@@ -23,7 +23,7 @@ use zip::write::SimpleFileOptions;
 
 use crate::mcp::EMBEDDED_SKILL_MD;
 use crate::registry;
-use crate::workspace::{atomic_write, create_new_private, create_private_dir};
+use crate::workspace::{atomic_write_private, create_new_private, create_private_dir};
 
 pub const SKILL_REL_PATH: &str = "figsmith-figure-harness/SKILL.md";
 
@@ -203,7 +203,8 @@ fn apply_file_write(
             });
         }
         let bak = backup_existing_file(path)?;
-        atomic_write(path, new_bytes).map_err(|e| format!("write {}: {e}", path.display()))?;
+        atomic_write_private(path, new_bytes)
+            .map_err(|e| format!("write {}: {e}", path.display()))?;
         Ok(ComponentOutcome {
             kind,
             path: path.display().to_string(),
@@ -221,7 +222,8 @@ fn apply_file_write(
                 detail,
             });
         }
-        atomic_write(path, new_bytes).map_err(|e| format!("write {}: {e}", path.display()))?;
+        atomic_write_private(path, new_bytes)
+            .map_err(|e| format!("write {}: {e}", path.display()))?;
         Ok(ComponentOutcome {
             kind,
             path: path.display().to_string(),

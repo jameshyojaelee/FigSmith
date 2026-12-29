@@ -10,7 +10,7 @@
 
 use std::collections::HashMap;
 
-use super::parser::{SecondaryStructure, Structure};
+use super::parser::{PolymerKind, SecondaryStructure, Structure};
 
 /// Kabsch–Sander electrostatic coupling constant `q1 * q2 * f = 0.084 * 332.0` kcal·Å/mol.
 pub const DSSP_COUPLING: f64 = 0.084 * 332.0;
@@ -18,8 +18,8 @@ pub const DSSP_COUPLING: f64 = 0.084 * 332.0;
 /// Kabsch–Sander H-bond energy threshold (kcal/mol).
 pub const HBOND_ENERGY_CUTOFF: f64 = -0.5;
 
-/// Standard amide N-H bond length (Angstroms) used by Kabsch–Sander (1983).
-const NH_BOND_LENGTH: f64 = 1.01;
+/// Standard amide N-H bond length (Angstroms) used by Kabsch–Sander / mkdssp.
+const NH_BOND_LENGTH: f64 = 1.00;
 
 /// Maximum `C_{i-1} - N_i` distance (Angstroms) for a covalent peptide bond.
 const MAX_PEPTIDE_BOND: f64 = 2.5;
@@ -91,12 +91,15 @@ pub fn assign_dssp(structure: &mut Structure) {
     }
 
     // 1. Determine covalent peptide connectivity: `bonded_prev[i]` is true iff
-    // residue `i` is covalently bonded to `i - 1` on the same chain.
+    // protein residue `i` is covalently bonded to `i - 1` on the same chain.
     let mut bonded_prev = vec![false; n_res];
     for i in 1..n_res {
         let prev = &structure.residues[i - 1];
         let curr = &structure.residues[i];
-        if prev.chain_idx == curr.chain_idx {
+        if prev.chain_idx == curr.chain_idx
+            && prev.polymer_kind == PolymerKind::Protein
+            && curr.polymer_kind == PolymerKind::Protein
+        {
             if let (Some(c_prev), Some(n_curr)) = (prev.c, curr.n) {
                 if dist(c_prev, n_curr) <= MAX_PEPTIDE_BOND {
                     bonded_prev[i] = true;
@@ -106,11 +109,11 @@ pub fn assign_dssp(structure: &mut Structure) {
     }
 
     // 2. Infer amide H positions using Kabsch–Sander rule:
-    //    H_i = N_i - 1.01 * unit(O_{i-1} - C_{i-1})  (proline cannot donate).
+    //    H_i = N_i - 1.00 * unit(O_{i-1} - C_{i-1})  (proline cannot donate).
     let mut inferred_h: Vec<Option<[f64; 3]>> = vec![None; n_res];
     for i in 0..n_res {
         let curr = &structure.residues[i];
-        if curr.is_proline {
+        if curr.polymer_kind != PolymerKind::Protein || curr.is_proline {
             continue;
         }
         let Some(n_pos) = curr.n else {
@@ -145,7 +148,7 @@ pub fn assign_dssp(structure: &mut Structure) {
         }
     }
 
-    // 3. Spatial hash grid of carbonyl acceptors `(c, o)` keyed by O position.
+    // 3. Spatial hash grid of protein carbonyl acceptors `(c, o)` keyed by O position.
     let mut grid: HashMap<(i32, i32, i32), Vec<usize>> = HashMap::with_capacity(n_res);
     let cell_of = |p: [f64; 3]| -> (i32, i32, i32) {
         (
@@ -155,7 +158,7 @@ pub fn assign_dssp(structure: &mut Structure) {
         )
     };
     for (j, res) in structure.residues.iter().enumerate() {
-        if res.c.is_some() {
+        if res.polymer_kind == PolymerKind::Protein && res.c.is_some() {
             if let Some(o_pos) = res.o {
                 if coord_in_grid_range(o_pos) {
                     grid.entry(cell_of(o_pos)).or_default().push(j);
@@ -164,10 +167,14 @@ pub fn assign_dssp(structure: &mut Structure) {
         }
     }
 
-    // 4. Find up to 2 strongest H-bond acceptors per donor (standard DSSP rule).
-    // `donor_acceptors[don]` holds up to 2 `(acceptor_idx, energy)` sorted by strongest energy.
+    // 4. Find up to 2 strongest H-bond acceptors per donor AND up to 2 strongest donors
+    //    per acceptor (standard Kabsch–Sander mutual top-2 cap).
     let mut donor_acceptors: Vec<[(Option<usize>, f64); 2]> = vec![[(None, 0.0); 2]; n_res];
+    let mut acceptor_donors: Vec<[(Option<usize>, f64); 2]> = vec![[(None, 0.0); 2]; n_res];
     for i in 0..n_res {
+        if structure.residues[i].polymer_kind != PolymerKind::Protein {
+            continue;
+        }
         let (Some(n_pos), Some(h_pos)) = (structure.residues[i].n, inferred_h[i]) else {
             continue;
         };
@@ -206,12 +213,20 @@ pub fn assign_dssp(structure: &mut Structure) {
                         }
                         if let Some(e) = hbond_energy(c_pos, o_pos, n_pos, h_pos) {
                             if e <= HBOND_ENERGY_CUTOFF {
-                                let slots = &mut donor_acceptors[i];
-                                if slots[0].0.is_none() || e < slots[0].1 {
-                                    slots[1] = slots[0];
-                                    slots[0] = (Some(j), e);
-                                } else if slots[1].0.is_none() || e < slots[1].1 {
-                                    slots[1] = (Some(j), e);
+                                let d_slots = &mut donor_acceptors[i];
+                                if d_slots[0].0.is_none() || e < d_slots[0].1 {
+                                    d_slots[1] = d_slots[0];
+                                    d_slots[0] = (Some(j), e);
+                                } else if d_slots[1].0.is_none() || e < d_slots[1].1 {
+                                    d_slots[1] = (Some(j), e);
+                                }
+
+                                let a_slots = &mut acceptor_donors[j];
+                                if a_slots[0].0.is_none() || e < a_slots[0].1 {
+                                    a_slots[1] = a_slots[0];
+                                    a_slots[0] = (Some(i), e);
+                                } else if a_slots[1].0.is_none() || e < a_slots[1].1 {
+                                    a_slots[1] = (Some(i), e);
                                 }
                             }
                         }
@@ -221,10 +236,12 @@ pub fn assign_dssp(structure: &mut Structure) {
         }
     }
 
-    // Helper: `has_hb(acc, don)` is true iff `CO(acc) -> NH(don)` is a detected H-bond.
+    // Helper: `has_hb(acc, don)` is true iff `CO(acc) -> NH(don)` is in the mutual top-2 H-bonds.
     let has_hb = |acc: usize, don: usize| -> bool {
-        let slots = &donor_acceptors[don];
-        slots[0].0 == Some(acc) || slots[1].0 == Some(acc)
+        let d_slots = &donor_acceptors[don];
+        let a_slots = &acceptor_donors[acc];
+        (d_slots[0].0 == Some(acc) || d_slots[1].0 == Some(acc))
+            && (a_slots[0].0 == Some(don) || a_slots[1].0 == Some(don))
     };
 
     // Helper: contiguous covalent span `[lo..=hi]` on same chain.
@@ -235,29 +252,34 @@ pub fn assign_dssp(structure: &mut Structure) {
         bonded_prev[(lo + 1)..=hi].iter().all(|&b| b)
     };
 
-    // 5. Detect 4-turns and 3-turns.
-    let mut turn4 = vec![false; n_res];
+    // 5. Detect 3-turns, 4-turns, and 5-turns (pi-helices).
     let mut turn3 = vec![false; n_res];
+    let mut turn4 = vec![false; n_res];
+    let mut turn5 = vec![false; n_res];
     for j in 0..n_res {
-        if j + 4 < n_res && is_contiguous(j, j + 4) && has_hb(j, j + 4) {
-            turn4[j] = true;
-        }
         if j + 3 < n_res && is_contiguous(j, j + 3) && has_hb(j, j + 3) {
             turn3[j] = true;
         }
+        if j + 4 < n_res && is_contiguous(j, j + 4) && has_hb(j, j + 4) {
+            turn4[j] = true;
+        }
+        if j + 5 < n_res && is_contiguous(j, j + 5) && has_hb(j, j + 5) {
+            turn5[j] = true;
+        }
     }
 
-    // 6. Detect parallel and antiparallel beta-bridges.
-    //    Store bridges per residue `i` as `(partner_j, is_parallel)`.
+    // 6. Detect parallel and antiparallel beta-bridges with per-pattern contiguity so
+    //    N/C-terminal and break-adjacent antiparallel/parallel bridges are preserved.
     let mut parallel_bridges: Vec<Vec<usize>> = vec![Vec::new(); n_res];
     let mut antiparallel_bridges: Vec<Vec<usize>> = vec![Vec::new(); n_res];
 
-    // Collect candidate pairs (i, j) with i < j that participate in or border H-bonds.
-    // Checking residues whose neighbors have H-bonds keeps bridge search O(N)!
     let mut candidate_pairs: Vec<(usize, usize)> = Vec::new();
     for (don, slots) in donor_acceptors.iter().enumerate() {
         for &(acc_opt, _) in slots {
             let Some(acc) = acc_opt else { continue };
+            if !has_hb(acc, don) {
+                continue;
+            }
             // Potential antiparallel Case A1: (acc, don)
             candidate_pairs.push(if acc < don { (acc, don) } else { (don, acc) });
             // Potential antiparallel Case A2: (acc + 1, don - 1)
@@ -283,134 +305,121 @@ pub fn assign_dssp(structure: &mut Structure) {
     candidate_pairs.dedup();
 
     for (i, j) in candidate_pairs {
-        if i == 0 || i + 1 >= n_res || j == 0 || j + 1 >= n_res {
+        if i == j {
+            continue;
+        }
+        if structure.residues[i].polymer_kind != PolymerKind::Protein
+            || structure.residues[j].polymer_kind != PolymerKind::Protein
+        {
             continue;
         }
         let same_chain = structure.residues[i].chain_idx == structure.residues[j].chain_idx;
         if same_chain && j.abs_diff(i) < 3 {
             continue;
         }
-        if !is_contiguous(i - 1, i + 1) || !is_contiguous(j - 1, j + 1) {
-            continue;
-        }
+
+        let i_contig = i >= 1 && i + 1 < n_res && is_contiguous(i - 1, i + 1);
+        let j_contig = j >= 1 && j + 1 < n_res && is_contiguous(j - 1, j + 1);
 
         // Parallel bridge:
-        //   (hb(j-1, i) && hb(i, j+1)) || (hb(i-1, j) && hb(j, i+1))
-        let is_par = (has_hb(j - 1, i) && has_hb(i, j + 1))
-            || (has_hb(i - 1, j) && has_hb(j, i + 1));
+        //   P1: hb(j-1, i) && hb(i, j+1)  (requires j-1..j+1 contiguous)
+        //   P2: hb(i-1, j) && hb(j, i+1)  (requires i-1..i+1 contiguous)
+        let is_par = (j_contig && has_hb(j - 1, i) && has_hb(i, j + 1))
+            || (i_contig && has_hb(i - 1, j) && has_hb(j, i + 1));
         if is_par {
             parallel_bridges[i].push(j);
             parallel_bridges[j].push(i);
         }
 
         // Antiparallel bridge:
-        //   (hb(i, j) && hb(j, i)) || (hb(i-1, j+1) && hb(j-1, i+1))
+        //   A1: hb(i, j) && hb(j, i)  (valid even at termini or next to chain breaks!)
+        //   A2: hb(i-1, j+1) && hb(j-1, i+1)  (requires both i-1..i+1 and j-1..j+1 contiguous)
         let is_anti = (has_hb(i, j) && has_hb(j, i))
-            || (has_hb(i - 1, j + 1) && has_hb(j - 1, i + 1));
+            || (i_contig && j_contig && has_hb(i - 1, j + 1) && has_hb(j - 1, i + 1));
         if is_anti {
             antiparallel_bridges[i].push(j);
             antiparallel_bridges[j].push(i);
         }
     }
 
-    // 7. Promote bridges into beta-ladders (extended strands, length >= 2, allowing
-    //    standard single-residue DSSP beta-bulge).
+    // 7. Promote bridges into beta-ladders (extended strands, length >= 2), implementing the
+    //    full Kabsch–Sander wide beta-bulge criterion:
+    //    ((di <= 2 && dj <= 5) || (dj <= 2 && di <= 5)) && !(di == 2 && dj == 2),
+    //    with covalent contiguity strictly enforced on both strands.
     let mut is_strand = vec![false; n_res];
     for i in 0..n_res {
-        // Parallel ladder: (i, j) and (i+1, j+1) (or bulge (i+1, j+2) / (i+2, j+1))
+        let i_max = (i + 5).min(n_res - 1);
+
+        // Parallel ladders & wide bulges: (i, j) linked to (i2, j2) with i2 > i, j2 > j
         for &j in &parallel_bridges[i] {
-            let extends = (i + 1 < n_res
-                && bonded_prev[i + 1]
-                && j + 1 < n_res
-                && bonded_prev[j + 1]
-                && parallel_bridges[i + 1].contains(&(j + 1)))
-                || (i + 1 < n_res
-                    && bonded_prev[i + 1]
-                    && j + 2 < n_res
-                    && is_contiguous(j, j + 2)
-                    && parallel_bridges[i + 1].contains(&(j + 2)))
-                || (i + 2 < n_res
-                    && is_contiguous(i, i + 2)
-                    && j + 1 < n_res
-                    && bonded_prev[j + 1]
-                    && parallel_bridges[i + 2].contains(&(j + 1)));
-            if extends {
-                is_strand[i] = true;
-                is_strand[j] = true;
-                if i + 1 < n_res && parallel_bridges[i + 1].contains(&(j + 1)) {
-                    is_strand[i + 1] = true;
-                    is_strand[j + 1] = true;
-                } else if i + 1 < n_res && j + 2 < n_res && parallel_bridges[i + 1].contains(&(j + 2)) {
-                    is_strand[i + 1] = true;
-                    is_strand[j + 1] = true;
-                    is_strand[j + 2] = true;
-                } else if i + 2 < n_res && j + 1 < n_res && parallel_bridges[i + 2].contains(&(j + 1)) {
-                    is_strand[i + 1] = true;
-                    is_strand[i + 2] = true;
-                    is_strand[j + 1] = true;
+            for (i2, bridges_i2) in parallel_bridges
+                .iter()
+                .enumerate()
+                .take(i_max + 1)
+                .skip(i + 1)
+            {
+                if !is_contiguous(i, i2) {
+                    break;
+                }
+                let di = i2 - i;
+                for &j2 in bridges_i2 {
+                    if j2 <= j {
+                        continue;
+                    }
+                    let dj = j2 - j;
+                    if ((di <= 2 && dj <= 5) || (dj <= 2 && di <= 5))
+                        && !(di == 2 && dj == 2)
+                        && is_contiguous(j, j2)
+                    {
+                        for item in is_strand.iter_mut().take(i2 + 1).skip(i) {
+                            *item = true;
+                        }
+                        for item in is_strand.iter_mut().take(j2 + 1).skip(j) {
+                            *item = true;
+                        }
+                    }
                 }
             }
         }
 
-        // Antiparallel ladder: (i, j) and (i+1, j-1) (or bulge)
+        // Antiparallel ladders & wide bulges: (i, j) linked to (i2, j2) with i2 > i, j2 < j
         for &j in &antiparallel_bridges[i] {
-            let direct = i + 1 < n_res
-                && bonded_prev[i + 1]
-                && j >= 1
-                && bonded_prev[j]
-                && antiparallel_bridges[i + 1].contains(&(j - 1));
-            let bulge_j = i + 1 < n_res
-                && bonded_prev[i + 1]
-                && j >= 2
-                && is_contiguous(j - 2, j)
-                && antiparallel_bridges[i + 1].contains(&(j - 2));
-            let bulge_i = i + 2 < n_res
-                && is_contiguous(i, i + 2)
-                && j >= 1
-                && bonded_prev[j]
-                && antiparallel_bridges[i + 2].contains(&(j - 1));
-            if direct {
-                is_strand[i] = true;
-                is_strand[i + 1] = true;
-                is_strand[j] = true;
-                is_strand[j - 1] = true;
-            } else if bulge_j {
-                is_strand[i] = true;
-                is_strand[i + 1] = true;
-                is_strand[j] = true;
-                is_strand[j - 1] = true;
-                is_strand[j - 2] = true;
-            } else if bulge_i {
-                is_strand[i] = true;
-                is_strand[i + 1] = true;
-                is_strand[i + 2] = true;
-                is_strand[j] = true;
-                is_strand[j - 1] = true;
+            for (i2, bridges_i2) in antiparallel_bridges
+                .iter()
+                .enumerate()
+                .take(i_max + 1)
+                .skip(i + 1)
+            {
+                if !is_contiguous(i, i2) {
+                    break;
+                }
+                let di = i2 - i;
+                for &j2 in bridges_i2 {
+                    if j2 >= j {
+                        continue;
+                    }
+                    let dj = j - j2;
+                    if ((di <= 2 && dj <= 5) || (dj <= 2 && di <= 5))
+                        && !(di == 2 && dj == 2)
+                        && is_contiguous(j2, j)
+                    {
+                        for item in is_strand.iter_mut().take(i2 + 1).skip(i) {
+                            *item = true;
+                        }
+                        for item in is_strand.iter_mut().take(j + 1).skip(j2) {
+                            *item = true;
+                        }
+                    }
+                }
             }
         }
     }
 
-    // 8. Final assignment following Kabsch–Sander priority:
-    //    AlphaHelix > BetaStrand > Helix310 > Coil.
+    // 8. Final assignment in strict mkdssp precedence order (AlphaHelix / PiHelix > BetaStrand
+    //    > Helix310 > Coil), guaranteeing zero biologically invalid <3-residue 3_10 stubs.
     let mut ss = vec![SecondaryStructure::Coil; n_res];
 
-    // 3_10 helix: two consecutive 3-turns at j-1 and j -> j..=j+2
-    for j in 1..n_res {
-        if turn3[j - 1] && turn3[j] && j + 2 < n_res && is_contiguous(j - 1, j + 3) {
-            for item in ss.iter_mut().take(j + 3).skip(j) {
-                *item = SecondaryStructure::Helix310;
-            }
-        }
-    }
-
-    // Beta strands override 3_10
-    for i in 0..n_res {
-        if is_strand[i] {
-            ss[i] = SecondaryStructure::BetaStrand;
-        }
-    }
-
-    // Alpha helix: two consecutive 4-turns at j-1 and j -> j..=j+3 (highest priority)
+    // Alpha helix: two consecutive 4-turns at j-1 and j -> j..=j+3
     for j in 1..n_res {
         if turn4[j - 1] && turn4[j] && j + 3 < n_res && is_contiguous(j - 1, j + 4) {
             for item in ss.iter_mut().take(j + 4).skip(j) {
@@ -419,7 +428,48 @@ pub fn assign_dssp(structure: &mut Structure) {
         }
     }
 
+    // Pi helix (DSSP 2.0): two consecutive 5-turns at j-1 and j -> j..=j+4
+    // (overrides Coil or AlphaHelix core, never BetaStrand)
+    for j in 1..n_res {
+        if turn5[j - 1] && turn5[j] && j + 4 < n_res && is_contiguous(j - 1, j + 5) {
+            let can_assign = ss[j..=(j + 4)]
+                .iter()
+                .all(|&s| matches!(s, SecondaryStructure::Coil | SecondaryStructure::AlphaHelix | SecondaryStructure::PiHelix));
+            if can_assign {
+                for item in ss.iter_mut().take(j + 5).skip(j) {
+                    *item = SecondaryStructure::PiHelix;
+                }
+            }
+        }
+    }
+
+    // Beta strands fill unassigned Coil residues
+    for i in 0..n_res {
+        if is_strand[i] && ss[i] == SecondaryStructure::Coil {
+            ss[i] = SecondaryStructure::BetaStrand;
+        }
+    }
+
+    // 3_10 helix: two consecutive 3-turns at j-1 and j -> j..=j+2 ONLY when all 3 core
+    // residues are still Coil (or already Helix310), preventing invalid 1- or 2-residue stubs.
+    for j in 1..n_res {
+        if turn3[j - 1] && turn3[j] && j + 2 < n_res && is_contiguous(j - 1, j + 3) {
+            let all_free = ss[j..=(j + 2)]
+                .iter()
+                .all(|&s| matches!(s, SecondaryStructure::Coil | SecondaryStructure::Helix310));
+            if all_free {
+                for item in ss.iter_mut().take(j + 3).skip(j) {
+                    *item = SecondaryStructure::Helix310;
+                }
+            }
+        }
+    }
+
     for (res, assigned) in structure.residues.iter_mut().zip(ss) {
-        res.ss = assigned;
+        if res.polymer_kind == PolymerKind::Protein {
+            res.ss = assigned;
+        } else {
+            res.ss = SecondaryStructure::Coil;
+        }
     }
 }

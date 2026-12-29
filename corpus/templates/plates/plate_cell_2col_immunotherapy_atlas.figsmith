@@ -45,7 +45,6 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Oncology/Servier/cancerous-cell-1.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "Oncology",
         "Servier"
       ],
       "title": "cancerous cell 1",
@@ -93,23 +92,13 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Nucleic_acids/Servier/plasmid.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
         "DNA",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
-        "NHEJ",
+        "MESH:D010957",
         "Nucleic_acids",
-        "RT-qPCR",
-        "SO:0000352",
+        "SO:0000155",
         "Servier",
-        "dsDNA",
-        "plasmid",
-        "qPCR"
+        "circular DNA",
+        "plasmid"
       ],
       "title": "plasmid",
       "viewBox": [
@@ -157,21 +146,12 @@
       "spdx": "CC-BY-3.0",
       "tags": [
         "Blood_Immunology",
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
         "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
         "MESH:D013601",
         "Servier",
         "T cell",
         "T lymphocyte",
-        "TIL",
-        "Th1",
-        "Th17",
-        "Treg",
-        "killer T cell"
+        "lymphocyte"
       ],
       "title": "t lymphocyte",
       "viewBox": [
@@ -233,30 +213,16 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/891",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
-        "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
-        "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
-        "MESH:D011956",
-        "MESH:D013601",
-        "NHEJ",
-        "RT-qPCR"
+        "GO:0042101",
+        "GO:0042611",
+        "HLA",
+        "MESH:D008285",
+        "MESH:D011948",
+        "MHC",
+        "T cell receptor",
+        "TCR",
+        "antigen presentation",
+        "receptor"
       ],
       "title": "MHC TCR",
       "viewBox": [
@@ -559,11 +525,11 @@
     },
     "c_flow": {
       "creditIds": [],
-      "fontSizePt": 7,
+      "fontSizePt": 8.6,
       "heightMm": 66,
       "id": "c_flow",
       "locked": false,
-      "name": "CAR-T Degranulation (CD107a)",
+      "name": "CAR-T Degranulation (Synthetic)",
       "opacity": 1,
       "originMm": [
         5,
@@ -579,36 +545,76 @@
           "label": "CD107a+ CAR-T (72%)",
           "points": [
             {
-              "x": 3.4,
-              "y": 3.6
+              "x": 3.47,
+              "y": 4.09
             },
             {
-              "x": 3.8,
-              "y": 4.1
+              "x": 4.23,
+              "y": 3.45
             },
             {
-              "x": 4.2,
-              "y": 3.9
+              "x": 4.22,
+              "y": 4
             },
             {
-              "x": 4,
-              "y": 4.5
+              "x": 4.41,
+              "y": 4.46
             },
             {
-              "x": 3.6,
-              "y": 4.3
+              "x": 3.7,
+              "y": 4.23
             },
             {
-              "x": 4.4,
-              "y": 4.2
+              "x": 4.03,
+              "y": 4.03
             },
             {
-              "x": 3.9,
-              "y": 3.7
+              "x": 4.13,
+              "y": 4.26
             },
             {
-              "x": 4.5,
-              "y": 4.6
+              "x": 3.54,
+              "y": 3.75
+            },
+            {
+              "x": 3.98,
+              "y": 3.85
+            },
+            {
+              "x": 4.19,
+              "y": 3.61
+            },
+            {
+              "x": 3.54,
+              "y": 3.92
+            },
+            {
+              "x": 3.26,
+              "y": 4.31
+            },
+            {
+              "x": 3.55,
+              "y": 3.3
+            },
+            {
+              "x": 4.14,
+              "y": 3.85
+            },
+            {
+              "x": 3.91,
+              "y": 3.57
+            },
+            {
+              "x": 4.05,
+              "y": 3.98
+            },
+            {
+              "x": 3.29,
+              "y": 4.27
+            },
+            {
+              "x": 3.34,
+              "y": 4.21
             }
           ],
           "shape": "circle"
@@ -616,39 +622,35 @@
         {
           "color": "#D55E00",
           "id": "background",
-          "label": "Untransduced",
+          "label": "Untransduced (28%)",
           "points": [
             {
-              "x": 1.1,
-              "y": 1.2
+              "x": 1.61,
+              "y": 1.45
             },
             {
-              "x": 1.4,
-              "y": 1.6
-            },
-            {
-              "x": 1.8,
-              "y": 1.3
+              "x": 1.21,
+              "y": 1.91
             },
             {
               "x": 2,
-              "y": 1.9
+              "y": 1.65
             },
             {
-              "x": 1.5,
-              "y": 2.1
+              "x": 1.79,
+              "y": 1.33
             },
             {
-              "x": 2.2,
-              "y": 1.5
+              "x": 1.94,
+              "y": 1.43
             },
             {
-              "x": 1.3,
-              "y": 1.8
+              "x": 1.62,
+              "y": 1.34
             },
             {
-              "x": 1.9,
-              "y": 2.2
+              "x": 1.69,
+              "y": 1.28
             }
           ],
           "shape": "triangle"
@@ -657,7 +659,7 @@
       "showIndividuals": true,
       "showLegend": true,
       "showTrend": false,
-      "title": "CAR-T Degranulation (CD107a)",
+      "title": "CAR-T Degranulation (Synthetic)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 78,
@@ -674,11 +676,11 @@
     },
     "d_img": {
       "creditIds": [],
-      "fontSizePt": 7,
+      "fontSizePt": 8.6,
       "heightMm": 66,
       "id": "d_img",
       "locked": false,
-      "name": "Specific Tumor Cytolysis",
+      "name": "Specific Cytolysis (Synthetic)",
       "opacity": 1,
       "originMm": [
         91,
@@ -694,58 +696,76 @@
           "label": "CD19 CAR-T",
           "points": [
             {
-              "x": -10,
-              "y": 99.74,
-              "yHigh": 105,
-              "yLow": 92.26
+              "x": -0.602,
+              "y": 10.06
             },
             {
-              "x": -9.5,
-              "y": 99.04,
-              "yHigh": 105,
-              "yLow": 91.6
+              "x": -0.602,
+              "y": 11.64
             },
             {
-              "x": -9,
-              "y": 96.48,
-              "yHigh": 103.77,
-              "yLow": 89.19
+              "x": -0.602,
+              "y": 9.94
             },
             {
-              "x": -8.5,
-              "y": 87.93,
-              "yHigh": 94.71,
-              "yLow": 81.15
+              "x": -0.301,
+              "y": 24.27
             },
             {
-              "x": -8,
-              "y": 65.97,
-              "yHigh": 71.43,
-              "yLow": 60.51
+              "x": -0.301,
+              "y": 25.88
             },
             {
-              "x": -7.5,
-              "y": 34.03,
-              "yHigh": 37.57,
-              "yLow": 30.49
+              "x": -0.301,
+              "y": 20.99
             },
             {
-              "x": -7,
-              "y": 12.07,
-              "yHigh": 14.29,
-              "yLow": 9.85
+              "x": 0,
+              "y": 45.15
             },
             {
-              "x": -6.5,
-              "y": 3.52,
-              "yHigh": 5.32,
-              "yLow": 1.72
+              "x": 0,
+              "y": 45.41
             },
             {
-              "x": -6,
-              "y": 0.96,
-              "yHigh": 2.76,
-              "yLow": 0
+              "x": 0,
+              "y": 45.88
+            },
+            {
+              "x": 0.301,
+              "y": 69.27
+            },
+            {
+              "x": 0.301,
+              "y": 68.96
+            },
+            {
+              "x": 0.301,
+              "y": 69.33
+            },
+            {
+              "x": 0.602,
+              "y": 83.57
+            },
+            {
+              "x": 0.602,
+              "y": 84.74
+            },
+            {
+              "x": 0.602,
+              "y": 83.27
+            },
+            {
+              "x": 0.903,
+              "y": 92.1
+            },
+            {
+              "x": 0.903,
+              "y": 94.21
+            },
+            {
+              "x": 0.903,
+              "y": 88.28
             }
           ],
           "shape": "circle"
@@ -756,58 +776,76 @@
           "label": "UTD T Cells",
           "points": [
             {
-              "x": -10,
-              "y": 97,
-              "yHigh": 99.5,
-              "yLow": 94.5
+              "x": -0.602,
+              "y": 3.58
             },
             {
-              "x": -9.5,
-              "y": 96.6,
-              "yHigh": 99.1,
-              "yLow": 94.1
+              "x": -0.602,
+              "y": 1.78
             },
             {
-              "x": -9,
-              "y": 96.2,
-              "yHigh": 98.7,
-              "yLow": 93.7
+              "x": -0.602,
+              "y": 2.36
             },
             {
-              "x": -8.5,
-              "y": 95.8,
-              "yHigh": 98.3,
-              "yLow": 93.3
+              "x": -0.301,
+              "y": 3.02
             },
             {
-              "x": -8,
-              "y": 95.4,
-              "yHigh": 97.9,
-              "yLow": 92.9
+              "x": -0.301,
+              "y": 4.23
             },
             {
-              "x": -7.5,
-              "y": 95,
-              "yHigh": 97.5,
-              "yLow": 92.5
+              "x": -0.301,
+              "y": 4.7
             },
             {
-              "x": -7,
-              "y": 94.6,
-              "yHigh": 97.1,
-              "yLow": 92.1
+              "x": 0,
+              "y": 4.75
             },
             {
-              "x": -6.5,
-              "y": 94.2,
-              "yHigh": 96.7,
-              "yLow": 91.7
+              "x": 0,
+              "y": 6.31
             },
             {
-              "x": -6,
-              "y": 93.8,
-              "yHigh": 96.3,
-              "yLow": 91.3
+              "x": 0,
+              "y": 6
+            },
+            {
+              "x": 0.301,
+              "y": 7.73
+            },
+            {
+              "x": 0.301,
+              "y": 6.61
+            },
+            {
+              "x": 0.301,
+              "y": 6.45
+            },
+            {
+              "x": 0.602,
+              "y": 8.8
+            },
+            {
+              "x": 0.602,
+              "y": 8.21
+            },
+            {
+              "x": 0.602,
+              "y": 6.89
+            },
+            {
+              "x": 0.903,
+              "y": 10.06
+            },
+            {
+              "x": 0.903,
+              "y": 9.41
+            },
+            {
+              "x": 0.903,
+              "y": 11.32
             }
           ],
           "shape": "square"
@@ -816,19 +854,19 @@
       "showIndividuals": true,
       "showLegend": true,
       "showTrend": false,
-      "title": "Specific Tumor Cytolysis",
+      "title": "Specific Cytolysis (Synthetic)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 79,
-      "xLabel": "log10 E:T Ratio",
+      "xLabel": "log10(E:T Ratio, 0.25–8:1)",
       "xRange": [
-        -10.2,
-        -5.8
+        -0.8,
+        1.1
       ],
       "yLabel": "Target Lysis (%)",
       "yRange": [
         0,
-        110
+        105
       ]
     },
     "panel_a": {

@@ -221,30 +221,10 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/430",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
         "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "NHEJ",
-        "PD-1",
-        "PD-L1",
-        "RT-qPCR",
-        "RTK",
-        "SO:0000352",
-        "TCR"
+        "receptor",
+        "signaling"
       ],
       "title": "Receptor Protein",
       "viewBox": [
@@ -306,30 +286,19 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/510",
       "spdx": "US-Gov-PD",
       "tags": [
-        "B-DNA",
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
         "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
-        "CL:0001063",
-        "CRISPR",
-        "Cas9",
-        "DNA",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D009369",
+        "GO:0042101",
+        "MESH:D011948",
         "MESH:D011956",
         "MESH:D013601",
-        "PDX",
-        "SO:0000352",
         "T cell",
+        "T cell receptor",
         "T lymphocyte",
-        "TIL"
+        "TCR",
+        "lymphocyte",
+        "receptor",
+        "signaling"
       ],
       "title": "TCell Receptor",
       "viewBox": [
@@ -391,30 +360,10 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/945",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
         "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "NHEJ",
-        "PD-1",
-        "PD-L1",
-        "RT-qPCR",
-        "RTK",
-        "SO:0000352",
-        "TCR"
+        "receptor",
+        "signaling"
       ],
       "title": "Surface Receptor",
       "viewBox": [
@@ -455,8 +404,8 @@
       "name": "Dual-antigen AND-gate CAR",
       "opacity": 1,
       "originMm": [
-        12,
-        16.5
+        102,
+        14.5
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -464,7 +413,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 14
+      "widthMm": 11
     },
     "a_and_t1": {
       "align": "center",
@@ -472,11 +421,11 @@
       "fontPt": 7.5,
       "id": "a_and_t1",
       "locked": false,
-      "name": "Label: AND-gate CAR",
+      "name": "Label: AND-gate",
       "opacity": 1,
       "originMm": [
-        19,
-        35.5
+        124.5,
+        19.2
       ],
       "rotationDeg": 0,
       "runs": [
@@ -485,7 +434,7 @@
           "bold": true,
           "ink": "#0072B2",
           "italic": false,
-          "text": "AND-gate CAR"
+          "text": "AND-gate"
         }
       ],
       "scale": 1,
@@ -501,8 +450,8 @@
       "name": "Label: Ag A + Ag B",
       "opacity": 1,
       "originMm": [
-        19,
-        40.5
+        124.5,
+        24
       ],
       "rotationDeg": 0,
       "runs": [
@@ -547,7 +496,7 @@
           "gapMm": 7,
           "iconId": "a_rec_and1",
           "side": "left",
-          "t": 0.2
+          "t": 0.18
         },
         {
           "gapMm": 7,
@@ -559,7 +508,7 @@
           "gapMm": 7,
           "iconId": "a_rec_not",
           "side": "left",
-          "t": 0.8
+          "t": 0.82
         }
       ],
       "head": "#0072B2",
@@ -569,8 +518,8 @@
       "name": "CAR-T plasma membrane lipid bilayer",
       "opacity": 1,
       "originMm": [
-        45,
-        31
+        10,
+        32.5
       ],
       "rotationDeg": 0,
       "scale": 1,
@@ -604,21 +553,22 @@
       "visible": true
     },
     "a_c1": {
+      "bendMm": -7,
       "creditIds": [],
       "from": {
-        "nodeId": "a_and_gate",
-        "port": "east"
+        "nodeId": "a_rec_and2",
+        "port": "north"
       },
       "id": "a_c1",
       "kind": "activation",
       "locked": false,
       "name": "Pathway Connector",
       "opacity": 1,
-      "route": "straight",
+      "route": "curve",
       "stroke": "#0072B2",
       "strokePt": 0.9,
       "to": {
-        "nodeId": "a_rec_and1",
+        "nodeId": "a_and_gate",
         "port": "west"
       },
       "type": "connector",
@@ -631,7 +581,7 @@
         "port": "east"
       },
       "id": "a_c2",
-      "kind": "inhibition",
+      "kind": "activation",
       "locked": false,
       "name": "Pathway Connector",
       "opacity": 1,
@@ -646,9 +596,10 @@
       "visible": true
     },
     "a_c3": {
+      "bendMm": -4,
       "creditIds": [],
       "from": {
-        "nodeId": "a_not_gate",
+        "nodeId": "a_and_gate",
         "port": "east"
       },
       "id": "a_c3",
@@ -656,8 +607,30 @@
       "locked": false,
       "name": "Pathway Connector",
       "opacity": 1,
-      "route": "straight",
+      "route": "curve",
       "stroke": "#009E73",
+      "strokePt": 0.9,
+      "to": {
+        "nodeId": "a_lysis",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_c4": {
+      "bendMm": 5,
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_not_gate",
+        "port": "east"
+      },
+      "id": "a_c4",
+      "kind": "inhibition",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "curve",
+      "stroke": "#CC79A7",
       "strokePt": 0.9,
       "to": {
         "nodeId": "a_lysis",
@@ -697,8 +670,8 @@
       "name": "Label: Tumor lysis",
       "opacity": 1,
       "originMm": [
-        166,
-        35.5
+        163.5,
+        36.2
       ],
       "rotationDeg": 0,
       "runs": [
@@ -723,8 +696,8 @@
       "name": "Label: Ag A+ B+ only",
       "opacity": 1,
       "originMm": [
-        166,
-        40.5
+        163.5,
+        41
       ],
       "rotationDeg": 0,
       "runs": [
@@ -750,8 +723,8 @@
       "name": "Selective tumor target lysis",
       "opacity": 1,
       "originMm": [
-        159,
-        16.5
+        157,
+        18
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -759,18 +732,19 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 14
+      "widthMm": 13
     },
     "a_mem_cap": {
       "align": "center",
+      "bioTypeset": true,
       "creditIds": [],
       "fontPt": 7.5,
       "id": "a_mem_cap",
       "locked": false,
-      "name": "Label: CAR-T lipid bilayer · IT",
+      "name": "Label: CAR-T lipid bilayer · CD",
       "opacity": 1,
       "originMm": [
-        84,
+        49,
         44.5
       ],
       "rotationDeg": 0,
@@ -780,7 +754,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": false,
-          "text": "CAR-T lipid bilayer · ITAM activation vs PD-1 ITIM veto"
+          "text": "CAR-T lipid bilayer · CD247 ITAM vs PDCD1 ITIM veto"
         }
       ],
       "scale": 1,
@@ -797,8 +771,8 @@
       "name": "NOT-gate inhibitory CAR",
       "opacity": 1,
       "originMm": [
-        132,
-        16.5
+        102,
+        31.5
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -806,7 +780,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 14
+      "widthMm": 11
     },
     "a_not_t1": {
       "align": "center",
@@ -817,8 +791,8 @@
       "name": "Label: NOT iCAR",
       "opacity": 1,
       "originMm": [
-        139,
-        35.5
+        124.5,
+        36.2
       ],
       "rotationDeg": 0,
       "runs": [
@@ -843,8 +817,8 @@
       "name": "Label: Spares healthy",
       "opacity": 1,
       "originMm": [
-        139,
-        40.5
+        124.5,
+        41
       ],
       "rotationDeg": 0,
       "runs": [
@@ -869,8 +843,8 @@
       "name": "Label: Ag A (AND)",
       "opacity": 1,
       "originMm": [
-        60.6,
-        21.5
+        24,
+        22
       ],
       "rotationDeg": 0,
       "runs": [
@@ -895,8 +869,8 @@
       "name": "Label: Ag B (CAR)",
       "opacity": 1,
       "originMm": [
-        84,
-        21.5
+        49,
+        22
       ],
       "rotationDeg": 0,
       "runs": [
@@ -921,8 +895,8 @@
       "name": "Label: Self (NOT)",
       "opacity": 1,
       "originMm": [
-        107.4,
-        21.5
+        74,
+        22
       ],
       "rotationDeg": 0,
       "runs": [
@@ -948,8 +922,8 @@
       "name": "Priming Ag A receptor (AND input 1)",
       "opacity": 1,
       "originMm": [
-        56.6,
-        27
+        20,
+        28.5
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -969,8 +943,8 @@
       "name": "Activating Ag B CAR (AND input 2)",
       "opacity": 1,
       "originMm": [
-        80,
-        27
+        45,
+        28.5
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -990,8 +964,8 @@
       "name": "Inhibitory Self-Ag iCAR (NOT gate)",
       "opacity": 1,
       "originMm": [
-        103.4,
-        27
+        70,
+        28.5
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -1110,74 +1084,72 @@
             {
               "x": 14,
               "y": 91.667,
-              "yHigh": 100,
-              "yLow": 76.029
+              "yHigh": 98.783,
+              "yLow": 53.898
             },
             {
               "x": 17,
               "y": 83.333,
-              "yHigh": 100,
-              "yLow": 62.247
+              "yHigh": 95.551,
+              "yLow": 48.171
             },
             {
               "x": 19,
               "y": 75,
-              "yHigh": 99.5,
-              "yLow": 50.5
+              "yHigh": 91.172,
+              "yLow": 40.842
             },
             {
               "x": 21,
               "y": 66.667,
-              "yHigh": 93.339,
-              "yLow": 39.994
+              "yHigh": 85.971,
+              "yLow": 33.702
             },
             {
               "x": 23,
               "y": 58.333,
-              "yHigh": 86.228,
-              "yLow": 30.439
+              "yHigh": 80.094,
+              "yLow": 27.014
             },
             {
               "x": 24,
               "y": 50,
-              "yHigh": 78.29,
-              "yLow": 21.71
+              "yHigh": 73.607,
+              "yLow": 20.848
             },
             {
               "x": 26,
               "y": 41.667,
-              "yHigh": 69.561,
-              "yLow": 13.772
+              "yHigh": 66.53,
+              "yLow": 15.247
             },
             {
               "x": 28,
               "y": 33.333,
-              "yHigh": 60.006,
-              "yLow": 6.661
+              "yHigh": 58.842,
+              "yLow": 10.27
             },
             {
               "x": 31,
               "y": 25,
-              "yHigh": 49.5,
-              "yLow": 0.5
+              "yHigh": 50.476,
+              "yLow": 6.014
             },
             {
               "x": 34,
               "y": 16.667,
-              "yHigh": 37.753,
-              "yLow": 0
+              "yHigh": 41.298,
+              "yLow": 2.651
             },
             {
               "x": 37,
               "y": 8.333,
-              "yHigh": 23.971,
-              "yLow": 0
+              "yHigh": 31.107,
+              "yLow": 0.505
             },
             {
               "x": 41,
-              "y": 0,
-              "yHigh": 0,
-              "yLow": 0
+              "y": 0
             }
           ],
           "shape": "triangle"
@@ -1196,77 +1168,77 @@
             {
               "x": 28,
               "y": 91.667,
-              "yHigh": 100,
-              "yLow": 76.029
+              "yHigh": 98.783,
+              "yLow": 53.898
             },
             {
               "x": 33,
               "y": 83.333,
-              "yHigh": 100,
-              "yLow": 62.247
+              "yHigh": 95.551,
+              "yLow": 48.171
             },
             {
               "x": 38,
               "y": 75,
-              "yHigh": 99.5,
-              "yLow": 50.5
+              "yHigh": 91.172,
+              "yLow": 40.842
             },
             {
               "x": 41,
               "y": 66.667,
-              "yHigh": 93.339,
-              "yLow": 39.994
+              "yHigh": 85.971,
+              "yLow": 33.702
             },
             {
               "x": 44,
               "y": 58.333,
-              "yHigh": 86.228,
-              "yLow": 30.439
+              "yHigh": 80.094,
+              "yLow": 27.014
             },
             {
               "x": 46,
               "y": 50,
-              "yHigh": 78.29,
-              "yLow": 21.71
+              "yHigh": 73.607,
+              "yLow": 20.848
             },
             {
               "x": 52,
               "y": 41.667,
-              "yHigh": 69.561,
-              "yLow": 13.772
+              "yHigh": 66.53,
+              "yLow": 15.247
             },
             {
               "x": 58,
               "y": 33.333,
-              "yHigh": 60.006,
-              "yLow": 6.661
+              "yHigh": 58.842,
+              "yLow": 10.27
             },
             {
               "x": 66,
               "y": 25,
-              "yHigh": 49.5,
-              "yLow": 0.5
+              "yHigh": 50.476,
+              "yLow": 6.014
             },
             {
               "highlight": true,
               "x": 74,
               "y": 25,
-              "yHigh": 49.5,
-              "yLow": 0.5
+              "yHigh": 50.476,
+              "yLow": 6.014
             },
             {
               "highlight": true,
               "x": 82,
               "y": 25,
-              "yHigh": 49.5,
-              "yLow": 0.5
+              "yHigh": 50.476,
+              "yLow": 6.014
             },
             {
               "highlight": true,
               "x": 90,
               "y": 25,
-              "yHigh": 49.5,
-              "yLow": 0.5
+              "yHigh": 50.476,
+              "yLow": 6.014
             }
           ],
           "shape": "square"
@@ -1285,35 +1257,35 @@
             {
               "x": 48,
               "y": 91.667,
-              "yHigh": 100,
-              "yLow": 76.029
+              "yHigh": 98.783,
+              "yLow": 53.898
             },
             {
               "x": 64,
               "y": 83.333,
-              "yHigh": 100,
-              "yLow": 62.247
+              "yHigh": 95.551,
+              "yLow": 48.171
             },
             {
               "highlight": true,
               "x": 78,
               "y": 83.333,
-              "yHigh": 100,
-              "yLow": 62.247
+              "yHigh": 95.551,
+              "yLow": 48.171
             },
             {
               "highlight": true,
               "x": 84,
               "y": 83.333,
-              "yHigh": 100,
-              "yLow": 62.247
+              "yHigh": 95.551,
+              "yLow": 48.171
             },
             {
               "highlight": true,
               "x": 90,
               "y": 83.333,
-              "yHigh": 100,
-              "yLow": 62.247
+              "yHigh": 95.551,
+              "yLow": 48.171
             }
           ],
           "shape": "circle"
@@ -1324,7 +1296,7 @@
       "showTrend": false,
       "sourceFile": "cart_xenograft_survival_km.csv",
       "sourceSha256": "f15402f94aaf4692b2d67556645b3f19cc5a2797ff99723ff91a5059f331cbee",
-      "title": "Xenograft Overall Survival (n = 12 / arm)",
+      "title": "Xenograft Survival (Synthetic, n = 12 / arm)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 80.5,
@@ -1345,7 +1317,7 @@
       "fontPt": 8,
       "id": "b_title",
       "locked": false,
-      "name": "Label: Preclinical survival (Ka",
+      "name": "Label: Preclinical survival (KM",
       "opacity": 1,
       "originMm": [
         12,
@@ -1358,7 +1330,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Preclinical survival (Kaplan-Meier)"
+          "text": "Preclinical survival (KM, synthetic)"
         }
       ],
       "scale": 1,
@@ -1429,6 +1401,13 @@
           "dashed": true,
           "label": "50% lysis",
           "value": 50
+        },
+        {
+          "axis": "x",
+          "color": "#0072B2",
+          "dashed": true,
+          "label": "EC50 = 0.48:1",
+          "value": -0.319
         }
       ],
       "rotationDeg": 0,
@@ -1441,48 +1420,115 @@
           "points": [
             {
               "x": -1,
-              "y": 12.08,
-              "yHigh": 15.68,
-              "yLow": 8.48
+              "y": 8.007
+            },
+            {
+              "x": -1,
+              "y": 11.008
+            },
+            {
+              "x": -1,
+              "y": 13.869
+            },
+            {
+              "x": -1,
+              "y": 16.152
             },
             {
               "x": -0.602,
-              "y": 29.234,
-              "yHigh": 32.834,
-              "yLow": 25.634
+              "y": 23.312
             },
             {
-              "highlight": true,
-              "label": "EC50 = 0.48:1",
-              "size": 3.2,
+              "x": -0.602,
+              "y": 27.742
+            },
+            {
+              "x": -0.602,
+              "y": 31.96
+            },
+            {
+              "x": -0.602,
+              "y": 34.343
+            },
+            {
               "x": -0.301,
-              "y": 50.861,
-              "yHigh": 54.461,
-              "yLow": 47.261
+              "y": 46.078
+            },
+            {
+              "x": -0.301,
+              "y": 48.184
+            },
+            {
+              "x": -0.301,
+              "y": 52.74
+            },
+            {
+              "x": -0.301,
+              "y": 56.372
             },
             {
               "x": 0,
-              "y": 71.902,
-              "yHigh": 75.502,
-              "yLow": 68.302
+              "y": 66.216
+            },
+            {
+              "x": 0,
+              "y": 70.323
+            },
+            {
+              "x": 0,
+              "y": 74.209
+            },
+            {
+              "x": 0,
+              "y": 76.839
             },
             {
               "x": 0.301,
-              "y": 85.185,
-              "yHigh": 88.785,
-              "yLow": 81.585
+              "y": 79.913
+            },
+            {
+              "x": 0.301,
+              "y": 83.35
+            },
+            {
+              "x": 0.301,
+              "y": 87.197
+            },
+            {
+              "x": 0.301,
+              "y": 89.432
             },
             {
               "x": 0.699,
-              "y": 92.523,
-              "yHigh": 96.123,
-              "yLow": 88.923
+              "y": 88.114
+            },
+            {
+              "x": 0.699,
+              "y": 91.791
+            },
+            {
+              "x": 0.699,
+              "y": 94.512
+            },
+            {
+              "x": 0.699,
+              "y": 96.253
             },
             {
               "x": 1,
-              "y": 94.387,
-              "yHigh": 97.987,
-              "yLow": 90.787
+              "y": 91.16
+            },
+            {
+              "x": 1,
+              "y": 92.77
+            },
+            {
+              "x": 1,
+              "y": 95.78
+            },
+            {
+              "x": 1,
+              "y": 98.197
             }
           ],
           "shape": "circle"
@@ -1494,45 +1540,115 @@
           "points": [
             {
               "x": -1,
-              "y": 6,
-              "yHigh": 10.1,
-              "yLow": 1.9
+              "y": 2.241
+            },
+            {
+              "x": -1,
+              "y": 4.912
+            },
+            {
+              "x": -1,
+              "y": 7.727
+            },
+            {
+              "x": -1,
+              "y": 10.269
             },
             {
               "x": -0.602,
-              "y": 12.118,
-              "yHigh": 16.218,
-              "yLow": 8.018
+              "y": 6.992
+            },
+            {
+              "x": -0.602,
+              "y": 10.256
+            },
+            {
+              "x": -0.602,
+              "y": 14.16
+            },
+            {
+              "x": -0.602,
+              "y": 17.038
             },
             {
               "x": -0.301,
-              "y": 22.343,
-              "yHigh": 26.443,
-              "yLow": 18.243
+              "y": 16.822
+            },
+            {
+              "x": -0.301,
+              "y": 21.157
+            },
+            {
+              "x": -0.301,
+              "y": 25.316
+            },
+            {
+              "x": -0.301,
+              "y": 28.219
             },
             {
               "x": 0,
-              "y": 38.523,
-              "yHigh": 42.623,
-              "yLow": 34.423
+              "y": 31.953
+            },
+            {
+              "x": 0,
+              "y": 37.066
+            },
+            {
+              "x": 0,
+              "y": 40.059
+            },
+            {
+              "x": 0,
+              "y": 44.351
             },
             {
               "x": 0.301,
-              "y": 56.798,
-              "yHigh": 60.898,
-              "yLow": 52.698
+              "y": 50.475
+            },
+            {
+              "x": 0.301,
+              "y": 54.934
+            },
+            {
+              "x": 0.301,
+              "y": 59.356
+            },
+            {
+              "x": 0.301,
+              "y": 62.638
             },
             {
               "x": 0.699,
-              "y": 74.248,
-              "yHigh": 78.348,
-              "yLow": 70.148
+              "y": 68.371
+            },
+            {
+              "x": 0.699,
+              "y": 72.408
+            },
+            {
+              "x": 0.699,
+              "y": 77.049
+            },
+            {
+              "x": 0.699,
+              "y": 78.868
             },
             {
               "x": 1,
-              "y": 80.789,
-              "yHigh": 84.889,
-              "yLow": 76.689
+              "y": 75.548
+            },
+            {
+              "x": 1,
+              "y": 79.007
+            },
+            {
+              "x": 1,
+              "y": 83.738
+            },
+            {
+              "x": 1,
+              "y": 86.738
             }
           ],
           "shape": "square"
@@ -1544,45 +1660,115 @@
           "points": [
             {
               "x": -1,
-              "y": 2.283,
-              "yHigh": 4.083,
-              "yLow": 0.483
+              "y": 1.31
+            },
+            {
+              "x": -1,
+              "y": 2.047
+            },
+            {
+              "x": -1,
+              "y": 2.979
+            },
+            {
+              "x": -1,
+              "y": 3.811
             },
             {
               "x": -0.602,
-              "y": 2.621,
-              "yHigh": 4.421,
-              "yLow": 0.821
+              "y": 0.8
+            },
+            {
+              "x": -0.602,
+              "y": 3.123
+            },
+            {
+              "x": -0.602,
+              "y": 3.385
+            },
+            {
+              "x": -0.602,
+              "y": 4.671
             },
             {
               "x": -0.301,
-              "y": 3.094,
-              "yHigh": 4.894,
-              "yLow": 1.294
+              "y": 1.942
+            },
+            {
+              "x": -0.301,
+              "y": 2.436
+            },
+            {
+              "x": -0.301,
+              "y": 3.064
+            },
+            {
+              "x": -0.301,
+              "y": 4.623
             },
             {
               "x": 0,
-              "y": 3.847,
-              "yHigh": 5.647,
-              "yLow": 2.047
+              "y": 3.297
+            },
+            {
+              "x": 0,
+              "y": 3.753
+            },
+            {
+              "x": 0,
+              "y": 4.651
+            },
+            {
+              "x": 0,
+              "y": 4.843
             },
             {
               "x": 0.301,
-              "y": 4.927,
-              "yHigh": 6.727,
-              "yLow": 3.127
+              "y": 2.72
+            },
+            {
+              "x": 0.301,
+              "y": 4.733
+            },
+            {
+              "x": 0.301,
+              "y": 4.875
+            },
+            {
+              "x": 0.301,
+              "y": 6.115
             },
             {
               "x": 0.699,
-              "y": 6.713,
-              "yHigh": 8.513,
-              "yLow": 4.913
+              "y": 5.44
+            },
+            {
+              "x": 0.699,
+              "y": 6.53
+            },
+            {
+              "x": 0.699,
+              "y": 8.095
+            },
+            {
+              "x": 0.699,
+              "y": 7.61
             },
             {
               "x": 1,
-              "y": 8.051,
-              "yHigh": 9.851,
-              "yLow": 6.251
+              "y": 5.65
+            },
+            {
+              "x": 1,
+              "y": 7.319
+            },
+            {
+              "x": 1,
+              "y": 9.102
+            },
+            {
+              "x": 1,
+              "y": 9.585
             }
           ],
           "shape": "triangle"
@@ -1592,8 +1778,8 @@
       "showLegend": true,
       "showTrend": true,
       "sourceFile": "cart_cytotoxicity_et_dose_response.csv",
-      "sourceSha256": "353cfb1edc8f8737619395156a37c674a99479de466d4d0e7ea7f8010b521cbe",
-      "title": "Specific Lysis vs E:T Ratio (n = 4 donors)",
+      "sourceSha256": "2eefd9075b4382e928048233e44e149ef45b481acf24d3031b7a8cdf9d47ce56",
+      "title": "Specific Lysis vs E:T (Synthetic, n = 4 donors)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 80.5,
@@ -1627,7 +1813,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Ex vivo cytotoxicity (E:T dose-response)"
+          "text": "Ex vivo cytotoxicity (E:T, synthetic)"
         }
       ],
       "scale": 1,
@@ -1639,9 +1825,6 @@
         "a_bg",
         "a_hdr",
         "a_title",
-        "a_and_gate",
-        "a_and_t1",
-        "a_and_t2",
         "a_bilayer",
         "a_rec_and1",
         "a_rec_and2",
@@ -1650,6 +1833,9 @@
         "a_r2_lbl",
         "a_r3_lbl",
         "a_mem_cap",
+        "a_and_gate",
+        "a_and_t1",
+        "a_and_t2",
         "a_not_gate",
         "a_not_t1",
         "a_not_t2",
@@ -1658,7 +1844,8 @@
         "a_lys_t2",
         "a_c1",
         "a_c2",
-        "a_c3"
+        "a_c3",
+        "a_c4"
       ],
       "creditIds": [],
       "id": "panel_a",

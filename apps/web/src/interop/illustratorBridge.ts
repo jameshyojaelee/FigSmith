@@ -26,9 +26,12 @@
 import type {
   Credit,
   FigSmithDocV1,
+  FillGradient,
+  GradientStop,
   GroupNode,
   Id,
   Layer,
+  Paint,
   Preset,
   Run,
   ShapeNode,
@@ -103,6 +106,7 @@ export interface VectorPathNodeSpec {
   anchors: PathAnchor[];
   closed: boolean;
   fill: string | null;
+  fillGradient?: FillGradient;
   stroke: string | null;
   strokePt: number;
   dash?: number[];
@@ -176,6 +180,7 @@ export interface ParsedIllustratorSvgResult {
   detectedSourceApp: DetectedSourceApp;
   roundtripMetadata: FigSmithRoundtripMetadata | null;
   warnings: string[];
+  droppedElements?: number;
 }
 
 export interface AdobeAiExtractionResult {
@@ -1825,6 +1830,7 @@ function finalizeSubpathToVectorNode(
   ctmMm: Mat2D,
   style: {
     fill: string | null;
+    fillGradient?: FillGradient;
     stroke: string | null;
     strokePt: number;
     opacity: number;
@@ -1898,6 +1904,7 @@ function finalizeSubpathToVectorNode(
     stroke: style.stroke,
     strokePt: roundMm(Math.max(0, style.strokePt)),
   };
+  if (style.fillGradient) node.fillGradient = style.fillGradient;
   if (style.dash && style.dash.length > 0) node.dash = style.dash;
   if (style.lineCap) node.lineCap = style.lineCap;
   if (style.lineJoin) node.lineJoin = style.lineJoin;
@@ -2103,30 +2110,166 @@ export function parseIllustratorSvgToNodes(
   }
 
   const rootMat: Mat2D = [scaleX, 0, 0, scaleY, -vbX * scaleX, -vbY * scaleY];
+  const rootScaleApprox = (Math.abs(scaleX) + Math.abs(scaleY)) / 2;
 
   const nodes: Record<Id, ImportedSceneNode> = {};
   const rootIds: Id[] = [];
   const layers: Layer[] = [];
   let seq = 0;
+  let droppedElements = 0;
+  let useExpansionCount = 0;
+  const MAX_USE_DEPTH = 16;
+  const MAX_USE_EXPANSIONS = 50_000;
 
   const nextId = (prefix: string): Id => {
     seq += 1;
     return `imp-${prefix}-${seq}`;
   };
 
+  // Index <defs> and all element IDs (including <clipPath> and <linearGradient>/<radialGradient>)
+  const elementsById = new Map<string, XmlElement>();
+  const clipPathsById = new Map<string, XmlElement>();
+  const gradientsById = new Map<string, XmlElement>();
+  const indexTree = (el: XmlElement, d = 0): void => {
+    if (d > MAX_XML_DEPTH || BLOCKED_TAGS.has(el.tag)) return;
+    const eid = el.attrs.id?.trim();
+    if (eid) {
+      if (!elementsById.has(eid)) elementsById.set(eid, el);
+      if (el.tag === "clippath") clipPathsById.set(eid, el);
+      if (el.tag === "lineargradient" || el.tag === "radialgradient") gradientsById.set(eid, el);
+    }
+    for (const child of el.children) {
+      if (child.kind === "element") indexTree(child, d + 1);
+    }
+  };
+  indexTree(root);
+
+  const extractUrlFragmentId = (raw: string | undefined): string | null => {
+    if (!raw) return null;
+    const m = /^url\(\s*['"]?#([^)'"]+)['"]?\s*\)$/i.exec(raw.trim());
+    return m ? m[1].trim() : null;
+  };
+
+  const parseGradientCoord = (raw: string | undefined, fallback: number): number => {
+    if (!raw) return fallback;
+    const s = raw.trim();
+    if (s.endsWith("%")) {
+      const v = parseFloat(s.slice(0, -1));
+      return Number.isFinite(v) ? v / 100 : fallback;
+    }
+    const v = parseFloat(s);
+    return Number.isFinite(v) ? v : fallback;
+  };
+
+  const resolveGradientById = (gradId: string): FillGradient | null => {
+    const visited = new Set<string>();
+    const chain: XmlElement[] = [];
+    let curId: string | null = gradId;
+    while (curId && chain.length < 8 && !visited.has(curId)) {
+      visited.add(curId);
+      const g = gradientsById.get(curId);
+      if (!g) break;
+      chain.push(g);
+      const hrefRaw = g.attrs.href ?? g.attrs["xlink:href"];
+      curId = hrefRaw && hrefRaw.trim().startsWith("#") ? hrefRaw.trim().slice(1) : null;
+    }
+    if (chain.length === 0) return null;
+    const primary = chain[0];
+
+    const stopOwner = chain.find((g) => g.children.some((c) => c.kind === "element" && c.tag === "stop")) ?? primary;
+    const parsedStops: GradientStop[] = [];
+    for (const child of stopOwner.children) {
+      if (child.kind !== "element" || child.tag !== "stop") continue;
+      const stopStyles = resolveElementStyles(child, styleRules, {}, tokens);
+      const rawOff = child.attrs.offset ?? "0";
+      const offNum = rawOff.trim().endsWith("%")
+        ? parseFloat(rawOff.trim().slice(0, -1)) / 100
+        : parseFloat(rawOff);
+      const offset = roundMm(Math.max(0, Math.min(1, Number.isFinite(offNum) ? offNum : 0)));
+      const stopColor = normalizeColor(stopStyles["stop-color"] ?? child.attrs["stop-color"] ?? "#000000") ?? "#000000";
+      const opRaw = stopStyles["stop-opacity"] ?? child.attrs["stop-opacity"];
+      const opVal = opRaw !== undefined ? parseFloat(opRaw) : 1;
+      const stop: GradientStop = { offset, color: stopColor as Paint };
+      if (Number.isFinite(opVal) && opVal < 0.999) {
+        stop.opacity = roundMm(Math.max(0, Math.min(1, opVal)));
+      }
+      parsedStops.push(stop);
+    }
+    if (parsedStops.length === 0) return null;
+    parsedStops.sort((a, b) => a.offset - b.offset);
+    if (parsedStops.length === 1) {
+      const only = parsedStops[0];
+      parsedStops.push({ ...only, offset: only.offset < 1 ? 1 : 0 });
+      parsedStops.sort((a, b) => a.offset - b.offset);
+    }
+    const stops = parsedStops.slice(0, 16);
+
+    const getAttr = (name: string): string | undefined => {
+      for (const g of chain) {
+        if (g.attrs[name] !== undefined) return g.attrs[name];
+      }
+      return undefined;
+    };
+
+    if (primary.tag === "radialgradient") {
+      const cx = roundMm(Math.max(0, Math.min(1, parseGradientCoord(getAttr("cx"), 0.5))));
+      const cy = roundMm(Math.max(0, Math.min(1, parseGradientCoord(getAttr("cy"), 0.5))));
+      const r = roundMm(Math.max(0.01, Math.min(1, parseGradientCoord(getAttr("r"), 0.5))));
+      const out: FillGradient = { kind: "radial", cx, cy, r, stops };
+      if (getAttr("fx") !== undefined) out.fx = roundMm(Math.max(0, Math.min(1, parseGradientCoord(getAttr("fx"), cx))));
+      if (getAttr("fy") !== undefined) out.fy = roundMm(Math.max(0, Math.min(1, parseGradientCoord(getAttr("fy"), cy))));
+      return out;
+    }
+
+    const x1 = parseGradientCoord(getAttr("x1"), 0);
+    const y1 = parseGradientCoord(getAttr("y1"), 0);
+    const x2 = parseGradientCoord(getAttr("x2"), 1);
+    const y2 = parseGradientCoord(getAttr("y2"), 0);
+    const angleDeg = roundMm((Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI);
+    return {
+      kind: "linear",
+      angleDeg: Math.max(-180, Math.min(360, angleDeg)),
+      stops,
+    };
+  };
+
   const resolvePaintAndStroke = (resolved: Record<string, string>, ctm: Mat2D, defaultFillIfUnspecified: string | null) => {
     const currentColor = normalizeColor(resolved.color) ?? "#1A1917";
     const fillRaw = resolved.fill;
-    const fill = fillRaw !== undefined ? normalizeColor(fillRaw, currentColor) : defaultFillIfUnspecified;
+    let fillGradient: FillGradient | undefined;
+    let fill: string | null;
+    if (fillRaw !== undefined) {
+      const urlId = extractUrlFragmentId(fillRaw);
+      if (urlId) {
+        const grad = resolveGradientById(urlId);
+        if (grad) {
+          fillGradient = grad;
+          fill = String(grad.stops[0]?.color ?? "#94A3B8");
+        } else {
+          warnings.push(`Unresolved paint server reference "${fillRaw}" fell back to #94A3B8.`);
+          fill = "#94A3B8";
+        }
+      } else {
+        fill = normalizeColor(fillRaw, currentColor);
+      }
+    } else {
+      fill = defaultFillIfUnspecified;
+    }
     const stroke = resolved.stroke !== undefined ? normalizeColor(resolved.stroke, currentColor) : null;
 
     const scaleMm = matScaleApprox(ctm);
     let strokePt = 0;
     if (stroke) {
       const swRaw = resolved["stroke-width"];
-      const swUser = swRaw !== undefined ? parseFloat(swRaw) : 1;
-      const swMm = (Number.isFinite(swUser) ? swUser : 1) * scaleMm;
-      strokePt = swMm / PT_TO_MM;
+      const parsedSw = parseSvgLengthToMm(swRaw, defaultDpi);
+      if (parsedSw && parsedSw.explicitUnit) {
+        const localScaleFactor = rootScaleApprox > 1e-9 ? scaleMm / rootScaleApprox : 1;
+        strokePt = (parsedSw.mm * localScaleFactor) / PT_TO_MM;
+      } else {
+        const swUser = swRaw !== undefined ? parseFloat(swRaw) : 1;
+        const swMm = (Number.isFinite(swUser) ? swUser : 1) * scaleMm;
+        strokePt = swMm / PT_TO_MM;
+      }
     }
 
     const elemOpacity = resolved.opacity !== undefined ? parseFloat(resolved.opacity) : 1;
@@ -2136,6 +2279,7 @@ export function parseIllustratorSvgToNodes(
 
     return {
       fill,
+      fillGradient,
       stroke,
       strokePt: roundMm(strokePt),
       opacity: Math.max(0, Math.min(1, opacity)),
@@ -2146,12 +2290,46 @@ export function parseIllustratorSvgToNodes(
     };
   };
 
+  const buildClipChildForElement = (
+    clipAttr: string | undefined,
+    ctm: Mat2D,
+    depth: number,
+    activeUseIds: ReadonlySet<string>,
+  ): Id | null => {
+    const clipId = extractUrlFragmentId(clipAttr);
+    if (!clipId) return null;
+    const clipEl = clipPathsById.get(clipId);
+    if (!clipEl) {
+      warnings.push(`Missing <clipPath id="${clipId}"> reference.`);
+      return null;
+    }
+    const clipCtm = mulMat(ctm, parseTransformAttr(clipEl.attrs.transform));
+    for (const child of clipEl.children) {
+      if (child.kind !== "element") continue;
+      if (["rect", "circle", "ellipse", "path", "polygon"].includes(child.tag)) {
+        // Clip children are never painted directly; provide a valid placeholder fill so validateDoc accepts the clip shape.
+        const ids = convertElement(child, clipCtm, { fill: "#000000", stroke: "none" }, 1, depth + 1, activeUseIds);
+        if (ids.length > 0) {
+          const cid = ids[0];
+          const cn = nodes[cid];
+          if (cn && (cn.type === "shape" || cn.type === "vector_path")) {
+            return cid;
+          }
+        }
+      }
+    }
+    warnings.push(`Unsupported or empty <clipPath id="${clipId}"> content.`);
+    return null;
+  };
+
   const convertElement = (
     el: XmlElement,
     parentCtm: Mat2D,
     inheritedStyles: Record<string, string>,
     parentOpacity: number,
     depth = 0,
+    activeUseIds: ReadonlySet<string> = new Set<string>(),
+    nameOverride?: string,
   ): Id[] => {
     if (depth > MAX_XML_DEPTH || BLOCKED_TAGS.has(el.tag)) {
       return [];
@@ -2168,27 +2346,128 @@ export function parseIllustratorSvgToNodes(
     const localOp = resolved.opacity !== undefined && Number.isFinite(parseFloat(resolved.opacity)) ? parseFloat(resolved.opacity) : 1;
     const accOpacity = Math.max(0, Math.min(1, parentOpacity * localOp));
 
+    // Expand <use href="#id"> / <use xlink:href="#id"> (standard matplotlib/Prism scatter markers)
+    if (el.tag === "use") {
+      const rawHref = (el.attrs.href ?? el.attrs["xlink:href"] ?? "").trim();
+      const refId = rawHref.startsWith("#") ? rawHref.slice(1).trim() : "";
+      if (!refId || activeUseIds.has(refId) || activeUseIds.size >= MAX_USE_DEPTH || useExpansionCount >= MAX_USE_EXPANSIONS) {
+        droppedElements += 1;
+        warnings.push(
+          activeUseIds.has(refId)
+            ? `Cyclic <use href="#${refId}"> reference skipped.`
+            : `Unresolved or bounded <use href="${rawHref}"> element skipped.`,
+        );
+        return [];
+      }
+      const target = elementsById.get(refId);
+      if (!target || BLOCKED_TAGS.has(target.tag)) {
+        droppedElements += 1;
+        warnings.push(`Missing <use href="#${refId}"> target element.`);
+        return [];
+      }
+      useExpansionCount += 1;
+      const ux = parseFloat(el.attrs.x ?? "0") || 0;
+      const uy = parseFloat(el.attrs.y ?? "0") || 0;
+      const useCtm = ux !== 0 || uy !== 0 ? mulMat(ctm, [1, 0, 0, 1, ux, uy]) : ctm;
+      const nextActive = new Set(activeUseIds);
+      nextActive.add(refId);
+      const useName = nameOverride ?? el.attrs["data-name"] ?? el.attrs.id ?? target.attrs["data-name"] ?? target.attrs.id;
+
+      const useInherited: Record<string, string> = {};
+      for (const [k, v] of Object.entries(resolved)) {
+        if (k !== "opacity" && k !== "display" && k !== "visibility") useInherited[k] = v;
+      }
+
+      if (target.tag === "symbol") {
+        let symCtm = useCtm;
+        if (target.attrs.viewBox && el.attrs.width && el.attrs.height) {
+          const vb = target.attrs.viewBox.trim().split(/[\s,]+/).map(Number);
+          const uw = parseFloat(el.attrs.width);
+          const uh = parseFloat(el.attrs.height);
+          if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0 && uw > 0 && uh > 0) {
+            const sx = uw / vb[2];
+            const sy = uh / vb[3];
+            symCtm = mulMat(useCtm, [sx, 0, 0, sy, -vb[0] * sx, -vb[1] * sy]);
+          }
+        }
+        const childIds: Id[] = [];
+        for (const child of target.children) {
+          if (child.kind === "element") {
+            childIds.push(...convertElement(child, symCtm, useInherited, 1, depth + 1, nextActive));
+          }
+        }
+        if (childIds.length === 0) return [];
+        const grpId = nextId("group");
+        nodes[grpId] = {
+          id: grpId,
+          type: "group",
+          name: useName || grpId,
+          visible: true,
+          locked: false,
+          opacity: roundMm(accOpacity),
+          creditIds: [],
+          originMm: [0, 0],
+          rotationDeg: 0,
+          scale: 1,
+          children: childIds,
+          panel: null,
+        };
+        return [grpId];
+      }
+
+      const expandedIds = convertElement(target, useCtm, useInherited, accOpacity, depth + 1, nextActive, useName);
+      const useClip = el.attrs["clip-path"] ?? resolved["clip-path"];
+      if (useClip && expandedIds.length > 0) {
+        const clipChildId = buildClipChildForElement(useClip, ctm, depth, nextActive);
+        if (clipChildId) {
+          const grpId = nextId("group");
+          nodes[grpId] = {
+            id: grpId,
+            type: "group",
+            name: useName || grpId,
+            visible: true,
+            locked: false,
+            opacity: 1,
+            creditIds: [],
+            originMm: [0, 0],
+            rotationDeg: 0,
+            scale: 1,
+            children: [...expandedIds, clipChildId],
+            clipChildId,
+            panel: null,
+          };
+          return [grpId];
+        }
+      }
+      return expandedIds;
+    }
+
     // Unwrap synthetic FigSmith_Artboard wrapper cleanly on round-trip
     if (el.tag === "g" && el.attrs.id === "FigSmith_Artboard") {
       const ids: Id[] = [];
       for (const child of el.children) {
         if (child.kind === "element") {
-          ids.push(...convertElement(child, ctm, resolved, accOpacity, depth + 1));
+          ids.push(...convertElement(child, ctm, resolved, accOpacity, depth + 1, activeUseIds));
         }
       }
       return ids;
     }
 
     if (el.tag === "g" || el.tag === "svg" || el.tag === "a") {
+      // Pass parentOpacity = 1 to children so group.opacity does NOT compound with child.opacity (opacity^2 bug)
       const childIds: Id[] = [];
       for (const child of el.children) {
         if (child.kind === "element") {
-          childIds.push(...convertElement(child, ctm, resolved, accOpacity, depth + 1));
+          childIds.push(...convertElement(child, ctm, resolved, 1, depth + 1, activeUseIds));
         }
       }
       if (childIds.length === 0) return [];
+      const clipChildId = buildClipChildForElement(el.attrs["clip-path"] ?? resolved["clip-path"], ctm, depth, activeUseIds);
+      if (clipChildId) {
+        childIds.push(clipChildId);
+      }
       const grpId = nextId("group");
-      const rawName = el.attrs["data-name"] ?? el.attrs["inkscape:label"] ?? el.attrs.id ?? grpId;
+      const rawName = nameOverride ?? el.attrs["data-name"] ?? el.attrs["inkscape:label"] ?? el.attrs.id ?? grpId;
       const cleanName = rawName.replace(/^Layer_/i, "").replace(/_/g, " ").trim() || grpId;
       const groupNode: GroupNode = {
         id: grpId,
@@ -2204,8 +2483,17 @@ export function parseIllustratorSvgToNodes(
         children: childIds,
         panel: null,
       };
+      if (clipChildId) {
+        groupNode.clipChildId = clipChildId;
+      }
       nodes[grpId] = groupNode;
       return [grpId];
+    }
+
+    if (el.tag === "image") {
+      droppedElements += 1;
+      warnings.push(`Embedded raster <image> element "${el.attrs.id ?? "unnamed"}" was skipped during vector SVG import.`);
+      return [];
     }
 
     if (el.tag === "path") {
@@ -2214,7 +2502,7 @@ export function parseIllustratorSvgToNodes(
       const subpaths = parseSvgPathData(d);
       const style = resolvePaintAndStroke(resolved, ctm, "#000000");
       style.opacity = Math.max(0, Math.min(1, parentOpacity * style.opacity));
-      const baseName = el.attrs["data-name"] ?? el.attrs.id ?? "Path";
+      const baseName = nameOverride ?? el.attrs["data-name"] ?? el.attrs.id ?? "Path";
 
       const createdIds: Id[] = [];
       for (let idx = 0; idx < subpaths.length; idx++) {
@@ -2259,7 +2547,7 @@ export function parseIllustratorSvgToNodes(
       const rx = parseFloat(el.attrs.rx ?? el.attrs.ry ?? "0") || 0;
       const style = resolvePaintAndStroke(resolved, ctm, "#000000");
       style.opacity = Math.max(0, Math.min(1, parentOpacity * style.opacity));
-      const name = el.attrs["data-name"] ?? el.attrs.id ?? "Rectangle";
+      const name = nameOverride ?? el.attrs["data-name"] ?? el.attrs.id ?? "Rectangle";
 
       if (isAxisAligned(ctm)) {
         const [ox, oy] = applyMat(ctm, x, y);
@@ -2286,6 +2574,7 @@ export function parseIllustratorSvgToNodes(
           stroke: style.stroke,
           strokePt: style.strokePt,
         };
+        if (style.fillGradient) shape.fillGradient = style.fillGradient;
         if (rMm > 0) shape.cornerRadiusMm = rMm;
         if (style.strokeDash) shape.strokeDash = style.strokeDash;
         if (style.dash) shape.dash = style.dash;
@@ -2318,7 +2607,7 @@ export function parseIllustratorSvgToNodes(
       if (rx <= 0 || ry <= 0) return [];
       const style = resolvePaintAndStroke(resolved, ctm, "#000000");
       style.opacity = Math.max(0, Math.min(1, parentOpacity * style.opacity));
-      const name = el.attrs["data-name"] ?? el.attrs.id ?? (el.tag === "circle" ? "Circle" : "Ellipse");
+      const name = nameOverride ?? el.attrs["data-name"] ?? el.attrs.id ?? (el.tag === "circle" ? "Circle" : "Ellipse");
 
       if (isAxisAligned(ctm)) {
         const [ox, oy] = applyMat(ctm, cx - rx, cy - ry);
@@ -2342,6 +2631,7 @@ export function parseIllustratorSvgToNodes(
           stroke: style.stroke,
           strokePt: style.strokePt,
         };
+        if (style.fillGradient) shape.fillGradient = style.fillGradient;
         if (style.strokeDash) shape.strokeDash = style.strokeDash;
         if (style.dash) shape.dash = style.dash;
         nodes[sid] = shape;
@@ -2380,7 +2670,7 @@ export function parseIllustratorSvgToNodes(
         id: sid,
         type: "shape",
         kind: "line",
-        name: el.attrs["data-name"] ?? el.attrs.id ?? "Line",
+        name: nameOverride ?? el.attrs["data-name"] ?? el.attrs.id ?? "Line",
         visible: true,
         locked: false,
         opacity: roundMm(style.opacity),
@@ -2414,7 +2704,7 @@ export function parseIllustratorSvgToNodes(
       const pid = nextId("path");
       const node = finalizeSubpathToVectorNode(
         pid,
-        el.attrs["data-name"] ?? el.attrs.id ?? (closed ? "Polygon" : "Polyline"),
+        nameOverride ?? el.attrs["data-name"] ?? el.attrs.id ?? (closed ? "Polygon" : "Polyline"),
         { anchors, closed },
         ctm,
         style,
@@ -2477,7 +2767,7 @@ export function parseIllustratorSvgToNodes(
       const textNode: TextNode = {
         id: tid,
         type: "text",
-        name: el.attrs["data-name"] ?? el.attrs.id ?? trimmedText.slice(0, 32),
+        name: nameOverride ?? el.attrs["data-name"] ?? el.attrs.id ?? trimmedText.slice(0, 32),
         visible: true,
         locked: false,
         opacity: roundMm(accOpacity),
@@ -2539,6 +2829,7 @@ export function parseIllustratorSvgToNodes(
     detectedSourceApp,
     roundtripMetadata,
     warnings,
+    droppedElements,
   };
 }
 

@@ -2255,6 +2255,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 77.5
     },
     "pc_hdr": {
@@ -2675,6 +2676,7 @@
       "strokePt": 0.8,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 37.5
     },
     "pd_s1_h": {
@@ -2865,6 +2867,7 @@
       "strokePt": 0.8,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 37.5
     },
     "pd_s3_h": {

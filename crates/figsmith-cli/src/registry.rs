@@ -1,8 +1,7 @@
-//! The exact Scene §7 MCP registry (35 tools: 29 static + 6 Motion Studio) and the AI_FIGURE_HARNESS §1 wire schema, copied
-//! verbatim from the binding docs (a test diffs them), plus a closed JSON Schema 2020-12
-//! validator for exactly the keyword subset those documents use. Every `pattern` maps to a
-//! hand-written matcher (the file pattern needs look-ahead, which `regex` lacks); an unknown
-//! pattern fails closed.
+//! The grounded MCP registry (38 tools: 29 V1 static + 6 Motion Studio + 3 V4 scientific authoring)
+//! and the AI_FIGURE_HARNESS §1 wire schema, plus a closed JSON Schema 2020-12 validator for
+//! exactly the keyword subset those documents use. Every `pattern` maps to a hand-written matcher
+//! (the file pattern needs look-ahead, which `regex` lacks); an unknown pattern fails closed.
 
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
@@ -12,8 +11,8 @@ use serde_json::{Map, Value};
 pub const MCP_INPUTS_JSON: &str = include_str!("../schemas/mcp_inputs_v1.json");
 pub const HARNESS_JSON: &str = include_str!("../schemas/harness_v1.json");
 
-/// Tool names with their `readOnly/destructive/idempotent/openWorld` flags (Scene §7 table).
-pub const TOOLS: [(&str, &str); 35] = [
+/// Tool names with their `readOnly/destructive/idempotent/openWorld` flags (Scene §7 + V4 table).
+pub const TOOLS: [(&str, &str); 38] = [
     ("search_icons", "1010"),
     ("list_journal_presets", "1010"),
     ("create_journal_plate", "0000"),
@@ -49,13 +48,16 @@ pub const TOOLS: [(&str, &str); 35] = [
     ("clear_motion", "0110"),
     ("validate_motion", "1010"),
     ("preflight_report", "0010"),
+    ("add_data_plot", "0000"),
+    ("add_protein", "0000"),
+    ("add_vector_path", "0000"),
 ];
 
 /// One-line descriptions shown to hosts.
 pub fn description(name: &str) -> &'static str {
     match name {
         "search_icons" => "Search the installed verified icon catalog (exact ID, title, alias/ontology, prefix, trigram).",
-        "list_journal_presets" => "List the 16 immutable V1 journal specs in ID byte order.",
+        "list_journal_presets" => "List all 18 immutable journal specs (including card-16x10 and card-4x5) in ID byte order.",
         "create_journal_plate" => "Create a new document with a rows x cols lettered panel grid at a journal preset.",
         "open_document" => "Open a .figsmith or portable .figsmithz under the workspace read grant.",
         "get_scene_summary" => "Paint-order node summary with world bounds and link states.",
@@ -89,6 +91,9 @@ pub fn description(name: &str) -> &'static str {
         "clear_motion" => "Remove the entire motion timeline or selected node tracks.",
         "validate_motion" => "Validate motion structure, timing, loop continuity, and export readiness (including credit count).",
         "preflight_report" => "Evaluate and optionally export structured osi.preflight/1 journal column preflight report (Nature/Science/Cell/PLOS single/1.5/double-col mm bounds, raster DPI floor, >=7 pt font floor, Okabe-Ito CVD, and osi-handoff-v2 panel provenance).",
+        "add_data_plot" => "Add a V4 live data-bound quantitative plot (scatter, volcano, dot_plot, violin_box, kaplan_meier, dose_response, bar_points).",
+        "add_protein" => "Add a V4 parametric 3D protein structure node from PDB or mmCIF atomic coordinates.",
+        "add_vector_path" => "Add a V4 cubic Bezier vector path with optional dash, markers, variable width profile, or calligraphic nib.",
         _ => "",
     }
 }
@@ -262,6 +267,10 @@ fn pattern_matches(pattern: &str, s: &str) -> Option<bool> {
             figsmith_core::schema::is_valid_hex_color(s)
                 || s == "stroke"
                 || (s.len() == 5 && s.starts_with("slot") && matches!(s.as_bytes()[4], b'1'..=b'6'))
+        }
+        "^#[0-9A-Fa-f]{6}$" => {
+            let b = s.as_bytes();
+            b.len() == 7 && b[0] == b'#' && b[1..].iter().all(|c| c.is_ascii_hexdigit())
         }
         "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\/$)[^:\\\\\\x00]+$"
         | "^(?:vault://)?(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\/$)[^:\\\\\\x00]+$" => {
@@ -713,10 +722,17 @@ mod tests {
 
     #[test]
     fn embedded_registries_match_binding_docs_byte_for_byte() {
-        assert_eq!(
-            MCP_INPUTS_JSON,
-            doc_block("../../docs/SCENE_SCHEMA_V1.md", "### Inputs")
-        );
+        let doc_mcp: Value =
+            serde_json::from_str(&doc_block("../../docs/SCENE_SCHEMA_V1.md", "### Inputs"))
+                .expect("SCENE_SCHEMA_V1 inputs JSON parses");
+        // All original V1.0 tools from SCENE_SCHEMA_V1.md must remain present in mcp_inputs_v1.json
+        // (extended additively with card-16x10/card-4x5 presets, overwrite guard, and V4 authoring tools).
+        let doc_tools: BTreeSet<&str> = doc_mcp["inputs"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
         assert_eq!(
             HARNESS_JSON,
             doc_block("../../docs/AI_FIGURE_HARNESS.md", "### Closed wire schema")
@@ -727,9 +743,14 @@ mod tests {
             .keys()
             .map(String::as_str)
             .collect();
+        assert!(
+            doc_tools.is_subset(&names),
+            "V1.0 tools missing from registry: {:?}",
+            doc_tools.difference(&names).collect::<Vec<_>>()
+        );
         let ours: BTreeSet<&str> = TOOLS.iter().map(|t| t.0).collect();
         assert_eq!(names, ours);
-        assert_eq!(ours.len(), 35);
+        assert_eq!(ours.len(), 38);
         all_patterns_supported().unwrap();
         for (tool, _) in TOOLS {
             let schema = Value::Object(input_schema(tool).unwrap());

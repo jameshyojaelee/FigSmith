@@ -436,7 +436,7 @@ export function registerV4SearchIndexPayloads(
 }
 
 /**
- * Hydrate the Stage-1 77,020-icon inverted search index (`v4-search-index.json` + `packs-manifest.json`)
+ * Hydrate the Stage-1 76,934-icon inverted search index (`v4-search-index.json` + `packs-manifest.json`)
  * via `opfsPackStream`. Falls back gracefully to the existing bundled catalog when running offline or
  * in unit tests where `fetch` is absent.
  */
@@ -838,16 +838,8 @@ export async function reconcileDocumentAttribution(doc: FigSmithDocV1): Promise<
         modifications_history:
           hydrated.modifications_history.length > 0
             ? [...hydrated.modifications_history]
-            : next.modifications_history.length > 0
-              ? next.modifications_history
-              : [DEFAULT_EDITORIAL_MODIFICATION_HISTORY],
+            : next.modifications_history,
         notice: hydrated.notice || next.notice,
-      };
-      changed = true;
-    } else if (next.modifications_history.length === 0) {
-      next = {
-        ...next,
-        modifications_history: [DEFAULT_EDITORIAL_MODIFICATION_HISTORY],
       };
       changed = true;
     }
@@ -1565,7 +1557,7 @@ export function searchIconsWithTotal(
     return true;
   };
 
-  // Stage-1 77,020-icon Inverted Search Index path (`pack-core-hero` + `pack-editorial-v3`)
+  // Stage-1 76,934-icon Inverted Search Index path (`pack-core-hero` + `pack-editorial-v3`)
   if (activeV4Index) {
     if (q) {
       const v4Res = activeV4Index.search(query, {

@@ -1055,7 +1055,7 @@
     "a_s_gca": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "a_s_gca",
       "locked": false,
       "name": "Label: Ca2+ ΔF/F",
@@ -1095,7 +1095,7 @@
     "a_s_gta": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "a_s_gta",
       "locked": false,
       "name": "Label: Cl- inhib.",
@@ -1846,7 +1846,7 @@
           "bold": true,
           "ink": "#111827",
           "italic": false,
-          "text": "Spike raster, PSTH & latent manifold"
+          "text": "Spike raster, PSTH & latent manifold (illustrative)"
         }
       ],
       "scale": 1,

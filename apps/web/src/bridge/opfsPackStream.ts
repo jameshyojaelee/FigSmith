@@ -1,7 +1,7 @@
 // Two-stage progressive pack streaming manager for FigSmith (Track C2):
 // - Stage 1 (Cold Boot <1.5 s): Fetches lean `v4-search-index.json` + `packs-manifest.json`
-//   and builds an in-memory inverted token index across 77,020+ icons
-//   (`pack-core-hero.fspack` 57,020 icons + lazy `pack-editorial-v3.fspack` 20,000 CC0 icons)
+//   and builds an in-memory inverted token index across 76,934+ icons
+//   (`pack-core-hero.fspack` 56,934 icons + lazy `pack-editorial-v3.fspack` 20,000 CC0 icons)
 //   in <80 ms without blocking startup on a 43 MB download.
 // - Stage 2 (Lazy OPFS -> IndexedDB -> Network Streaming): Streams `.fspack` archives into
 //   Worker OPFS keyed by exact SHA-256 (automatic cache invalidation when packs update),
@@ -312,7 +312,7 @@ export class InvertedIconSearchIndex {
 
   /**
    * Parse lean `v4-search-index.json` tuple payload and construct an inverted token index.
-   * Designed for 77,020+ icons in <80 ms with zero regex compilation in the inner loop.
+   * Designed for 76,934+ icons in <80 ms with zero regex compilation in the inner loop.
    */
   static fromPayload(payload: V4SearchIndexPayload): InvertedIconSearchIndex {
     if (!payload || !Array.isArray(payload.items) || !Array.isArray(payload.packs)) {

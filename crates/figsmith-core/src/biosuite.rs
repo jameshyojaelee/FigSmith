@@ -124,6 +124,9 @@ pub fn pixel_sensitivity(doc: &FigSmithDocV1) -> Vec<Sensitivity> {
             {
                 out.push(Sensitivity::BoundValues(id.clone()))
             }
+            SceneNode::DataPlot(_) | SceneNode::ParametricProtein(_) => {
+                out.push(Sensitivity::BoundValues(id.clone()))
+            }
             SceneNode::Text(_) => out.push(Sensitivity::UserText(id.clone())),
             _ => {}
         }
@@ -556,7 +559,14 @@ pub fn check_staleness(
             media,
             source_missing: false,
             source_changed: sha256 != &ev.source_sha256,
-            raw_changed: raw_inputs != &ev.raw_input_sha256s,
+            // Local file resolvers do not maintain BioSuite raw-input provenance graphs; when a
+            // local source observation reports no raw inputs, do not emit spurious staleness
+            // against recorded `raw_input_sha256s` while the primary source file is unchanged.
+            raw_changed: if source.selector.app == App::Local && raw_inputs.is_empty() {
+                false
+            } else {
+                raw_inputs != &ev.raw_input_sha256s
+            },
         },
         _ => Staleness {
             media,

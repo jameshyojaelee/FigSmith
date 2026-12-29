@@ -4,6 +4,22 @@ use thiserror::Error;
 
 const MAX_EMBEDDED_RASTER_BYTES: usize = 32 * 1024 * 1024; // 32 MiB
 const MAX_EMBEDDED_RASTER_PIXELS: u64 = 64_000_000; // 64 MP
+const MAX_EMBEDDED_RASTER_RGBA_BYTES: u64 = 64 * 1024 * 1024; // 64 MiB RGBA8 cap
+const MAX_CUMULATIVE_RASTER_BYTES: u64 = 64 * 1024 * 1024; // 64 MiB decoded budget per SVG
+const MAX_VIEWBOX_COORD: f64 = 1_000_000.0;
+const MAX_FILTER_PRIMITIVES_PER_FILTER: usize = 16;
+const MAX_TOTAL_FILTER_PRIMITIVES: usize = 64;
+const MAX_FE_GAUSSIAN_STD_DEV: f64 = 32.0;
+const MAX_FE_MORPHOLOGY_RADIUS: f64 = 16.0;
+const MAX_FE_CONVOLVE_KERNEL_CELLS: u64 = 49;
+const MAX_FE_TURBULENCE_OCTAVES: u32 = 8;
+const MAX_FILTER_REGION_PCT: f64 = 400.0;
+const MAX_FILTER_REGION_OFFSET_PCT: f64 = 200.0;
+const MAX_FILTER_REGION_USER_UNITS: f64 = 4096.0;
+const MAX_FILTER_REGION_USER_AREA: f64 = 2048.0 * 2048.0;
+const MAX_DASHARRAY_ENTRIES: usize = 64;
+const MAX_DASHARRAY_CYCLES: f64 = 10_000.0;
+const MAX_DASHARRAY_TOTAL_DASHES: f64 = 50_000.0;
 
 /// Security firewall limits per SVG_STYLE_CONTRACT.md & Ruling R-16.
 #[derive(Debug, Clone)]
@@ -77,8 +93,89 @@ const FORBIDDEN_ELEMENTS: &[&str] = &[
     "animatetransform",
     "animatecolor",
     "set",
+    "mpath",
     "handler",
     "switch",
+    "meta",
+    "form",
+    "input",
+    "button",
+    "select",
+    "textarea",
+    "base",
+    "link",
+    "frame",
+    "frameset",
+    "canvas",
+];
+
+/// Strict static SVG element allowlist (MAJOR-5: replaces denylist-only validation so non-SVG
+/// HTML elements such as `<meta>`, `<form>`, `<input>`, `<base>`, `<link>` can never survive
+/// before or after namespace handling).
+const ALLOWED_SVG_ELEMENTS: &[&str] = &[
+    // Structure & containers
+    "svg",
+    "g",
+    "defs",
+    "symbol",
+    "use",
+    "a",
+    "view",
+    // Basic shapes & paths
+    "path",
+    "rect",
+    "circle",
+    "ellipse",
+    "line",
+    "polyline",
+    "polygon",
+    // Text & typography
+    "text",
+    "tspan",
+    "textpath",
+    "tref",
+    // Safe descriptive metadata
+    "title",
+    "desc",
+    // Paint servers, clipping, masking, markers
+    "lineargradient",
+    "radialgradient",
+    "stop",
+    "pattern",
+    "clippath",
+    "mask",
+    "marker",
+    "solidcolor",
+    // Stylesheet & raster (individually validated)
+    "style",
+    "image",
+    // Static filter primitives (bounded by MAJOR-7 DoS caps)
+    "filter",
+    "feblend",
+    "fecolormatrix",
+    "fecomponenttransfer",
+    "fecomposite",
+    "feconvolvematrix",
+    "fediffuselighting",
+    "fedisplacementmap",
+    "fedistantlight",
+    "fedropshadow",
+    "feflood",
+    "fefunca",
+    "fefuncb",
+    "fefuncg",
+    "fefuncr",
+    "fegaussianblur",
+    "feimage",
+    "femerge",
+    "femergenode",
+    "femorphology",
+    "feoffset",
+    "fepointlight",
+    "fespecularlighting",
+    "fespotlight",
+    "fetile",
+    "feturbulence",
 ];
 
 const STRIPPABLE_EDITOR_ELEMENTS: &[&str] = &[
@@ -192,13 +289,14 @@ fn reject_forbidden_in_raw_block(block: &str) -> Result<(), FirewallError> {
                         }
                         if eq_pos < bytes.len()
                             && bytes[eq_pos] == b'='
-                            && attr_local.len() > 2
-                            && attr_local.as_bytes()[..2].eq_ignore_ascii_case(b"on")
-                            && attr_local.as_bytes()[2].is_ascii_alphabetic()
+                            && ((attr_local.len() > 2
+                                && attr_local.as_bytes()[..2].eq_ignore_ascii_case(b"on")
+                                && attr_local.as_bytes()[2].is_ascii_alphabetic())
+                                || attr_qname.eq_ignore_ascii_case("xml:base"))
                         {
                             return Err(FirewallError::UnsafeUriOrHandler {
                                 attr: attr_qname.to_string(),
-                                detail: "inline event handler forbidden inside metadata block"
+                                detail: "inline event handler or xml:base forbidden inside metadata block"
                                     .to_string(),
                             });
                         }
@@ -248,10 +346,15 @@ fn scan_strippable_subtree_for_forbidden(root: roxmltree::Node<'_, '_>) -> Resul
         }
         for attr in node.attributes() {
             let name = attr.name();
-            if name.len() > 2 && name.as_bytes()[..2].eq_ignore_ascii_case(b"on") {
+            if (name.len() > 2 && name.as_bytes()[..2].eq_ignore_ascii_case(b"on"))
+                || (attr.namespace() == Some("http://www.w3.org/XML/1998/namespace")
+                    && name.eq_ignore_ascii_case("base"))
+                || name.eq_ignore_ascii_case("xml:base")
+            {
                 return Err(FirewallError::UnsafeUriOrHandler {
                     attr: name.to_string(),
-                    detail: "inline event handler forbidden inside metadata subtree".to_string(),
+                    detail: "inline event handler or xml:base forbidden inside metadata subtree"
+                        .to_string(),
                 });
             }
             let compact = strip_css_comments_and_ws(attr.value(), name, false)?;
@@ -453,9 +556,11 @@ fn check_active_schemes(compact: &str, attr_name: &str) -> Result<(), FirewallEr
     Ok(())
 }
 
-/// Decode, verify pixel bounds + image integrity, and strip metadata chunks/markers from an
-/// allowed embedded raster `data:image/png;base64,...` or `data:image/jpeg;base64,...` URI (`P0-FS-2`).
-fn sanitize_embedded_raster_data_uri(raw_uri: &str) -> Result<String, FirewallError> {
+/// Decode, verify pixel bounds + decoded memory ceiling + image integrity, and strip metadata
+/// chunks/markers from an allowed embedded raster `data:image/png;base64,...` or
+/// `data:image/jpeg;base64,...` URI (`P0-FS-2`, `MAJOR-7`).
+/// Returns `(clean_data_uri, pixel_count, decoded_bytes)`.
+fn sanitize_embedded_raster_data_uri(raw_uri: &str) -> Result<(String, u64, u64), FirewallError> {
     let trimmed = raw_uri.trim();
     let lower_prefix = trimmed
         .as_bytes()
@@ -492,21 +597,33 @@ fn sanitize_embedded_raster_data_uri(raw_uri: &str) -> Result<String, FirewallEr
     }
 
     if is_png {
-        let stripped = validate_and_strip_png(&decoded)?;
-        Ok(format!(
-            "data:image/png;base64,{}",
-            base64::engine::general_purpose::STANDARD.encode(&stripped)
+        let (stripped, pixels, decoded_bytes) = validate_and_strip_png_with_stats(&decoded)?;
+        Ok((
+            format!(
+                "data:image/png;base64,{}",
+                base64::engine::general_purpose::STANDARD.encode(&stripped)
+            ),
+            pixels,
+            decoded_bytes,
         ))
     } else {
-        let stripped = validate_and_strip_jpeg(&decoded)?;
-        Ok(format!(
-            "data:image/jpeg;base64,{}",
-            base64::engine::general_purpose::STANDARD.encode(&stripped)
+        let (stripped, pixels, decoded_bytes) = validate_and_strip_jpeg(&decoded)?;
+        Ok((
+            format!(
+                "data:image/jpeg;base64,{}",
+                base64::engine::general_purpose::STANDARD.encode(&stripped)
+            ),
+            pixels,
+            decoded_bytes,
         ))
     }
 }
 
 pub fn validate_and_strip_png(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
+    validate_and_strip_png_with_stats(bytes).map(|(stripped, _, _)| stripped)
+}
+
+fn validate_and_strip_png_with_stats(bytes: &[u8]) -> Result<(Vec<u8>, u64, u64), FirewallError> {
     const PNG_SIG: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
     if bytes.len() < 33 || bytes[..8] != PNG_SIG {
         return Err(FirewallError::EmbeddedRasterDisallowed(
@@ -520,6 +637,8 @@ pub fn validate_and_strip_png(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
     let mut saw_ihdr = false;
     let mut saw_idat = false;
     let mut saw_iend = false;
+    let mut pixel_count = 0u64;
+    let mut decoded_byte_budget = 0u64;
 
     while pos < bytes.len() {
         if saw_iend {
@@ -585,11 +704,54 @@ pub fn validate_and_strip_png(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
             }
             let w = u32::from_be_bytes([data[0], data[1], data[2], data[3]]);
             let h = u32::from_be_bytes([data[4], data[5], data[6], data[7]]);
-            if w == 0 || h == 0 || (w as u64) * (h as u64) > MAX_EMBEDDED_RASTER_PIXELS {
+            let bit_depth = data[8] as u64;
+            let color_type = data[9];
+            let spp: u64 = match (color_type, bit_depth) {
+                (0, 1 | 2 | 4 | 8 | 16) => 1,
+                (2, 8 | 16) => 3,
+                (3, 1 | 2 | 4 | 8) => 1,
+                (4, 8 | 16) => 2,
+                (6, 8 | 16) => 4,
+                _ => {
+                    return Err(FirewallError::EmbeddedRasterDisallowed(format!(
+                        "unsupported PNG color_type={color_type} bit_depth={bit_depth}"
+                    )));
+                }
+            };
+            let pixels = (w as u64).checked_mul(h as u64).ok_or_else(|| {
+                FirewallError::EmbeddedRasterDisallowed("PNG dimension overflow".to_string())
+            })?;
+            if w == 0 || h == 0 || pixels > MAX_EMBEDDED_RASTER_PIXELS {
                 return Err(FirewallError::EmbeddedRasterDisallowed(format!(
                     "PNG dimensions {w}x{h} invalid or exceed {MAX_EMBEDDED_RASTER_PIXELS} pixels"
                 )));
             }
+            // Enforce the 32 MiB decoded scanline ceiling (matching `osi_canonical.rs`) and RGBA8
+            // pixmap ceiling BEFORE `Pixmap::decode_png` allocates memory (prevents 16-bit 64 MP OOM).
+            let bits_per_row = (w as u64)
+                .checked_mul(spp)
+                .and_then(|v| v.checked_mul(bit_depth))
+                .ok_or_else(|| {
+                    FirewallError::EmbeddedRasterDisallowed("PNG row size overflow".to_string())
+                })?;
+            let row_bytes = bits_per_row.div_ceil(8).checked_add(1).ok_or_else(|| {
+                FirewallError::EmbeddedRasterDisallowed("PNG row byte overflow".to_string())
+            })?;
+            let decoded_bytes = row_bytes.checked_mul(h as u64).ok_or_else(|| {
+                FirewallError::EmbeddedRasterDisallowed("PNG decoded size overflow".to_string())
+            })?;
+            let rgba_bytes = pixels.checked_mul(4).ok_or_else(|| {
+                FirewallError::EmbeddedRasterDisallowed("PNG RGBA buffer overflow".to_string())
+            })?;
+            if decoded_bytes > MAX_EMBEDDED_RASTER_BYTES as u64
+                || rgba_bytes > MAX_EMBEDDED_RASTER_RGBA_BYTES
+            {
+                return Err(FirewallError::EmbeddedRasterDisallowed(format!(
+                    "PNG {w}x{h} (bit_depth={bit_depth}, spp={spp}) decoded size {decoded_bytes}B exceeds 32 MiB limit"
+                )));
+            }
+            pixel_count = pixels;
+            decoded_byte_budget = decoded_bytes;
             saw_ihdr = true;
         } else if &ctype == b"IHDR" {
             return Err(FirewallError::EmbeddedRasterDisallowed(
@@ -643,10 +805,10 @@ pub fn validate_and_strip_png(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
         ));
     }
 
-    Ok(out)
+    Ok((out, pixel_count, decoded_byte_budget))
 }
 
-fn validate_and_strip_jpeg(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
+fn validate_and_strip_jpeg(bytes: &[u8]) -> Result<(Vec<u8>, u64, u64), FirewallError> {
     if bytes.len() < 4 || bytes[0] != 0xFF || bytes[1] != 0xD8 {
         return Err(FirewallError::EmbeddedRasterDisallowed(
             "invalid JPEG SOI signature".to_string(),
@@ -659,6 +821,8 @@ fn validate_and_strip_jpeg(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
     let mut saw_sof = false;
     let mut saw_sos = false;
     let mut saw_eoi = false;
+    let mut pixel_count = 0u64;
+    let mut decoded_byte_budget = 0u64;
 
     while pos < bytes.len() {
         if bytes[pos] != 0xFF {
@@ -719,15 +883,22 @@ fn validate_and_strip_jpeg(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
                     let h = u16::from_be_bytes([seg_data[1], seg_data[2]]) as u32;
                     let w = u16::from_be_bytes([seg_data[3], seg_data[4]]) as u32;
                     let comps = seg_data[5];
+                    let pixels = (w as u64).saturating_mul(h as u64);
+                    let decoded_bytes = pixels.saturating_mul(comps as u64);
+                    let rgba_bytes = pixels.saturating_mul(4);
                     if w == 0
                         || h == 0
                         || !(1..=4).contains(&comps)
-                        || (w as u64) * (h as u64) > MAX_EMBEDDED_RASTER_PIXELS
+                        || pixels > MAX_EMBEDDED_RASTER_PIXELS
+                        || decoded_bytes > MAX_EMBEDDED_RASTER_BYTES as u64
+                        || rgba_bytes > MAX_EMBEDDED_RASTER_RGBA_BYTES
                     {
                         return Err(FirewallError::EmbeddedRasterDisallowed(format!(
-                            "JPEG dimensions {w}x{h} (components={comps}) invalid or exceed {MAX_EMBEDDED_RASTER_PIXELS} pixels"
+                            "JPEG dimensions {w}x{h} (components={comps}) invalid or exceed 32 MiB decoded budget"
                         )));
                     }
+                    pixel_count = pixels;
+                    decoded_byte_budget = decoded_bytes;
                     saw_sof = true;
                 }
 
@@ -796,7 +967,7 @@ fn validate_and_strip_jpeg(bytes: &[u8]) -> Result<Vec<u8>, FirewallError> {
         ));
     }
 
-    Ok(out)
+    Ok((out, pixel_count, decoded_byte_budget))
 }
 
 fn check_attribute_safety(
@@ -804,11 +975,20 @@ fn check_attribute_safety(
     attr_name: &str,
     attr_val: &str,
     allow_embedded_raster: bool,
-) -> Result<Option<String>, FirewallError> {
+) -> Result<Option<(String, u64, u64)>, FirewallError> {
     if attr_name.len() > 2 && attr_name.as_bytes()[..2].eq_ignore_ascii_case(b"on") {
         return Err(FirewallError::UnsafeUriOrHandler {
             attr: attr_name.to_string(),
             detail: "inline event handler forbidden".to_string(),
+        });
+    }
+    if attr_name.eq_ignore_ascii_case("xml:base")
+        || attr_name.eq_ignore_ascii_case("action")
+        || attr_name.eq_ignore_ascii_case("formaction")
+    {
+        return Err(FirewallError::UnsafeUriOrHandler {
+            attr: attr_name.to_string(),
+            detail: format!("attribute '{attr_name}' forbidden"),
         });
     }
 
@@ -853,12 +1033,515 @@ fn check_attribute_safety(
             });
         }
         if is_allowed_raster {
-            let clean_uri = sanitize_embedded_raster_data_uri(raw_trim)?;
-            return Ok(Some(clean_uri));
+            let sanitized = sanitize_embedded_raster_data_uri(raw_trim)?;
+            return Ok(Some(sanitized));
         }
     }
 
     Ok(None)
+}
+
+fn parse_svg_number_list(s: &str) -> Result<Vec<f64>, FirewallError> {
+    let mut out = Vec::new();
+    for tok in s
+        .split(|c: char| c == ',' || c.is_ascii_whitespace())
+        .filter(|t| !t.is_empty())
+    {
+        let v: f64 = tok.parse().map_err(|_| {
+            FirewallError::XmlParse(format!("invalid numeric value '{tok}' in SVG attribute"))
+        })?;
+        if !v.is_finite() {
+            return Err(FirewallError::XmlParse(format!(
+                "non-finite numeric value '{tok}' forbidden"
+            )));
+        }
+        out.push(v);
+    }
+    Ok(out)
+}
+
+fn parse_svg_length_token(raw: &str) -> Result<(f64, bool), FirewallError> {
+    let trimmed = raw.trim();
+    let (num_str, is_pct) = if let Some(s) = trimmed.strip_suffix('%') {
+        (s.trim(), true)
+    } else {
+        let stripped = trimmed
+            .trim_end_matches("px")
+            .trim_end_matches("pt")
+            .trim_end_matches("pc")
+            .trim_end_matches("mm")
+            .trim_end_matches("cm")
+            .trim_end_matches("in")
+            .trim_end_matches("rem")
+            .trim_end_matches("em")
+            .trim_end_matches("ex")
+            .trim();
+        (stripped, false)
+    };
+    let v: f64 = num_str.parse().map_err(|_| {
+        FirewallError::XmlParse(format!("invalid SVG length value '{trimmed}'"))
+    })?;
+    if !v.is_finite() {
+        return Err(FirewallError::XmlParse(format!(
+            "non-finite SVG length value '{trimmed}' forbidden"
+        )));
+    }
+    Ok((v, is_pct))
+}
+
+/// Validate `viewBox="minX minY width height"` against extreme/non-finite/non-positive DoS bounds
+/// (`MAJOR-7`). Returns `(width, height)`.
+fn validate_viewbox_attr(val: &str) -> Result<(f64, f64), FirewallError> {
+    let nums = parse_svg_number_list(val)?;
+    if nums.len() != 4 {
+        return Err(FirewallError::XmlParse(format!(
+            "invalid viewBox (expected 4 numbers, got {})",
+            nums.len()
+        )));
+    }
+    let (min_x, min_y, w, h) = (nums[0], nums[1], nums[2], nums[3]);
+    if w <= 0.0 || h <= 0.0 {
+        return Err(FirewallError::XmlParse(format!(
+            "viewBox dimensions must be positive (got {w}x{h})"
+        )));
+    }
+    if min_x.abs() > MAX_VIEWBOX_COORD
+        || min_y.abs() > MAX_VIEWBOX_COORD
+        || w > MAX_VIEWBOX_COORD
+        || h > MAX_VIEWBOX_COORD
+    {
+        return Err(FirewallError::XmlParse(format!(
+            "viewBox exceeds maximum coordinate magnitude {MAX_VIEWBOX_COORD}"
+        )));
+    }
+    Ok((w, h))
+}
+
+fn validate_root_svg_dimension(attr_name: &str, val: &str) -> Result<Option<f64>, FirewallError> {
+    let trimmed = val.trim();
+    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("auto") {
+        return Ok(None);
+    }
+    let (v, is_pct) = parse_svg_length_token(trimmed)?;
+    if v <= 0.0 {
+        return Err(FirewallError::XmlParse(format!(
+            "<svg> {attr_name} must be positive (got {val})"
+        )));
+    }
+    if is_pct {
+        if v > 1000.0 {
+            return Err(FirewallError::XmlParse(format!(
+                "<svg> {attr_name} percentage {v}% exceeds limit"
+            )));
+        }
+        return Ok(None);
+    }
+    if v > MAX_VIEWBOX_COORD {
+        return Err(FirewallError::XmlParse(format!(
+            "<svg> {attr_name} ({v}) exceeds maximum dimension {MAX_VIEWBOX_COORD}"
+        )));
+    }
+    Ok(Some(v))
+}
+
+/// Bound `<filter>` region dimensions, `filterRes`, and child primitive count (`MAJOR-7`).
+fn validate_filter_element(node: roxmltree::Node<'_, '_>) -> Result<usize, FirewallError> {
+    let user_space = node
+        .attribute("filterUnits")
+        .is_some_and(|u| u.trim().eq_ignore_ascii_case("userSpaceOnUse"));
+
+    let mut parsed_w: Option<(f64, bool)> = None;
+    let mut parsed_h: Option<(f64, bool)> = None;
+    for (attr_name, is_size) in [("x", false), ("y", false), ("width", true), ("height", true)] {
+        if let Some(val) = node.attribute(attr_name) {
+            let (v, is_pct) = parse_svg_length_token(val)?;
+            if is_size {
+                if v <= 0.0 {
+                    return Err(FirewallError::XmlParse(format!(
+                        "<filter> {attr_name} must be positive"
+                    )));
+                }
+                if is_pct {
+                    if v > MAX_FILTER_REGION_PCT {
+                        return Err(FirewallError::XmlParse(format!(
+                            "<filter> {attr_name} ({v}%) exceeds {MAX_FILTER_REGION_PCT}% cap"
+                        )));
+                    }
+                } else if user_space {
+                    if v > MAX_FILTER_REGION_USER_UNITS {
+                        return Err(FirewallError::XmlParse(format!(
+                            "<filter> {attr_name} ({v}) exceeds {MAX_FILTER_REGION_USER_UNITS} user-unit cap"
+                        )));
+                    }
+                } else if v > MAX_FILTER_REGION_PCT / 100.0 {
+                    return Err(FirewallError::XmlParse(format!(
+                        "<filter> objectBoundingBox {attr_name} ({v}) exceeds cap"
+                    )));
+                }
+                if attr_name == "width" {
+                    parsed_w = Some((v, is_pct));
+                } else {
+                    parsed_h = Some((v, is_pct));
+                }
+            } else if is_pct {
+                if v.abs() > MAX_FILTER_REGION_OFFSET_PCT {
+                    return Err(FirewallError::XmlParse(format!(
+                        "<filter> {attr_name} ({v}%) exceeds offset cap"
+                    )));
+                }
+            } else if user_space {
+                if v.abs() > MAX_VIEWBOX_COORD {
+                    return Err(FirewallError::XmlParse(format!(
+                        "<filter> {attr_name} ({v}) exceeds coordinate cap"
+                    )));
+                }
+            } else if v.abs() > MAX_FILTER_REGION_OFFSET_PCT / 100.0 {
+                return Err(FirewallError::XmlParse(format!(
+                    "<filter> objectBoundingBox {attr_name} ({v}) exceeds offset cap"
+                )));
+            }
+        }
+    }
+    if user_space {
+        if let (Some((w, false)), Some((h, false))) = (parsed_w, parsed_h) {
+            if w * h > MAX_FILTER_REGION_USER_AREA {
+                return Err(FirewallError::XmlParse(format!(
+                    "<filter> user-space region area ({w}x{h}) exceeds 2048x2048 cap"
+                )));
+            }
+        }
+    }
+    if let Some(res) = node.attribute("filterRes") {
+        let nums = parse_svg_number_list(res)?;
+        let (rx, ry) = match nums.as_slice() {
+            [a] => (*a, *a),
+            [a, b] => (*a, *b),
+            _ => {
+                return Err(FirewallError::XmlParse(
+                    "invalid <filter> filterRes attribute".to_string(),
+                ));
+            }
+        };
+        if rx <= 0.0 || ry <= 0.0 || rx * ry > MAX_FILTER_REGION_USER_AREA {
+            return Err(FirewallError::XmlParse(format!(
+                "<filter> filterRes ({rx}x{ry}) exceeds cap"
+            )));
+        }
+    }
+
+    let prim_count = node
+        .children()
+        .filter(|c| {
+            c.is_element()
+                && c.tag_name()
+                    .name()
+                    .to_ascii_lowercase()
+                    .starts_with("fe")
+        })
+        .count();
+    if prim_count > MAX_FILTER_PRIMITIVES_PER_FILTER {
+        return Err(FirewallError::NodeCountExceeded(
+            MAX_FILTER_PRIMITIVES_PER_FILTER,
+        ));
+    }
+    Ok(prim_count)
+}
+
+/// Bound expensive `<fe*>` filter primitive parameters (`feGaussianBlur`, `feMorphology`,
+/// `feDropShadow`, `feConvolveMatrix`, `feTurbulence`) against CPU/RAM DoS (`MAJOR-7`).
+fn validate_filter_primitive(
+    tag_l: &str,
+    node: roxmltree::Node<'_, '_>,
+) -> Result<(), FirewallError> {
+    match tag_l {
+        "fegaussianblur" | "fedropshadow" => {
+            if let Some(sd) = node.attribute("stdDeviation") {
+                let nums = parse_svg_number_list(sd)?;
+                if nums.is_empty() || nums.len() > 2 {
+                    return Err(FirewallError::XmlParse(format!(
+                        "<{tag_l}> invalid stdDeviation '{sd}'"
+                    )));
+                }
+                for v in nums {
+                    if v < 0.0 || v > MAX_FE_GAUSSIAN_STD_DEV {
+                        return Err(FirewallError::XmlParse(format!(
+                            "<{tag_l}> stdDeviation {v} exceeds maximum {MAX_FE_GAUSSIAN_STD_DEV}"
+                        )));
+                    }
+                }
+            }
+        }
+        "femorphology" => {
+            if let Some(r) = node.attribute("radius") {
+                let nums = parse_svg_number_list(r)?;
+                if nums.is_empty() || nums.len() > 2 {
+                    return Err(FirewallError::XmlParse(format!(
+                        "<feMorphology> invalid radius '{r}'"
+                    )));
+                }
+                for v in nums {
+                    if v < 0.0 || v > MAX_FE_MORPHOLOGY_RADIUS {
+                        return Err(FirewallError::XmlParse(format!(
+                            "<feMorphology> radius {v} exceeds maximum {MAX_FE_MORPHOLOGY_RADIUS}"
+                        )));
+                    }
+                }
+            }
+        }
+        "feconvolvematrix" => {
+            if let Some(ord) = node.attribute("order") {
+                let nums = parse_svg_number_list(ord)?;
+                let (ox, oy) = match nums.as_slice() {
+                    [a] => (*a, *a),
+                    [a, b] => (*a, *b),
+                    _ => {
+                        return Err(FirewallError::XmlParse(format!(
+                            "<feConvolveMatrix> invalid order '{ord}'"
+                        )));
+                    }
+                };
+                if ox <= 0.0
+                    || oy <= 0.0
+                    || (ox * oy).ceil() as u64 > MAX_FE_CONVOLVE_KERNEL_CELLS
+                {
+                    return Err(FirewallError::XmlParse(format!(
+                        "<feConvolveMatrix> kernel order {ox}x{oy} exceeds maximum {MAX_FE_CONVOLVE_KERNEL_CELLS} cells"
+                    )));
+                }
+            }
+        }
+        "feturbulence" => {
+            if let Some(oct) = node.attribute("numOctaves") {
+                let n: u32 = oct.trim().parse().map_err(|_| {
+                    FirewallError::XmlParse(format!("<feTurbulence> invalid numOctaves '{oct}'"))
+                })?;
+                if n > MAX_FE_TURBULENCE_OCTAVES {
+                    return Err(FirewallError::XmlParse(format!(
+                        "<feTurbulence> numOctaves {n} exceeds maximum {MAX_FE_TURBULENCE_OCTAVES}"
+                    )));
+                }
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// Extract numeric tokens from an SVG `d="..."` or `points="..."` string cleanly, handling
+/// tightly packed numbers like `10-20` or `.5.5` or `1e5`.
+fn parse_path_numbers(s: &str) -> Vec<f64> {
+    let bytes = s.as_bytes();
+    let mut nums = Vec::new();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b.is_ascii_digit() || b == b'.' || b == b'+' || b == b'-' {
+            let start = i;
+            if b == b'+' || b == b'-' {
+                i += 1;
+            }
+            let mut saw_dot = false;
+            let mut saw_digit = false;
+            while i < bytes.len() {
+                let c = bytes[i];
+                if c.is_ascii_digit() {
+                    saw_digit = true;
+                    i += 1;
+                } else if c == b'.' && !saw_dot {
+                    saw_dot = true;
+                    i += 1;
+                } else {
+                    break;
+                }
+            }
+            if saw_digit && i < bytes.len() && (bytes[i] == b'e' || bytes[i] == b'E') {
+                let exp_pos = i;
+                i += 1;
+                if i < bytes.len() && (bytes[i] == b'+' || bytes[i] == b'-') {
+                    i += 1;
+                }
+                let exp_digits_start = i;
+                while i < bytes.len() && bytes[i].is_ascii_digit() {
+                    i += 1;
+                }
+                if i == exp_digits_start {
+                    i = exp_pos;
+                }
+            }
+            if saw_digit {
+                if let Ok(v) = s[start..i].parse::<f64>() {
+                    nums.push(v);
+                }
+            }
+            continue;
+        }
+        i += 1;
+    }
+    nums
+}
+
+/// Estimate an upper bound on the rendered stroke length of an SVG geometry element so
+/// pathological `stroke-dasharray` tessellation bombs (e.g. `10^8` path with `0.0001` dash) are
+/// caught before `tiny_skia` allocates billions of dash segments (`MAJOR-7`).
+fn estimate_geometry_length(
+    node: roxmltree::Node<'_, '_>,
+    fallback_perimeter: f64,
+) -> Result<f64, FirewallError> {
+    let tag_l = node.tag_name().name().to_ascii_lowercase();
+    let attr_f64 = |name: &str| -> f64 {
+        node.attribute(name)
+            .and_then(|v| parse_svg_length_token(v).ok())
+            .map(|(n, _)| n)
+            .unwrap_or(0.0)
+    };
+    let est = match tag_l.as_str() {
+        "line" => {
+            let dx = attr_f64("x2") - attr_f64("x1");
+            let dy = attr_f64("y2") - attr_f64("y1");
+            dx.hypot(dy)
+        }
+        "rect" => 2.0 * (attr_f64("width").abs() + attr_f64("height").abs()),
+        "circle" => std::f64::consts::TAU * attr_f64("r").abs(),
+        "ellipse" => std::f64::consts::TAU * (attr_f64("rx").abs() + attr_f64("ry").abs()),
+        "polyline" | "polygon" => {
+            let nums = node
+                .attribute("points")
+                .map(parse_path_numbers)
+                .unwrap_or_default();
+            let mut total = 0.0_f64;
+            for pair in nums.as_chunks::<2>().0.windows(2) {
+                let dx = pair[1][0] - pair[0][0];
+                let dy = pair[1][1] - pair[0][1];
+                total += dx.hypot(dy);
+            }
+            if tag_l == "polygon" && nums.len() >= 4 {
+                let n = nums.len() - (nums.len() % 2);
+                total += (nums[n - 2] - nums[0]).hypot(nums[n - 1] - nums[1]);
+            }
+            total
+        }
+        "path" => {
+            let nums = node
+                .attribute("d")
+                .map(parse_path_numbers)
+                .unwrap_or_default();
+            if nums.iter().any(|v| !v.is_finite()) {
+                return Err(FirewallError::XmlParse(
+                    "non-finite coordinate in <path d>".to_string(),
+                ));
+            }
+            let mut span = 0.0_f64;
+            let mut min_v = f64::INFINITY;
+            let mut max_v = f64::NEG_INFINITY;
+            let pairs = nums.as_chunks::<2>().0;
+            for pair in pairs {
+                min_v = min_v.min(pair[0]).min(pair[1]);
+                max_v = max_v.max(pair[0]).max(pair[1]);
+            }
+            if min_v.is_finite() && max_v.is_finite() {
+                span = (max_v - min_v).abs();
+            }
+            let mut seg_sum = 0.0_f64;
+            for pair in pairs.windows(2) {
+                seg_sum += (pair[1][0] - pair[0][0]).hypot(pair[1][1] - pair[0][1]);
+            }
+            span.max(seg_sum).max(fallback_perimeter * 0.25)
+        }
+        _ => fallback_perimeter,
+    };
+    if !est.is_finite() {
+        return Err(FirewallError::XmlParse(
+            "non-finite geometry length forbidden".to_string(),
+        ));
+    }
+    Ok(est.max(fallback_perimeter * 0.25).max(1.0))
+}
+
+fn validate_stroke_dasharray(val: &str, est_len: f64) -> Result<(), FirewallError> {
+    let trimmed = val.trim();
+    if trimmed.is_empty()
+        || trimmed.eq_ignore_ascii_case("none")
+        || trimmed.eq_ignore_ascii_case("inherit")
+    {
+        return Ok(());
+    }
+    let mut vals = Vec::new();
+    for tok in trimmed
+        .split(|c: char| c == ',' || c.is_ascii_whitespace())
+        .filter(|t| !t.is_empty())
+    {
+        let (v, is_pct) = parse_svg_length_token(tok)?;
+        if v < 0.0 || !v.is_finite() {
+            return Err(FirewallError::XmlParse(format!(
+                "invalid negative or non-finite stroke-dasharray value '{tok}'"
+            )));
+        }
+        let resolved = if is_pct {
+            (v / 100.0) * est_len.max(1.0)
+        } else {
+            v
+        };
+        vals.push(resolved);
+    }
+    if vals.len() > MAX_DASHARRAY_ENTRIES {
+        return Err(FirewallError::XmlParse(format!(
+            "stroke-dasharray has {} entries (max {MAX_DASHARRAY_ENTRIES})",
+            vals.len()
+        )));
+    }
+    if vals.is_empty() {
+        return Ok(());
+    }
+    let raw_sum: f64 = vals.iter().sum();
+    if !raw_sum.is_finite() {
+        return Err(FirewallError::XmlParse(
+            "stroke-dasharray sum overflow".to_string(),
+        ));
+    }
+    if raw_sum == 0.0 {
+        return Ok(());
+    }
+    let (period, eff_entries) = if vals.len() % 2 == 1 {
+        (raw_sum * 2.0, vals.len() * 2)
+    } else {
+        (raw_sum, vals.len())
+    };
+    let cycles = est_len / period;
+    let total_dashes = cycles * (eff_entries as f64);
+    if !cycles.is_finite()
+        || cycles > MAX_DASHARRAY_CYCLES
+        || total_dashes > MAX_DASHARRAY_TOTAL_DASHES
+    {
+        return Err(FirewallError::XmlParse(format!(
+            "stroke-dasharray tessellation count ({total_dashes:.0} dashes over len {est_len:.1}) exceeds cap"
+        )));
+    }
+    Ok(())
+}
+
+/// Validate any `stroke-dasharray:` declarations embedded inside a `style="..."` attribute or
+/// `<style>` stylesheet block (`MAJOR-7`).
+fn validate_css_stroke_dasharray(css: &str, est_len: f64) -> Result<(), FirewallError> {
+    let lower = css.to_ascii_lowercase();
+    let mut cursor = 0usize;
+    while let Some(rel) = lower[cursor..].find("stroke-dasharray") {
+        let after_prop = cursor + rel + "stroke-dasharray".len();
+        let rest = &css[after_prop..];
+        let trimmed = rest.trim_start();
+        if let Some(after_colon) = trimmed.strip_prefix(':') {
+            let end_rel = after_colon
+                .find([';', '}'])
+                .unwrap_or(after_colon.len());
+            let raw_val = after_colon[..end_rel].trim();
+            let raw_val = raw_val
+                .strip_suffix("!important")
+                .map(str::trim)
+                .unwrap_or(raw_val);
+            validate_stroke_dasharray(raw_val, est_len)?;
+        }
+        cursor = after_prop;
+    }
+    Ok(())
 }
 
 /// Inspect `<style>` element CSS text for `@import`, script URIs, and external `url(...)` /
@@ -1137,8 +1820,101 @@ fn extract_use_target<'a>(node: roxmltree::Node<'a, 'a>) -> Result<Option<&'a st
     Ok(found)
 }
 
+/// Extract all `#target` fragment IDs referenced by `url(#id)` / `url("#id")` / `url('#id')`
+/// inside an SVG attribute or CSS value.
+fn extract_fragment_url_ids<'a>(val: &'a str, out: &mut Vec<&'a str>) {
+    let bytes = val.as_bytes();
+    let mut i = 0usize;
+    while i + 4 < bytes.len() {
+        if bytes[i].eq_ignore_ascii_case(&b'u')
+            && bytes[i + 1].eq_ignore_ascii_case(&b'r')
+            && bytes[i + 2].eq_ignore_ascii_case(&b'l')
+            && bytes[i + 3] == b'('
+        {
+            let rest = &val[i + 4..];
+            if let Some(close) = rest.find(')') {
+                let inner = rest[..close].trim().trim_matches(['"', '\'']).trim();
+                if let Some(id) = inner.strip_prefix('#').filter(|s| !s.is_empty()) {
+                    out.push(id);
+                }
+                i += 4 + close + 1;
+                continue;
+            }
+        }
+        i += 1;
+    }
+}
+
+fn is_url_expanding_container(tag_l: &str) -> bool {
+    matches!(
+        tag_l,
+        "clippath" | "mask" | "pattern" | "marker" | "symbol" | "g" | "svg"
+    )
+}
+
+fn estimate_marker_vertices(node: roxmltree::Node<'_, '_>) -> usize {
+    let tag_l = node.tag_name().name().to_ascii_lowercase();
+    match tag_l.as_str() {
+        "path" => {
+            let n = node
+                .attribute("d")
+                .map(|d| parse_path_numbers(d).len() / 2)
+                .unwrap_or(1);
+            n.max(1)
+        }
+        "polyline" | "polygon" => {
+            let n = node
+                .attribute("points")
+                .map(|p| parse_path_numbers(p).len() / 2)
+                .unwrap_or(1);
+            n.max(1)
+        }
+        "line" => 2,
+        _ => 1,
+    }
+}
+
+/// Collect `(target_id, repeat_multiplier)` pairs for `url(#id)` references on an element.
+fn collect_node_url_refs<'a>(node: roxmltree::Node<'a, 'a>, out: &mut Vec<(&'a str, usize)>) {
+    let mut ids = Vec::new();
+    for attr in node.attributes() {
+        let name = attr.name();
+        let is_url_attr = matches!(
+            name,
+            "clip-path"
+                | "mask"
+                | "fill"
+                | "stroke"
+                | "marker"
+                | "marker-start"
+                | "marker-mid"
+                | "marker-end"
+                | "style"
+        );
+        if !is_url_attr {
+            continue;
+        }
+        ids.clear();
+        extract_fragment_url_ids(attr.value(), &mut ids);
+        if ids.is_empty() {
+            continue;
+        }
+        let mult = if matches!(name, "marker" | "marker-mid")
+            || (name == "style" && attr.value().to_ascii_lowercase().contains("marker"))
+        {
+            estimate_marker_vertices(node)
+        } else {
+            1
+        };
+        for id in ids.drain(..) {
+            out.push((id, mult));
+        }
+    }
+}
+
 /// Count the total nodes produced by expanding a `<use>` target subtree (recursively expanding
-/// nested `<use>` elements while enforcing cycle, depth, and cumulative expansion limits).
+/// nested `<use>` elements and `url(#id)` geometric container references while enforcing cycle,
+/// depth, and cumulative expansion limits).
 fn count_use_target_expansion<'a>(
     node: roxmltree::Node<'a, 'a>,
     id_map: &HashMap<&'a str, roxmltree::Node<'a, 'a>>,
@@ -1186,6 +1962,38 @@ fn count_use_target_expansion<'a>(
         }
     }
 
+    let mut url_refs = Vec::new();
+    collect_node_url_refs(node, &mut url_refs);
+    for (target_id, mult) in url_refs {
+        if let Some(&target_node) = id_map.get(target_id) {
+            let target_tag = target_node.tag_name().name().to_ascii_lowercase();
+            if !is_url_expanding_container(&target_tag) {
+                continue;
+            }
+            if !visiting.insert(target_id) {
+                return Err(FirewallError::UseExpansionBomb(format!(
+                    "cyclic url(#{target_id}) reference"
+                )));
+            }
+            let sub = count_container_children_expansion(
+                target_node,
+                id_map,
+                visiting,
+                use_depth + 1,
+                cfg,
+                memo,
+            )?;
+            visiting.remove(target_id);
+            total = total.saturating_add(sub.saturating_mul(mult));
+            if total > cfg.max_use_expanded_nodes {
+                return Err(FirewallError::UseExpansionBomb(format!(
+                    "transitive url(#{target_id}) expansion exceeded {} nodes",
+                    cfg.max_use_expanded_nodes
+                )));
+            }
+        }
+    }
+
     for child in node.children().filter(|c| c.is_element()) {
         if is_strippable_editor_node(child) {
             continue;
@@ -1204,9 +2012,44 @@ fn count_use_target_expansion<'a>(
     Ok(total)
 }
 
-/// Measure total nodes expanded by `<use>` elements separately from regular DOM elements so
-/// benign 2,001–8,000-path BioArt/SciDraw SVGs with harmless `<use>` references pass while
-/// exponential, cyclic, or wide `<use>` bombs are still rejected in <1 ms.
+/// Expansion cost of a geometric container (`<clipPath>`, `<mask>`, `<pattern>`, `<marker>`,
+/// `<symbol>`) referenced via `url(#id)`: sum of its element children's transitive expansions
+/// (so a single-rect `<clipPath>` costs 1, while a `<clipPath>` holding a `<use>` DAG costs its
+/// full expanded node count).
+fn count_container_children_expansion<'a>(
+    container: roxmltree::Node<'a, 'a>,
+    id_map: &HashMap<&'a str, roxmltree::Node<'a, 'a>>,
+    visiting: &mut HashSet<&'a str>,
+    use_depth: usize,
+    cfg: &FirewallConfig,
+    memo: &mut HashMap<(roxmltree::NodeId, usize), usize>,
+) -> Result<usize, FirewallError> {
+    if use_depth > cfg.max_use_depth {
+        return Err(FirewallError::UseExpansionBomb(format!(
+            "url(#id) nesting depth exceeded {}",
+            cfg.max_use_depth
+        )));
+    }
+    let mut total: usize = 0;
+    for child in container.children().filter(|c| c.is_element()) {
+        if is_strippable_editor_node(child) {
+            continue;
+        }
+        let sub = count_use_target_expansion(child, id_map, visiting, use_depth, cfg, memo)?;
+        total = total.saturating_add(sub);
+        if total > cfg.max_use_expanded_nodes {
+            return Err(FirewallError::UseExpansionBomb(format!(
+                "transitive url(#id) expansion exceeded {} nodes",
+                cfg.max_use_expanded_nodes
+            )));
+        }
+    }
+    Ok(total)
+}
+
+/// Measure total nodes expanded by ALL `<use>` elements (including inside `<defs>`, `<clipPath>`,
+/// `<mask>`, `<pattern>`, `<symbol>`, `<marker>`) AND geometric `url(#id)` references so
+/// amplification bombs hidden inside `<defs>` can never bypass `max_use_expanded_nodes` (`FATAL-3`).
 fn count_document_use_expansion<'a>(
     root: roxmltree::Node<'a, 'a>,
     id_map: &HashMap<&'a str, roxmltree::Node<'a, 'a>>,
@@ -1215,15 +2058,15 @@ fn count_document_use_expansion<'a>(
     let mut visiting = HashSet::new();
     let mut memo = HashMap::new();
     let mut total_use_expanded: usize = 0;
+    let mut url_refs: Vec<(&'a str, usize)> = Vec::new();
+    let mut style_ids: Vec<&'a str> = Vec::new();
 
-    // Iterative walk over all non-strippable elements, tracking whether we are inside <defs>.
-    let mut stack: Vec<(roxmltree::Node<'a, 'a>, bool)> = vec![(root, false)];
-    while let Some((node, in_defs)) = stack.pop() {
+    let mut stack: Vec<roxmltree::Node<'a, 'a>> = vec![root];
+    while let Some(node) = stack.pop() {
         if is_strippable_editor_node(node) {
             continue;
         }
         let tag_l = node.tag_name().name().to_ascii_lowercase();
-        let next_in_defs = in_defs || tag_l == "defs";
 
         if tag_l == "use" {
             if let Some(target_id) = extract_use_target(node)? {
@@ -1241,16 +2084,14 @@ fn count_document_use_expansion<'a>(
                         cfg,
                         &mut memo,
                     )?;
-                    // Only accumulate active (non-<defs>) instantiations into the document budget,
-                    // while still verifying every <defs> <use> for cycles and depth bombs.
-                    if !in_defs {
-                        total_use_expanded = total_use_expanded.saturating_add(expanded);
-                        if total_use_expanded > cfg.max_use_expanded_nodes {
-                            return Err(FirewallError::UseExpansionBomb(format!(
-                                "transitive <use> expansion exceeded {} nodes",
-                                cfg.max_use_expanded_nodes
-                            )));
-                        }
+                    // Count EVERY <use> in the document — including inside <defs>/<clipPath>/
+                    // <mask>/<pattern>/<symbol>/<marker> — against max_use_expanded_nodes.
+                    total_use_expanded = total_use_expanded.saturating_add(expanded);
+                    if total_use_expanded > cfg.max_use_expanded_nodes {
+                        return Err(FirewallError::UseExpansionBomb(format!(
+                            "transitive <use> expansion exceeded {} nodes",
+                            cfg.max_use_expanded_nodes
+                        )));
                     }
                 }
                 visiting.remove(target_id);
@@ -1258,8 +2099,81 @@ fn count_document_use_expansion<'a>(
             continue;
         }
 
+        // Count url(#id) references to geometric containers (<clipPath>, <mask>, <pattern>,
+        // <marker>, <symbol>) on attributes, inline style, and <style> blocks.
+        url_refs.clear();
+        collect_node_url_refs(node, &mut url_refs);
+        for &(target_id, mult) in &url_refs {
+            if let Some(&target_node) = id_map.get(target_id) {
+                let target_tag = target_node.tag_name().name().to_ascii_lowercase();
+                if !is_url_expanding_container(&target_tag) {
+                    continue;
+                }
+                if !visiting.insert(target_id) {
+                    return Err(FirewallError::UseExpansionBomb(format!(
+                        "cyclic url(#{target_id}) reference"
+                    )));
+                }
+                let expanded = count_container_children_expansion(
+                    target_node,
+                    id_map,
+                    &mut visiting,
+                    1,
+                    cfg,
+                    &mut memo,
+                )?;
+                visiting.remove(target_id);
+                total_use_expanded =
+                    total_use_expanded.saturating_add(expanded.saturating_mul(mult));
+                if total_use_expanded > cfg.max_use_expanded_nodes {
+                    return Err(FirewallError::UseExpansionBomb(format!(
+                        "transitive url(#{target_id}) expansion exceeded {} nodes",
+                        cfg.max_use_expanded_nodes
+                    )));
+                }
+            }
+        }
+
+        if tag_l == "style" {
+            for child in node.children().filter(|c| c.is_text()) {
+                if let Some(css) = child.text() {
+                    style_ids.clear();
+                    extract_fragment_url_ids(css, &mut style_ids);
+                    for &target_id in &style_ids {
+                        if let Some(&target_node) = id_map.get(target_id) {
+                            let target_tag = target_node.tag_name().name().to_ascii_lowercase();
+                            if !is_url_expanding_container(&target_tag) {
+                                continue;
+                            }
+                            if !visiting.insert(target_id) {
+                                return Err(FirewallError::UseExpansionBomb(format!(
+                                    "cyclic url(#{target_id}) reference"
+                                )));
+                            }
+                            let expanded = count_container_children_expansion(
+                                target_node,
+                                id_map,
+                                &mut visiting,
+                                1,
+                                cfg,
+                                &mut memo,
+                            )?;
+                            visiting.remove(target_id);
+                            total_use_expanded = total_use_expanded.saturating_add(expanded);
+                            if total_use_expanded > cfg.max_use_expanded_nodes {
+                                return Err(FirewallError::UseExpansionBomb(format!(
+                                    "transitive url(#{target_id}) expansion exceeded {} nodes",
+                                    cfg.max_use_expanded_nodes
+                                )));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         for child in node.children().filter(|c| c.is_element()) {
-            stack.push((child, next_in_defs));
+            stack.push(child);
         }
     }
 
@@ -1311,7 +2225,10 @@ fn write_node_recursive(
                 continue;
             }
             if ns == "http://www.w3.org/XML/1998/namespace" {
-                w.write_attribute(&format!("xml:{name}"), attr.value());
+                // Allow only `xml:space` and `xml:lang`; never emit `xml:base` (`MAJOR-5`).
+                if matches!(name, "space" | "lang") {
+                    w.write_attribute(&format!("xml:{name}"), attr.value());
+                }
                 continue;
             }
             // Drop all editor and unrecognized XML namespaces so custom prefixes (e.g. `x:id`)
@@ -1365,15 +2282,48 @@ pub fn sanitize_and_validate(
         .map_err(|e| FirewallError::XmlParse(e.to_string()))?;
 
     let root = doc.root_element();
-    if !root.tag_name().name().eq_ignore_ascii_case("svg") {
+    if !root.tag_name().name().eq_ignore_ascii_case("svg")
+        || root
+            .tag_name()
+            .namespace()
+            .is_some_and(|ns| ns != "http://www.w3.org/2000/svg")
+    {
         return Err(FirewallError::InvalidRoot);
     }
 
+    // Validate root viewport dimensions up front (`MAJOR-7`) and compute fallback perimeter for
+    // `stroke-dasharray` checks.
+    let mut root_w = 500.0_f64;
+    let mut root_h = 500.0_f64;
+    if let Some(vb) = root.attribute("viewBox") {
+        let (w, h) = validate_viewbox_attr(vb)?;
+        root_w = w;
+        root_h = h;
+    }
+    if let Some(w_attr) = root.attribute("width") {
+        if let Some(w) = validate_root_svg_dimension("width", w_attr)? {
+            if root.attribute("viewBox").is_none() {
+                root_w = w;
+            }
+        }
+    }
+    if let Some(h_attr) = root.attribute("height") {
+        if let Some(h) = validate_root_svg_dimension("height", h_attr)? {
+            if root.attribute("viewBox").is_none() {
+                root_h = h;
+            }
+        }
+    }
+    let root_perimeter = 2.0 * (root_w + root_h);
+
     let mut element_count: usize = 0;
     let mut max_depth: usize = 0;
+    let mut total_filter_primitives: usize = 0;
+    let mut cumulative_raster_pixels: u64 = 0;
+    let mut cumulative_raster_bytes: u64 = 0;
     let mut id_map: HashMap<&str, roxmltree::Node<'_, '_>> = HashMap::new();
     let mut rewritten_attrs: HashMap<(roxmltree::NodeId, String), String> = HashMap::new();
-    let mut has_use = false;
+    let mut has_use_or_url_ref = false;
 
     // Iterative DFS with depth tracking (reuse one child buffer for zero per-node heap allocs).
     let mut stack: Vec<(roxmltree::Node<'_, '_>, usize)> = vec![(root, 1)];
@@ -1393,7 +2343,19 @@ pub fn sanitize_and_validate(
         }
 
         let tag_l = node.tag_name().name().to_ascii_lowercase();
-        if FORBIDDEN_ELEMENTS.contains(&tag_l.as_str()) {
+        // Enforce SVG namespace + strict element allowlist (`MAJOR-5`): foreign namespace tags
+        // (e.g. `<xhtml:meta>`) and HTML tags (`<form>`, `<input>`, `<meta>`, `<base>`, `<link>`)
+        // are rejected fail-closed and can NEVER be promoted into `<svg>`.
+        if node
+            .tag_name()
+            .namespace()
+            .is_some_and(|ns| ns != "http://www.w3.org/2000/svg")
+        {
+            return Err(FirewallError::ForbiddenElement(tag_l));
+        }
+        if FORBIDDEN_ELEMENTS.contains(&tag_l.as_str())
+            || !ALLOWED_SVG_ELEMENTS.contains(&tag_l.as_str())
+        {
             return Err(FirewallError::ForbiddenElement(tag_l));
         }
         if (tag_l == "image" || tag_l == "feimage") && !cfg.allow_embedded_raster {
@@ -1408,6 +2370,20 @@ pub fn sanitize_and_validate(
                     .map(|a| a.value().chars().take(48).collect::<String>())
                     .unwrap_or_else(|| tag_l.clone());
                 return Err(FirewallError::EmbeddedRasterDisallowed(preview));
+            }
+        }
+        if tag_l == "filter" {
+            let prims = validate_filter_element(node)?;
+            total_filter_primitives = total_filter_primitives.saturating_add(prims);
+            if total_filter_primitives > MAX_TOTAL_FILTER_PRIMITIVES {
+                return Err(FirewallError::NodeCountExceeded(MAX_TOTAL_FILTER_PRIMITIVES));
+            }
+        } else if tag_l.starts_with("fe") {
+            validate_filter_primitive(&tag_l, node)?;
+        }
+        if tag_l != "svg" {
+            if let Some(vb) = node.attribute("viewBox") {
+                let _ = validate_viewbox_attr(vb)?;
             }
         }
         if tag_l == "style" {
@@ -1426,11 +2402,15 @@ pub fn sanitize_and_validate(
             }
             if !combined_css.is_empty() {
                 check_style_text_safety(&combined_css)?;
+                validate_css_stroke_dasharray(&combined_css, root_perimeter)?;
+                if combined_css.to_ascii_lowercase().contains("url(") {
+                    has_use_or_url_ref = true;
+                }
             }
         }
         if tag_l == "use" {
             let _ = extract_use_target(node)?;
-            has_use = true;
+            has_use_or_url_ref = true;
         }
         if let Some(id) = node.attribute("id") {
             if id_map.insert(id, node).is_some() {
@@ -1441,6 +2421,14 @@ pub fn sanitize_and_validate(
         }
 
         for attr in node.attributes() {
+            if attr.namespace() == Some("http://www.w3.org/XML/1998/namespace")
+                && attr.name().eq_ignore_ascii_case("base")
+            {
+                return Err(FirewallError::UnsafeUriOrHandler {
+                    attr: "xml:base".to_string(),
+                    detail: "xml:base attribute forbidden".to_string(),
+                });
+            }
             let attr_key = if attr.namespace() == Some("http://www.w3.org/1999/xlink")
                 && attr.name() == "href"
             {
@@ -1448,10 +2436,46 @@ pub fn sanitize_and_validate(
             } else {
                 attr.name()
             };
-            if let Some(clean_val) =
+            if let Some((clean_val, pixels, decoded_bytes)) =
                 check_attribute_safety(&tag_l, attr_key, attr.value(), cfg.allow_embedded_raster)?
             {
+                cumulative_raster_pixels = cumulative_raster_pixels.saturating_add(pixels);
+                cumulative_raster_bytes = cumulative_raster_bytes.saturating_add(decoded_bytes);
+                if cumulative_raster_pixels > MAX_EMBEDDED_RASTER_PIXELS
+                    || cumulative_raster_bytes > MAX_CUMULATIVE_RASTER_BYTES
+                {
+                    return Err(FirewallError::EmbeddedRasterDisallowed(
+                        "cumulative embedded raster decoded budget exceeded".to_string(),
+                    ));
+                }
                 rewritten_attrs.insert((node.id(), attr_key.to_string()), clean_val);
+            }
+            if attr_key.eq_ignore_ascii_case("stroke-dasharray") {
+                let est_len = estimate_geometry_length(node, root_perimeter)?;
+                validate_stroke_dasharray(attr.value(), est_len)?;
+            } else if attr_key.eq_ignore_ascii_case("style")
+                && attr
+                    .value()
+                    .to_ascii_lowercase()
+                    .contains("stroke-dasharray")
+            {
+                let est_len = estimate_geometry_length(node, root_perimeter)?;
+                validate_css_stroke_dasharray(attr.value(), est_len)?;
+            }
+            if matches!(
+                attr_key,
+                "clip-path"
+                    | "mask"
+                    | "fill"
+                    | "stroke"
+                    | "marker"
+                    | "marker-start"
+                    | "marker-mid"
+                    | "marker-end"
+                    | "style"
+            ) && attr.value().to_ascii_lowercase().contains("url(")
+            {
+                has_use_or_url_ref = true;
             }
         }
 
@@ -1463,8 +2487,9 @@ pub fn sanitize_and_validate(
         }
     }
 
-    // Run transitive <use> Billion-Laughs DAG expansion check (R-16), decoupled from base DOM count
-    let expanded_use_nodes = if has_use {
+    // Run transitive <use> and url(#id) DAG expansion check (R-16, FATAL-3), covering both
+    // <defs> and active geometry.
+    let expanded_use_nodes = if has_use_or_url_ref {
         let expanded = count_document_use_expansion(root, &id_map, cfg)?;
         if element_count.saturating_add(expanded) > cfg.max_elements {
             return Err(FirewallError::NodeCountExceeded(cfg.max_elements));

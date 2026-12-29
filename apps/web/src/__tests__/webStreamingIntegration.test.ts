@@ -59,6 +59,7 @@ import {
   buildFlawedReviewer2DemoDoc,
   commitReviewer2DemoAutoFix,
   shouldLaunchReviewer2Demo,
+  summarizeReviewer2Audit,
 } from "../ui/Reviewer2DemoTour";
 
 type NodeFsLike = {
@@ -218,8 +219,8 @@ describe("Wave 2 Integration (INT-WEB-B) · 95-Template Gallery", () => {
   });
 });
 
-describe("Wave 2 Integration (INT-WEB-B) · 77,020-Icon Stage-1 Index & Catalog Search", () => {
-  it("loads real v4-search-index.json + packs-manifest.json (< 1.8 MiB gzipped), finds V3 fs_ed_sc3_*/ch3_*/ai3_* icons across 77,020 entries, and wires catalog.ts search", async () => {
+describe("Wave 2 Integration (INT-WEB-B) · 76,934-Icon Stage-1 Index & Catalog Search", () => {
+  it("loads real v4-search-index.json + packs-manifest.json (< 1.8 MiB gzipped), finds V3 fs_ed_sc3_*/ch3_*/ai3_* icons across 76,934 entries, and wires catalog.ts search", async () => {
     const { fs, zlib, searchRaw, manifestRaw, searchPayload, manifestPayload } = await loadDiskStage1Payloads();
 
     // Cold boot Stage-1 gzipped payload budget strictly < 1.8 MiB
@@ -239,14 +240,14 @@ describe("Wave 2 Integration (INT-WEB-B) · 77,020-Icon Stage-1 Index & Catalog 
 
     // Hydrate Stage-1 index into catalog.ts + shared opfsPackStream
     const indexedCount = registerV4SearchIndexPayloads(searchPayload, manifestPayload);
-    expect(indexedCount).toBe(77_020);
-    expect(getApprovedCatalogCount()).toBe(77_020);
+    expect(indexedCount).toBe(76_934);
+    expect(getApprovedCatalogCount()).toBe(76_934);
 
     // Verify engine.ts getPackStreamStatus reflects live Stage-1 status with 0 packs eagerly mounted yet
     const status = getPackStreamStatus();
     expect(status.stage1Ready).toBe(true);
-    expect(status.totalIcons).toBe(77_020);
-    expect(status.indexedIcons).toBe(77_020);
+    expect(status.totalIcons).toBe(76_934);
+    expect(status.indexedIcons).toBe(76_934);
     expect(status.packs[EDITORIAL_V3_PACK_ID]?.status).toBe("idle");
 
     // Find real V3 icons across fs_ed_sc3_*, fs_ed_ch3_*, and fs_ed_ai3_* prefixes
@@ -336,8 +337,8 @@ describe("Wave 2 Integration (INT-WEB-B) · Lazy On-Demand pack-editorial-v3 Hyd
 
     // Stage-1 boot: strictly v4-search-index.json + packs-manifest.json, ZERO .fspack downloads!
     const boot = await mgr.bootStage1();
-    expect(boot.totalIcons).toBe(77_020);
-    expect(boot.indexedIcons).toBe(77_020);
+    expect(boot.totalIcons).toBe(76_934);
+    expect(boot.indexedIcons).toBe(76_934);
     expect(fetchedUrls.some((u) => u.endsWith(".fspack"))).toBe(false);
     expect(mountedPacks).toEqual([]);
     expect(mgr.getPackState(CORE_HERO_PACK_ID)?.status).toBe("idle");
@@ -347,7 +348,7 @@ describe("Wave 2 Integration (INT-WEB-B) · Lazy On-Demand pack-editorial-v3 Hyd
       (zlib.gzipSync(searchRaw).byteLength + zlib.gzipSync(manifestRaw).byteLength) / (1024 * 1024);
     expect(stage1GzipMiB).toBeLessThan(1.8);
 
-    // Search works immediately across all 77,020 icons before any .fspack downloads
+    // Search works immediately across all 76,934 icons before any .fspack downloads
     const v3Hit = mgr.search("fs_ed_sc3_", { packId: EDITORIAL_V3_PACK_ID, limit: 5 });
     expect(v3Hit.total).toBeGreaterThan(0);
     const v3IconId = v3Hit.items[0].icon.id;
@@ -399,13 +400,14 @@ describe("Wave 2 Integration (INT-WEB-B) · ?demo=reviewer2 Interactive Landing 
     const before = auditReviewer2DemoDoc(store.doc, store.rev);
     expect(before.errorCount).toBeGreaterThan(0);
     expect(before.statusLabel).toBe("Blocked");
-    expect(before.effectiveScore).toBeLessThan(70);
+    expect(before.effectiveScore).toBeNull();
+    expect(before.estimatedScore).toBeLessThan(70);
     expect(before.failingRules).toEqual(["FIG-001", "FIG-004", "FIG-005", "FIG-015"]);
 
     const beforeHtml = renderToStaticMarkup(
       createElement(Reviewer2DemoBanner, {
         audit: before,
-        beforeScore: before.effectiveScore,
+        beforeScore: before.estimatedScore,
         onAutoFix: () => {},
         onReset: () => {},
         onDismiss: () => {},
@@ -414,20 +416,32 @@ describe("Wave 2 Integration (INT-WEB-B) · ?demo=reviewer2 Interactive Landing 
     expect(beforeHtml).toContain("Before: Blocked");
     expect(beforeHtml).toContain("1-Click Reviewer #2 Fix");
 
-    // 1-Click Auto-Fix -> 0 errors, 0 warnings, score=100
+    // 1-Click Auto-Fix -> 0 errors, 0 warnings; TS fallback honestly reports Incomplete (R15-MAJOR-5)
     const commitRes = commitReviewer2DemoAutoFix(store);
     expect(commitRes.ok).toBe(true);
     const after = auditReviewer2DemoDoc(store.doc, store.rev);
     expect(after.errorCount).toBe(0);
     expect(after.warningCount).toBe(0);
-    expect(after.effectiveScore).toBe(100);
-    expect(after.statusLabel).toBe("Pass");
-    expect(after.isCleanPass).toBe(true);
+    expect(after.effectiveScore).toBeNull();
+    expect(after.statusLabel).toBe("Incomplete");
+    expect(after.isCleanPass).toBe(false);
+
+    const completeRustAudit = summarizeReviewer2Audit({
+      ...after.report,
+      checks: after.report.checks.map((c) =>
+        c.status === "incomplete" ? { ...c, status: "complete" as const, reason: null } : c,
+      ),
+      score: 100,
+      status: "pass",
+    });
+    expect(completeRustAudit.effectiveScore).toBe(100);
+    expect(completeRustAudit.statusLabel).toBe("Pass");
+    expect(completeRustAudit.isCleanPass).toBe(true);
 
     const afterHtml = renderToStaticMarkup(
       createElement(Reviewer2DemoBanner, {
-        audit: after,
-        beforeScore: before.effectiveScore,
+        audit: completeRustAudit,
+        beforeScore: before.estimatedScore,
         onAutoFix: () => {},
         onReset: () => {},
         onDismiss: () => {},
@@ -440,7 +454,7 @@ describe("Wave 2 Integration (INT-WEB-B) · ?demo=reviewer2 Interactive Landing 
     const undone = auditReviewer2DemoDoc(store.doc, store.rev);
     expect(undone.errorCount).toBe(before.errorCount);
     expect(undone.warningCount).toBe(before.warningCount);
-    expect(undone.effectiveScore).toBe(before.effectiveScore);
+    expect(undone.estimatedScore).toBe(before.estimatedScore);
     expect(undone.statusLabel).toBe("Blocked");
     expect(undone.failingRules).toEqual(["FIG-001", "FIG-004", "FIG-005", "FIG-015"]);
   });
@@ -618,11 +632,11 @@ describe("Wave 3 Review 5 Regressions · P0-2, P0-3, P1-1, P1-3", () => {
     try {
       setV4SearchIndex(null);
       const count = await hydrateV4SearchIndex("https://figsmith.test/");
-      expect(count).toBe(77_020);
+      expect(count).toBe(76_934);
 
       // Calling hydrateWebCatalog() after Stage-1 succeeds MUST NOT fetch core-web-catalog.json!
       const webCount = await hydrateWebCatalog();
-      expect(webCount).toBe(77_020);
+      expect(webCount).toBe(76_934);
       expect(fetchedUrls.filter((u) => u.includes("v4-search-index.json")).length).toBe(1);
       expect(fetchedUrls.some((u) => u.includes("core-web-catalog.json"))).toBe(false);
 

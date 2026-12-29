@@ -816,7 +816,7 @@ function buildDrugMechanism(): FigSmithDocV1 {
     b.line(tx, py1, tx, py1 + 1.3, { stroke: INK, strokePt: 0.65 }, pc.id);
     b.text([tx, py1 + 4.3], [R(String(ld))], pc.id, 6, "center");
   }
-  b.text([(px0 + px1) / 2, 53.5], [R("log", { bold: true }), R("10", { bold: true, baseline: "sub" }), R(" [Compound X] (µM)", { bold: true })], pc.id, 6.5, "center");
+  b.text([(px0 + px1) / 2, 53.5], [R("log₁₀ [Compound X] (µM)", { bold: true })], pc.id, 6.5, "center");
 
   // Dashed IC50 guide lines
   const icX = xOf(assay.ic50Log), icY = yOf(50);
@@ -837,7 +837,7 @@ function buildDrugMechanism(): FigSmithDocV1 {
   b.ellipse(px0 + 2.8, yOf(vehMean), 1.2, 1.2, { fill: "#D97706", stroke: INK, strokePt: 0.5 }, pc.id);
 
   // Key & IC50 callout inside clean upper-right plot space
-  b.text([54, 15.5], [R("IC", { bold: true, ink: "#1E5B8A" }), R("50", { bold: true, baseline: "sub", ink: "#1E5B8A" }), R(" = 0.42 µM", { bold: true, ink: "#1E5B8A" })], pc.id, 6.5);
+  b.text([54, 15.5], [R("IC₅₀ = 0.42 µM", { bold: true, ink: "#1E5B8A" })], pc.id, 6.5);
   b.ellipse(55.5, 20.5, 1.0, 1.0, { fill: "#D97706", stroke: null, strokePt: 0 }, pc.id);
   b.text([58, 21.6], [R("Vehicle", { ink: MUTED })], pc.id, 6);
   b.ellipse(55.5, 25, 1.0, 1.0, { fill: "#1E5B8A", stroke: null, strokePt: 0 }, pc.id);
@@ -860,7 +860,7 @@ function buildMouseBiodistribution(): FigSmithDocV1 {
   b.rect(5, 13, 58, 70, { fill: "#F8FAFC", stroke: "#CBD5E1", strokePt: 0.55, radiusMm: 2, name: "Study cohort panel" });
   b.icon("niaid_282", [15, 16], 36, null, { shadow: true, name: "Lab mouse (C57BL/6)" });
   b.text([34, 54.5], [R("C57BL/6 cohort (n = 5)", { bold: true })], null, 7, "center");
-  b.text([34, 59.5], [R("i.v. 5 mg kg", { ink: MUTED }), R("−1", { baseline: "super", ink: MUTED }), R(" single bolus", { ink: MUTED })], null, 7, "center");
+  b.text([34, 59.5], [R("i.v. 5 mg kg⁻¹ single bolus", { ink: MUTED })], null, 7, "center");
 
   // Thin dose-to-collection timeline (no syringe montage!)
   const ty = 71;
@@ -911,7 +911,7 @@ function buildMouseBiodistribution(): FigSmithDocV1 {
     b.line(tx, plotBot, tx, plotBot + 1.5, { stroke: INK, strokePt: 0.7 });
     b.text([tx, plotBot + 5.2], [R(String(tick))], null, 7, "center");
   }
-  b.text([(plotX0 + plotX1) / 2, 85.5], [R("Tissue concentration (ng g", { bold: true }), R("−1", { bold: true, baseline: "super" }), R(")", { bold: true })], null, 7, "center");
+  b.text([(plotX0 + plotX1) / 2, 85.5], [R("Tissue concentration (ng g⁻¹)", { bold: true })], null, 7, "center");
 
   // Organ rows + aligned individual replicate dots (organic beeswarm jitter) + mean bar & SD whiskers
   const rowOffsets = [-2.2, 1.9, -0.4, 2.3, -1.5];
@@ -1241,7 +1241,7 @@ function buildAssayDoseResponse(): FigSmithDocV1 {
     b.line(tx, py1, tx, py1 + 1.4, { stroke: INK, strokePt: 0.65 });
     b.text([tx, py1 + 5.2], [R(String(ld))], null, 7, "center");
   }
-  b.text([(pxLog0 + px1) / 2, 86], [R("log", { bold: true }), R("10", { bold: true, baseline: "sub" }), R(" [Drug] (µM)", { bold: true })], null, 7, "center");
+  b.text([(pxLog0 + px1) / 2, 86], [R("log₁₀ [Drug] (µM)", { bold: true })], null, 7, "center");
 
   // Individual well scatter points from the EXACT shared table!
   for (let c = 0; c < 12; c++) {
@@ -1253,7 +1253,8 @@ function buildAssayDoseResponse(): FigSmithDocV1 {
       const isD7 = r === 3 && c === 6;
       if (isD7) continue; // draw D7 prominently on top
       const jx = ((r - 3.5) / 7) * 1.4;
-      b.ellipse(baseX + jx, yOfPct(val), 0.65, 0.65, { fill: "#94A3B8", opacity: 0.55, stroke: null, strokePt: 0 });
+      const dot = b.ellipse(baseX + jx, yOfPct(val), 0.65, 0.65, { fill: "#94A3B8", opacity: 0.55, stroke: null, strokePt: 0 });
+      dot.visualRole = "context";
     }
   }
 
@@ -1275,7 +1276,7 @@ function buildAssayDoseResponse(): FigSmithDocV1 {
   b.text([d7PlotX + 2.8, d7PlotY - 1.6], [R("D7", { bold: true, ink: "#B45309" })], null, 7);
 
   // IC50 readout inside clean upper-right space
-  b.text([166.5, 27.5], [R("IC", { bold: true, ink: "#1E5B8A" }), R("50", { bold: true, baseline: "sub", ink: "#1E5B8A" }), R(" = 0.30 µM", { bold: true, ink: "#1E5B8A" })], null, 7, "right");
+  b.text([166.5, 27.5], [R("IC₅₀ = 0.30 µM", { bold: true, ink: "#1E5B8A" })], null, 7, "right");
 
   return validateDoc(b.doc);
 }

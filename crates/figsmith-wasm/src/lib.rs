@@ -1787,6 +1787,12 @@ impl WasmSession {
             fonts: self.fonts.as_ref(),
         };
 
+        let sources: Option<&dyn SourceResolver> = if doc.provenance.is_empty() {
+            None
+        } else {
+            Some(&resolver)
+        };
+
         #[cfg(feature = "export")]
         let report = if let Some(fonts) = &self.fonts {
             let metrics = ShapedMetrics { fonts };
@@ -1796,7 +1802,7 @@ impl WasmSession {
                 text_metrics: Some(&metrics),
                 glyphs: Some(&coverage),
                 linked_art: Some(&linked),
-                sources: Some(&resolver),
+                sources,
                 scanner: None,
                 encoded,
                 portable_snapshot: self.portable_snapshot,
@@ -1809,7 +1815,7 @@ impl WasmSession {
                 text_metrics: Some(&metrics),
                 glyphs: None,
                 linked_art: Some(&linked),
-                sources: Some(&resolver),
+                sources,
                 scanner: None,
                 encoded,
                 portable_snapshot: self.portable_snapshot,
@@ -1825,7 +1831,7 @@ impl WasmSession {
                 text_metrics: Some(&metrics),
                 glyphs: None,
                 linked_art: Some(&linked),
-                sources: Some(&resolver),
+                sources,
                 scanner: None,
                 encoded,
                 portable_snapshot: self.portable_snapshot,

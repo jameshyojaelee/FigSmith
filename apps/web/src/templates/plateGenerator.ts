@@ -296,7 +296,7 @@ function populatePanelSlot(
       if (!compact) {
         b.text(
           [padX, footerY],
-          [R("IC", ink), R("50", ink, { baseline: "sub" }), R(" = 2.1 µM", ink)],
+          [R("IC₅₀ = 2.1 µM", ink)],
           panel.id,
           bodyPt,
         );
@@ -330,7 +330,7 @@ function populatePanelSlot(
         b.add(makeConnector(b.doc, { nodeId: syr.id, port: "E" }, { nodeId: mouse.id, port: "W" }, "activation"), panel.id);
       }
       if (!compact) {
-        b.text([padX, footerY], [R("i.p. 10 mg kg", ink), R("−1", ink, { baseline: "super" })], panel.id, bodyPt);
+        b.text([padX, footerY], [R("i.p. 10 mg kg⁻¹", ink)], panel.id, bodyPt);
       }
       break;
     }

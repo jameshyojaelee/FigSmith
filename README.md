@@ -11,6 +11,9 @@
     <a href="#quick-start"><img src="assets/btn-cli.svg" alt="CLI &amp; MCP Setup" height="40" /></a>
   </p>
   <p>
+    <sub><strong>macOS (skips Gatekeeper warning):</strong> <code>curl -fsSL https://jameshyojaelee.github.io/FigSmith/install.sh | sh</code> · Downloaded the <code>.dmg</code>? Drag to Applications, then run <code>xattr -cr /Applications/FigSmith.app</code>.</sub>
+  </p>
+  <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-C85A3A?style=flat-square&labelColor=201E1B" alt="MIT License" /></a>
     <a href="https://github.com/jameshyojaelee/FigSmith/actions/workflows/ci.yml"><img src="https://github.com/jameshyojaelee/FigSmith/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
     <a href="https://github.com/jameshyojaelee/FigSmith/releases"><img src="https://img.shields.io/github/v/release/jameshyojaelee/FigSmith?style=flat-square&labelColor=201E1B" alt="Latest release" /></a>

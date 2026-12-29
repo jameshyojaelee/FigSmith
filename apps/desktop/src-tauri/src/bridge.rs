@@ -3587,12 +3587,12 @@ mod tests {
         assert!(r_get.starts_with("HTTP/1.1 405 Method Not Allowed"));
         assert!(r_get.contains("Allow: POST, DELETE"));
 
-        // 4. tools/list returns all 35 grounded V1 tools (29 static + 6 Motion Studio)
+        // 4. tools/list returns all 38 grounded tools (29 V1 static + 6 Motion Studio + 3 V4 authoring)
         let r_list = post_mcp(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#);
         assert!(r_list.starts_with("HTTP/1.1 200 OK"));
         let list_body = r_list.split("\r\n\r\n").nth(1).unwrap();
         let list_json: serde_json::Value = serde_json::from_str(list_body).unwrap();
-        assert_eq!(list_json["result"]["tools"].as_array().unwrap().len(), 35);
+        assert_eq!(list_json["result"]["tools"].as_array().unwrap().len(), 38);
 
         // 5. Chunked Transfer-Encoding create_journal_plate triggers live doc sync callback!
         let create_body = serde_json::json!({

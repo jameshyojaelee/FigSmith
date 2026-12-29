@@ -233,6 +233,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 4
     },
     "a_cap_fill": {
@@ -255,6 +256,7 @@
       "strokePt": 0,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 12.8
     },
     "a_cap_hex_0": {
@@ -277,6 +279,7 @@
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.8
     },
     "a_cap_hex_1": {
@@ -299,6 +302,7 @@
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.8
     },
     "a_cap_hex_2": {
@@ -321,6 +325,7 @@
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.8
     },
     "a_cap_hex_3": {
@@ -343,6 +348,7 @@
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.8
     },
     "a_cap_hex_4": {
@@ -365,6 +371,7 @@
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.8
     },
     "a_cap_hex_5": {
@@ -387,6 +394,7 @@
       "strokePt": 0.95,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.8
     },
     "a_cap_in_0": {
@@ -409,6 +417,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.101
     },
     "a_cap_in_1": {
@@ -431,6 +440,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.101
     },
     "a_cap_in_2": {
@@ -453,6 +463,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.101
     },
     "a_cap_rib_0": {
@@ -475,6 +486,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 6.758
     },
     "a_cap_rib_1": {
@@ -497,6 +509,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 3.7
     },
     "a_cap_rib_2": {
@@ -519,6 +532,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 6.758
     },
     "a_cap_rib_3": {
@@ -541,6 +555,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 6.758
     },
     "a_cap_rib_4": {
@@ -563,6 +578,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 3.7
     },
     "a_cap_rib_5": {
@@ -585,6 +601,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 6.758
     },
     "a_cap_rib_6": {
@@ -607,6 +624,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 6.758
     },
     "a_cap_rib_7": {
@@ -629,6 +647,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 3.7
     },
     "a_cap_rib_8": {
@@ -651,6 +670,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 6.758
     },
     "a_capsid": {
@@ -785,7 +805,7 @@
     },
     "a_cass_pa": {
       "creditIds": [],
-      "fill": "#CC79A7",
+      "fill": "#9E1B52",
       "heightMm": 3.8,
       "id": "a_cass_pa",
       "kind": "rect",
@@ -1081,6 +1101,7 @@
       "strokePt": 1,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 10
     },
     "a_ss_litr_bar": {
@@ -1103,6 +1124,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.4
     },
     "a_ss_litr_bot": {
@@ -1125,6 +1147,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.2
     },
     "a_ss_litr_bot_f": {
@@ -1147,6 +1170,7 @@
       "strokePt": 0,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.2
     },
     "a_ss_litr_stem": {
@@ -1169,6 +1193,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 1.8
     },
     "a_ss_litr_top": {
@@ -1191,6 +1216,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.2
     },
     "a_ss_litr_top_f": {
@@ -1213,6 +1239,7 @@
       "strokePt": 0,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.2
     },
     "a_ss_nt_0": {
@@ -1235,6 +1262,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 1.8
     },
     "a_ss_nt_1": {
@@ -1257,6 +1285,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 1.8
     },
     "a_ss_nt_2": {
@@ -1279,6 +1308,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 1.8
     },
     "a_ss_nt_3": {
@@ -1301,6 +1331,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 1.8
     },
     "a_ss_nt_4": {
@@ -1323,6 +1354,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 1.8
     },
     "a_ss_nt_5": {
@@ -1345,6 +1377,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 1.8
     },
     "a_ss_ritr_bar": {
@@ -1367,6 +1400,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 7.4
     },
     "a_ss_ritr_bot": {
@@ -1389,6 +1423,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.2
     },
     "a_ss_ritr_bot_f": {
@@ -1411,6 +1446,7 @@
       "strokePt": 0,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.2
     },
     "a_ss_ritr_stem": {
@@ -1433,6 +1469,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 1.8
     },
     "a_ss_ritr_top": {
@@ -1455,6 +1492,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.2
     },
     "a_ss_ritr_top_f": {
@@ -1477,6 +1515,7 @@
       "strokePt": 0,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 2.2
     },
     "a_ssdna": {

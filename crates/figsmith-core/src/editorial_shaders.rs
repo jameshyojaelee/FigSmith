@@ -8,17 +8,21 @@ use std::fmt::Write as _;
 
 use serde::{Deserialize, Serialize};
 
-use crate::outline::{line, num, polyline, rounded_rect, svg_d, Seg, P};
+use crate::outline::{ellipse, line, num, polyline, rect, rounded_rect, svg_d, Seg, P};
 use crate::schema::{BoxMm, MM_PER_PT};
 
+/// Canonical top-left key-light travel angle in SVG y-down coordinates (`45°`).
+pub const DEFAULT_LIGHT_ANGLE_DEG: f64 = 45.0;
 /// Warm slate tint used for pure-vector ambient contact shadows.
 pub const WARM_SLATE_SHADOW_HEX: &str = "#2E3540";
 /// Three concentric ambient shadow opacity tiers (innermost contact umbra to soft outer halo).
 pub const AMBIENT_SHADOW_OPACITIES: [f64; 3] = [0.12, 0.07, 0.035];
 /// Default sunlit inner highlight hex for directional rim bevels.
 pub const RIM_HIGHLIGHT_HEX: &str = "#FFFFFF";
-/// Default sunlit highlight opacity.
-pub const RIM_HIGHLIGHT_OPACITY: f64 = 0.38;
+/// Default sunlit highlight opacity, clamped so white text over focal `#0072B2` preserves WCAG >= 4.5:1.
+pub const RIM_HIGHLIGHT_OPACITY: f64 = 0.07;
+/// Maximum sunlit highlight opacity enforced on SVG emission to protect white-on-focal text contrast.
+pub const RIM_HIGHLIGHT_MAX_OPACITY: f64 = 0.07;
 /// Default lower-right core shadow crescent hex.
 pub const RIM_SHADOW_HEX: &str = "#1E293B";
 /// Default lower-right core shadow crescent opacity.
@@ -200,7 +204,7 @@ impl DirectionalRimBevel {
         let esc_hi = xml_escape_attr(&self.highlight_hex);
         let esc_sh = xml_escape_attr(&self.shadow_hex);
         let hi_op = if self.highlight_opacity.is_finite() {
-            self.highlight_opacity.clamp(0.0, 1.0)
+            self.highlight_opacity.clamp(0.0, RIM_HIGHLIGHT_MAX_OPACITY)
         } else {
             0.0
         };
@@ -236,6 +240,106 @@ impl DirectionalRimBevel {
     }
 }
 
+fn translate_segs(segs: &[Seg], dx: f64, dy: f64) -> Vec<Seg> {
+    segs.iter()
+        .map(|s| match *s {
+            Seg::M(p) => Seg::M([p[0] + dx, p[1] + dy]),
+            Seg::L(p) => Seg::L([p[0] + dx, p[1] + dy]),
+            Seg::C(c1, c2, p) => Seg::C(
+                [c1[0] + dx, c1[1] + dy],
+                [c2[0] + dx, c2[1] + dy],
+                [p[0] + dx, p[1] + dy],
+            ),
+            Seg::Z => Seg::Z,
+        })
+        .collect()
+}
+
+/// Compute a clipped inner sunlit highlight + opposite-side rim shadow crescent using an arbitrary
+/// silhouette outline (exact ellipse, polygon, star, or vector path — never a capsule mismatch).
+///
+/// `light_angle_deg` is the incident light travel direction in SVG y-down screen coordinates
+/// (`DEFAULT_LIGHT_ANGLE_DEG = 45.0` = top-left key light casting highlight on upper-left rim
+/// and shadow crescent on lower-right rim).
+pub fn directional_rim_bevel_for_outline(
+    outline: &[Seg],
+    bounds: BoxMm,
+    light_angle_deg: f64,
+) -> DirectionalRimBevel {
+    let bounds = sanitize_box(bounds);
+    let angle = if light_angle_deg.is_finite() {
+        light_angle_deg
+    } else {
+        DEFAULT_LIGHT_ANGLE_DEG
+    };
+    let (uy, ux) = angle.to_radians().sin_cos();
+    let min_side = bounds.w.min(bounds.h).max(0.0);
+    let hi_offset = (min_side * 0.045).clamp(0.18, 0.55).min(min_side * 0.25);
+    let sh_offset = (min_side * 0.065).clamp(0.28, 0.85).min(min_side * 0.30);
+
+    let clip_path = outline.to_vec();
+    let mut highlight_crescent = clip_path.clone();
+    highlight_crescent.extend(translate_segs(outline, ux * hi_offset, uy * hi_offset));
+
+    let mut rim_shadow_crescent = clip_path.clone();
+    rim_shadow_crescent.extend(translate_segs(outline, -ux * sh_offset, -uy * sh_offset));
+
+    DirectionalRimBevel {
+        bounds,
+        radius_mm: 0.0,
+        light_angle_deg: angle,
+        clip_path,
+        highlight_crescent,
+        rim_shadow_crescent,
+        highlight_hex: RIM_HIGHLIGHT_HEX.to_owned(),
+        highlight_opacity: RIM_HIGHLIGHT_OPACITY,
+        shadow_hex: RIM_SHADOW_HEX.to_owned(),
+        shadow_opacity: RIM_SHADOW_OPACITY,
+    }
+}
+
+/// Compute a directional rim bevel matched to an exact ellipse inscribed in `bounds` (never a
+/// flat-sided stadium/capsule on non-square ovals).
+pub fn directional_rim_bevel_ellipse(bounds: BoxMm, light_angle_deg: f64) -> DirectionalRimBevel {
+    let bounds = sanitize_box(bounds);
+    let c = bounds.center();
+    let outline = ellipse(c[0], c[1], bounds.w / 2.0, bounds.h / 2.0);
+    directional_rim_bevel_for_outline(&outline, bounds, light_angle_deg)
+}
+
+/// Compute a directional rim bevel matched to an exact closed polygon `poly`.
+pub fn directional_rim_bevel_polygon(poly: &[P], light_angle_deg: f64) -> DirectionalRimBevel {
+    let mut min_x = f64::INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    for &p in poly {
+        if p[0].is_finite() && p[1].is_finite() {
+            min_x = min_x.min(p[0]);
+            min_y = min_y.min(p[1]);
+            max_x = max_x.max(p[0]);
+            max_y = max_y.max(p[1]);
+        }
+    }
+    let bounds = if min_x.is_finite() && min_y.is_finite() {
+        BoxMm {
+            x: min_x,
+            y: min_y,
+            w: (max_x - min_x).max(0.0),
+            h: (max_y - min_y).max(0.0),
+        }
+    } else {
+        BoxMm {
+            x: 0.0,
+            y: 0.0,
+            w: 0.0,
+            h: 0.0,
+        }
+    };
+    let outline = polyline(poly, true);
+    directional_rim_bevel_for_outline(&outline, bounds, light_angle_deg)
+}
+
 /// Compute a clipped inner sunlit highlight + opposite-side rim shadow crescent.
 ///
 /// `light_angle_deg` is the incident light travel direction in SVG y-down screen coordinates
@@ -250,7 +354,7 @@ pub fn directional_rim_bevel(
     let angle = if light_angle_deg.is_finite() {
         light_angle_deg
     } else {
-        45.0
+        DEFAULT_LIGHT_ANGLE_DEG
     };
     let r = if radius_mm.is_finite() {
         radius_mm.max(0.0)
@@ -261,46 +365,10 @@ pub fn directional_rim_bevel(
     .min(bounds.h / 2.0)
     .max(0.0);
 
-    let (uy, ux) = angle.to_radians().sin_cos();
-    let min_side = bounds.w.min(bounds.h).max(0.0);
-    let hi_offset = (min_side * 0.045).clamp(0.18, 0.55).min(min_side * 0.25);
-    let sh_offset = (min_side * 0.065).clamp(0.28, 0.85).min(min_side * 0.30);
-
     let clip_path = rounded_rect(bounds.x, bounds.y, bounds.w, bounds.h, r);
-
-    // Even-odd subtraction of shifted silhouette inside `clip_path`:
-    // shifting the cutout along +light (+ux, +uy) leaves the lit inner rim on the -light side.
-    let mut highlight_crescent = clip_path.clone();
-    highlight_crescent.extend(rounded_rect(
-        bounds.x + ux * hi_offset,
-        bounds.y + uy * hi_offset,
-        bounds.w,
-        bounds.h,
-        r,
-    ));
-
-    // Shifting the cutout along -light (-ux, -uy) leaves the shaded crescent on the +light (lower-right) side.
-    let mut rim_shadow_crescent = clip_path.clone();
-    rim_shadow_crescent.extend(rounded_rect(
-        bounds.x - ux * sh_offset,
-        bounds.y - uy * sh_offset,
-        bounds.w,
-        bounds.h,
-        r,
-    ));
-
-    DirectionalRimBevel {
-        bounds,
-        radius_mm: r,
-        light_angle_deg: angle,
-        clip_path,
-        highlight_crescent,
-        rim_shadow_crescent,
-        highlight_hex: RIM_HIGHLIGHT_HEX.to_owned(),
-        highlight_opacity: RIM_HIGHLIGHT_OPACITY,
-        shadow_hex: RIM_SHADOW_HEX.to_owned(),
-        shadow_opacity: RIM_SHADOW_OPACITY,
-    }
+    let mut bevel = directional_rim_bevel_for_outline(&clip_path, bounds, angle);
+    bevel.radius_mm = r;
+    bevel
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -340,7 +408,7 @@ impl StippleField {
         let angle = if light_angle_deg.is_finite() {
             light_angle_deg
         } else {
-            45.0
+            DEFAULT_LIGHT_ANGLE_DEG
         };
         let (uy, ux) = angle.to_radians().sin_cos();
         let c = self.bounds.center();
@@ -393,23 +461,172 @@ impl StippleField {
         d
     }
 
-    /// Emit a single filter-free `<path>` containing all stipple dots.
-    pub fn to_svg(&self, fill_hex: &str, opacity: f64) -> String {
+    /// Filter dots strictly to the interior of the ellipse inscribed in `self.bounds`
+    /// (inset by each dot's radius so 0 dots spill outside the circle/oval silhouette).
+    pub fn clip_dots_to_ellipse(&mut self) {
+        let rx = self.bounds.w / 2.0;
+        let ry = self.bounds.h / 2.0;
+        if rx <= 0.0 || ry <= 0.0 {
+            self.dots.clear();
+            return;
+        }
+        let c = self.bounds.center();
+        self.dots.retain(|d| {
+            let eff_rx = (rx - d.radius_mm).max(0.0);
+            let eff_ry = (ry - d.radius_mm).max(0.0);
+            if eff_rx <= 0.0 || eff_ry <= 0.0 {
+                return false;
+            }
+            let nx = (d.x_mm - c[0]) / eff_rx;
+            let ny = (d.y_mm - c[1]) / eff_ry;
+            nx * nx + ny * ny <= 1.0
+        });
+    }
+
+    /// Filter dots strictly to the interior of closed polygon `poly` (inset by each dot's radius).
+    pub fn clip_dots_to_polygon(&mut self, poly: &[P]) {
+        if poly.len() < 3 {
+            self.dots.clear();
+            return;
+        }
+        self.dots.retain(|d| {
+            let p = [d.x_mm, d.y_mm];
+            point_in_polygon(p, poly) && min_dist_to_polygon_edges(p, poly) >= d.radius_mm
+        });
+    }
+
+    /// Emit a filter-free `<clipPath>`-bounded stipple `<g>` clipped to `clip_path` so 0 dots
+    /// spill outside circles, ovals, or polygons.
+    pub fn to_svg_clipped(
+        &self,
+        clip_id: &str,
+        clip_path: &[Seg],
+        fill_hex: &str,
+        opacity: f64,
+    ) -> String {
         if self.dots.is_empty() {
             return "<g data-shader=\"blue-noise-stipple\"/>".to_owned();
         }
+        let esc_id = xml_escape_attr(clip_id);
         let esc_fill = xml_escape_attr(fill_hex);
         let op = if opacity.is_finite() {
             opacity.clamp(0.0, 1.0)
         } else {
             0.0
         };
-        format!(
-            "<path data-shader=\"blue-noise-stipple\" d=\"{}\" fill=\"{esc_fill}\" fill-opacity=\"{}\"/>",
+        let mut out = String::new();
+        let _ = write!(
+            out,
+            "<defs><clipPath id=\"{esc_id}\"><path d=\"{}\"/></clipPath></defs>",
+            svg_d(clip_path)
+        );
+        let _ = write!(
+            out,
+            "<g data-shader=\"blue-noise-stipple\" clip-path=\"url(#{esc_id})\"><path d=\"{}\" fill=\"{esc_fill}\" fill-opacity=\"{}\"/></g>",
             self.to_svg_path_d(),
             num(op)
-        )
+        );
+        out
     }
+
+    /// Emit a single filter-free `<clipPath>`-bounded `<g>` containing all stipple dots clipped
+    /// to `self.bounds`.
+    pub fn to_svg(&self, fill_hex: &str, opacity: f64) -> String {
+        if self.dots.is_empty() {
+            return "<g data-shader=\"blue-noise-stipple\"/>".to_owned();
+        }
+        let clip_id = format!("stipple-clip-{:x}", self.seed);
+        let clip_segs = rect(self.bounds.x, self.bounds.y, self.bounds.w, self.bounds.h);
+        self.to_svg_clipped(&clip_id, &clip_segs, fill_hex, opacity)
+    }
+}
+
+fn point_in_polygon(p: P, poly: &[P]) -> bool {
+    let mut inside = false;
+    let n = poly.len();
+    let mut j = n - 1;
+    for i in 0..n {
+        let a = poly[i];
+        let b = poly[j];
+        let cond = (a[1] > p[1]) != (b[1] > p[1]);
+        if cond {
+            let x_int = a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]);
+            if p[0] < x_int {
+                inside = !inside;
+            }
+        }
+        j = i;
+    }
+    inside
+}
+
+fn min_dist_to_polygon_edges(p: P, poly: &[P]) -> f64 {
+    let n = poly.len();
+    let mut best = f64::INFINITY;
+    for i in 0..n {
+        let a = poly[i];
+        let b = poly[(i + 1) % n];
+        let vx = b[0] - a[0];
+        let vy = b[1] - a[1];
+        let l2 = vx * vx + vy * vy;
+        let t = if l2 > 0.0 {
+            (((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let proj = [a[0] + t * vx, a[1] + t * vy];
+        best = best.min((p[0] - proj[0]).hypot(p[1] - proj[1]));
+    }
+    best
+}
+
+/// Deterministic Bridson blue-noise stippling strictly clipped to the ellipse inscribed in `bounds`.
+pub fn bridson_blue_noise_stipple_in_ellipse(
+    bounds: BoxMm,
+    min_dist_mm: f64,
+    seed: u64,
+) -> StippleField {
+    let mut field = bridson_blue_noise_stipple(bounds, min_dist_mm, seed);
+    field.clip_dots_to_ellipse();
+    field
+}
+
+/// Deterministic Bridson blue-noise stippling strictly clipped to closed polygon `poly`.
+pub fn bridson_blue_noise_stipple_in_polygon(
+    poly: &[P],
+    min_dist_mm: f64,
+    seed: u64,
+) -> StippleField {
+    let mut min_x = f64::INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    for &p in poly {
+        if p[0].is_finite() && p[1].is_finite() {
+            min_x = min_x.min(p[0]);
+            min_y = min_y.min(p[1]);
+            max_x = max_x.max(p[0]);
+            max_y = max_y.max(p[1]);
+        }
+    }
+    let bounds = if min_x.is_finite() && min_y.is_finite() {
+        BoxMm {
+            x: min_x,
+            y: min_y,
+            w: (max_x - min_x).max(0.0),
+            h: (max_y - min_y).max(0.0),
+        }
+    } else {
+        BoxMm {
+            x: 0.0,
+            y: 0.0,
+            w: 0.0,
+            h: 0.0,
+        }
+    };
+    let mut field = bridson_blue_noise_stipple(bounds, min_dist_mm, seed);
+    field.clip_dots_to_polygon(poly);
+    field
 }
 
 /// Deterministic `SplitMix64` PRNG (zero external RNG dependencies).
@@ -659,6 +876,16 @@ pub fn vector_zoom_frustum(source_rect: BoxMm, target_rect: BoxMm) -> VectorZoom
     let frustum_segs = polyline(&polygon, true);
     let knockout_halo_paths = [line(rays[0][0], rays[0][1]), line(rays[1][0], rays[1][1])];
 
+    let sc = source_rect.center();
+    let tc = target_rect.center();
+    // Guard degenerate zero-length linearGradient axis when source_rect & target_rect are concentric.
+    let gradient_axis = if (tc[0] - sc[0]).hypot(tc[1] - sc[1]) <= 1e-6 {
+        let span = source_rect.h.max(target_rect.h).max(1.0);
+        [sc, [sc[0], sc[1] + span]]
+    } else {
+        [sc, tc]
+    };
+
     VectorZoomFrustum {
         source_rect,
         target_rect,
@@ -666,7 +893,7 @@ pub fn vector_zoom_frustum(source_rect: BoxMm, target_rect: BoxMm) -> VectorZoom
         frustum_polygon: polygon,
         frustum_segs,
         knockout_halo_paths,
-        gradient_axis: [source_rect.center(), target_rect.center()],
+        gradient_axis,
         gradient_opacities: [0.14, 0.03],
         knockout_width_mm: ZOOM_KNOCKOUT_WIDTH_MM,
         rail_width_mm: ZOOM_RAIL_WIDTH_MM,

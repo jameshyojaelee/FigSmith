@@ -143,36 +143,14 @@ pub fn vertical_em() -> (f64, f64) {
 pub struct ShapedMetrics;
 
 impl ShapedMetrics {
-    /// Per-line widths in mm.
+    /// Per-line widths in mm (delegating to `figsmith_core::typeset::layout_lines` so
+    /// `bio_typeset` effective runs, `0.74` sub/sup scaling, and `+0.015 em` tracking match
+    /// rendering and core layout identically, `R14-M10`).
     pub fn line_widths(node: &TextNode) -> Vec<f64> {
-        if node.box_width_mm.is_some() {
-            return layout_lines(node, &ShapedMetrics)
-                .iter()
-                .map(|l| line_width(node, l, &ShapedMetrics))
-                .collect();
-        }
-        let em = node.font_pt * MM_PER_PT;
-        let spacing = node.letter_spacing();
-        let mut lines = vec![0.0f64];
-        for run in &node.runs {
-            let k = match run.baseline {
-                Baseline::Normal => 1.0,
-                _ => 0.7,
-            };
-            for c in run.text.chars() {
-                if c == '\n' {
-                    lines.push(0.0);
-                } else if let Some(last) = lines.last_mut() {
-                    let face = FaceQuery {
-                        family: node.font_family.as_deref(),
-                        bold: run.bold,
-                        italic: run.italic,
-                    };
-                    *last += (face_advance_em(c, face) + spacing) * em * k;
-                }
-            }
-        }
-        lines
+        layout_lines(node, &ShapedMetrics)
+            .iter()
+            .map(|l| line_width(node, l, &ShapedMetrics))
+            .collect()
     }
 }
 
@@ -183,8 +161,9 @@ impl TextMetrics for ShapedMetrics {
         let w = widths.iter().copied().fold(0.0, f64::max);
         let (asc, desc) = vertical_em();
         let n = widths.len().max(1) as f64;
-        let has_super = node.runs.iter().any(|r| r.baseline == Baseline::Super);
-        let has_sub = node.runs.iter().any(|r| r.baseline == Baseline::Sub);
+        let runs = node.effective_runs();
+        let has_super = runs.iter().any(|r| r.baseline == Baseline::Super);
+        let has_sub = runs.iter().any(|r| r.baseline == Baseline::Sub);
         let top_extra = if has_super { 0.35 * em } else { 0.0 };
         let bottom_extra = if has_sub { 0.2 * em } else { 0.0 };
         let top = -asc * em - top_extra;

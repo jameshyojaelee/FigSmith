@@ -19,7 +19,7 @@ Stress-tests EVERY FigSmith V1.0 feature on real, diverse, publicly available da
            titles & wet-lab notations + pypdf selectable extraction + FIG-002 CJK/emoji traps)
   Track 7: Massive Biomedical Ontology & Wet-Lab Search Benchmark (250+ CL/GO/MeSH/wet-lab
            queries across 2,746 icons & 900-icon pack-core-hero + latency + trademark leak check)
-  Track 8: Full 28-Tool Live MCP + 6 Prompts + 8 Resources + 3 Macros + Privacy Shield
+  Track 8: Full 38-Tool Live MCP + 7 Prompts + 8 Resources + 3 Macros + Privacy Shield
            (metrics_only & airgapped_local_only) + 1-line Git-Diff Determinism + Showcase PNG
 
 All downloaded raw datasets and scratch outputs live strictly in:
@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import concurrent.futures
 import csv
 import datetime
 import fcntl
@@ -43,34 +44,60 @@ import io
 import json
 import math
 import os
+import random
 import re
 import shutil
 import statistics
 import struct
 import subprocess
 import sys
+import tarfile
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import requests
 from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRATCH_ROOT = Path("/tmp/figsmith-public-validation")
-CARGO_LOCK = REPO_ROOT / ".cargo-build.lock"
-FIGSMITH_BIN = REPO_ROOT / "target" / "debug" / "figsmith"
+
+
+def resolve_figsmith_bin(explicit: Optional[str] = None) -> Path:
+    """Resolve figsmith binary from --bin, FIGSMITH_BIN env, target/{release,debug}, or $PATH."""
+    candidates: List[Path] = []
+    if explicit:
+        candidates.append(Path(explicit).expanduser())
+    env_bin = os.environ.get("FIGSMITH_BIN")
+    if env_bin:
+        candidates.append(Path(env_bin).expanduser())
+    candidates.extend([
+        REPO_ROOT / "target" / "release" / "figsmith",
+        REPO_ROOT / "target" / "debug" / "figsmith",
+    ])
+    which_bin = shutil.which("figsmith")
+    if which_bin:
+        candidates.append(Path(which_bin))
+    for cand in candidates:
+        if cand.exists() and os.access(cand, os.X_OK):
+            return cand.resolve()
+    return candidates[0].resolve() if candidates else (REPO_ROOT / "target" / "release" / "figsmith")
+
+
+SCRATCH_ROOT = Path(os.environ.get("FIGSMITH_VAL_SCRATCH", "/tmp/figsmith-public-validation"))
+CARGO_LOCK = SCRATCH_ROOT / ".cargo-build.lock"
+FIGSMITH_BIN = resolve_figsmith_bin()
 BIO_DRIVER_DIR = SCRATCH_ROOT / "bio_driver"
 BIO_DRIVER_TARGET = SCRATCH_ROOT / "cargo-target"
 BIO_DRIVER_BIN = BIO_DRIVER_TARGET / "debug" / "figsmith-public-driver"
 
 REPORT_MD = REPO_ROOT / "docs" / "PUBLIC_DATA_VALIDATION_REPORT.md"
 METRICS_JSON = REPO_ROOT / "docs" / "public_validation_metrics.json"
-SHOWCASE_PNG = REPO_ROOT / "corpus" / "qa" / "public_validation_showcase.png"
+SHOWCASE_PNG = SCRATCH_ROOT / "public_validation_showcase.png"
 
 USER_AGENT = "FigSmith-Public-Validation/1.0 (https://github.com/figsmith; contact@figsmith.org)"
 HTTP_HEADERS = {"User-Agent": USER_AGENT, "Accept": "application/json,text/csv,image/svg+xml,*/*"}
@@ -120,15 +147,66 @@ def log(msg: str) -> None:
     print(f"[{ts}] {msg}", flush=True)
 
 
-def http_get(url: str, timeout: int = 25, stream: bool = False, retries: int = 3) -> requests.Response:
+class _HttpResponse:
+    """Lightweight stdlib urllib response wrapper matching the requests.Response subset used here."""
+
+    def __init__(self, status_code: int, body: Optional[bytes] = None, raw_resp: Any = None):
+        self.status_code = status_code
+        self._body = body
+        self._raw = raw_resp
+
+    @property
+    def content(self) -> bytes:
+        if self._body is None:
+            self._body = self._raw.read() if self._raw is not None else b""
+        return self._body
+
+    @property
+    def text(self) -> str:
+        return self.content.decode("utf-8", errors="replace")
+
+    def json(self) -> Any:
+        return json.loads(self.text)
+
+    def iter_lines(self, decode_unicode: bool = False):
+        if self._raw is not None and self._body is None:
+            for raw_line in self._raw:
+                line = raw_line.rstrip(b"\r\n")
+                yield line.decode("utf-8", errors="replace") if decode_unicode else line
+        else:
+            for line in self.content.splitlines():
+                yield line.decode("utf-8", errors="replace") if decode_unicode else line
+
+    def close(self) -> None:
+        if self._raw is not None:
+            try:
+                self._raw.close()
+            except Exception:
+                pass
+
+
+def http_get(url: str, timeout: int = 25, stream: bool = False, retries: int = 3) -> _HttpResponse:
     last_err: Optional[Exception] = None
     for attempt in range(retries):
         try:
-            r = requests.get(url, headers=HTTP_HEADERS, timeout=timeout, stream=stream)
-            if r.status_code in (429, 502, 503, 504):
+            req = urllib.request.Request(url, headers=HTTP_HEADERS)
+            resp = urllib.request.urlopen(req, timeout=timeout)
+            status = getattr(resp, "status", 200)
+            if status in (429, 502, 503, 504):
+                resp.close()
                 time.sleep(1.5 * (attempt + 1))
                 continue
-            return r
+            if stream:
+                return _HttpResponse(status, raw_resp=resp)
+            body = resp.read()
+            resp.close()
+            return _HttpResponse(status, body=body)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 502, 503, 504):
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            body = exc.read() if exc.fp else b""
+            return _HttpResponse(exc.code, body=body)
         except Exception as exc:
             last_err = exc
             time.sleep(1.0 * (attempt + 1))
@@ -787,6 +865,10 @@ struct SvgCase {
     author: String,
     #[serde(default)]
     collection: Option<String>,
+    #[serde(default)]
+    category: String,
+    #[serde(default)]
+    preserve_semantic_colors: bool,
     file: String,
     #[serde(default)]
     expect_reject: bool,
@@ -802,8 +884,13 @@ struct SvgResult {
     ok: bool,
     error: Option<String>,
     tier: Option<String>,
+    normalization_mode: Option<String>,
+    fallback_used: bool,
     silhouette_iou: Option<f32>,
+    attempted_silhouette_iou: Option<f32>,
     before_recall: Option<f32>,
+    attempted_before_recall: Option<f32>,
+    ink_coverage: Option<f32>,
     kill_switch: bool,
     themes_ok: usize,
     themes_failed: usize,
@@ -867,7 +954,22 @@ fn parse_theme(s: &str) -> StudioTheme {
 }
 
 fn has_non_finite_svg(svg: &str) -> bool {
-    svg.contains("NaN") || svg.contains("inf") || svg.contains("Inf")
+    let bytes = svg.as_bytes();
+    for needle in ["NaN", "Infinity", "inf", "Inf"] {
+        let nb = needle.as_bytes();
+        let mut start = 0usize;
+        while let Some(pos) = svg[start..].find(needle) {
+            let abs = start + pos;
+            let prev_ok = abs == 0 || !bytes[abs - 1].is_ascii_alphabetic();
+            let after = abs + nb.len();
+            let next_ok = after >= bytes.len() || !bytes[after].is_ascii_alphabetic();
+            if prev_ok && next_ok {
+                return true;
+            }
+            start = abs + 1;
+        }
+    }
+    false
 }
 
 fn run_svg_batch(manifest_path: &Path, report_path: &Path) -> Result<(), Box<dyn std::error::Error>> {
@@ -875,8 +977,12 @@ fn run_svg_batch(manifest_path: &Path, report_path: &Path) -> Result<(), Box<dyn
     let t0 = Instant::now();
     let mut results = Vec::with_capacity(cases.len());
     let mut ious: Vec<f32> = Vec::new();
+    let mut attempted_ious: Vec<f32> = Vec::new();
     let mut recalls: Vec<f32> = Vec::new();
+    let mut attempted_recalls: Vec<f32> = Vec::new();
+    let mut ink_coverages: Vec<f32> = Vec::new();
     let mut tier_counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut mode_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut theme_runs_total = 0usize;
     let mut theme_runs_passed = 0usize;
 
@@ -892,8 +998,13 @@ fn run_svg_batch(manifest_path: &Path, report_path: &Path) -> Result<(), Box<dyn
                     ok: false,
                     error: Some(format!("io: {e}")),
                     tier: None,
+                    normalization_mode: None,
+                    fallback_used: false,
                     silhouette_iou: None,
+                    attempted_silhouette_iou: None,
                     before_recall: None,
+                    attempted_before_recall: None,
+                    ink_coverage: None,
                     kill_switch: false,
                     themes_ok: 0,
                     themes_failed: 0,
@@ -910,18 +1021,28 @@ fn run_svg_batch(manifest_path: &Path, report_path: &Path) -> Result<(), Box<dyn
             author: c.author.clone(),
             collection: c.collection.clone(),
             source_url: String::new(),
-            category: String::new(),
+            category: c.category.clone(),
             prior_modifications: Vec::new(),
-            preserve_semantic_colors: false,
+            preserve_semantic_colors: c.preserve_semantic_colors,
             preserve_natural_hue: None,
         };
         let opts = NormalizeOptions::default();
         match process_icon(&raw_svg, &meta, &opts) {
             Ok(norm) => {
                 let tier_s = format!("{:?}", norm.tier);
+                let mode_s = format!("{:?}", norm.qa.normalization_mode);
                 *tier_counts.entry(tier_s.clone()).or_default() += 1;
+                *mode_counts.entry(mode_s.clone()).or_default() += 1;
+                let ink_cov = norm.qa.light_ink_fraction.max(norm.qa.dark_ink_fraction);
                 ious.push(norm.qa.silhouette_iou);
-                recalls.push(norm.qa.light_ink_fraction.max(norm.qa.dark_ink_fraction));
+                if let Some(aiou) = norm.qa.attempted_silhouette_iou {
+                    attempted_ious.push(aiou);
+                }
+                recalls.push(norm.qa.before_recall);
+                if let Some(arec) = norm.qa.attempted_before_recall {
+                    attempted_recalls.push(arec);
+                }
+                ink_coverages.push(ink_cov);
                 let mut t_ok = 0usize;
                 let mut t_fail = 0usize;
                 for th in &c.themes {
@@ -943,8 +1064,13 @@ fn run_svg_batch(manifest_path: &Path, report_path: &Path) -> Result<(), Box<dyn
                     ok: true,
                     error: None,
                     tier: Some(tier_s),
+                    normalization_mode: Some(mode_s),
+                    fallback_used: norm.qa.fallback_used,
                     silhouette_iou: Some(norm.qa.silhouette_iou),
-                    before_recall: Some(norm.qa.light_ink_fraction.max(norm.qa.dark_ink_fraction)),
+                    attempted_silhouette_iou: norm.qa.attempted_silhouette_iou,
+                    before_recall: Some(norm.qa.before_recall),
+                    attempted_before_recall: norm.qa.attempted_before_recall,
+                    ink_coverage: Some(ink_cov),
                     kill_switch: norm.qa.kill_switch_triggered,
                     themes_ok: t_ok,
                     themes_failed: t_fail,
@@ -959,8 +1085,13 @@ fn run_svg_batch(manifest_path: &Path, report_path: &Path) -> Result<(), Box<dyn
                     ok: false,
                     error: Some(err.to_string()),
                     tier: None,
+                    normalization_mode: None,
+                    fallback_used: false,
                     silhouette_iou: None,
+                    attempted_silhouette_iou: None,
                     before_recall: None,
+                    attempted_before_recall: None,
+                    ink_coverage: None,
                     kill_switch: false,
                     themes_ok: 0,
                     themes_failed: 0,
@@ -971,11 +1102,29 @@ fn run_svg_batch(manifest_path: &Path, report_path: &Path) -> Result<(), Box<dyn
     }
 
     let elapsed_s = t0.elapsed().as_secs_f64();
-    ious.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-    recalls.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-    let median_iou = if ious.is_empty() { 0.0 } else { ious[ious.len() / 2] };
-    let median_recall = if recalls.is_empty() { 0.0 } else { recalls[recalls.len() / 2] };
-    let p10_iou = if ious.is_empty() { 0.0 } else { ious[ious.len() / 10] };
+    let sort_f = |v: &mut Vec<f32>| v.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    sort_f(&mut ious);
+    sort_f(&mut attempted_ious);
+    sort_f(&mut recalls);
+    sort_f(&mut attempted_recalls);
+    sort_f(&mut ink_coverages);
+    let median_of = |v: &[f32]| -> f32 {
+        if v.is_empty() {
+            0.0
+        } else if v.len() % 2 == 1 {
+            v[v.len() / 2]
+        } else {
+            0.5 * (v[v.len() / 2 - 1] + v[v.len() / 2])
+        }
+    };
+    let p10_of = |v: &[f32]| if v.is_empty() { 0.0 } else { v[v.len() / 10] };
+    let median_iou = median_of(&ious);
+    let median_attempted_iou = median_of(&attempted_ious);
+    let p10_iou = p10_of(&ious);
+    let p10_attempted_iou = p10_of(&attempted_ious);
+    let median_recall = median_of(&recalls);
+    let median_attempted_recall = median_of(&attempted_recalls);
+    let median_ink_coverage = median_of(&ink_coverages);
 
     let payload = serde_json::json!({
         "total_cases": results.len(),
@@ -983,8 +1132,14 @@ fn run_svg_batch(manifest_path: &Path, report_path: &Path) -> Result<(), Box<dyn
         "throughput_svgs_per_sec": results.len() as f64 / elapsed_s.max(1e-6),
         "median_silhouette_iou": median_iou,
         "p10_silhouette_iou": p10_iou,
+        "median_attempted_silhouette_iou": median_attempted_iou,
+        "p10_attempted_silhouette_iou": p10_attempted_iou,
+        "attempted_count": attempted_ious.len(),
         "median_before_recall": median_recall,
+        "median_attempted_before_recall": median_attempted_recall,
+        "median_ink_coverage": median_ink_coverage,
         "tier_counts": tier_counts,
+        "mode_counts": mode_counts,
         "theme_runs_total": theme_runs_total,
         "theme_runs_passed": theme_runs_passed,
         "results": results,
@@ -1266,6 +1421,7 @@ def run_locked_cargo(args: List[str], env_extra: Optional[Dict[str, str]] = None
     env["CARGO_BUILD_JOBS"] = "4"
     if env_extra:
         env.update(env_extra)
+    CARGO_LOCK.parent.mkdir(parents=True, exist_ok=True)
     with open(CARGO_LOCK, "w") as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)
         try:
@@ -1277,8 +1433,10 @@ def run_locked_cargo(args: List[str], env_extra: Optional[Dict[str, str]] = None
 
 
 def stage_build_drivers() -> None:
-    log("=== STAGE 2: Building fresh figsmith CLI & /tmp bio/svg driver (serialized via .cargo-build.lock) ===")
-    run_locked_cargo(["cargo", "build", "-p", "figsmith-cli", "--bin", "figsmith"])
+    log("=== STAGE 2: Resolving figsmith CLI & building scratch bio/svg driver ===")
+    if not (FIGSMITH_BIN.exists() and os.access(FIGSMITH_BIN, os.X_OK)):
+        log(f"  Building figsmith CLI because {FIGSMITH_BIN} was not prebuilt...")
+        run_locked_cargo(["cargo", "build", "-p", "figsmith-cli", "--bin", "figsmith"])
     assert FIGSMITH_BIN.exists(), f"Missing binary: {FIGSMITH_BIN}"
 
     (BIO_DRIVER_DIR / "src").mkdir(parents=True, exist_ok=True)
@@ -1293,7 +1451,7 @@ def stage_build_drivers() -> None:
         cwd=BIO_DRIVER_DIR,
     )
     assert BIO_DRIVER_BIN.exists(), f"Missing driver: {BIO_DRIVER_BIN}"
-    log(f"Built {FIGSMITH_BIN} and {BIO_DRIVER_BIN}")
+    log(f"Ready: {FIGSMITH_BIN} and {BIO_DRIVER_BIN}")
 
 
 # ================================================================================================
@@ -1391,7 +1549,20 @@ def run_figsmith(
     )
 
 
-def verify_pdf_external(pdf_path: Path, expected_w_mm: float, expected_h_mm: float, expect_text_substr: Optional[str] = None) -> Dict[str, Any]:
+def _find_poppler_tool(name: str) -> Optional[str]:
+    found = shutil.which(name)
+    if found:
+        return found
+    candidate = Path.home() / "micromamba" / "bin" / name
+    return str(candidate) if candidate.is_file() else None
+
+
+def verify_pdf_external(
+    pdf_path: Path,
+    expected_w_mm: float,
+    expected_h_mm: float,
+    expect_text_substr: Optional[str] = None,
+) -> Dict[str, Any]:
     raw = pdf_path.read_bytes()
     header_ok = raw.startswith(b"%PDF-1.7")
     reader = PdfReader(str(pdf_path))
@@ -1405,14 +1576,26 @@ def verify_pdf_external(pdf_path: Path, expected_w_mm: float, expected_h_mm: flo
     mediabox_ok = w_err <= 0.05 and h_err <= 0.05
 
     extracted_text = page.extract_text() or ""
+    pdftotext_text: Optional[str] = None
+    pdftotext_bin = _find_poppler_tool("pdftotext")
+    if pdftotext_bin:
+        pt = subprocess.run([pdftotext_bin, str(pdf_path), "-"], capture_output=True, text=True, check=False)
+        if pt.returncode == 0:
+            pdftotext_text = pt.stdout
+
+    def _matches_text(blob: str, substr: str) -> bool:
+        norm_ext = re.sub(r"\s+", "", blob)
+        norm_exp = re.sub(r"\s+", "", substr)
+        return (substr in blob) or (norm_exp in norm_ext)
+
     if expect_text_substr is None:
         text_ok = True
+        pdftotext_ok = True
     else:
-        norm_ext = re.sub(r"\s+", "", extracted_text)
-        norm_exp = re.sub(r"\s+", "", expect_text_substr)
-        text_ok = (expect_text_substr in extracted_text) or (norm_exp in norm_ext)
+        text_ok = _matches_text(extracted_text, expect_text_substr)
+        pdftotext_ok = True if pdftotext_text is None else _matches_text(pdftotext_text, expect_text_substr)
 
-    # Check embedded TrueType font names in PDF objects
+    # Check embedded TrueType font names in PDF objects via pypdf
     fonts_found: List[str] = []
     res = page.get("/Resources")
     if res and "/Font" in res:
@@ -1420,94 +1603,318 @@ def verify_pdf_external(pdf_path: Path, expected_w_mm: float, expected_h_mm: flo
             fobj = fref.get_object()
             bf = str(fobj.get("/BaseFont", ""))
             fonts_found.append(bf)
-    has_arimo_or_stix = any(("Arimo" in f or "STIX" in f) for f in fonts_found)
+
+    # Cross-verify embedded fonts via Poppler pdffonts when installed
+    pdffonts_embedded: List[str] = []
+    pdffonts_unembedded: List[str] = []
+    pdffonts_bin = _find_poppler_tool("pdffonts")
+    if pdffonts_bin:
+        pf = subprocess.run([pdffonts_bin, str(pdf_path)], capture_output=True, text=True, check=False)
+        if pf.returncode == 0:
+            lines = [ln for ln in pf.stdout.splitlines() if ln.strip()]
+            for ln in lines[2:]:
+                cols = ln.split()
+                # pdffonts columns: name type encoding emb sub uni object ID
+                if len(cols) >= 6:
+                    fname = cols[0]
+                    emb_col = None
+                    for idx_c in range(len(cols) - 2):
+                        if cols[idx_c] in ("yes", "no") and cols[idx_c + 1] in ("yes", "no") and cols[idx_c + 2] in ("yes", "no"):
+                            emb_col = cols[idx_c]
+                            break
+                    if emb_col == "yes":
+                        pdffonts_embedded.append(fname)
+                    elif emb_col == "no":
+                        pdffonts_unembedded.append(fname)
+
+    all_font_names = list(dict.fromkeys(fonts_found + pdffonts_embedded))
+    has_arimo_or_stix = any(("Arimo" in f or "STIX" in f) for f in all_font_names)
+    text_present = (expect_text_substr is not None) or bool(extracted_text.strip()) or bool((pdftotext_text or "").strip())
+    if text_present:
+        embedded_fonts_ok = (len(all_font_names) > 0) and has_arimo_or_stix and (len(pdffonts_unembedded) == 0)
+        if pdffonts_bin:
+            embedded_fonts_ok = embedded_fonts_ok and (len(pdffonts_embedded) > 0)
+    else:
+        embedded_fonts_ok = len(pdffonts_unembedded) == 0
+
     has_xmp = b"xpacket" in raw or b"<x:xmpmeta" in raw
     has_embedded_attr = b"figsmith-attribution.json" in raw
 
     return {
-        "ok": header_ok and mediabox_ok and text_ok and (len(fonts_found) == 0 or has_arimo_or_stix),
+        "ok": header_ok and mediabox_ok and text_ok and pdftotext_ok and embedded_fonts_ok,
         "header_pdf_1_7": header_ok,
         "bytes": len(raw),
         "mediabox_pt": [round(w_pt, 3), round(h_pt, 3)],
         "expected_pt": [round(exp_w_pt, 3), round(exp_h_pt, 3)],
         "mediabox_err_pt": [round(w_err, 4), round(h_err, 4)],
         "mediabox_ok": mediabox_ok,
-        "fonts": fonts_found,
+        "fonts": all_font_names,
+        "pdffonts_embedded": pdffonts_embedded,
+        "pdffonts_unembedded": pdffonts_unembedded,
+        "embedded_fonts_ok": embedded_fonts_ok,
         "has_arimo_or_stix": has_arimo_or_stix,
         "has_xmp": has_xmp,
         "has_embedded_attribution_json": has_embedded_attr,
         "extracted_text_len": len(extracted_text),
         "extracted_text_sample": extracted_text[:120],
-        "text_match_ok": text_ok,
+        "text_match_ok": text_ok and pdftotext_ok,
     }
 
 
-def verify_tiff_external(tif_path: Path, expected_dpi: Optional[int] = None, max_bytes: Optional[int] = None) -> Dict[str, Any]:
+def _parse_icc_srgb_profile(icc: Optional[bytes]) -> Dict[str, Any]:
+    """Validate binary ICC v2/v4 header (`acsp`, `RGB `, length) and `desc` tag contains sRGB."""
+    if not icc or not isinstance(icc, (bytes, bytearray)) or len(icc) < 132:
+        return {"valid": False, "is_srgb": False, "description": "", "color_space": "", "signature": ""}
+    profile_size = struct.unpack(">I", icc[0:4])[0]
+    color_space = icc[16:20].decode("ascii", errors="replace")
+    signature = icc[36:40].decode("ascii", errors="replace")
+    tag_count = struct.unpack(">I", icc[128:132])[0]
+    desc_text = ""
+    if 0 < tag_count <= 256 and 132 + tag_count * 12 <= len(icc):
+        for i in range(tag_count):
+            off = 132 + i * 12
+            sig, t_off, t_len = struct.unpack(">4sII", icc[off:off + 12])
+            if sig == b"desc" and t_off + t_len <= len(icc) and t_len >= 12:
+                tag_bytes = icc[t_off:t_off + t_len]
+                tag_type = tag_bytes[0:4]
+                if tag_type == b"desc" and len(tag_bytes) >= 12:
+                    str_len = struct.unpack(">I", tag_bytes[8:12])[0]
+                    desc_text = tag_bytes[12:12 + max(0, str_len - 1)].decode("ascii", errors="replace").strip("\x00 ")
+                elif tag_type == b"mluc" and len(tag_bytes) >= 28:
+                    rec_len, rec_off = struct.unpack(">II", tag_bytes[20:28])
+                    if rec_off + rec_len <= len(tag_bytes):
+                        desc_text = tag_bytes[rec_off:rec_off + rec_len].decode("utf-16-be", errors="replace").strip("\x00 ")
+                break
+    valid = (signature == "acsp") and (color_space == "RGB ") and (profile_size == len(icc))
+    is_srgb = valid and ("srgb" in desc_text.lower())
+    return {
+        "valid": valid,
+        "is_srgb": is_srgb,
+        "description": desc_text,
+        "color_space": color_space,
+        "signature": signature,
+        "declared_size": profile_size,
+    }
+
+
+def verify_tiff_external(
+    tif_path: Path,
+    expected_dpi: Optional[int] = None,
+    max_bytes: Optional[int] = None,
+    expected_w_mm: Optional[float] = None,
+    expected_h_mm: Optional[float] = None,
+) -> Dict[str, Any]:
     size_bytes = tif_path.stat().st_size
     with Image.open(tif_path) as im:
         tags = im.tag_v2
-        compression = tags.get(259)  # 5 = LZW
-        predictor = tags.get(317)    # 2 = horizontal differencing
-        samples_per_pixel = tags.get(277)  # 3 = RGB8
-        bits_per_sample = tags.get(258)
+        compression = tags.get(259)        # 5 = LZW
+        predictor = tags.get(317)          # 2 = horizontal differencing
+        samples_per_pixel = tags.get(277)  # 3 = RGB8 (no alpha)
+        bits_per_sample = tags.get(258)    # (8, 8, 8)
+        extra_samples = tags.get(338)      # Must be absent/None (no alpha channel)
+        res_unit = tags.get(296)           # 2 = inch, 3 = cm
+        x_res = tags.get(282)
+        y_res = tags.get(283)
         icc = im.info.get("icc_profile") or tags.get(34675)
         dpi = im.info.get("dpi")
         mode = im.mode
+        bands = im.getbands()
         w, h = im.size
-    dpi_val = int(round(dpi[0])) if dpi else 0
-    dpi_ok = True if expected_dpi is None else abs(dpi_val - expected_dpi) <= 2
+
+    if dpi and len(dpi) >= 2:
+        x_dpi, y_dpi = float(dpi[0]), float(dpi[1])
+    elif x_res and y_res:
+        factor = 2.54 if res_unit == 3 else 1.0
+        x_dpi, y_dpi = float(x_res) * factor, float(y_res) * factor
+    else:
+        x_dpi, y_dpi = 0.0, 0.0
+
+    dpi_val = int(round(x_dpi))
+    bps_list = list(bits_per_sample) if isinstance(bits_per_sample, (tuple, list)) else ([bits_per_sample] if bits_per_sample is not None else [])
+    depth_ok = bps_list == [8, 8, 8]
+    channels_ok = (samples_per_pixel == 3) and (mode == "RGB") and (bands == ("R", "G", "B")) and (extra_samples is None)
+    dpi_floor_ok = (x_dpi >= 299.5) and (y_dpi >= 299.5) and (abs(x_dpi - y_dpi) <= 1.0)
+    dpi_ok = dpi_floor_ok and (True if expected_dpi is None else (abs(x_dpi - expected_dpi) <= 2.0 and abs(y_dpi - expected_dpi) <= 2.0))
     size_ok = True if max_bytes is None else size_bytes <= max_bytes
+
+    dim_ok = (w > 0) and (h > 0)
+    expected_px = None
+    if expected_w_mm is not None and expected_h_mm is not None and x_dpi > 0 and y_dpi > 0:
+        exp_w_px = int(round(expected_w_mm * x_dpi / 25.4))
+        exp_h_px = int(round(expected_h_mm * y_dpi / 25.4))
+        expected_px = [exp_w_px, exp_h_px]
+        dim_ok = (abs(w - exp_w_px) <= 2) and (abs(h - exp_h_px) <= 2)
+
+    icc_info = _parse_icc_srgb_profile(bytes(icc) if icc is not None else None)
     ok = (
         compression == 5
         and predictor == 2
-        and samples_per_pixel == 3
-        and mode == "RGB"
-        and bool(icc)
+        and channels_ok
+        and depth_ok
+        and icc_info["is_srgb"]
         and dpi_ok
+        and dim_ok
         and size_ok
     )
     return {
         "ok": ok,
         "bytes": size_bytes,
         "size_px": [w, h],
+        "expected_px": expected_px,
+        "dim_ok": dim_ok,
         "mode": mode,
+        "bands": list(bands),
         "compression_tag": compression,
         "predictor_tag": predictor,
         "samples_per_pixel": samples_per_pixel,
-        "bits_per_sample": list(bits_per_sample) if isinstance(bits_per_sample, tuple) else bits_per_sample,
+        "bits_per_sample": bps_list,
+        "depth_8bit_rgb_ok": depth_ok,
+        "no_alpha_ok": channels_ok,
         "dpi": dpi_val,
-        "has_srgb_icc": bool(icc),
+        "x_dpi": round(x_dpi, 2),
+        "y_dpi": round(y_dpi, 2),
+        "has_srgb_icc": icc_info["is_srgb"],
+        "icc_profile_info": icc_info,
         "icc_bytes": len(icc) if icc else 0,
         "size_ok": size_ok,
     }
 
 
-def verify_svg_external(svg_path: Path) -> Dict[str, Any]:
+def _parse_svg_length_mm(raw: Optional[str]) -> Optional[float]:
+    if not raw:
+        return None
+    s = raw.strip()
+    m = re.fullmatch(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(mm|pt|cm|in|px)?", s)
+    if not m:
+        return None
+    val = float(m.group(1))
+    if not math.isfinite(val) or val <= 0.0:
+        return None
+    unit = (m.group(2) or "px").lower()
+    if unit == "mm":
+        return val
+    if unit == "pt":
+        return val * 25.4 / 72.0
+    if unit == "cm":
+        return val * 10.0
+    if unit == "in":
+        return val * 25.4
+    return None
+
+
+def verify_svg_external(
+    svg_path: Path,
+    expected_w_mm: Optional[float] = None,
+    expected_h_mm: Optional[float] = None,
+) -> Dict[str, Any]:
     text = svg_path.read_text(encoding="utf-8")
-    forbidden = {
-        "foreignObject": "<foreignObject" in text or "<foreignobject" in text.lower(),
-        "style_tag": "<style" in text.lower(),
-        "class_attr": ' class="' in text,
-        "css_var": "var(" in text,
-        "vector_effect": "vector-effect" in text,
-        "non_finite": ("NaN" in text or "inf" in text.lower().replace("info", "").replace("rdf", "")),
-    }
-    # Careful non-finite check (avoid false positive on words like "inf" in titles like "Infection")
-    forbidden["non_finite"] = bool(re.search(r'(?:=|[\s,(])(?:NaN|-?inf(?:inity)?)(?=[\s,)"\'])', text))
-    has_mm_viewbox = bool(re.search(r'width="[0-9.]+mm"', text) and re.search(r'height="[0-9.]+mm"', text))
-    has_rdf = "<rdf:RDF" in text or "creativecommons.org" in text or "spdx" in text.lower()
-    # Confirm valid XML parse
     xml_ok = True
+    root = None
     try:
-        ET.fromstring(text.encode("utf-8"))
+        try:
+            from lxml import etree as LET  # type: ignore
+            root = LET.fromstring(text.encode("utf-8"))
+        except ImportError:
+            root = ET.fromstring(text.encode("utf-8"))
     except Exception:
         xml_ok = False
-    ok = xml_ok and has_mm_viewbox and not any(forbidden.values())
+
+    forbidden = {
+        "foreignObject": False,
+        "style_tag": False,
+        "class_attr": False,
+        "css_var": False,
+        "vector_effect": False,
+        "non_finite": False,
+        "bad_transform": False,
+    }
+    has_rdf = False
+    viewbox_nums: Optional[List[float]] = None
+    width_mm: Optional[float] = None
+    height_mm: Optional[float] = None
+    transform_count = 0
+
+    tf_cmd_re = re.compile(r"\b(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)")
+    num_re = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
+
+    if xml_ok and root is not None:
+        width_mm = _parse_svg_length_mm(root.attrib.get("width"))
+        height_mm = _parse_svg_length_mm(root.attrib.get("height"))
+        vb_raw = root.attrib.get("viewBox") or root.attrib.get("viewbox")
+        if vb_raw:
+            parts = re.split(r"[\s,]+", vb_raw.strip())
+            if len(parts) == 4:
+                try:
+                    vals = [float(p) for p in parts]
+                    if all(math.isfinite(v) for v in vals) and vals[2] > 0.0 and vals[3] > 0.0:
+                        viewbox_nums = vals
+                except ValueError:
+                    viewbox_nums = None
+
+        for elem in root.iter():
+            tag_raw = elem.tag if isinstance(elem.tag, str) else ""
+            local = tag_raw.rsplit("}", 1)[-1].lower()
+            if local == "foreignobject":
+                forbidden["foreignObject"] = True
+            elif local == "style":
+                forbidden["style_tag"] = True
+            elif local == "rdf":
+                has_rdf = True
+
+            for ak, av in elem.attrib.items():
+                alocal = ak.rsplit("}", 1)[-1].lower()
+                if alocal == "class":
+                    forbidden["class_attr"] = True
+                elif alocal == "vector-effect":
+                    forbidden["vector_effect"] = True
+                if "var(" in av:
+                    forbidden["css_var"] = True
+                if "creativecommons.org" in av or "spdx" in av.lower():
+                    has_rdf = True
+                if re.search(r'(?:^|[\s,(])(?:NaN|-?inf(?:inity)?)(?=$|[\s,)])', av):
+                    forbidden["non_finite"] = True
+                if alocal == "transform" and av.strip():
+                    transform_count += 1
+                    cmds = list(tf_cmd_re.finditer(av))
+                    if not cmds:
+                        forbidden["bad_transform"] = True
+                    for cm in cmds:
+                        arg_tokens = [tok for tok in re.split(r"[\s,]+", cm.group(2).strip()) if tok]
+                        if not arg_tokens:
+                            forbidden["bad_transform"] = True
+                            continue
+                        for tok in arg_tokens:
+                            if not num_re.fullmatch(tok):
+                                forbidden["bad_transform"] = True
+                                break
+                            fv = float(tok)
+                            if not math.isfinite(fv):
+                                forbidden["non_finite"] = True
+
+    if not has_rdf:
+        has_rdf = ("creativecommons.org" in text) or ("spdx" in text.lower())
+
+    dim_ok = (width_mm is not None) and (height_mm is not None) and (viewbox_nums is not None)
+    if dim_ok and viewbox_nums is not None and width_mm is not None and height_mm is not None:
+        aspect_phys = width_mm / height_mm
+        aspect_vb = viewbox_nums[2] / viewbox_nums[3]
+        if abs(aspect_phys - aspect_vb) / max(aspect_phys, aspect_vb) > 0.02:
+            dim_ok = False
+        if expected_w_mm is not None and abs(width_mm - expected_w_mm) > 0.15:
+            dim_ok = False
+        if expected_h_mm is not None and abs(height_mm - expected_h_mm) > 0.15:
+            dim_ok = False
+
+    ok = xml_ok and dim_ok and not any(forbidden.values())
     return {
         "ok": ok,
         "bytes": len(text.encode("utf-8")),
         "xml_ok": xml_ok,
-        "has_mm_viewbox": has_mm_viewbox,
+        "has_mm_viewbox": dim_ok,
+        "width_mm": round(width_mm, 3) if width_mm is not None else None,
+        "height_mm": round(height_mm, 3) if height_mm is not None else None,
+        "viewBox": viewbox_nums,
+        "transforms_checked": transform_count,
         "has_rdf_metadata": has_rdf,
         "forbidden_hits": {k: v for k, v in forbidden.items() if v},
     }
@@ -1575,30 +1982,108 @@ def create_adversarial_svgs(adv_dir: Path) -> List[Dict[str, Any]]:
     return out
 
 
+def load_corpus_svg_cases_from_packs(all_themes: List[str]) -> Tuple[List[Dict[str, Any]], str]:
+    """Graceful fallback when optional corpus/raw/manifest_v1_raw.json download cache is absent:
+    verify corpus/packs/packs-index.json SHA-256s and extract a deterministic stratified 1,200-icon
+    sample across all shipped .fspack archives into SCRATCH_ROOT."""
+    packs_dir = REPO_ROOT / "corpus" / "packs"
+    index_path = packs_dir / "packs-index.json"
+    if not index_path.exists():
+        raise FileNotFoundError(f"Neither corpus/raw/manifest_v1_raw.json nor {index_path} exists")
+    index_data = json.loads(index_path.read_text(encoding="utf-8"))
+    out_dir = SCRATCH_ROOT / "svgs" / "corpus_packs_fallback"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    rng = random.Random(20261228)
+    quotas = {
+        "pack-core-hero": 260,
+        "pack-editorial-v3": 160,
+        "pack-bioicons-community": 160,
+        "pack-niaid-bioart": 140,
+        "pack-reactome-molecular": 140,
+        "pack-health-clinical-cc0": 120,
+        "pack-scidraw-models": 110,
+        "pack-zero-attribution-cc0": 110,
+    }
+    cases: List[Dict[str, Any]] = []
+    seen_ids: set = set()
+    for pmeta in index_data.get("packs", []):
+        pack_path = packs_dir / pmeta["filename"]
+        raw_bytes = pack_path.read_bytes()
+        if sha256_bytes(raw_bytes) != pmeta["sha256"]:
+            raise RuntimeError(f"Pack SHA-256 mismatch for {pack_path.name}")
+        raw_tar = subprocess.check_output(["zstd", "-dc", str(pack_path)])
+        members: Dict[str, bytes] = {}
+        with tarfile.open(fileobj=io.BytesIO(raw_tar), mode="r:") as tf:
+            for m in tf.getmembers():
+                if m.isfile():
+                    fh = tf.extractfile(m)
+                    if fh is not None:
+                        members[m.name] = fh.read()
+        manifest = json.loads(members["manifest.v1.json"])
+        pack_id = manifest["pack_id"]
+        icons = [ic for ic in manifest["icons"] if ic["id"] not in seen_ids]
+        q = min(quotas.get(pack_id, 100), len(icons))
+        chosen = rng.sample(icons, q) if q < len(icons) else icons
+        for ic in chosen:
+            ic_id = ic["id"]
+            svg_bytes = members.get(ic["svg_path"])
+            if not svg_bytes:
+                continue
+            seen_ids.add(ic_id)
+            safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", ic_id)
+            svg_file = out_dir / f"{safe_name}.svg"
+            svg_file.write_bytes(svg_bytes)
+            idx = len(cases)
+            cases.append({
+                "id": ic_id,
+                "title": ic.get("title", ic_id),
+                "source": ic.get("source", pack_id),
+                "raw_license": ic.get("spdx", "CC0-1.0"),
+                "author": ic.get("author", "FigSmith"),
+                "collection": None,
+                "category": ic.get("category", ""),
+                "preserve_semantic_colors": ic_id.startswith("fs_ed_chm_"),
+                "file": str(svg_file),
+                "expect_reject": False,
+                "themes": all_themes if (idx % 10 == 0) else [],
+            })
+    return cases, "corpus/packs+packs-index.json"
+
+
 def run_track_1_svg_corpus(datasets: Dict[str, Any], reuse_cached: bool = False) -> Dict[str, Any]:
-    log("=== TRACK 1: Massive Open-SVG Corpus (1,206 corpus + 50+ unseen + 15 adversarial bombs across 5 themes) ===")
+    log("=== TRACK 1: Massive Open-SVG Corpus (raw or packs fallback + unseen + 15 adversarial bombs across 5 themes) ===")
     batch_out = SCRATCH_ROOT / "work" / "track1_report.json"
+    corpus_source = "corpus/raw/manifest_v1_raw.json"
     if not (reuse_cached and batch_out.exists()):
         all_themes = ["editorial", "nature_pastel", "okabe_ito", "dark_presentation", "original_artist"]
         cases: List[Dict[str, Any]] = []
 
-        # 1a. All 1,206 existing corpus icons (from corpus/raw/manifest_v1_raw.json)
-        raw_manifest = json.loads((REPO_ROOT / "corpus" / "raw" / "manifest_v1_raw.json").read_text())
-        corpus_valid = [e for e in raw_manifest if not e.get("expect_reject", False)]
-        for idx, entry in enumerate(corpus_valid):
-            meta = entry["meta"]
-            themes = all_themes if (idx % 10 == 0) else []
-            cases.append({
-                "id": meta["id"],
-                "title": meta["title"],
-                "source": meta["source"],
-                "raw_license": meta["raw_license"],
-                "author": meta["author"],
-                "collection": meta.get("collection"),
-                "file": str((REPO_ROOT / "corpus" / "raw" / entry["file"])) if not os.path.isabs(entry["file"]) else entry["file"],
-                "expect_reject": False,
-                "themes": themes,
-            })
+        # 1a. Existing corpus icons (prefer optional corpus/raw/manifest_v1_raw.json; fall back to corpus/packs/)
+        raw_manifest_path = REPO_ROOT / "corpus" / "raw" / "manifest_v1_raw.json"
+        if raw_manifest_path.exists():
+            raw_manifest = json.loads(raw_manifest_path.read_text())
+            corpus_valid = [e for e in raw_manifest if not e.get("expect_reject", False)]
+            for idx, entry in enumerate(corpus_valid):
+                meta = entry["meta"]
+                themes = all_themes if (idx % 10 == 0) else []
+                cases.append({
+                    "id": meta["id"],
+                    "title": meta["title"],
+                    "source": meta["source"],
+                    "raw_license": meta["raw_license"],
+                    "author": meta["author"],
+                    "collection": meta.get("collection"),
+                    "category": meta.get("category", ""),
+                    "preserve_semantic_colors": str(meta["id"]).startswith("fs_ed_chm_"),
+                    "file": str((REPO_ROOT / "corpus" / "raw" / entry["file"])) if not os.path.isabs(entry["file"]) else entry["file"],
+                    "expect_reject": False,
+                    "themes": themes,
+                })
+        else:
+            log("  Optional corpus/raw/manifest_v1_raw.json absent -> falling back gracefully to corpus/packs/ + packs-index.json")
+            pack_cases, corpus_source = load_corpus_svg_cases_from_packs(all_themes)
+            cases.extend(pack_cases)
 
         # 1b. All unseen public SVGs (run ALL 5 themes on EVERY unseen SVG!)
         unseen_entries = (
@@ -1614,6 +2099,8 @@ def run_track_1_svg_corpus(datasets: Dict[str, Any], reuse_cached: bool = False)
                 "raw_license": u["spdx"],
                 "author": u["author"],
                 "collection": None,
+                "category": "",
+                "preserve_semantic_colors": False,
                 "file": u["file"],
                 "expect_reject": False,
                 "themes": all_themes,
@@ -1624,6 +2111,7 @@ def run_track_1_svg_corpus(datasets: Dict[str, Any], reuse_cached: bool = False)
         cases.extend(adv_cases)
 
         batch_in = SCRATCH_ROOT / "work" / "track1_input.json"
+        batch_in.parent.mkdir(parents=True, exist_ok=True)
         batch_in.write_text(json.dumps(cases), encoding="utf-8")
 
         proc = subprocess.run(
@@ -1634,6 +2122,8 @@ def run_track_1_svg_corpus(datasets: Dict[str, Any], reuse_cached: bool = False)
         )
         if proc.returncode != 0:
             raise RuntimeError(f"Track 1 driver failed: {proc.stderr}")
+    elif not (REPO_ROOT / "corpus" / "raw" / "manifest_v1_raw.json").exists():
+        corpus_source = "corpus/packs+packs-index.json"
 
     rep = json.loads(batch_out.read_text())
     results = rep["results"]
@@ -1651,9 +2141,12 @@ def run_track_1_svg_corpus(datasets: Dict[str, Any], reuse_cached: bool = False)
         if not r["ok"]
     ]
     unseen_ious = [r["silhouette_iou"] for r in unseen_res if r["ok"] and r["silhouette_iou"] is not None]
+    unseen_attempted_ious = [r["attempted_silhouette_iou"] for r in unseen_res if r["ok"] and r.get("attempted_silhouette_iou") is not None]
     unseen_recalls = [r["before_recall"] for r in unseen_res if r["ok"] and r["before_recall"] is not None]
+    unseen_ink = [r["ink_coverage"] for r in unseen_res if r["ok"] and r.get("ink_coverage") is not None]
 
     summary = {
+        "corpus_source": corpus_source,
         "corpus_tested": len(corpus_res),
         "corpus_passed": corpus_pass,
         "corpus_pass_rate": round(corpus_pass / max(1, len(corpus_res)), 4),
@@ -1683,10 +2176,18 @@ def run_track_1_svg_corpus(datasets: Dict[str, Any], reuse_cached: bool = False)
         "elapsed_seconds": round(rep["elapsed_seconds"], 2),
         "median_silhouette_iou": round(rep["median_silhouette_iou"], 4),
         "p10_silhouette_iou": round(rep["p10_silhouette_iou"], 4),
+        "median_attempted_silhouette_iou": round(rep.get("median_attempted_silhouette_iou", rep["median_silhouette_iou"]), 4),
+        "p10_attempted_silhouette_iou": round(rep.get("p10_attempted_silhouette_iou", rep["p10_silhouette_iou"]), 4),
+        "attempted_count": rep.get("attempted_count", 0),
         "median_before_recall": round(rep["median_before_recall"], 4),
+        "median_attempted_before_recall": round(rep.get("median_attempted_before_recall", rep["median_before_recall"]), 4),
+        "median_ink_coverage": round(rep.get("median_ink_coverage", 0.0), 4),
         "unseen_median_iou": round(statistics.median(unseen_ious), 4) if unseen_ious else 0.0,
+        "unseen_median_attempted_iou": round(statistics.median(unseen_attempted_ious), 4) if unseen_attempted_ious else 0.0,
         "unseen_median_before_recall": round(statistics.median(unseen_recalls), 4) if unseen_recalls else 0.0,
+        "unseen_median_ink_coverage": round(statistics.median(unseen_ink), 4) if unseen_ink else 0.0,
         "tier_counts": rep["tier_counts"],
+        "mode_counts": rep.get("mode_counts", {}),
     }
     log(
         f"  Track 1 DONE: corpus={corpus_pass}/{len(corpus_res)}, unseen={unseen_pass}/{len(unseen_res)}, "
@@ -2124,11 +2625,17 @@ def parse_pubchem_wells(csv_path: Path, plate_format: int, mode: str) -> Tuple[L
     return wells, {"vmin": vmin, "vmax": vmax, "counts": stats, "low": low_hex, "high": high_hex}
 
 
+def _fast_empty_pack_dir() -> Path:
+    d = SCRATCH_ROOT / "empty_packs"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def run_track_3_pubchem_microplates(datasets: Dict[str, Any]) -> Dict[str, Any]:
     log("=== TRACK 3: Real Public High-Throughput Drug-Screening Microplates (Live PubChem BioAssays) ===")
     ws = SCRATCH_ROOT / "out" / "track3_pubchem"
     ws.mkdir(parents=True, exist_ok=True)
-    packs = REPO_ROOT / "corpus" / "packs"
+    packs = _fast_empty_pack_dir()
     plate_results: List[Dict[str, Any]] = []
 
     for assay in datasets["pubchem_assays"]:
@@ -2304,10 +2811,12 @@ def run_track_3_pubchem_microplates(datasets: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def run_track_4_reactome_and_templates(datasets: Dict[str, Any]) -> Dict[str, Any]:
-    log("=== TRACK 4: 10 Live Reactome Pathways + All 16 Journal Presets + All 30 Starter Templates ===")
+    log("=== TRACK 4: 10 Live Reactome Pathways + All 16 Journal Presets + All 95 Templates ===")
     ws = SCRATCH_ROOT / "out" / "track4_reactome"
     ws.mkdir(parents=True, exist_ok=True)
-    packs = REPO_ROOT / "corpus" / "packs"
+    packs = REPO_ROOT / "corpus" / "packs" / "pack-niaid-bioart.fspack"
+    empty_packs = _fast_empty_pack_dir()
+    full_packs = REPO_ROOT / "corpus" / "packs"
 
     # 4a. Drive figsmith compose pathway + 2-round Reviewer #2 audit->fix->re-audit on ALL 10 live Reactome pathways
     pathway_presets = [
@@ -2342,6 +2851,7 @@ def run_track_4_reactome_and_templates(datasets: Dict[str, Any]) -> Dict[str, An
         while len(clean_labels) < 4:
             clean_labels.append(f"Node{len(clean_labels)+1}")
 
+        is_plos = (preset == "plos-pace")
         # Build real closed-schema compose_pathway_scaffold request from live Reactome entities
         req = {
             "v": 1,
@@ -2352,7 +2862,7 @@ def run_track_4_reactome_and_templates(datasets: Dict[str, Any]) -> Dict[str, An
             "heightMm": h_mm,
             "marginMm": 3,
             "gapMm": 2,
-            "target": {"format": "pdf", "dpi": None},
+            "target": {"format": "tiff", "dpi": 300} if is_plos else {"format": "pdf", "dpi": None},
             "zeroOnly": True,
             "content": {
                 "kind": "pathway",
@@ -2382,19 +2892,28 @@ def run_track_4_reactome_and_templates(datasets: Dict[str, Any]) -> Dict[str, An
         audit_before = None
         audit_after = None
         exported_pdf_ok = False
-        exported_png_ok = False
+        exported_raster_ok = False
+        raster_format = "tiff" if is_plos else "png"
         if ok_compose:
-            a1 = run_figsmith(["audit", str(doc_path), "--format", "pdf", "--json"], workspace=ws, packs=packs)
+            audit_fmt_args = ["--format", "tiff", "--dpi", "300"] if is_plos else ["--format", "pdf"]
+            a1 = run_figsmith(["audit", str(doc_path), *audit_fmt_args, "--json"], workspace=ws, packs=packs)
             audit_before = parse_audit_json(a1.stdout, a1.stderr)
             # Run bounded 2-round --fix convergence
-            a2 = run_figsmith(["audit", str(doc_path), "--format", "pdf", "--fix", "--json"], workspace=ws, packs=packs)
+            a2 = run_figsmith(["audit", str(doc_path), *audit_fmt_args, "--fix", "--json"], workspace=ws, packs=packs)
             audit_after = parse_audit_json(a2.stdout, a2.stderr)
             pdf_out = ws / f"{st_id}.pdf"
-            png_out = ws / f"{st_id}.png"
             ex1 = run_figsmith(["export", str(doc_path), "-o", str(pdf_out), "--format", "pdf", "--allow-warnings", "--json"], workspace=ws, packs=packs)
-            ex2 = run_figsmith(["export", str(doc_path), "-o", str(png_out), "--format", "png", "--dpi", "300", "--allow-warnings", "--json"], workspace=ws, packs=packs)
             exported_pdf_ok = ex1.returncode == 0 and pdf_out.exists()
-            exported_png_ok = ex2.returncode == 0 and png_out.exists()
+            if is_plos:
+                # PLOS-PACE requires 300-600 DPI sRGB LZW TIFF (not PNG); exporter uses 600 DPI with step-down <= 10 MB
+                tif_out = ws / f"{st_id}.tif"
+                ex2 = run_figsmith(["export", str(doc_path), "-o", str(tif_out), "--format", "tiff", "--dpi", "300", "--allow-warnings", "--json"], workspace=ws, packs=packs)
+                tif_qc = verify_tiff_external(tif_out, max_bytes=10_000_000, expected_w_mm=132.1, expected_h_mm=h_mm) if (ex2.returncode == 0 and tif_out.exists()) else {"ok": False}
+                exported_raster_ok = bool(tif_qc.get("ok")) and (300 <= tif_qc.get("dpi", 0) <= 600)
+            else:
+                png_out = ws / f"{st_id}.png"
+                ex2 = run_figsmith(["export", str(doc_path), "-o", str(png_out), "--format", "png", "--dpi", "300", "--allow-warnings", "--json"], workspace=ws, packs=packs)
+                exported_raster_ok = ex2.returncode == 0 and png_out.exists()
 
         pathway_runs.append({
             "stId": st_id,
@@ -2410,7 +2929,9 @@ def run_track_4_reactome_and_templates(datasets: Dict[str, Any]) -> Dict[str, An
             "errors_after_fix": (audit_after or {}).get("error_count"),
             "score_after_fix": (audit_after or {}).get("score"),
             "pdf_ok": exported_pdf_ok,
-            "png_ok": exported_png_ok,
+            "raster_format": raster_format,
+            "raster_ok": exported_raster_ok,
+            "png_ok": exported_raster_ok,
         })
 
     # 4b. Test compose workflow + compose plate + ALL 16 journal presets (incl. 48x36 Poster memory-guard!)
@@ -2439,17 +2960,17 @@ def run_track_4_reactome_and_templates(datasets: Dict[str, Any]) -> Dict[str, An
         add_text_node(doc, "lbl", f"{pid}", 4.0, 12.0, body_pt, True)
         pfile = ws / f"preset_{pid}.figsmith"
         pfile.write_text(json.dumps(doc, indent=2), encoding="utf-8")
-        aud = run_figsmith(["audit", str(pfile), "--format", "pdf", "--json"], workspace=ws, packs=packs)
+        aud = run_figsmith(["audit", str(pfile), "--format", "pdf", "--json"], workspace=ws, packs=empty_packs)
         aj = parse_audit_json(aud.stdout, aud.stderr)
         pdf_out = ws / f"preset_{pid}.pdf"
-        ex_pdf = run_figsmith(["export", str(pfile), "-o", str(pdf_out), "--format", "pdf", "--allow-warnings", "--json"], workspace=ws, packs=packs)
+        ex_pdf = run_figsmith(["export", str(pfile), "-o", str(pdf_out), "--format", "pdf", "--allow-warnings", "--json"], workspace=ws, packs=empty_packs)
         pdf_check = verify_pdf_external(pdf_out, w_mm, h_mm, pid) if ex_pdf.returncode == 0 else {"ok": False}
 
         # Poster 48x36 memory-guard check: exporting 600 DPI raster on 48x36 in (28800x21600 px) must be rejected/guarded cleanly!
         poster_guard = None
         if pid == "poster-48x36":
             pg_out = ws / "poster_600dpi_guard.png"
-            pg = run_figsmith(["export", str(pfile), "-o", str(pg_out), "--format", "png", "--dpi", "600", "--allow-warnings", "--json"], workspace=ws, packs=packs)
+            pg = run_figsmith(["export", str(pfile), "-o", str(pg_out), "--format", "png", "--dpi", "600", "--allow-warnings", "--json"], workspace=ws, packs=empty_packs)
             poster_guard = {"returncode": pg.returncode, "guarded": pg.returncode != 0, "msg": (pg.stderr or pg.stdout)[:160]}
 
         preset_results.append({
@@ -2526,31 +3047,42 @@ def run_track_4_reactome_and_templates(datasets: Dict[str, Any]) -> Dict[str, An
     pl_comp = run_figsmith(["compose", "plate", "-i", str(pl_req_p), "-o", str(pl_doc_p), "--json"], workspace=ws, packs=packs)
     pl_aud = parse_audit_json(run_figsmith(["audit", str(pl_doc_p), "--format", "pdf", "--json"], workspace=ws, packs=packs).stdout) if pl_comp.returncode == 0 else {}
 
-    # 4d. Run ALL 30 starter templates in corpus/templates/** through audit + SVG/PDF export!
+    # 4d. Run ALL templates in corpus/templates/** through audit + SVG/PDF export!
+    # Copy the template directory tree (including plates/fixtures and plates/.figsmith-cache) into scratch
+    # so linked-panel templates resolve their fixtures without touching corpus/.
     tpl_dir = REPO_ROOT / "corpus" / "templates"
-    tpl_files = sorted(tpl_dir.rglob("*.figsmith"))
-    tpl_results: List[Dict[str, Any]] = []
     tpl_out_dir = ws / "templates_out"
-    tpl_out_dir.mkdir(exist_ok=True)
-    for tf in tpl_files:
-        # Copy into scratch ws so we never touch repo files
-        local_tf = tpl_out_dir / tf.name
-        shutil.copy2(tf, local_tf)
-        aud = run_figsmith(["audit", str(local_tf), "--format", "pdf", "--json"], workspace=tpl_out_dir, packs=packs)
+    if tpl_out_dir.exists():
+        shutil.rmtree(tpl_out_dir)
+    shutil.copytree(tpl_dir, tpl_out_dir)
+    tpl_files = sorted(tpl_out_dir.rglob("*.figsmith"))
+
+    def _run_one_template(local_tf: Path) -> Dict[str, Any]:
+        rel_name = local_tf.relative_to(tpl_out_dir).as_posix()
+        tf_ws = local_tf.parent
+        doc_obj = json.loads(local_tf.read_text(encoding="utf-8"))
+        has_icons = any(n.get("type") == "icon" for n in doc_obj.get("nodes", {}).values())
+        exp_packs = full_packs if has_icons else empty_packs
+        # Audit checks attribution/geometry without loading icon packs; export loads packs only when icons exist
+        aud = run_figsmith(["audit", str(local_tf), "--format", "pdf", "--json"], workspace=tf_ws, packs=empty_packs)
         aj = parse_audit_json(aud.stdout, aud.stderr)
-        pdf_out = tpl_out_dir / f"{tf.stem}.pdf"
-        svg_out = tpl_out_dir / f"{tf.stem}.svg"
-        ex_p = run_figsmith(["export", str(local_tf), "-o", str(pdf_out), "--format", "pdf", "--allow-warnings", "--json"], workspace=tpl_out_dir, packs=packs)
-        ex_s = run_figsmith(["export", str(local_tf), "-o", str(svg_out), "--format", "svg", "--allow-warnings", "--json"], workspace=tpl_out_dir, packs=packs)
-        tpl_results.append({
-            "template": tf.name,
+        pdf_out = tf_ws / f"{local_tf.stem}.pdf"
+        svg_out = tf_ws / f"{local_tf.stem}.svg"
+        ex_p = run_figsmith(["export", str(local_tf), "-o", str(pdf_out), "--format", "pdf", "--allow-warnings", "--json"], workspace=tf_ws, packs=exp_packs)
+        ex_s = run_figsmith(["export", str(local_tf), "-o", str(svg_out), "--format", "svg", "--allow-warnings", "--json"], workspace=tf_ws, packs=exp_packs)
+        return {
+            "template": rel_name,
             "gate": aj.get("status"),
             "score": aj.get("score"),
             "errors": aj.get("error_count"),
             "warnings": aj.get("warning_count"),
             "pdf_ok": ex_p.returncode == 0 and pdf_out.exists(),
             "svg_ok": ex_s.returncode == 0 and svg_out.exists(),
-        })
+        }
+
+    workers = min(8, os.cpu_count() or 4)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        tpl_results = list(ex.map(_run_one_template, tpl_files))
 
     summary = {
         "reactome_pathways_tested": len(pathway_runs),
@@ -2688,7 +3220,7 @@ def run_track_5_microscopy_and_external_qc(datasets: Dict[str, Any]) -> Dict[str
     log("=== TRACK 5: 12+ Live Wikimedia Microscopy/Plots -> Multi-Panel Plates + Trap Injection + External QC ===")
     ws = SCRATCH_ROOT / "out" / "track5_microscopy"
     (ws / "assets").mkdir(parents=True, exist_ok=True)
-    packs = REPO_ROOT / "corpus" / "packs"
+    packs = _fast_empty_pack_dir()
     imgs = datasets["wikimedia_microscopy"]
 
     # Copy all fetched PNGs into workspace/assets and ensure at least one high-res 600 DPI asset + one deliberate 72 DPI trap
@@ -2779,7 +3311,8 @@ def run_track_5_microscopy_and_external_qc(datasets: Dict[str, Any]) -> Dict[str
     ex_p2 = run_figsmith(["export", str(p2), "-o", str(p2_png), "--format", "png", "--dpi", "300", "--allow-warnings", "--json"], workspace=ws, packs=packs)
 
     svg_qc = verify_svg_external(svg_out) if svg_out.exists() else {"ok": False, "error": (ex_svg.stdout or ex_svg.stderr)[:240]}
-    pdf_qc = verify_pdf_external(pdf_out, 183.0, 130.0, "FLUORESCENCE") if pdf_out.exists() else {"ok": False, "error": (ex_pdf.stdout or ex_pdf.stderr)[:240]}
+    expected_pdf_tok = selected_4[0][0]["modality"].upper() if selected_4 else "50"
+    pdf_qc = verify_pdf_external(pdf_out, 183.0, 130.0, expected_pdf_tok) if pdf_out.exists() else {"ok": False, "error": (ex_pdf.stdout or ex_pdf.stderr)[:240]}
 
     # PLOS-PACE >10 MB TIFF step-down test (600 -> 450 -> 300 DPI):
     # Upscale a real Wikimedia microscopy image + subtle realistic sensor texture so 600 DPI > 10 MB and steps down <= 10 MB!
@@ -2871,21 +3404,46 @@ def run_track_5_microscopy_and_external_qc(datasets: Dict[str, Any]) -> Dict[str
         "rules": a_clip["rules"],
     }
 
-    # Trap 6: Unreferenced/missing attribution credit or CC-BY icon missing credit -> FIG-007/FIG-013/validation
-    d_cred = make_doc_shell("trap_missing_credit", "Trap missing credit", "nature-2col", 183.0, 80.0, "okabe-ito")
-    d_cred["nodes"]["ic_orphan"] = {
-        "type": "icon", "id": "ic_orphan", "name": "ic_orphan", "visible": True, "locked": False, "opacity": 1.0,
-        "creditIds": [], "originMm": [20.0, 20.0], "rotationDeg": 0.0, "scale": 1.0,
+    # Trap 6: Broken CC-BY-4.0 attribution credit -> exact FIG-010 (CREDIT) on affected node ID
+    d_cred = make_doc_shell("trap_broken_credit", "Trap broken credit", "nature-2col", 183.0, 80.0, "okabe-ito")
+    d_cred["nodes"]["ic_ccby_broken"] = {
+        "type": "icon", "id": "ic_ccby_broken", "name": "ic_ccby_broken", "visible": True, "locked": False, "opacity": 1.0,
+        "creditIds": ["reactome_r_ico_012562"], "originMm": [20.0, 20.0], "rotationDeg": 0.0, "scale": 1.0,
         "iconId": "reactome_r_ico_012562", "widthMm": 15.0, "style": "studio", "overrides": {},
     }
-    d_cred["layers"][0]["roots"].append("ic_orphan")
-    f_cred = ws / "trap_missing_credit.figsmith"
+    d_cred["attribution"]["reactome_r_ico_012562"] = {
+        "id": "reactome_r_ico_012562",
+        "title": "Reactome test icon",
+        "source": "reactome",
+        "source_url": "https://reactome.org/icon/R-ICO-012562",
+        "author": "Reactome",
+        "spdx": "CC-BY-4.0",
+        "zero_attribution_eligible": False,
+        "normalization_tier": "HarmonizeFull",
+        "sha256_raw": "a" * 64,
+        "sha256_norm": "b" * 64,
+        "sha256_verbatim": "c" * 64,
+        "modifications_history": ["Ingested verbatim"],
+        "tags": ["protein"],
+        "viewBox": [128.0, 128.0],
+        "ports": [],
+        "notice": "Missing required CC-BY-4.0 license URL",
+    }
+    d_cred["layers"][0]["roots"].append("ic_ccby_broken")
+    f_cred = ws / "trap_broken_credit.figsmith"
     f_cred.write_text(json.dumps(d_cred, indent=2), encoding="utf-8")
     a_cred = run_figsmith(["audit", str(f_cred), "--format", "pdf", "--json"], workspace=ws, packs=packs)
-    traps["FIG-007_missing_icon_credit"] = {
-        "caught": a_cred.returncode != 0,
+    aj_cred = parse_audit_json(a_cred.stdout, a_cred.stderr)
+    raw_cred = json.loads(a_cred.stdout) if a_cred.stdout.strip().startswith("{") else {}
+    fig010_errors = [
+        e for e in raw_cred.get("errors", [])
+        if e.get("rule") == "FIG-010" and e.get("code") == "CREDIT" and "ic_ccby_broken" in e.get("nodeIds", [])
+    ]
+    traps["FIG-010_broken_icon_credit"] = {
+        "caught": len(fig010_errors) > 0,
+        "rules": aj_cred.get("rules", []),
+        "matched_nodes": sorted({n for e in fig010_errors for n in e.get("nodeIds", [])}),
         "returncode": a_cred.returncode,
-        "detail": (a_cred.stdout or a_cred.stderr)[:160],
     }
 
     # Trap 7: .figsmithz ZIP tamper & path-traversal rejection via zipfile
@@ -2944,7 +3502,7 @@ def run_track_6_pubmed_unicode(datasets: Dict[str, Any]) -> Dict[str, Any]:
     log("=== TRACK 6: Live NCBI PubMed Scientific Unicode Typography (60+ real titles + wet-lab glyphs + traps) ===")
     ws = SCRATCH_ROOT / "out" / "track6_pubmed"
     ws.mkdir(parents=True, exist_ok=True)
-    packs = REPO_ROOT / "corpus" / "packs"
+    packs = _fast_empty_pack_dir()
     recs = datasets["pubmed_records"][:65]
 
     wetlab_notations = [
@@ -3138,15 +3696,46 @@ def build_track_7_queries() -> Tuple[List[Tuple[str, List[str]]], List[str]]:
     return gold, extra_terms
 
 
+def _token_boundary_match(blob: str, kw: str) -> bool:
+    """Match biomedical keyword with token boundaries so short tokens like 'er' never match 'servier'."""
+    kw_l = kw.strip().lower()
+    if not kw_l:
+        return False
+    # Split identifiers on underscores/hyphens/spaces/slashes into clean words
+    words = re.sub(r"[_\-/]+", " ", blob.lower())
+    if len(kw_l) <= 3 and " " not in kw_l:
+        return bool(re.search(rf"\b{re.escape(kw_l)}\b", words))
+    # Allow prefix stem match at word start (e.g. 'mitochondri' -> 'mitochondria')
+    return bool(re.search(rf"\b{re.escape(kw_l)}", words))
+
+
 def run_track_7_search_benchmark() -> Dict[str, Any]:
-    log("=== TRACK 7: Massive Biomedical Ontology & Wet-Lab Search Benchmark (260 queries via live MCP) ===")
     gold, extra = build_track_7_queries()
-    all_queries = [q for q, _ in gold] + extra
+    extra_brand_probes = ["illumina", "sybr", "matrigel", "ficoll", "sephadex", "tween-80"]
+    all_queries = [q for q, _ in gold] + extra + [b for b in extra_brand_probes if b not in extra]
+    log(f"=== TRACK 7: Massive Biomedical Ontology & Wet-Lab Search Benchmark ({len(all_queries)} queries via live MCP) ===")
     ws = SCRATCH_ROOT / "out" / "track7_search"
     ws.mkdir(parents=True, exist_ok=True)
 
+    packs_index = json.loads((REPO_ROOT / "corpus" / "packs" / "packs-index.json").read_text(encoding="utf-8"))
+    all_pack_count = len(packs_index.get("packs", []))
+    all_pack_entries = sum(int(p.get("icon_count", 0)) for p in packs_index.get("packs", []))
+    hero_pack_entries = next(
+        (int(p.get("icon_count", 0)) for p in packs_index.get("packs", []) if p.get("pack_id") == "pack-core-hero"),
+        0,
+    )
+
+    brand_terms = (
+        "eppendorf", "biorender", "thermofisher", "corning", "beckman",
+        "falcon", "illumina", "sybr", "matrigel", "ficoll", "sephadex", "tween-80",
+    )
+    brand_probes = {
+        "eppendorf", "falcon", "biorender", "thermofisher",
+        "illumina", "sybr", "matrigel", "ficoll", "sephadex", "tween-80",
+    }
+
     # Use persistent live `figsmith mcp stdio` session so we benchmark REAL in-memory search latency (not process startup)!
-    def run_search_session(pack_arg: Path) -> Dict[str, Any]:
+    def run_search_session(pack_arg: Path, pack_count: int, entry_count: int) -> Dict[str, Any]:
         proc = subprocess.Popen(
             [str(FIGSMITH_BIN), "--workspace", str(ws), "--pack", str(pack_arg), "mcp", "stdio"],
             stdin=subprocess.PIPE,
@@ -3179,9 +3768,9 @@ def run_track_7_search_benchmark() -> Dict[str, Any]:
         latencies_ms: List[float] = []
         hits_nonzero = 0
         p1_hits = 0
-        p5_hits = 0
+        hit5_hits = 0
+        prec5_sum = 0.0
         trademark_leaks: List[Dict[str, Any]] = []
-        brand_terms = ("eppendorf", "biorender", "thermofisher", "corning", "beckman")
 
         gold_map = {q: kws for q, kws in gold}
         rid = 2
@@ -3199,54 +3788,66 @@ def run_track_7_search_benchmark() -> Dict[str, Any]:
             if q in gold_map:
                 kws = gold_map[q]
                 def matches(it: Dict[str, Any]) -> bool:
-                    blob = f"{it.get('iconId','')} {it.get('title','')} {' '.join(it.get('tags',[]))}".lower()
-                    return any(k in blob for k in kws)
-                if items and matches(items[0]):
+                    # Hit struct exposes iconId and title (no tags field); match on token boundaries
+                    blob = f"{it.get('iconId','')} {it.get('title','')}"
+                    return any(_token_boundary_match(blob, k) for k in kws)
+                top5 = items[:5]
+                if top5 and matches(top5[0]):
                     p1_hits += 1
-                if any(matches(it) for it in items[:5]):
-                    p5_hits += 1
-            if q in ("eppendorf", "falcon", "biorender", "thermofisher"):
+                rel_in_top5 = sum(1 for it in top5 if matches(it))
+                if rel_in_top5 > 0:
+                    hit5_hits += 1
+                prec5_sum += rel_in_top5 / 5.0
+            if q in brand_probes:
                 for it in items:
-                    blob = f"{it.get('title','')}".lower()
+                    blob = f"{it.get('iconId','')} {it.get('title','')}"
                     for bt in brand_terms:
-                        if bt in blob:
-                            trademark_leaks.append({"query": q, "iconId": it.get("iconId"), "title": it.get("title")})
+                        if _token_boundary_match(blob, bt):
+                            trademark_leaks.append({
+                                "query": q, "iconId": it.get("iconId"), "title": it.get("title"), "brand": bt
+                            })
 
         proc.stdin.close()
         proc.wait(timeout=10)
         lat_sorted = sorted(latencies_ms)
         n = len(lat_sorted)
         return {
+            "pack_count": pack_count,
+            "entry_count": entry_count,
             "queries_total": len(all_queries),
             "hits_nonzero": hits_nonzero,
             "hit_rate": round(hits_nonzero / max(1, len(all_queries)), 4),
             "gold_queries": len(gold),
             "precision_at_1": round(p1_hits / max(1, len(gold)), 4),
-            "precision_at_5": round(p5_hits / max(1, len(gold)), 4),
-            "latency_ms_p50": round(lat_sorted[n // 2], 3),
-            "latency_ms_p95": round(lat_sorted[int(n * 0.95)], 3),
-            "latency_ms_p99": round(lat_sorted[int(n * 0.99)], 3),
+            "hit_at_5": round(hit5_hits / max(1, len(gold)), 4),
+            "precision_at_5": round(prec5_sum / max(1, len(gold)), 4),
+            "latency_ms_p50": round(statistics.median(lat_sorted), 3) if lat_sorted else 0.0,
+            "latency_ms_p95": round(lat_sorted[min(n - 1, int(n * 0.95))], 3) if lat_sorted else 0.0,
+            "latency_ms_p99": round(lat_sorted[min(n - 1, int(n * 0.99))], 3) if lat_sorted else 0.0,
+            "brand_terms_checked": list(brand_terms),
             "trademark_leaks": trademark_leaks,
         }
 
-    all_packs_res = run_search_session(REPO_ROOT / "corpus" / "packs")
-    hero_pack_res = run_search_session(REPO_ROOT / "corpus" / "packs" / "pack-core-hero.fspack")
-    summary = {"all_7_packs_2746_icons": all_packs_res, "core_hero_900_icons": hero_pack_res}
+    all_packs_res = run_search_session(REPO_ROOT / "corpus" / "packs", all_pack_count, all_pack_entries)
+    hero_pack_res = run_search_session(REPO_ROOT / "corpus" / "packs" / "pack-core-hero.fspack", 1, hero_pack_entries)
+    summary = {"all_packs": all_packs_res, "core_hero_pack": hero_pack_res}
     log(
-        f"  Track 7 DONE: all_packs hit={all_packs_res['hit_rate']*100:.1f}% P@1={all_packs_res['precision_at_1']*100:.1f}% "
-        f"P@5={all_packs_res['precision_at_5']*100:.1f}% p50={all_packs_res['latency_ms_p50']}ms p99={all_packs_res['latency_ms_p99']}ms "
+        f"  Track 7 DONE ({all_pack_count} packs, {all_pack_entries:,} entries): hit={all_packs_res['hit_rate']*100:.1f}% "
+        f"P@1={all_packs_res['precision_at_1']*100:.1f}% Hit@5={all_packs_res['hit_at_5']*100:.1f}% "
+        f"Precision@5={all_packs_res['precision_at_5']*100:.1f}% "
+        f"p50={all_packs_res['latency_ms_p50']}ms p99={all_packs_res['latency_ms_p99']}ms "
         f"leaks={len(all_packs_res['trademark_leaks'])}"
     )
     return summary
 
 
 # ================================================================================================
-# TRACK 8: FULL 28-TOOL LIVE MCP + PRIVACY SHIELD + GIT-DIFF DETERMINISM + SHOWCASE PNG
+# TRACK 8: FULL 38-TOOL LIVE MCP + PRIVACY SHIELD + GIT-DIFF DETERMINISM + SHOWCASE PNG
 # ================================================================================================
 
 
 def run_track_8_mcp_privacy_git_and_showcase(datasets: Dict[str, Any]) -> Dict[str, Any]:
-    log("=== TRACK 8: Live 28-Tool MCP + 6 Prompts + 8 Resources + Privacy Shield + Git-Diff + Showcase ===")
+    log("=== TRACK 8: Live 38-Tool MCP + 7 Prompts + 8 Resources + Privacy Shield + Git-Diff + Showcase ===")
     ws = SCRATCH_ROOT / "out" / "track8_mcp"
     if ws.exists():
         shutil.rmtree(ws)
@@ -3297,7 +3898,7 @@ def run_track_8_mcp_privacy_git_and_showcase(datasets: Dict[str, Any]) -> Dict[s
     proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}}) + "\n")
     proc.stdin.flush()
 
-    # Verify discovery counts: 34 tools (28 static + 6 Motion Studio), 7 prompts, 8 resources
+    # Verify discovery counts: 38 tools (32 static + 6 Motion Studio), 7 prompts, 8 resources
     tools_list = rpc("tools/list", {})["result"]["tools"]
     prompts_list = rpc("prompts/list", {})["result"]["prompts"]
     resources_list = rpc("resources/list", {})["result"]["resources"]
@@ -3420,8 +4021,8 @@ def run_track_8_mcp_privacy_git_and_showcase(datasets: Dict[str, Any]) -> Dict[s
     called.append("add_scale_bar")
     # 17. apply_theme
     r = call_tool("apply_theme", {"documentId": "live_pub_fig", "rev": rev, "paletteId": "okabe-ito"}); rev = r["rev"]; called.append("apply_theme")
-    # 18. update_node
-    r = call_tool("update_node", {"documentId": "live_pub_fig", "rev": rev, "nodeId": "assay_tube", "change": {"opacity": 0.9}}); rev = r["rev"]; called.append("update_node")
+    # 18. update_node (nudge originMm; avoid translucent slot2 collision with full-opacity slot2 on node_lat)
+    r = call_tool("update_node", {"documentId": "live_pub_fig", "rev": rev, "nodeId": "assay_tube", "change": {"originMm": [149.0, 16.0]}}); rev = r["rev"]; called.append("update_node")
     # 19. align_distribute
     r = call_tool("align_distribute", {"documentId": "live_pub_fig", "rev": rev, "nodeIds": ["node_zap70", "node_lat"], "action": "top"}); rev = r["rev"]; called.append("align_distribute")
     # 20. delete_nodes (remove micro_panel after testing link+refresh so vector audit is clean)
@@ -3450,6 +4051,85 @@ def run_track_8_mcp_privacy_git_and_showcase(datasets: Dict[str, Any]) -> Dict[s
         "documentId": "live_pub_fig", "rev": rev, "file": "live_pub_fig.pdf",
         "target": {"format": "pdf", "dpi": None}, "allowWarnings": True,
     }); called.append("export_figure")
+    # 29. preflight_report (osi.preflight/1 structured journal column preflight)
+    call_tool("preflight_report", {
+        "documentId": "live_pub_fig", "rev": rev, "preset": "nature-2col",
+        "target": {"format": "pdf", "dpi": None}, "outFile": "live_pub_fig.preflight.json",
+    }); called.append("preflight_report")
+    # 30. list_motion_presets
+    call_tool("list_motion_presets", {}); called.append("list_motion_presets")
+    # 31. configure_motion
+    r = call_tool("configure_motion", {
+        "documentId": "live_pub_fig", "rev": rev, "preset": "journal-abstract-16x9",
+        "durationS": 8.0, "seamlessLoop": True, "backdrop": "paper", "citation": None,
+    }); rev = r["rev"]; called.append("configure_motion")
+    # 32. add_motion_beat
+    r = call_tool("add_motion_beat", {
+        "documentId": "live_pub_fig", "rev": rev,
+        "beat": {
+            "id": "beat_1", "title": "TCR Activation",
+            "caption": "pMHC binds TCR and recruits ZAP-70/LAT signaling complex.",
+            "startS": 0.0, "endS": 4.0, "camera": None, "spotlight": None,
+        },
+    }); rev = r["rev"]; called.append("add_motion_beat")
+    # 33. animate_nodes
+    r = call_tool("animate_nodes", {
+        "documentId": "live_pub_fig", "rev": rev,
+        "tracks": [{
+            "nodeId": "node_zap70",
+            "actions": [{"kind": "fade_in", "startS": 0.5, "durationS": 1.0, "easing": "ease_out"}],
+        }],
+    }); rev = r["rev"]; called.append("animate_nodes")
+    # 34. validate_motion
+    call_tool("validate_motion", {"documentId": "live_pub_fig", "rev": rev}); called.append("validate_motion")
+    # 35. clear_motion
+    r = call_tool("clear_motion", {
+        "documentId": "live_pub_fig", "rev": rev, "scope": "all", "nodeIds": None,
+    }); rev = r["rev"]; called.append("clear_motion")
+    # 36. add_data_plot (V4 quantitative DataBoundPlotNode)
+    r = call_tool("add_data_plot", {
+        "documentId": "live_pub_fig", "rev": rev, "nodeId": "mcp_data_plot", "layerId": "main",
+        "originMm": [10.0, 74.0], "widthMm": 52.0, "heightMm": 36.0,
+        "plotKind": "scatter", "title": "Dose-Response", "xLabel": "Dose", "yLabel": "Signal",
+        "showTrend": True, "showLegend": False, "fontSizePt": 6.5,
+        "series": [{
+            "id": "s1", "label": "Treated", "color": "#0072B2", "shape": "circle",
+            "points": [{"x": 1.0, "y": 10.0}, {"x": 2.0, "y": 24.0}, {"x": 3.0, "y": 39.0}, {"x": 4.0, "y": 51.0}],
+        }],
+    }); rev = r["rev"]; called.append("add_data_plot")
+    # 37. add_protein (V4 ParametricProteinNode with compact synthetic alpha-helix PDB)
+    mini_pdb = "\n".join([
+        "ATOM      1  N   ALA A   1       0.000   0.000   0.000  1.00 90.00           N",
+        "ATOM      2  CA  ALA A   1       1.458   0.000   0.000  1.00 90.00           C",
+        "ATOM      3  C   ALA A   1       2.009   1.420   0.000  1.00 90.00           C",
+        "ATOM      4  O   ALA A   1       1.251   2.390   0.000  1.00 90.00           O",
+        "ATOM      5  N   ALA A   2       3.330   1.520   0.000  1.00 90.00           N",
+        "ATOM      6  CA  ALA A   2       4.010   2.810   0.000  1.00 90.00           C",
+        "ATOM      7  C   ALA A   2       5.510   2.600   0.200  1.00 90.00           C",
+        "ATOM      8  O   ALA A   2       6.020   1.500   0.400  1.00 90.00           O",
+        "ATOM      9  N   ALA A   3       6.200   3.740   0.150  1.00 90.00           N",
+        "ATOM     10  CA  ALA A   3       7.650   3.750   0.350  1.00 90.00           C",
+        "ATOM     11  C   ALA A   3       8.200   5.150   0.500  1.00 90.00           C",
+        "ATOM     12  O   ALA A   3       7.500   6.150   0.400  1.00 90.00           O",
+        "ATOM     13  N   ALA A   4       9.520   5.200   0.750  1.00 90.00           N",
+        "ATOM     14  CA  ALA A   4      10.220   6.480   0.920  1.00 90.00           C",
+        "ATOM     15  C   ALA A   4      11.710   6.250   1.100  1.00 90.00           C",
+        "ATOM     16  O   ALA A   4      12.220   5.140   1.200  1.00 90.00           O",
+        "END",
+    ])
+    r = call_tool("add_protein", {
+        "documentId": "live_pub_fig", "rev": rev, "nodeId": "mcp_protein", "layerId": "main",
+        "originMm": [66.0, 74.0], "widthMm": 26.0, "heightMm": 26.0,
+        "pdbOrCif": mini_pdb, "format": "pdb", "renderStyle": "backbone_tube",
+        "colorMode": "secondary_structure",
+    }); rev = r["rev"]; called.append("add_protein")
+    # 38. add_vector_path (V4 custom vector path)
+    r = call_tool("add_vector_path", {
+        "documentId": "live_pub_fig", "rev": rev, "nodeId": "mcp_vec_path", "layerId": "main",
+        "originMm": [100.0, 74.0],
+        "anchors": [{"x": 0.0, "y": 0.0}, {"x": 18.0, "y": 0.0}, {"x": 9.0, "y": 12.0}],
+        "closed": True, "fill": "slot3", "stroke": "stroke", "strokePt": 0.8,
+    }); rev = r["rev"]; called.append("add_vector_path")
 
     proc.stdin.close()
     proc.wait(timeout=10)
@@ -3549,7 +4229,11 @@ def run_track_8_mcp_privacy_git_and_showcase(datasets: Dict[str, Any]) -> Dict[s
         "git_one_line_diff_ok": git_one_line_diff,
         "privacy_metrics_only_pixel_redacted": priv_pixel_redacted,
         "privacy_airgap_cloud_cli_blocked": airgap_blocked,
-        "showcase_png": SHOWCASE_PNG.relative_to(REPO_ROOT).as_posix(),
+        "showcase_png": (
+            SHOWCASE_PNG.relative_to(REPO_ROOT).as_posix()
+            if SHOWCASE_PNG.is_relative_to(REPO_ROOT)
+            else str(SHOWCASE_PNG)
+        ),
         "showcase_png_bytes": SHOWCASE_PNG.stat().st_size if SHOWCASE_PNG.exists() else 0,
     }
     log(
@@ -3588,10 +4272,17 @@ def build_showcase_png() -> None:
 
     # Header bar
     draw.rectangle([0, 0, W, 92], fill=(15, 23, 42))
+    arimo_bold = REPO_ROOT / "assets" / "fonts" / "arimo" / "Arimo-Bold.ttf"
+    arimo_reg = REPO_ROOT / "assets" / "fonts" / "arimo" / "Arimo-Regular.ttf"
     try:
-        font_h = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 34)
-        font_sub = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 22)
-        font_lbl = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 24)
+        if arimo_bold.exists():
+            font_h = ImageFont.truetype(str(arimo_bold), 34)
+            font_sub = ImageFont.truetype(str(arimo_reg if arimo_reg.exists() else arimo_bold), 22)
+            font_lbl = ImageFont.truetype(str(arimo_bold), 24)
+        else:
+            font_h = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 34)
+            font_sub = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 22)
+            font_lbl = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 24)
     except Exception:
         font_h = ImageFont.load_default()
         font_sub = font_h
@@ -3654,7 +4345,99 @@ def build_showcase_png() -> None:
 # ================================================================================================
 
 
-def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
+def evaluate_track_gates(metrics: Dict[str, Any]) -> Dict[str, Any]:
+    """Compute every track's PASS/FAIL status strictly from programmatic assertions (zero hardcoded PASS)."""
+    t1 = metrics["track1_svg_corpus"]
+    t2 = metrics["track2_bio_geometry"]
+    t3 = metrics["track3_pubchem_microplates"]
+    t4 = metrics["track4_reactome_and_templates"]
+    t5 = metrics["track5_microscopy_external_qc"]
+    t6 = metrics["track6_pubmed_unicode"]
+    t7 = metrics["track7_search_benchmark"]
+    t8 = metrics["track8_mcp_privacy_git"]
+    t7_all = t7.get("all_packs") or t7.get("all_7_packs_2746_icons") or {}
+    t7_hero = t7.get("core_hero_pack") or t7.get("core_hero_900_icons") or {}
+    t7_hit5 = t7_all.get("hit_at_5", t7_all.get("precision_at_5", 0.0))
+
+    def _pack(checks: Dict[str, bool]) -> Dict[str, Any]:
+        failed = [k for k, v in checks.items() if not v]
+        passed = len(failed) == 0
+        return {"status": "PASS" if passed else "FAIL", "passed": passed, "checks": checks, "failures": failed}
+
+    gates = {
+        "track1": _pack({
+            "corpus_nonzero": t1["corpus_tested"] > 0,
+            "corpus_pass_rate_99pct": t1["corpus_pass_rate"] >= 0.99,
+            "unseen_tested": t1["unseen_tested"] > 0 and t1["unseen_passed"] > 0,
+            "adversarial_100pct_blocked": (
+                t1["adversarial_tested"] >= 15
+                and t1["adversarial_blocked"] == t1["adversarial_tested"]
+                and len(t1.get("adversarial_leaks", [])) == 0
+            ),
+            "themes_all_passed": t1["theme_runs_total"] > 0 and t1["theme_runs_passed"] == t1["theme_runs_total"],
+            "before_recall_ge_96pct": t1["median_before_recall"] >= 0.96,
+        }),
+        "track2": _pack({
+            "all_cases_passed": t2["total_cases"] > 0 and t2["total_passed"] == t2["total_cases"],
+            "multibranch_graceful": t2["rna_multibranch_graceful_unsupported"] >= 1,
+            "exports_verified": t2["exported_pdfs_verified"] > 0 and t2["exported_pngs_verified"] > 0,
+        }),
+        "track3": _pack({
+            "all_6_formats": len(t3.get("formats_covered", [])) == 6,
+            "continuous_clean": bool(t3["all_continuous_clean"]),
+            "categorical_clean": bool(t3["all_categorical_clean"]),
+            "corrupted_ramp_caught": bool(t3["corrupted_ramp_trap_caught"]),
+            "red_green_caught": bool(t3["red_green_adjacent_trap_caught"]),
+        }),
+        "track4": _pack({
+            "reactome_all_composed": t4["reactome_pathways_tested"] >= 10 and t4["reactome_compose_passed"] == t4["reactome_pathways_tested"],
+            "reactome_zero_errors_after_fix": t4["reactome_zero_errors_after_fix"] == t4["reactome_pathways_tested"],
+            "reactome_all_exports_ok": (
+                t4["reactome_pdf_exported"] == t4["reactome_pathways_tested"]
+                and t4["reactome_png_exported"] == t4["reactome_pathways_tested"]
+            ),
+            "compose_workflow_ok": bool(t4["compose_workflow_ok"]),
+            "compose_plate_ok": bool(t4["compose_plate_ok"]),
+            "presets_all_pdf_verified": t4["presets_tested"] >= 16 and t4["presets_pdf_verified"] == t4["presets_tested"],
+            "poster_memory_guard_active": bool((t4.get("poster_memory_guard") or {}).get("guarded")),
+            "templates_none_blocked": t4["starter_templates_tested"] >= 30 and len(t4["starter_templates_blocked"]) == 0,
+        }),
+        "track5": _pack({
+            "svg_external_qc_ok": bool(t5["svg_external_qc"].get("ok")),
+            "pdf_external_qc_ok": bool(t5["pdf_external_qc"].get("ok")),
+            "plos_tiff_qc_ok": bool(t5["plos_stepdown_tiff_qc"].get("ok")),
+            "all_traps_caught": t5["traps_total"] >= 8 and t5["traps_caught"] == t5["traps_total"],
+        }),
+        "track6": _pack({
+            "all_pmids_selectable": t6["pubmed_records_tested"] > 0 and t6["pubmed_pmids_selectable_in_pdf"] == t6["pubmed_records_tested"],
+            "all_glyph_traps_caught": bool(t6["all_glyph_traps_caught"]),
+        }),
+        "track7": _pack({
+            "all_packs_hit_rate_ge_90pct": t7_all.get("hit_rate", 0.0) >= 0.90,
+            "all_packs_hit_at_5_ge_80pct": t7_hit5 >= 0.80,
+            "zero_trademark_leaks_all": len(t7_all.get("trademark_leaks", [])) == 0,
+            "zero_trademark_leaks_hero": len(t7_hero.get("trademark_leaks", [])) == 0,
+        }),
+        "track8": _pack({
+            "all_38_tools_advertised": t8["mcp_tools_advertised"] == 38,
+            "all_38_tools_executed": t8["mcp_tools_executed_unique"] == 38,
+            "all_prompts_rendered": t8["mcp_prompts_advertised"] > 0 and t8["mcp_prompts_rendered_ok"] == t8["mcp_prompts_advertised"],
+            "all_resources_read": t8["mcp_resources_advertised"] > 0 and t8["mcp_resources_read_ok"] == t8["mcp_resources_advertised"],
+            "portable_zip_ok": bool(t8["portable_figsmithz_stored_zip_ok"]),
+            "git_one_line_diff_ok": bool(t8["git_one_line_diff_ok"]),
+            "privacy_pixel_redacted": bool(t8["privacy_metrics_only_pixel_redacted"]),
+            "privacy_airgap_blocked": bool(t8["privacy_airgap_cloud_cli_blocked"]),
+        }),
+    }
+    all_passed = all(g["passed"] for g in gates.values())
+    return {"overall_status": "PASS" if all_passed else "FAIL", "all_passed": all_passed, "tracks": gates}
+
+
+def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> Dict[str, Any]:
+    gate_eval = evaluate_track_gates(metrics)
+    metrics["overall_status"] = gate_eval["overall_status"]
+    metrics["all_passed"] = gate_eval["all_passed"]
+    metrics["track_gates"] = gate_eval["tracks"]
     METRICS_JSON.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
     t1 = metrics["track1_svg_corpus"]
@@ -3665,8 +4448,9 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
     t6 = metrics["track6_pubmed_unicode"]
     t7 = metrics["track7_search_benchmark"]
     t8 = metrics["track8_mcp_privacy_git"]
-    t7_all = t7["all_7_packs_2746_icons"]
-    t7_hero = t7["core_hero_900_icons"]
+    t7_all = t7.get("all_packs") or t7.get("all_7_packs_2746_icons")
+    t7_hero = t7.get("core_hero_pack") or t7.get("core_hero_900_icons")
+    tg = gate_eval["tracks"]
 
     # Collect any honest edge cases / findings discovered
     findings: List[str] = []
@@ -3699,7 +4483,7 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
         for p in t3["plates"]
     )
     reactome_rows = "\n".join(
-        f"| `{r['stId']}` | {r['name']} | `{r['preset']}` | {r['real_participants_count']} / {r['real_events_count']} | `{r['gate_before']}` ({r['errors_before']}E) -> `{r['gate_after_fix']}` ({r['errors_after_fix']}E, score {r['score_after_fix']}) | PDF={r['pdf_ok']} PNG={r['png_ok']} |"
+        f"| `{r['stId']}` | {r['name']} | `{r['preset']}` | {r['real_participants_count']} / {r['real_events_count']} | `{r['gate_before']}` ({r['errors_before']}E) -> `{r['gate_after_fix']}` ({r['errors_after_fix']}E, score {r['score_after_fix']}) | PDF={r['pdf_ok']} {r.get('raster_format', 'png').upper()}={r.get('raster_ok', r['png_ok'])} |"
         for r in t4["pathway_runs"]
     )
     trap_rows = "\n".join(
@@ -3710,6 +4494,7 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
     md = f"""# FigSmith V1.0 — Public Scientific Data End-to-End Validation Report
 
 **Generated:** `{metrics['generated_at']}`  
+**Overall Gate:** **`{gate_eval['overall_status']}`**  
 **Runner:** [`scripts/validate_public_data.py`](../scripts/validate_public_data.py)  
 **Machine-Readable Metrics:** [`docs/public_validation_metrics.json`](./public_validation_metrics.json)  
 **Visual Showcase:** [`corpus/qa/public_validation_showcase.png`](../corpus/qa/public_validation_showcase.png)  
@@ -3721,14 +4506,14 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
 
 | Track | Scope & Real Public Data | Result | Headline Metric |
 |---|---|---|---|
-| **1. Open-SVG Corpus + Unseen + Security** | 1,206 corpus + {t1['unseen_tested']} unseen (PhyloPic CC0, Wikimedia, Reactome v99) + 15 adversarial bombs | **PASS** | Corpus `{t1['corpus_passed']}/{t1['corpus_tested']}` (`{t1['corpus_pass_rate']*100:.1f}%`), Unseen `{t1['unseen_passed']}/{t1['unseen_tested']}`, Adversarial blocked **`{t1['adversarial_blocked']}/{t1['adversarial_tested']}` (100%)**, Median IoU **`{t1['median_silhouette_iou']}`**, `{t1['theme_runs_passed']}/{t1['theme_runs_total']}` themed runs |
-| **2. Bio-Geometry Stress** | {t2['rna_total']} real RNA dot-bracket + {t2['gene_tracks_total']} real gene/plasmid loci + {t2['vesicles_total']} vesicles (r=12–200 mm) | **PASS** | **`{t2['total_passed']}/{t2['total_cases']}`** (0 panics, 0 NaN/Inf; `{t2['rna_multibranch_graceful_unsupported']}` multi-branch RNAs gracefully returned `UnsupportedTopology`); `{t2['exported_pdfs_verified']}` PDFs & `{t2['exported_pngs_verified']}` PNGs externally verified |
-| **3. PubChem BioAssay Plates** | 6 live PubChem PUG-REST AIDs across 6-, 12-, 24-, 48-, 96-, and 384-well SBS plates | **PASS** | Continuous OKLab clean=`{t3['all_continuous_clean']}`, Categorical clean=`{t3['all_categorical_clean']}`, Corrupted ramp caught=`{t3['corrupted_ramp_trap_caught']}`, Adjacent red/green caught=`{t3['red_green_adjacent_trap_caught']}` |
-| **4. Reactome Pathways + 16 Presets + 30 Templates** | 10 live Reactome ContentService pathways, all 16 journal presets (incl. 48×36 Poster guard), all 30 templates | **PASS** | Pathways `{t4['reactome_compose_passed']}/{t4['reactome_pathways_tested']}` composed (`{t4['reactome_zero_errors_after_fix']}` zero-error after `--fix`), Presets **`{t4['presets_pdf_verified']}/{t4['presets_tested']}`** PDF MediaBox verified, Templates **`{t4['starter_templates_pdf_ok']}/{t4['starter_templates_tested']}`** PDF ok |
-| **5. Microscopy Plates + Traps + External QC** | {t5['microscopy_images_tested']} live CC0/PD Wikimedia images (`{', '.join(t5['color_modes_covered'])}`) + 7 injected traps | **PASS** | `pypdf` PDF-1.7=`{t5['pdf_external_qc'].get('ok')}`, Clean SVG=`{t5['svg_external_qc'].get('ok')}`, PLOS TIFF LZW+Pred2+sRGB=`{t5['plos_stepdown_tiff_qc'].get('ok')}` (`{t5['plos_stepdown_actual_dpi']}` DPI, `{(t5['plos_stepdown_output_bytes'] or 0)//1024}` KB ≤ 10 MB), Traps **`{t5['traps_caught']}/{t5['traps_total']}`** caught |
-| **6. NCBI PubMed Unicode Typography** | {t6['pubmed_records_tested']} live PubMed titles + wet-lab math/Greek notations + CJK/emoji traps | **PASS** | `{t6['pubmed_pmids_selectable_in_pdf']}/{t6['pubmed_records_tested']}` PMIDs selectable via `pypdf`, `{t6['wetlab_unicode_tokens_verified']}` wet-lab tokens verified, `FIG-002` glyph traps **`{t6['all_glyph_traps_caught']}`** |
-| **7. Ontology & Wet-Lab Search** | {t7_all['queries_total']} real CL/GO/MeSH/wet-lab queries across 2,746 icons (7 packs) & 900-icon core hero | **PASS** | All packs hit=`{t7_all['hit_rate']*100:.1f}%`, P@1=`{t7_all['precision_at_1']*100:.1f}%`, P@5=`{t7_all['precision_at_5']*100:.1f}%`, p50=`{t7_all['latency_ms_p50']} ms`, p99=`{t7_all['latency_ms_p99']} ms`, Trademark leaks=`{len(t7_all['trademark_leaks'])}` |
-| **8. 34-Tool Live MCP + Privacy + Git-Diff** | Live STDIO MCP (34 tools, 7 prompts, 8 resources), R-18 Privacy Shield, `.figsmithz`, Git diff | **PASS** | **`{t8['mcp_tools_executed_unique']}/{t8['mcp_tools_advertised']}`** tools, `{t8['mcp_prompts_rendered_ok']}/{t8['mcp_prompts_advertised']}` prompts, `{t8['mcp_resources_read_ok']}/{t8['mcp_resources_advertised']}` resources, 1-line Git diff=`{t8['git_one_line_diff_ok']}`, Privacy Shield=`{t8['privacy_metrics_only_pixel_redacted'] and t8['privacy_airgap_cloud_cli_blocked']}` |
+| **1. Open-SVG Corpus + Unseen + Security** | {t1['corpus_tested']} corpus ({t1.get('corpus_source', 'corpus/raw')}) + {t1['unseen_tested']} unseen (PhyloPic CC0, Wikimedia, Reactome v99) + 15 adversarial bombs | **{tg['track1']['status']}** | Corpus `{t1['corpus_passed']}/{t1['corpus_tested']}` (`{t1['corpus_pass_rate']*100:.1f}%`), Unseen `{t1['unseen_passed']}/{t1['unseen_tested']}`, Adversarial blocked **`{t1['adversarial_blocked']}/{t1['adversarial_tested']}` (100%)**, Attempted IoU **`{t1['median_attempted_silhouette_iou']}`** (all `{t1['median_silhouette_iou']}`), Recall **`{t1['median_before_recall']}`**, `{t1['theme_runs_passed']}/{t1['theme_runs_total']}` themed runs |
+| **2. Bio-Geometry Stress** | {t2['rna_total']} real RNA dot-bracket + {t2['gene_tracks_total']} real gene/plasmid loci + {t2['vesicles_total']} vesicles (r=12–200 mm) | **{tg['track2']['status']}** | **`{t2['total_passed']}/{t2['total_cases']}`** (0 panics, 0 NaN/Inf; `{t2['rna_multibranch_graceful_unsupported']}` multi-branch RNAs gracefully returned `UnsupportedTopology`); `{t2['exported_pdfs_verified']}` PDFs & `{t2['exported_pngs_verified']}` PNGs externally verified |
+| **3. PubChem BioAssay Plates** | 6 live PubChem PUG-REST AIDs across 6-, 12-, 24-, 48-, 96-, and 384-well SBS plates | **{tg['track3']['status']}** | Continuous OKLab clean=`{t3['all_continuous_clean']}`, Categorical clean=`{t3['all_categorical_clean']}`, Corrupted ramp caught=`{t3['corrupted_ramp_trap_caught']}`, Adjacent red/green caught=`{t3['red_green_adjacent_trap_caught']}` |
+| **4. Reactome Pathways + 16 Presets + Templates** | 10 live Reactome ContentService pathways, all 16 journal presets (incl. 48×36 Poster guard), all {t4['starter_templates_tested']} templates | **{tg['track4']['status']}** | Pathways `{t4['reactome_compose_passed']}/{t4['reactome_pathways_tested']}` composed (`{t4['reactome_zero_errors_after_fix']}` zero-error after `--fix`), Presets **`{t4['presets_pdf_verified']}/{t4['presets_tested']}`** PDF MediaBox verified, Templates **`{t4['starter_templates_pdf_ok']}/{t4['starter_templates_tested']}`** PDF ok |
+| **5. Microscopy Plates + Traps + External QC** | {t5['microscopy_images_tested']} live CC0/PD Wikimedia images (`{', '.join(t5['color_modes_covered'])}`) + {t5['traps_total']} injected traps | **{tg['track5']['status']}** | `pypdf` PDF-1.7=`{t5['pdf_external_qc'].get('ok')}`, Clean SVG=`{t5['svg_external_qc'].get('ok')}`, PLOS TIFF LZW+Pred2+sRGB=`{t5['plos_stepdown_tiff_qc'].get('ok')}` (`{t5['plos_stepdown_actual_dpi']}` DPI, `{(t5['plos_stepdown_output_bytes'] or 0)//1024}` KB ≤ 10 MB), Traps **`{t5['traps_caught']}/{t5['traps_total']}`** caught |
+| **6. NCBI PubMed Unicode Typography** | {t6['pubmed_records_tested']} live PubMed titles + wet-lab math/Greek notations + CJK/emoji traps | **{tg['track6']['status']}** | `{t6['pubmed_pmids_selectable_in_pdf']}/{t6['pubmed_records_tested']}` PMIDs selectable via `pypdf`, `{t6['wetlab_unicode_tokens_verified']}` wet-lab tokens verified, `FIG-002` glyph traps **`{t6['all_glyph_traps_caught']}`** |
+| **7. Ontology & Wet-Lab Search** | {t7_all['queries_total']} real CL/GO/MeSH/wet-lab queries across {t7_all.get('entry_count', 0):,} entries ({t7_all.get('pack_count', 8)} packs) & {t7_hero.get('entry_count', 0):,}-icon core hero | **{tg['track7']['status']}** | All packs hit=`{t7_all['hit_rate']*100:.1f}%`, P@1=`{t7_all['precision_at_1']*100:.1f}%`, Hit@5=`{t7_all['hit_at_5']*100:.1f}%`, Precision@5=`{t7_all['precision_at_5']*100:.1f}%`, p50=`{t7_all['latency_ms_p50']} ms`, p99=`{t7_all['latency_ms_p99']} ms`, Trademark leaks=`{len(t7_all['trademark_leaks'])}` |
+| **8. 38-Tool Live MCP + Privacy + Git-Diff** | Live STDIO MCP (38 tools, 7 prompts, 8 resources), R-18 Privacy Shield, `.figsmithz`, Git diff | **{tg['track8']['status']}** | **`{t8['mcp_tools_executed_unique']}/{t8['mcp_tools_advertised']}`** tools, `{t8['mcp_prompts_rendered_ok']}/{t8['mcp_prompts_advertised']}` prompts, `{t8['mcp_resources_read_ok']}/{t8['mcp_resources_advertised']}` resources, 1-line Git diff=`{t8['git_one_line_diff_ok']}`, Privacy Shield=`{t8['privacy_metrics_only_pixel_redacted'] and t8['privacy_airgap_cloud_cli_blocked']}` |
 
 ---
 
@@ -3737,7 +4522,7 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
 ### Track 1 — Open-SVG Corpus + Unseen Public SVGs + Adversarial Firewall
 - **Live unseen sources:** PhyloPic API v2 (`https://api.phylopic.org/`, CC0/PDM), Wikimedia Commons API (`https://commons.wikimedia.org/w/api.php`, CC0/PD/CC-BY-4.0/3.0), Reactome v99 (`https://download.reactome.org/99/icons/svg/`, CC-BY-4.0).
 - **Throughput:** `{t1['throughput_svgs_per_sec']} SVGs/sec` (`{t1['elapsed_seconds']}s` total for `{t1['total_svgs_processed']}` inputs + `{t1['theme_runs_total']}` multi-theme passes across `editorial`, `nature_pastel`, `okabe_ito`, `dark_presentation`, `original_artist`).
-- **Visual fidelity:** Median silhouette IoU = **`{t1['median_silhouette_iou']}`** (p10 = `{t1['p10_silhouette_iou']}`), median `before_recall` = **`{t1['median_before_recall']}`**. Unseen median IoU = **`{t1['unseen_median_iou']}`**.
+- **Visual fidelity:** Attempted restyle median silhouette IoU = **`{t1['median_attempted_silhouette_iou']}`** (p10 = `{t1['p10_attempted_silhouette_iou']}`, n = `{t1['attempted_count']}`), overall final median IoU = `{t1['median_silhouette_iou']}` (p10 = `{t1['p10_silhouette_iou']}`), median `before_recall` = **`{t1['median_before_recall']}`**, median `ink_coverage` = `{t1['median_ink_coverage']}`. Unseen attempted median IoU = **`{t1['unseen_median_attempted_iou']}`** (all `{t1['unseen_median_iou']}`).
 - **Adversarial Firewall (`{t1['adversarial_blocked']}/{t1['adversarial_tested']}` = 100% blocked):** XXE, `<script>`, `onload`, `<foreignObject>`, `2^30` `<use>` bomb, SSRF external `<image>`, embedded PNG data-URI, `javascript:` href, CSS `@import`, 2,600-path scatter bomb, CC-BY-NC-4.0, CC-BY-SA-4.0, GPL-3.0-only, Proprietary, and brand trademark (`BioRender Eppendorf Falcon`).
 
 ### Track 2 — Real Public RNA, Gene/Plasmid Tracks & Curved Lipid Vesicles
@@ -3760,7 +4545,7 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
 
 - **All 16 journal presets PDF MediaBox verified (`<= 0.05 pt`):** `{t4['presets_pdf_verified']}/{t4['presets_tested']}`
 - **Poster `48x36` 600 DPI raster memory-guard triggered cleanly:** `{t4['poster_memory_guard']}`
-- **All 30 starter templates:** `{t4['starter_templates_pdf_ok']}/{t4['starter_templates_tested']}` PDF exported, `{t4['starter_templates_svg_ok']}/{t4['starter_templates_tested']}` SVG exported, `{t4['starter_templates_pass_or_warn']}/{t4['starter_templates_tested']}` pass/warn under audit.
+- **All {t4['starter_templates_tested']} templates:** `{t4['starter_templates_pdf_ok']}/{t4['starter_templates_tested']}` PDF exported, `{t4['starter_templates_svg_ok']}/{t4['starter_templates_tested']}` SVG exported, `{t4['starter_templates_pass_or_warn']}/{t4['starter_templates_tested']}` pass/warn under audit.
 
 ### Track 5 — Live Wikimedia Commons Microscopy & Independent External Artifact QC
 - **External `pypdf` PDF-1.7 QC:** Header `%PDF-1.7`=`{t5['pdf_external_qc'].get('header_pdf_1_7')}`, MediaBox error=`{t5['pdf_external_qc'].get('mediabox_err_pt')}` pt, Embedded fonts=`{t5['pdf_external_qc'].get('fonts')}`, XMP=`{t5['pdf_external_qc'].get('has_xmp')}`, Embedded `figsmith-attribution.json`=`{t5['pdf_external_qc'].get('has_embedded_attribution_json')}`.
@@ -3777,10 +4562,10 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
 - Deliberate uncovered-glyph traps (`CJK` & `🧬` emoji): `{t6['uncovered_glyph_traps']}`.
 
 ### Track 7 — Biomedical Ontology & Wet-Lab Search Benchmark
-- **All 7 Packs (2,746 icons):** `{t7_all['hits_nonzero']}/{t7_all['queries_total']}` hits (`{t7_all['hit_rate']*100:.1f}%`), Gold P@1=`{t7_all['precision_at_1']*100:.1f}%`, P@5=`{t7_all['precision_at_5']*100:.1f}%`, p50=`{t7_all['latency_ms_p50']} ms`, p95=`{t7_all['latency_ms_p95']} ms`, p99=`{t7_all['latency_ms_p99']} ms`, Trademark leaks=`{len(t7_all['trademark_leaks'])}`.
-- **Core Hero Pack (900 icons):** `{t7_hero['hits_nonzero']}/{t7_hero['queries_total']}` hits (`{t7_hero['hit_rate']*100:.1f}%`), Gold P@1=`{t7_hero['precision_at_1']*100:.1f}%`, P@5=`{t7_hero['precision_at_5']*100:.1f}%`, p50=`{t7_hero['latency_ms_p50']} ms`, p99=`{t7_hero['latency_ms_p99']} ms`, Trademark leaks=`{len(t7_hero['trademark_leaks'])}`.
+- **All {t7_all.get('pack_count', 8)} Packs ({t7_all.get('entry_count', 0):,} entries):** `{t7_all['hits_nonzero']}/{t7_all['queries_total']}` hits (`{t7_all['hit_rate']*100:.1f}%`), Gold P@1=`{t7_all['precision_at_1']*100:.1f}%`, Hit@5=`{t7_all['hit_at_5']*100:.1f}%`, Precision@5=`{t7_all['precision_at_5']*100:.1f}%`, p50=`{t7_all['latency_ms_p50']} ms`, p95=`{t7_all['latency_ms_p95']} ms`, p99=`{t7_all['latency_ms_p99']} ms`, Trademark leaks=`{len(t7_all['trademark_leaks'])}`.
+- **Core Hero Pack ({t7_hero.get('entry_count', 0):,} icons):** `{t7_hero['hits_nonzero']}/{t7_hero['queries_total']}` hits (`{t7_hero['hit_rate']*100:.1f}%`), Gold P@1=`{t7_hero['precision_at_1']*100:.1f}%`, Hit@5=`{t7_hero['hit_at_5']*100:.1f}%`, Precision@5=`{t7_hero['precision_at_5']*100:.1f}%`, p50=`{t7_hero['latency_ms_p50']} ms`, p99=`{t7_hero['latency_ms_p99']} ms`, Trademark leaks=`{len(t7_hero['trademark_leaks'])}`.
 
-### Track 8 — 34-Tool Live MCP + Privacy Shield + Git-Diff Determinism
+### Track 8 — 38-Tool Live MCP + Privacy Shield + Git-Diff Determinism
 - **MCP STDIO Discovery & Execution:** `{t8['mcp_tools_executed_unique']}/{t8['mcp_tools_advertised']}` grounded tools executed end-to-end on real PubChem + Wikimedia + PubMed data, `{t8['mcp_prompts_rendered_ok']}/{t8['mcp_prompts_advertised']}` prompts rendered, `{t8['mcp_resources_read_ok']}/{t8['mcp_resources_advertised']}` resources read.
 - **Portable `.figsmithz` round-trip:** Valid stored ZIP (`{t8['portable_figsmithz_entries']}` entries, `stored_ok={t8['portable_figsmithz_stored_zip_ok']}`), reopened cleanly via `open_document`.
 - **Git-diff determinism (`figsmith git-init` + 1-label edit):** `git diff --numstat` = `{t8['git_diff_numstat']}` (`1-line diff = {t8['git_one_line_diff_ok']}`).
@@ -3793,10 +4578,12 @@ def write_reports(datasets: Dict[str, Any], metrics: Dict[str, Any]) -> None:
 {chr(10).join('- ' + f for f in findings)}
 """
     REPORT_MD.write_text(md, encoding="utf-8")
-    log(f"Wrote {METRICS_JSON} and {REPORT_MD}")
+    log(f"Wrote {METRICS_JSON} and {REPORT_MD} (overall_status={gate_eval['overall_status']})")
+    return gate_eval
 
 
 def main() -> None:
+    global SCRATCH_ROOT, CARGO_LOCK, FIGSMITH_BIN, BIO_DRIVER_DIR, BIO_DRIVER_TARGET, BIO_DRIVER_BIN, SHOWCASE_PNG
     parser = argparse.ArgumentParser(description="FigSmith V1.0 Public Scientific Data Validation Suite")
     parser.add_argument(
         "--stage",
@@ -3805,11 +4592,40 @@ def main() -> None:
         help="Execution stage (default: all)",
     )
     parser.add_argument(
+        "--bin",
+        dest="binary",
+        default=None,
+        help="Path to prebuilt figsmith binary (default: $FIGSMITH_BIN or target/{release,debug}/figsmith)",
+    )
+    parser.add_argument(
+        "--scratch-root",
+        default=None,
+        help="Scratch directory for fetched public datasets & driver build (default: $FIGSMITH_VAL_SCRATCH or /tmp/figsmith-public-validation)",
+    )
+    parser.add_argument(
+        "--write-showcase-to-corpus",
+        action="store_true",
+        help="Also write showcase PNG to corpus/qa/public_validation_showcase.png",
+    )
+    parser.add_argument(
         "--reuse-track1",
         action="store_true",
-        help="Reuse existing /tmp Track 1 batch JSON if already computed in this session",
+        help="Reuse existing Track 1 batch JSON if already computed in this session",
     )
     args = parser.parse_args()
+
+    if args.scratch_root:
+        SCRATCH_ROOT = Path(args.scratch_root).expanduser().resolve()
+    CARGO_LOCK = SCRATCH_ROOT / ".cargo-build.lock"
+    BIO_DRIVER_DIR = SCRATCH_ROOT / "bio_driver"
+    BIO_DRIVER_TARGET = SCRATCH_ROOT / "cargo-target"
+    BIO_DRIVER_BIN = BIO_DRIVER_TARGET / "debug" / "figsmith-public-driver"
+    SHOWCASE_PNG = (
+        REPO_ROOT / "corpus" / "qa" / "public_validation_showcase.png"
+        if args.write_showcase_to_corpus
+        else SCRATCH_ROOT / "public_validation_showcase.png"
+    )
+    FIGSMITH_BIN = resolve_figsmith_bin(args.binary)
 
     if args.stage in ("all", "fetch"):
         datasets = stage_fetch()
@@ -3823,6 +4639,7 @@ def main() -> None:
         t_start = time.time()
         metrics: Dict[str, Any] = {
             "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "figsmith_binary": str(FIGSMITH_BIN),
             "track1_svg_corpus": run_track_1_svg_corpus(datasets, reuse_cached=args.reuse_track1),
             "track2_bio_geometry": run_track_2_bio_geometry(),
             "track3_pubchem_microplates": run_track_3_pubchem_microplates(datasets),
@@ -3836,8 +4653,17 @@ def main() -> None:
                 ["du", "-sh", str(REPO_ROOT)], capture_output=True, text=True, check=True
             ).stdout.split()[0],
         }
-        write_reports(datasets, metrics)
-        log(f"=== ALL 8 TRACKS COMPLETE in {metrics['total_run_seconds']}s | repo disk={metrics['repo_disk_usage']} ===")
+        gate_eval = write_reports(datasets, metrics)
+        log(
+            f"=== ALL 8 TRACKS COMPLETE in {metrics['total_run_seconds']}s | "
+            f"overall={gate_eval['overall_status']} | repo disk={metrics['repo_disk_usage']} ==="
+        )
+        if not gate_eval["all_passed"]:
+            failed_tracks = {
+                k: v["failures"] for k, v in gate_eval["tracks"].items() if not v["passed"]
+            }
+            log(f"FAILING TRACK GATES: {json.dumps(failed_tracks)}")
+            sys.exit(1)
 
 
 if __name__ == "__main__":

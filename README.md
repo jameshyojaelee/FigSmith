@@ -27,14 +27,14 @@
 
 ## What you can do
 
-- Draw with 77,020 license-checked illustrations: 75,128 flat and 1,892 shaded 3D-style. They cover biology, anatomy, lab equipment and 40,000 exact 2D chemical structures.
+- Draw with 76,934 deduplicated web illustrations (56,934 hero + 20,000 V3; 83,341 entries across 8 `.fspack` archives; 75,042 flat and 1,892 shaded 3D-style; 100% explicit `license_url`, 0 trademark/logo leaks, 0 disallowed licenses). They cover biology, anatomy, lab equipment, and 41,000 chemistry records: 39,400 RDKit-depicted IUPAC 2006 organic/biochemical SMILES structures (100.0% valid SMILES, strict CIP `R`/`S` & `E`/`Z`, Fixed-H constitutional & IUPAC GR-2.1.2 explicit heteroatom H, 0 duplicates) plus 1,600 typed inorganic/coordination schematics (including 120 18-π metalloporphyrins).
 - Start from one of 95 templates, or generate lipid bilayers, B-DNA, 3D protein projections, data plots and microplates.
-- Lay out panels in millimeters with 16 journal presets, including *Nature*, *Science*, *Cell*, *PNAS*, *eLife*, PLOS and NIH R01.
-- Check a figure before you submit it. The "Reviewer #2" audit looks at printed font size, colorblind legibility, overlapping text, scale bars, image resolution and required credits.
+- Lay out panels in millimeters with 18 journal and card presets, including *Nature*, *Science*, *Cell*, *PNAS*, *eLife*, PLOS, NIH R01, `card-16x10`, and `card-4x5`.
+- Check a figure before you submit it. The "Reviewer #2" audit (`FIG-001`–`FIG-015`) looks at printed font size, colorblind legibility, overlapping text, scale bars, image resolution, whole-panel exact & D4 near-duplicate screening (`FIG-013`), and required credits.
 - Animate a figure for a talk or video abstract and export it as MP4, WebP, GIF or WebM.
 - Export editable PDF, layered SVG for Illustrator or Inkscape, 600 DPI PNG, or TIFF for PLOS. Project files are plain JSON, so they work with Git.
 
-Turn on the CC0/public domain filter if you only want illustrations that need no attribution. FigSmith also takes linked panels from [pStash](https://github.com/jameshyojaelee/pStash), [FlowCyto](https://github.com/jameshyojaelee/FlowCyto), [SigCurve](https://github.com/jameshyojaelee/SigCurve) and [Pixelogy](https://github.com/jameshyojaelee/Pixelogy). It is part of [Open Science Infra](https://openscienceinfra.com).
+Turn on the CC0/public domain filter if you only want illustrations that need no attribution. FigSmith also takes linked panels from [pStash](https://github.com/jameshyojaelee/pStash), [FlowCyto](https://github.com/jameshyojaelee/FlowCyto), [SigCurve](https://github.com/jameshyojaelee/SigCurve) and [Pixelogy](https://github.com/jameshyojaelee/Pixelogy).
 
 <a id="quick-start"></a>
 ## Command line and AI assistants
@@ -50,7 +50,7 @@ figsmith install-agent --host all           # connect all supported AI clients
 figsmith mcp stdio                          # or start the MCP server yourself
 ```
 
-The MCP server gives your existing assistant 34 tools for building, checking and animating figures. FigSmith adds no AI charge of its own.
+The MCP server gives your existing assistant 38 tools (`29` V1 static + `6` Motion Studio + `3` V4 authoring: `add_data_plot`, `add_protein`, `add_vector_path`) for building, checking and animating figures. FigSmith adds no AI charge of its own.
 
 ## Documentation
 

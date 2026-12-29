@@ -26,7 +26,7 @@ use crate::workspace::{atomic_write, create_private_dir, Workspace};
 
 static PORTABLE_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
-struct PortableTempGuard(Option<PathBuf>);
+pub(crate) struct PortableTempGuard(pub(crate) Option<PathBuf>);
 
 impl Drop for PortableTempGuard {
     fn drop(&mut self) {
@@ -158,6 +158,8 @@ pub struct RenderedOutput {
     pub path: String,
     pub bytes: usize,
     pub sha256: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attribution_sidecar: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -403,7 +405,7 @@ fn normalize_lexical_path(path: &Path) -> PathBuf {
 }
 
 /// Resolve `raw` strictly inside `ws` (refusing `..` escapes and symlinked components under root).
-fn confine_path_to_workspace(
+pub(crate) fn confine_path_to_workspace(
     raw: &Path,
     ws: &Workspace,
     must_exist: bool,
@@ -655,13 +657,24 @@ fn check_output_collisions(
                     item.path.display()
                 ));
             }
-            seen.insert(target, item.path.clone());
+            seen.insert(target.clone(), item.path.clone());
+            let sidecar =
+                normalize_lexical_path(&PathBuf::from(format!("{}.ATTRIBUTION.md", target.display())));
+            if let Some(prev_src) = seen.get(&sidecar) {
+                return Err(format!(
+                    "duplicate output sidecar collision: {} would be overwritten by both {} and {}",
+                    sidecar.display(),
+                    prev_src.display(),
+                    item.path.display()
+                ));
+            }
+            seen.insert(sidecar, item.path.clone());
         }
     }
     Ok(())
 }
 
-fn load_scene(
+pub(crate) fn load_scene(
     path: &Path,
     granted_ws: Option<&Workspace>,
     out_dir: Option<&Path>,
@@ -1752,14 +1765,26 @@ fn render_one_figure(
     }
 
     if !audit_failed {
+        let credits = figsmith_core::auditor::generate_credits(doc);
+        let sidecar_md = (!credits.text.is_empty())
+            .then(|| crate::tools::attribution_markdown(doc, &credits));
         for (fmt, _kind, out_path, encoded, _report) in staged {
             atomic_write(&out_path, &encoded.bytes)
                 .map_err(|e| format!("failed writing {}: {e}", out_path.display()))?;
+            let attribution_sidecar = if let Some(md) = &sidecar_md {
+                let sidecar = PathBuf::from(format!("{}.ATTRIBUTION.md", out_path.display()));
+                atomic_write(&sidecar, md.as_bytes())
+                    .map_err(|e| format!("failed writing {}: {e}", sidecar.display()))?;
+                Some(sidecar.display().to_string())
+            } else {
+                None
+            };
             outputs.push(RenderedOutput {
                 format: fmt.as_str().to_owned(),
                 path: out_path.display().to_string(),
                 bytes: encoded.bytes.len(),
                 sha256: sha256_hex(&encoded.bytes),
+                attribution_sidecar,
             });
             dep_entries.push((out_path, deps.clone()));
         }

@@ -1143,6 +1143,7 @@
       "strokePt": 0.9,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 47.5
     },
     "b_p1_t": {
@@ -1191,6 +1192,7 @@
       "strokePt": 0.9,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 47.5
     },
     "b_p2_t": {
@@ -1333,6 +1335,7 @@
       "strokePt": 1,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 20
     },
     "c_bg": {
@@ -1611,6 +1614,7 @@
       "strokePt": 0.9,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 50.5
     },
     "d_bg": {
@@ -2106,7 +2110,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Responder vs non-responder spatial biomarkers"
+          "text": "Responder vs non-responder spatial biomarkers (illustrative)"
         }
       ],
       "scale": 1,

@@ -801,6 +801,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 23
     },
     "a_s3": {
@@ -1221,7 +1222,7 @@
     },
     "b_f3": {
       "creditIds": [],
-      "fill": "#006B4F",
+      "fill": "#D55E00",
       "heightMm": 6.2,
       "id": "b_f3",
       "kind": "rect",
@@ -1258,7 +1259,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "#FFFFFF",
+          "ink": "#0F172A",
           "italic": false,
           "text": "48 ipTM > 0.85"
         }
@@ -1339,6 +1340,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 26.5
     },
     "b_frame_bg": {
@@ -1632,6 +1634,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 21.5
     },
     "c_disp_t": {
@@ -1987,7 +1990,7 @@
     "c_spr_t1": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "c_spr_t1",
       "locked": false,
       "name": "Label: SPR Kd",
@@ -2301,7 +2304,7 @@
     "d_m1": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_m1",
       "locked": false,
       "name": "Label: Kd = 1.4 nM (SPR)",
@@ -2367,7 +2370,7 @@
     "d_m3": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_m3",
       "locked": false,
       "name": "Label: BSA = 1,640 Å2",
@@ -2400,7 +2403,7 @@
     "d_m4": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "d_m4",
       "locked": false,
       "name": "Label: IC50 = 3.8 nM",

@@ -1,0 +1,1780 @@
+{
+  "commit_sha": "c1af481",
+  "commit_sha_full": "c1af4812f9811c1d745c514d6fa4c88e97d19fdc",
+  "binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-prefix",
+  "total_templates": 95,
+  "summary": {
+    "by_status": {
+      "pass": 67,
+      "review": 5,
+      "blocked": 21,
+      "incomplete": 2,
+      "null_score": 14
+    },
+    "by_category": {
+      "editorial_v2": {
+        "total": 6,
+        "pass": 2,
+        "review": 3,
+        "blocked": 1,
+        "incomplete": 0,
+        "null_score": 0
+      },
+      "showcase_v2": {
+        "total": 16,
+        "pass": 13,
+        "review": 1,
+        "blocked": 2,
+        "incomplete": 0,
+        "null_score": 0
+      },
+      "v1": {
+        "total": 30,
+        "pass": 9,
+        "review": 1,
+        "blocked": 18,
+        "incomplete": 2,
+        "null_score": 14
+      },
+      "v3_figures": {
+        "total": 40,
+        "pass": 40,
+        "review": 0,
+        "blocked": 0,
+        "incomplete": 0,
+        "null_score": 0
+      },
+      "v4_fusion": {
+        "total": 3,
+        "pass": 3,
+        "review": 0,
+        "blocked": 0,
+        "incomplete": 0,
+        "null_score": 0
+      }
+    },
+    "by_directory": {
+      "editorial_v2": {
+        "total": 6,
+        "pass": 2,
+        "review": 3,
+        "blocked": 1,
+        "incomplete": 0,
+        "null_score": 0
+      },
+      "pathways": {
+        "total": 10,
+        "pass": 4,
+        "review": 0,
+        "blocked": 6,
+        "incomplete": 0,
+        "null_score": 1
+      },
+      "plates": {
+        "total": 10,
+        "pass": 0,
+        "review": 0,
+        "blocked": 10,
+        "incomplete": 0,
+        "null_score": 10
+      },
+      "showcase_v2": {
+        "total": 16,
+        "pass": 13,
+        "review": 1,
+        "blocked": 2,
+        "incomplete": 0,
+        "null_score": 0
+      },
+      "v3_figures": {
+        "total": 40,
+        "pass": 40,
+        "review": 0,
+        "blocked": 0,
+        "incomplete": 0,
+        "null_score": 0
+      },
+      "v4_fusion": {
+        "total": 3,
+        "pass": 3,
+        "review": 0,
+        "blocked": 0,
+        "incomplete": 0,
+        "null_score": 0
+      },
+      "workflows": {
+        "total": 10,
+        "pass": 5,
+        "review": 1,
+        "blocked": 2,
+        "incomplete": 2,
+        "null_score": 3
+      }
+    },
+    "by_rule_code": {
+      "FIG-001": {
+        "error_templates": 0,
+        "warning_templates": 9,
+        "any_finding_templates": 9,
+        "incomplete_templates": 11,
+        "error_findings": 0,
+        "warning_findings": 12
+      },
+      "FIG-002": {
+        "error_templates": 0,
+        "warning_templates": 0,
+        "any_finding_templates": 0,
+        "incomplete_templates": 11,
+        "error_findings": 0,
+        "warning_findings": 0
+      },
+      "FIG-003": {
+        "error_templates": 1,
+        "warning_templates": 0,
+        "any_finding_templates": 1,
+        "incomplete_templates": 11,
+        "error_findings": 1,
+        "warning_findings": 0
+      },
+      "FIG-004": {
+        "error_templates": 10,
+        "warning_templates": 4,
+        "any_finding_templates": 14,
+        "incomplete_templates": 11,
+        "error_findings": 13,
+        "warning_findings": 235
+      },
+      "FIG-005": {
+        "error_templates": 1,
+        "warning_templates": 0,
+        "any_finding_templates": 1,
+        "incomplete_templates": 0,
+        "error_findings": 1,
+        "warning_findings": 0
+      },
+      "FIG-006": {
+        "error_templates": 1,
+        "warning_templates": 0,
+        "any_finding_templates": 1,
+        "incomplete_templates": 0,
+        "error_findings": 1,
+        "warning_findings": 0
+      },
+      "FIG-008": {
+        "error_templates": 1,
+        "warning_templates": 6,
+        "any_finding_templates": 7,
+        "incomplete_templates": 14,
+        "error_findings": 1,
+        "warning_findings": 9
+      },
+      "FIG-011": {
+        "error_templates": 11,
+        "warning_templates": 11,
+        "any_finding_templates": 11,
+        "incomplete_templates": 0,
+        "error_findings": 28,
+        "warning_findings": 28
+      },
+      "FIG-013": {
+        "error_templates": 0,
+        "warning_templates": 0,
+        "any_finding_templates": 0,
+        "incomplete_templates": 8,
+        "error_findings": 0,
+        "warning_findings": 0
+      },
+      "FIG-015": {
+        "error_templates": 0,
+        "warning_templates": 1,
+        "any_finding_templates": 1,
+        "incomplete_templates": 0,
+        "error_findings": 0,
+        "warning_findings": 1
+      }
+    }
+  },
+  "templates": [
+    {
+      "file": "editorial_v2/ed01_nature_in_vivo_crispr_lnp.figsmith",
+      "directory": "editorial_v2",
+      "category": "editorial_v2",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "editorial_v2/ed02_nature_car_t_solid_tumor.figsmith",
+      "directory": "editorial_v2",
+      "category": "editorial_v2",
+      "preset": "nature-2col",
+      "status": "review",
+      "score": 98,
+      "error_count": 0,
+      "warning_count": 1,
+      "rule_codes": [
+        "FIG-008"
+      ],
+      "error_rule_codes": [],
+      "warning_rule_codes": [
+        "FIG-008"
+      ],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "editorial_v2/ed03_science_single_cell_multiome.figsmith",
+      "directory": "editorial_v2",
+      "category": "editorial_v2",
+      "preset": "science-3col",
+      "status": "review",
+      "score": 92,
+      "error_count": 0,
+      "warning_count": 4,
+      "rule_codes": [
+        "FIG-004"
+      ],
+      "error_rule_codes": [],
+      "warning_rule_codes": [
+        "FIG-004"
+      ],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "editorial_v2/ed04_cell_protac_ubiquitin_degradation.figsmith",
+      "directory": "editorial_v2",
+      "category": "editorial_v2",
+      "preset": "cell-2col",
+      "status": "blocked",
+      "score": 86,
+      "error_count": 1,
+      "warning_count": 2,
+      "rule_codes": [
+        "FIG-001",
+        "FIG-004"
+      ],
+      "error_rule_codes": [
+        "FIG-004"
+      ],
+      "warning_rule_codes": [
+        "FIG-001"
+      ],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "editorial_v2/ed05_nature_neurovascular_microglia.figsmith",
+      "directory": "editorial_v2",
+      "category": "editorial_v2",
+      "preset": "nature-2col",
+      "status": "review",
+      "score": 98,
+      "error_count": 0,
+      "warning_count": 1,
+      "rule_codes": [
+        "FIG-008"
+      ],
+      "error_rule_codes": [],
+      "warning_rule_codes": [
+        "FIG-008"
+      ],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "editorial_v2/ed06_cell_clinical_biomarker_trial.figsmith",
+      "directory": "editorial_v2",
+      "category": "editorial_v2",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "pathways/pathway_antibody_drug_conjugate.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "pathways/pathway_cart_tcr_signaling.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "nature-2col",
+      "status": "blocked",
+      "score": 86,
+      "error_count": 1,
+      "warning_count": 2,
+      "rule_codes": [
+        "FIG-004",
+        "FIG-008"
+      ],
+      "error_rule_codes": [
+        "FIG-004"
+      ],
+      "warning_rule_codes": [
+        "FIG-008"
+      ],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "pathways/pathway_cell_cycle_mitosis.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "cell-2col",
+      "status": "blocked",
+      "score": null,
+      "error_count": 1,
+      "warning_count": 1,
+      "rule_codes": [
+        "FIG-004",
+        "FIG-008"
+      ],
+      "error_rule_codes": [
+        "FIG-004"
+      ],
+      "warning_rule_codes": [
+        "FIG-008"
+      ],
+      "incomplete_reasons": [
+        "FIG-008:unsupported"
+      ]
+    },
+    {
+      "file": "pathways/pathway_crispr_cas9_editing.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "nature-2col",
+      "status": "blocked",
+      "score": 88,
+      "error_count": 1,
+      "warning_count": 1,
+      "rule_codes": [
+        "FIG-004",
+        "FIG-008"
+      ],
+      "error_rule_codes": [
+        "FIG-004"
+      ],
+      "warning_rule_codes": [
+        "FIG-008"
+      ],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "pathways/pathway_gpcr_mapk_cascade.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "cell-2col",
+      "status": "blocked",
+      "score": 82,
+      "error_count": 1,
+      "warning_count": 4,
+      "rule_codes": [
+        "FIG-001",
+        "FIG-004",
+        "FIG-008"
+      ],
+      "error_rule_codes": [
+        "FIG-004"
+      ],
+      "warning_rule_codes": [
+        "FIG-001",
+        "FIG-008"
+      ],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "pathways/pathway_innate_immunity_tlr.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "nature-2col",
+      "status": "blocked",
+      "score": 90,
+      "error_count": 1,
+      "warning_count": 0,
+      "rule_codes": [
+        "FIG-008"
+      ],
+      "error_rule_codes": [
+        "FIG-008"
+      ],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "pathways/pathway_lnp_mrna_delivery.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "pathways/pathway_mitochondrial_apoptosis.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "cell-2col",
+      "status": "blocked",
+      "score": 90,
+      "error_count": 1,
+      "warning_count": 0,
+      "rule_codes": [
+        "FIG-004"
+      ],
+      "error_rule_codes": [
+        "FIG-004"
+      ],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "pathways/pathway_synaptic_transmission.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "pathways/pathway_viral_entry_replication.figsmith",
+      "directory": "pathways",
+      "category": "v1",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "plates/plate_cell_1col_organoid_screen.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "cell-1col",
+      "status": "blocked",
+      "score": null,
+      "error_count": 2,
+      "warning_count": 4,
+      "rule_codes": [
+        "FIG-001",
+        "FIG-011",
+        "FIG-015"
+      ],
+      "error_rule_codes": [
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-001",
+        "FIG-011",
+        "FIG-015"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source",
+        "FIG-013:missing_source"
+      ]
+    },
+    {
+      "file": "plates/plate_cell_2col_immunotherapy_atlas.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "cell-2col",
+      "status": "blocked",
+      "score": null,
+      "error_count": 3,
+      "warning_count": 4,
+      "rule_codes": [
+        "FIG-001",
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-001",
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source",
+        "FIG-013:missing_source"
+      ]
+    },
+    {
+      "file": "plates/plate_elife_host_pathogen.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "elife",
+      "status": "blocked",
+      "score": null,
+      "error_count": 3,
+      "warning_count": 4,
+      "rule_codes": [
+        "FIG-001",
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-001",
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source",
+        "FIG-013:missing_source"
+      ]
+    },
+    {
+      "file": "plates/plate_nature_1col_crispr_blot.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "nature-1col",
+      "status": "blocked",
+      "score": null,
+      "error_count": 4,
+      "warning_count": 2,
+      "rule_codes": [
+        "FIG-003",
+        "FIG-004",
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-003",
+        "FIG-004",
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source",
+        "FIG-013:missing_source"
+      ]
+    },
+    {
+      "file": "plates/plate_nature_2col_tme_multiomics.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "nature-2col",
+      "status": "blocked",
+      "score": null,
+      "error_count": 3,
+      "warning_count": 3,
+      "rule_codes": [
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source",
+        "FIG-013:missing_source"
+      ]
+    },
+    {
+      "file": "plates/plate_nih_r01_specific_aims.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "nih-r01",
+      "status": "blocked",
+      "score": null,
+      "error_count": 4,
+      "warning_count": 5,
+      "rule_codes": [
+        "FIG-001",
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-001",
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source",
+        "FIG-013:missing_source"
+      ]
+    },
+    {
+      "file": "plates/plate_plos_pace_assay_validation.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "plos-pace",
+      "status": "blocked",
+      "score": null,
+      "error_count": 4,
+      "warning_count": 2,
+      "rule_codes": [
+        "FIG-005",
+        "FIG-006",
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-005",
+        "FIG-006",
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source"
+      ]
+    },
+    {
+      "file": "plates/plate_pnas_neuro_circuit.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "pnas",
+      "status": "blocked",
+      "score": null,
+      "error_count": 2,
+      "warning_count": 3,
+      "rule_codes": [
+        "FIG-001",
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-001",
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source",
+        "FIG-013:missing_source"
+      ]
+    },
+    {
+      "file": "plates/plate_science_1col_single_cell.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "science-1col",
+      "status": "blocked",
+      "score": null,
+      "error_count": 1,
+      "warning_count": 1,
+      "rule_codes": [
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source"
+      ]
+    },
+    {
+      "file": "plates/plate_science_2col_gene_therapy.figsmith",
+      "directory": "plates",
+      "category": "v1",
+      "preset": "science-2col",
+      "status": "blocked",
+      "score": null,
+      "error_count": 4,
+      "warning_count": 5,
+      "rule_codes": [
+        "FIG-004",
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-004",
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source",
+        "FIG-013:missing_source"
+      ]
+    },
+    {
+      "file": "showcase_v2/aav_gene_therapy_biodistribution.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/adc_bispecific_mechanism.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/car_t_solid_tumor_3d_motion.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/crispr_prime_base_editing.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/crispri_pooled_screen_3d_motion.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "blocked",
+      "score": 60,
+      "error_count": 4,
+      "warning_count": 0,
+      "rule_codes": [
+        "FIG-004"
+      ],
+      "error_rule_codes": [
+        "FIG-004"
+      ],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/gut_brain_microbiome_axis.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/mitochondrial_oxphos_mitophagy.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/mrna_lnp_endosomal_escape.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/neuro_immune_microglia_synapse.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/nlrp3_inflammasome_pyroptosis.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/preclinical_oncology_efficacy_plate.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "science-3col",
+      "status": "review",
+      "score": 0,
+      "error_count": 0,
+      "warning_count": 229,
+      "rule_codes": [
+        "FIG-004"
+      ],
+      "error_rule_codes": [],
+      "warning_rule_codes": [
+        "FIG-004"
+      ],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/protac_targeted_degradation.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/single_cell_spatial_omics.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/tcr_cart_synapse_signaling_motion.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "nature-2col",
+      "status": "blocked",
+      "score": 90,
+      "error_count": 1,
+      "warning_count": 0,
+      "rule_codes": [
+        "FIG-004"
+      ],
+      "error_rule_codes": [
+        "FIG-004"
+      ],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "showcase_v2/tme_pd1_checkpoint_blockade.figsmith",
+      "directory": "showcase_v2",
+      "category": "showcase_v2",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_aging_mtor_ampk_mitophagy.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_aging_senescence_sasp_senolytics.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_aibio_generative_protein_design.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_aibio_genome_lm_regulatory.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_aibio_multimodal_cell_fm.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_aibio_virtual_cell_perturbation.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_bioeng_hydrogel_3d_bioprinting.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_bioeng_multi_organ_chip_pkpd.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_drug_gpcr_biased_signaling.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_drug_targeted_protein_degrader.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_genome_epigenome_silencing.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_genome_prime_base_editing.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_immuno_adc_bystander_mechanism.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_immuno_logic_gated_cart.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_metab_incretin_multi_organ_axis.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_metab_masld_mash_fibrosis.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_micro_amr_phage_therapy_cycle.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_microbiome_gut_brain_immune_axis.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_motion_cart_synapse_killing_abstract.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_motion_crispr_prime_edit_abstract.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_motion_lnp_mrna_delivery_abstract.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_motion_spatial_omics_discovery_abstract.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_neuro_bbb_glymphatic_clearance.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_neuro_circuit_optogenetics_recording.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_neuro_microglia_tau_amyloid.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_neuro_tripartite_synapse_ltp.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_onc_liquid_biopsy_ctdna_mrd.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_onc_tme_ferroptosis_checkpoint.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_perturb_seq_pooled_screen.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_plant_photosynthesis_carbon_capture.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_proteomics_dia_phospho_workflow.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_rna_adar_aso_splicing.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_rna_lnp_delivery_translation.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_scspatial_multiome_atlas.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_spatial_proteomics_tme_plate.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_spatial_subcellular_ish_niche.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_struct_cryoem_to_atomic_model.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_synbio_closed_loop_biofoundry.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_viro_enveloped_entry_replication.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v3_figures/v3_viro_mosaic_nanoparticle_vaccine.figsmith",
+      "directory": "v3_figures",
+      "category": "v3_figures",
+      "preset": "science-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v4_fusion/v4_fusion_cart_survival_km.figsmith",
+      "directory": "v4_fusion",
+      "category": "v4_fusion",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v4_fusion/v4_fusion_crispr_screen_volcano.figsmith",
+      "directory": "v4_fusion",
+      "category": "v4_fusion",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "v4_fusion/v4_fusion_simpson_cell_subtypes.figsmith",
+      "directory": "v4_fusion",
+      "category": "v4_fusion",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "workflows/abstract_cell_graphical_1200x1200.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "cell-graphical-abstract",
+      "status": "incomplete",
+      "score": null,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": [
+        "FIG-008:unsupported"
+      ]
+    },
+    {
+      "file": "workflows/abstract_elsevier_banner_1328x531.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "elsevier-graphical-abstract",
+      "status": "review",
+      "score": 92,
+      "error_count": 0,
+      "warning_count": 4,
+      "rule_codes": [
+        "FIG-001",
+        "FIG-004"
+      ],
+      "error_rule_codes": [],
+      "warning_rule_codes": [
+        "FIG-001",
+        "FIG-004"
+      ],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "workflows/abstract_zero_attribution_cc0.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "cell-graphical-abstract",
+      "status": "incomplete",
+      "score": null,
+      "error_count": 0,
+      "warning_count": 1,
+      "rule_codes": [
+        "FIG-001"
+      ],
+      "error_rule_codes": [],
+      "warning_rule_codes": [
+        "FIG-001"
+      ],
+      "incomplete_reasons": [
+        "FIG-008:unsupported"
+      ]
+    },
+    {
+      "file": "workflows/workflow_96well_dose_response.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "nature-2col",
+      "status": "blocked",
+      "score": null,
+      "error_count": 2,
+      "warning_count": 2,
+      "rule_codes": [
+        "FIG-011"
+      ],
+      "error_rule_codes": [
+        "FIG-011"
+      ],
+      "warning_rule_codes": [
+        "FIG-011"
+      ],
+      "incomplete_reasons": [
+        "FIG-001:missing_source",
+        "FIG-002:missing_source",
+        "FIG-003:missing_source",
+        "FIG-004:missing_source",
+        "FIG-008:missing_source"
+      ]
+    },
+    {
+      "file": "workflows/workflow_clinical_trial_cohort.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "pnas",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "workflows/workflow_mouse_immunization_timeline.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "nature-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "workflows/workflow_organoid_assay.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "nature-2col",
+      "status": "blocked",
+      "score": 90,
+      "error_count": 1,
+      "warning_count": 0,
+      "rule_codes": [
+        "FIG-004"
+      ],
+      "error_rule_codes": [
+        "FIG-004"
+      ],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "workflows/workflow_plasmid_cloning_expression.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "biorxiv",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "workflows/workflow_scrnaseq_flow_cytometry.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "cell-2col",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    },
+    {
+      "file": "workflows/workflow_western_blot_qpcr.figsmith",
+      "directory": "workflows",
+      "category": "v1",
+      "preset": "elife",
+      "status": "pass",
+      "score": 100,
+      "error_count": 0,
+      "warning_count": 0,
+      "rule_codes": [],
+      "error_rule_codes": [],
+      "warning_rule_codes": [],
+      "incomplete_reasons": []
+    }
+  ]
+}

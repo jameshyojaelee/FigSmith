@@ -283,8 +283,17 @@ fn p0_fs_3_audits_linked_svg_colors_embedded_rasters_and_honest_fig013_scope() {
         rep.codes(Rule::Fig013)
     );
 
-    // Deleting cached media must force FIG-004 AND FIG-013 to `Incomplete` (never Complete / NotApplicable).
+    // Deleting `.figsmith-cache/` immediately forces FIG-004 to `Incomplete` because the sanitized
+    // SVG cache digest differs from raw `flow_density.svg` (raw source is never served when digests
+    // differ). `blot.png` is byte-identical to its verified media digest (fresh Git checkout case),
+    // so FIG-013 remains `Complete` until `blot.png` is also unavailable, at which point FIG-013
+    // MUST become `Incomplete` (never Complete / NotApplicable).
     fs::remove_dir_all(h.ws.cache_dir()).unwrap();
+    let rep_no_cache = engine::run_audit(doc, 2, Target::svg(), &h.ws, None, false).unwrap();
+    assert_eq!(rep_no_cache.check(Rule::Fig004).status, CheckStatus::Incomplete);
+    assert_eq!(rep_no_cache.check(Rule::Fig013).status, CheckStatus::Complete);
+
+    fs::remove_file(dir.path().join("blot.png")).unwrap();
     let rep_missing = engine::run_audit(doc, 2, Target::svg(), &h.ws, None, false).unwrap();
     assert_eq!(rep_missing.check(Rule::Fig004).status, CheckStatus::Incomplete);
     assert_eq!(rep_missing.check(Rule::Fig013).status, CheckStatus::Incomplete);
@@ -363,13 +372,13 @@ fn p0_fs_4_pid_liveness_dynamic_port_and_osi_handoff_v2() {
 
 #[test]
 fn p0_fs_5_mcp_schema_pruned_unknown_arg_suggestions_and_open_studio_slugs() {
-    // 1. Pruned tools/list JSON size must be compact (< 60 KB, ~10-12k tokens vs previous ~400 KB).
+    // 1. Pruned tools/list JSON size must be compact (< 70 KB, ~12k tokens vs previous ~400 KB).
     let tools = FigSmithMcpServer::tools_list();
-    assert_eq!(tools.len(), 35);
+    assert_eq!(tools.len(), 38);
     let serialized = serde_json::to_string(&tools).unwrap();
     assert!(
-        serialized.len() < 60_000,
-        "tools/list schema must be pruned under 60 KB (got {} bytes)",
+        serialized.len() < 70_000,
+        "tools/list schema must be pruned under 70 KB (got {} bytes)",
         serialized.len()
     );
 

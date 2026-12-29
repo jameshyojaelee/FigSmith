@@ -162,8 +162,8 @@
       "name": "Mitochondrial Bioenergetics & Mitophagy",
       "roots": [
         "panel_a",
-        "panel_c",
-        "panel_b"
+        "panel_b",
+        "panel_c"
       ],
       "visible": true
     }
@@ -378,6 +378,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 19
     },
     "a_atp_out": {
@@ -1196,6 +1197,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 10.8
     },
     "b_auto_outer": {
@@ -1219,6 +1221,7 @@
       "strokePt": 0.9,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 20.4
     },
     "b_badge_p_bg": {
@@ -1670,7 +1673,7 @@
     },
     "b_pink1": {
       "creditIds": [],
-      "fill": "slot4",
+      "fill": "#9E1B52",
       "heightMm": 7,
       "id": "b_pink1",
       "kind": "rect",

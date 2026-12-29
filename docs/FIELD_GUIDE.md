@@ -26,7 +26,7 @@ A concise, practical guide to building publication-grade scientific figures, mul
 
 1. **Choose a journal preset (`⌘N`):** Start with exact physical print dimensions—for example *Nature* 2-column (`183 mm`), *Cell* 2-column (`174 mm`), *Science* 1-column (`57 mm`), or *PLOS PACE* (`132.1 mm`). Font sizes and stroke weights are measured in true print points from the first click.
 2. **Create lettered panels (`F` or Plate Builder):** Draw panel frames manually or launch **Build Journal Figure Plate** from the Command Palette (`⌘K`) to generate even gutters and journal-conforming panel letters (`a, b, c` lowercase bold for *Nature*; `A, B, C` uppercase for *Science* and *Cell*).
-3. **Populate artwork and data (`⌘I`, `M`, `D`):** Search 2,020 curated scientific illustrations (`⌘I`), drag CSV/TSV tables, TIFF blots, or SVGs directly onto the canvas, or sketch parametric bilayers (`M`) and B-DNA helices (`D`).
+3. **Populate artwork and data (`⌘I`, `M`, `D`):** Search 76,934 deduplicated web illustrations (56,934 hero + 20,000 V3; 83,341 entries across 8 packs, including 39,400 RDKit-depicted IUPAC 2006 organic/biochemical structures + 1,600 typed inorganic schematics) (`⌘I`), drag CSV/TSV tables, TIFF blots, or SVGs directly onto the canvas, or sketch parametric bilayers (`M`) and B-DNA helices (`D`).
 4. **Verify and export (`⌘⇧R` → `⌘⇧E`):** Run **Reviewer #2** to check all 15 journal rules, apply safe one-click auto-fixes, and export print-ready Type-42 PDF, EPS, PPTX, or PLOS TIFF.
 
 *Tip:* Press `⌘1` to inspect your figure at 100% physical print size. Chrome theme (Dark Studio vs. Light Print) is purely a UI preference and never changes your artboard paper or exported pixels.
@@ -59,7 +59,7 @@ Replace repetitive manual cloning with live biological geometry:
 
 ## 04. Editorial Flat vs. Studio 3D & 1-Click CC0 Zero-Attribution
 
-- **Two Cohesive Visual Styles:** The bundled `pack-core-hero.fspack` (**2,020 icons**) pairs **FigSmith Editorial** (flat journal vectors, `CC0-1.0`) and **FigSmith Studio** (depth-shaded 3D art, `CC0-1.0`) with **NIH NIAID BioArt** (`US-Gov-PD` / `CC-BY-4.0`) and **Servier Medical Art** (`CC-BY-3.0`). Toggle any placed icon non-destructively between **Studio Harmonized** and **Original Artist Style**.
+- **Two Cohesive Visual Styles:** The bundled web catalog (`76,934` deduplicated icons across `pack-core-hero.fspack` `56,934` + `pack-editorial-v3.fspack` `20,000`; `83,341` entries across all 8 `.fspack` archives) pairs **FigSmith Editorial** (flat journal vectors, `CC0-1.0`, including `39,400` RDKit-depicted IUPAC 2006 organic/biochemical structures + `1,600` typed inorganic schematics) and **FigSmith Studio** (depth-shaded 3D art, `CC0-1.0`) with **NIH NIAID BioArt** (`US-Gov-PD` / `CC-BY-4.0`) and **Servier Medical Art** (`CC-BY-3.0`). Toggle any placed icon non-destructively between **Studio Harmonized** and **Original Artist Style**.
 - **Color Harmonies & Natural-Hue Protection:** Apply 7 curated palettes (`editorial`, `classic`, `nature-pastel`, `cell-vibrant`, `okabe-ito`, `monochrome`, `dark-presentation`). Realistic organisms and skin tones automatically preserve natural hues under categorical themes.
 - **1-Click Zero-Attribution Mode:** Restricts search, templates, paste, and AI tool placements strictly to `CC0-1.0`, `PDM-1.0`, and verified `US-Gov-PD` assets—ideal for patents, commercial decks, and press releases requiring zero credit lines.
 - **Fail-Closed License Tracking:** `CC-BY-SA`, `CC-BY-NC`, `CC-BY-ND`, `GPL`, and trademarked assets are blocked at intake. Any `CC-BY-3.0` placement shows a persistent review banner until resolved, and `Export → Copy Credits` generates deduplicated Figure Legend and Methods citations plus `<file>.ATTRIBUTION.md`.
@@ -88,7 +88,7 @@ Move artwork cleanly in both directions with zero scale drift:
 
 ## 07. Bring Your Own AI Subscription & 3 Privacy Tiers
 
-Connect your existing AI CLI subscription—**Claude Code**, **OpenAI Codex**, **Gemini CLI**, or local **Ollama**—directly to FigSmith's **34 local closed-schema MCP tools** (`28` static figure tools + `6` Motion Studio tools) with `$0` FigSmith AI fees:
+Connect your existing AI CLI subscription—**Claude Code**, **OpenAI Codex**, **Gemini CLI**, or local **Ollama**—directly to FigSmith's **38 local closed-schema MCP tools** (`29` V1 static figure tools + `6` Motion Studio tools + `3` V4 authoring tools: `add_data_plot`, `add_protein`, `add_vector_path`) with `$0` FigSmith AI fees:
 
 ```bash
 npx @figsmith/cli install-agent --host all
@@ -122,12 +122,12 @@ Animate any static FigSmith figure without duplicating or redrawing assets:
 Press `⌘⇧R` (or run `figsmith audit <file>`) to verify all **15 deterministic rules (`FIG-001`–`FIG-015`)** at exact print dimensions:
 
 - **Typography & Glyphs:** Minimum print font floor (`FIG-001`, safe auto-fix), missing glyph tofu (`FIG-002`), label overlaps & clipping (`FIG-005`).
-- **Raster & Microscopy:** Effective DPI & aspect stretch (`FIG-003`, safe auto-fix), calibrated scale bars (`FIG-009`), local `Pixelogy` duplication & blot-splice screening (`FIG-013`).
+- **Raster & Microscopy:** Effective DPI & aspect stretch (`FIG-003`, safe auto-fix), calibrated scale bars (`FIG-009`), whole-panel exact & D4 near-duplicate screening (`FIG-013`).
 - **Accessibility & Print Geometry:** Viénot/Brettel CVD separation (`FIG-004`), artboard preset & bleed (`FIG-006`), panel letter casing & alignment (`FIG-007`, safe auto-fix), hairline strokes & WCAG contrast (`FIG-008`, safe auto-fix), distortion & crossings (`FIG-015`).
 - **Provenance & Targets:** License compliance & `modifications_history` (`FIG-010`), SHA-256 tamper & stale-link detection (`FIG-011`, `FIG-012`), output target & PLOS-PACE `<= 10 MB` LZW TIFF compliance (`FIG-014`).
 
 ```bash
-figsmith audit figure1.figsmith && figsmith export figure1.figsmith --format pdf
+figsmith audit figure1.figsmith && figsmith export figure1.figsmith --format pdf --out figure1.pdf
 ```
 
 Blocking errors exit with code `4`. Score when all 15 checks complete: `max(0, 100 - 10 * errors - 2 * warnings)`.

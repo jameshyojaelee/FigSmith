@@ -839,6 +839,8 @@ pub fn render_plate(
             } else {
                 wg.push(Node::circle(p, rad, st, tok));
             }
+            let has_control = datum.and_then(|d| d.control).is_some();
+            let is_overflow = matches!(value, WellValue::Overflow);
             match value {
                 WellValue::Overflow => {
                     for (a, b) in hatch_lines(p, rad * 0.92, fmt.square_wells()) {
@@ -850,12 +852,18 @@ pub fn render_plate(
                         ));
                     }
                     if size >= 22.0 {
+                        // Offset vertically when sharing the well with a control badge to avoid collision.
+                        let (oy, fs) = if has_control {
+                            (-size * 0.16, size * 0.14)
+                        } else {
+                            (0.0, size * 0.17)
+                        };
                         wg.text(
                             TextNode::new(
                                 p.x,
-                                p.y,
+                                p.y + oy,
                                 "OVRFLW",
-                                size * 0.17,
+                                fs,
                                 "#1A1A1A",
                                 "bio-plate-overflow-label",
                             )
@@ -898,12 +906,17 @@ pub fn render_plate(
                 }
                 if size >= 14.0 {
                     let ink_txt = fill_rgb.map(|c| c.contrast_ink()).unwrap_or("#1A1A1A");
+                    let (oy, fs) = if is_overflow && size >= 22.0 {
+                        (size * 0.19, size * 0.22)
+                    } else {
+                        (0.0, size * 0.3)
+                    };
                     wg.text(
                         TextNode::new(
                             p.x,
-                            p.y,
+                            p.y + oy,
                             ctl.glyph(),
-                            size * 0.3,
+                            fs,
                             ink_txt,
                             "bio-plate-control-label",
                         )

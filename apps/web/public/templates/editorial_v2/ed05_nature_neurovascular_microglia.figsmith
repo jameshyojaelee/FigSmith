@@ -404,7 +404,7 @@
         {
           "baseline": "normal",
           "bold": false,
-          "ink": "#C86D58",
+          "ink": "#9A3412",
           "italic": true,
           "text": "Engulfment"
         }
@@ -940,6 +940,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 10
     },
     "b_boxfill_ko": {
@@ -962,6 +963,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 10
     },
     "b_boxfill_wt": {
@@ -984,6 +986,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 10
     },
     "b_boxol_het": {
@@ -1350,7 +1353,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Het animal 1",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         49.55,
         82.343
@@ -1372,7 +1375,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Het animal 2",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         51.95,
         81.014
@@ -1394,7 +1397,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Het animal 3",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         50.15,
         79.243
@@ -1416,7 +1419,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Het animal 4",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         51.15,
         78.357
@@ -1438,7 +1441,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Het animal 5",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         49.05,
         77.471
@@ -1460,7 +1463,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Het animal 6",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         50.55,
         76.143
@@ -1482,7 +1485,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Het animal 7",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         51.55,
         75.257
@@ -1504,7 +1507,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "KO animal 1",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         71.717,
         77.029
@@ -1526,7 +1529,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "KO animal 2",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         74.117,
         74.814
@@ -1548,7 +1551,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "KO animal 3",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         72.317,
         73.929
@@ -1570,7 +1573,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "KO animal 4",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         73.317,
         72.157
@@ -1592,7 +1595,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "KO animal 5",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         71.217,
         70.829
@@ -1614,7 +1617,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "KO animal 6",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         72.717,
         69.943
@@ -1636,7 +1639,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "KO animal 7",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         73.717,
         68.171
@@ -1658,7 +1661,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "WT animal 1",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         27.383,
         86.771
@@ -1680,7 +1683,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "WT animal 2",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         29.783,
         85
@@ -1702,7 +1705,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "WT animal 3",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         27.983,
         83.671
@@ -1724,7 +1727,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "WT animal 4",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         28.983,
         82.786
@@ -1746,7 +1749,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "WT animal 5",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         26.883,
         81.457
@@ -1768,7 +1771,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "WT animal 6",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         28.383,
         80.129
@@ -1790,7 +1793,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "WT animal 7",
-      "opacity": 0.95,
+      "opacity": 1,
       "originMm": [
         29.383,
         78.8
@@ -2428,7 +2431,7 @@
       "kind": "rect",
       "locked": false,
       "name": "IL-10 Het (10 pg/mg)",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         160.817,
         87.25
@@ -2450,7 +2453,7 @@
       "kind": "rect",
       "locked": false,
       "name": "IL-10 KO (13 pg/mg)",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         165.817,
         84.925
@@ -2472,7 +2475,7 @@
       "kind": "rect",
       "locked": false,
       "name": "IL-10 WT (8 pg/mg)",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         155.817,
         88.8
@@ -2494,7 +2497,7 @@
       "kind": "rect",
       "locked": false,
       "name": "IL-6 Het (19 pg/mg)",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         116.483,
         80.275
@@ -2516,7 +2519,7 @@
       "kind": "rect",
       "locked": false,
       "name": "IL-6 KO (27 pg/mg)",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         121.483,
         74.075
@@ -2538,7 +2541,7 @@
       "kind": "rect",
       "locked": false,
       "name": "IL-6 WT (14 pg/mg)",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         111.483,
         84.15
@@ -2560,7 +2563,7 @@
       "kind": "rect",
       "locked": false,
       "name": "TNF Het (26 pg/mg)",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         138.65,
         74.85
@@ -2582,7 +2585,7 @@
       "kind": "rect",
       "locked": false,
       "name": "TNF KO (34 pg/mg)",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         143.65,
         68.65
@@ -2604,7 +2607,7 @@
       "kind": "rect",
       "locked": false,
       "name": "TNF WT (23 pg/mg)",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         133.65,
         77.175
@@ -2792,7 +2795,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Legend swatch Het",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         156.5,
         65.2
@@ -2814,7 +2817,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Legend swatch KO",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         166.5,
         65.2
@@ -2836,7 +2839,7 @@
       "kind": "rect",
       "locked": false,
       "name": "Legend swatch WT",
-      "opacity": 0.92,
+      "opacity": 1,
       "originMm": [
         146.5,
         65.2

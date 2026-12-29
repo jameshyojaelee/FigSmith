@@ -1663,7 +1663,7 @@
       "radiusMm": 0,
       "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#8B7ACC",
+      "stroke": "#D55E00",
       "strokePt": 1.1,
       "type": "shape",
       "visible": true,
@@ -2668,7 +2668,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Regulon & marker gene dot-plot summary"
+          "text": "Regulon & marker gene dot-plot summary (synthetic)"
         }
       ],
       "scale": 1,

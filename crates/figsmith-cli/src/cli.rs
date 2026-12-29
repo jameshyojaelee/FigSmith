@@ -112,9 +112,12 @@ pub enum Commands {
         format: FormatArg,
         #[arg(long)]
         dpi: Option<u32>,
-        /// Run up to 2 bounded native auto-repair rounds and write fixed canonical .figsmith in place.
+        /// Run up to 2 bounded native auto-repair rounds and write fixed canonical .figsmith/.figsmithz in place.
         #[arg(long)]
         fix: bool,
+        /// Permit `--fix` to resequence panel letters (`FixAction::Resequence`). Disabled by default to avoid inverting panel/caption references.
+        #[arg(long)]
+        allow_resequence: bool,
         #[arg(long)]
         json: bool,
     },
@@ -272,6 +275,9 @@ pub enum McpTransport {
         port: u16,
         #[arg(long)]
         token: Option<String>,
+        /// Optional path to read or persist (`0600`) the bearer token instead of passing `--token` in argv.
+        #[arg(long = "token-file")]
+        token_file: Option<PathBuf>,
     },
 }
 
@@ -360,25 +366,64 @@ fn build_target(fmt: TargetFormat, dpi: Option<u32>) -> Result<Target, String> {
     }
 }
 
-fn load_scene_path(path: &Path) -> Result<(figsmith_core::schema::FigSmithDocV1, bool, Workspace), String> {
-    let bytes = fs::read(path).map_err(|e| format!("failed reading {}: {e}", path.display()))?;
-    let ws_root = path
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    let ws = Workspace::new(ws_root);
-    match io::load_any(&bytes).map_err(|f| format!("load error ({}): {}", f.code.as_str(), f.pointer))? {
-        Loaded::Plain(doc) => Ok((*doc, false, ws)),
-        Loaded::Portable(bundle) => {
-            for blob in bundle.assets.values() {
-                let _ = ws.cache_put(blob);
-            }
-            for svg in bundle.icons.values() {
-                let _ = ws.cache_put(svg);
-            }
-            Ok((bundle.document, true, ws))
-        }
-    }
+/// Load a `.figsmith` / `.figsmithz` file using workspace confinement (when `--workspace` is set),
+/// bounded `O_NOFOLLOW | O_NONBLOCK` reads, and an isolated temporary extraction cache for
+/// `.figsmithz` bundles so source directories are never polluted (`R14-M7`).
+#[allow(clippy::type_complexity)]
+fn load_scene_confined(
+    path: &Path,
+    granted_ws: Option<&Workspace>,
+) -> Result<
+    (
+        PathBuf,
+        Vec<u8>,
+        figsmith_core::schema::FigSmithDocV1,
+        bool,
+        Workspace,
+        render_cmd::PortableTempGuard,
+    ),
+    (i32, String),
+> {
+    let resolved = match granted_ws {
+        Some(ws) => render_cmd::confine_path_to_workspace(path, ws, true, "input")
+            .map_err(|e| (2, e))?,
+        None => path.to_path_buf(),
+    };
+    let (raw_bytes, doc, portable, ws, guard) =
+        render_cmd::load_scene(&resolved, granted_ws, None).map_err(|e| (1, e))?;
+    Ok((resolved, raw_bytes, doc, portable, ws, guard))
+}
+
+/// Repack a repaired document back into its portable `.figsmithz` archive, preserving original
+/// embedded icons and linked media while regenerating thumbnails and preview PDF (`R14-F4`).
+fn repack_portable_bytes(
+    orig_bytes: &[u8],
+    fixed_doc: &figsmith_core::schema::FigSmithDocV1,
+    ws: &Workspace,
+    catalog: &Catalog,
+) -> Result<Vec<u8>, String> {
+    let Loaded::Portable(mut bundle) = io::load_any(orig_bytes)
+        .map_err(|f| format!("reopen portable archive ({}): {}", f.code.as_str(), f.pointer))?
+    else {
+        return Err("expected portable .figsmithz archive".to_owned());
+    };
+    bundle.document = fixed_doc.clone();
+    let inputs = RenderInputs {
+        catalog: Some(catalog),
+        workspace: Some(ws),
+        overlay: Overlay::None,
+        report: None,
+    };
+    let low = render::lower(fixed_doc, &inputs)
+        .map_err(|f| format!("lower repaired portable scene ({}): {}", f.code.as_str(), f.pointer))?;
+    let (thumb, _) = render::preview_png(fixed_doc, &low.svg, 512, None)
+        .map_err(|f| format!("render portable thumbnail ({}): {}", f.code.as_str(), f.pointer))?;
+    let pdf = render::encode(fixed_doc, &low.svg, ExportKind::Pdf, None, false)
+        .map_err(|f| format!("render portable preview pdf ({}): {}", f.code.as_str(), f.pointer))?;
+    bundle.thumbnail_png = thumb;
+    bundle.preview_pdf = pdf.bytes;
+    io::write_portable(&bundle)
+        .map_err(|f| format!("encode portable archive ({}): {}", f.code.as_str(), f.pointer))
 }
 
 fn read_input_json(input: &str) -> Result<Value, String> {
@@ -449,6 +494,7 @@ pub fn run_git_init(dir: &Path) -> Result<Value, String> {
 /// Execute the parsed CLI and return process exit code (`0` = ok, `4` = audit blocked/incomplete, `1` = error).
 pub fn execute(cli: Cli) -> i32 {
     let policy = resolve_privacy_policy(cli.privacy.as_deref());
+    let granted_ws = cli.workspace.as_deref().map(Workspace::new);
     let ws_root = cli
         .workspace
         .clone()
@@ -557,6 +603,7 @@ pub fn execute(cli: Cli) -> i32 {
             format,
             dpi,
             fix,
+            allow_resequence,
             json: as_json,
         } => {
             let target = match build_target(format.into(), dpi) {
@@ -566,13 +613,14 @@ pub fn execute(cli: Cli) -> i32 {
                     return 2;
                 }
             };
-            let (doc, portable, ws) = match load_scene_path(&file) {
-                Ok(v) => v,
-                Err(e) => {
-                    eprintln!("Error: {e}");
-                    return 1;
-                }
-            };
+            let (resolved_file, raw_bytes, doc, portable, ws, _portable_guard) =
+                match load_scene_confined(&file, granted_ws.as_ref()) {
+                    Ok(v) => v,
+                    Err((rc, e)) => {
+                        eprintln!("Error: {e}");
+                        return rc;
+                    }
+                };
             let catalog = Catalog::discover(&cli.packs);
             let mut h = Harness::new(ws.clone(), catalog, policy);
             let doc_id = doc.document_id.as_str().to_owned();
@@ -587,13 +635,42 @@ pub fn execute(cli: Cli) -> i32 {
             h.docs.insert(Id::new(doc_id.clone()).unwrap(), branch);
 
             let report = if fix {
-                match harness::repair_loop(&mut h, &doc_id, target) {
+                match harness::repair_loop_with_options(&mut h, &doc_id, target, allow_resequence) {
                     Ok(run) => {
-                        if !run.applied.is_empty() && !portable {
-                            if let Ok(b) = h.branch(&doc_id) {
-                                if let Ok(bytes) = io::encode_plain(&b.doc) {
-                                    let _ = atomic_write(&file, &bytes);
+                        if !run.applied.is_empty() {
+                            let fixed_doc = match h.branch(&doc_id) {
+                                Ok(b) => b.doc.clone(),
+                                Err(e) => {
+                                    eprintln!("Error reading repaired branch ({})", e.code.as_str());
+                                    return 1;
                                 }
+                            };
+                            let out_bytes = if portable {
+                                match repack_portable_bytes(&raw_bytes, &fixed_doc, &ws, &h.catalog) {
+                                    Ok(b) => b,
+                                    Err(e) => {
+                                        eprintln!("Error encoding repaired .figsmithz: {e}");
+                                        return 1;
+                                    }
+                                }
+                            } else {
+                                match io::encode_plain(&fixed_doc) {
+                                    Ok(b) => b,
+                                    Err(e) => {
+                                        eprintln!(
+                                            "Error encoding repaired scene ({})",
+                                            e.code.as_str()
+                                        );
+                                        return 1;
+                                    }
+                                }
+                            };
+                            if let Err(e) = atomic_write(&resolved_file, &out_bytes) {
+                                eprintln!(
+                                    "Error writing repaired file {}: {e}",
+                                    resolved_file.display()
+                                );
+                                return 1;
                             }
                         }
                         run.final_report
@@ -604,7 +681,8 @@ pub fn execute(cli: Cli) -> i32 {
                     }
                 }
             } else {
-                match engine::run_audit(&h.branch(&doc_id).unwrap().doc, 0, target, &ws, None, portable) {
+                // Measure exact target consistently with `--fix`, `export`, `render`, and MCP (`R14-F3`, `R02-M-06`).
+                match h.audit_branch(&doc_id, target) {
                     Ok(r) => r,
                     Err(e) => {
                         eprintln!("Error: audit failed ({})", e.code.as_str());
@@ -618,7 +696,7 @@ pub fn execute(cli: Cli) -> i32 {
             } else {
                 println!(
                     "Audit {}: status={:?} errors={} warnings={} score={:?}",
-                    file.display(),
+                    resolved_file.display(),
                     report.status,
                     report.errors.len(),
                     report.warnings.len(),
@@ -665,13 +743,24 @@ pub fn execute(cli: Cli) -> i32 {
                 eprintln!("Error: SVG, PDF, EPS, and AI-SVG targets require omitted --dpi");
                 return 2;
             }
-            let (doc, portable, ws) = match load_scene_path(&file) {
-                Ok(v) => v,
-                Err(e) => {
-                    eprintln!("Error: {e}");
-                    return 1;
-                }
+            let resolved_out = match &granted_ws {
+                Some(ws) => match render_cmd::confine_path_to_workspace(&out, ws, false, "out") {
+                    Ok(p) => p,
+                    Err(e) => {
+                        eprintln!("Error: {e}");
+                        return 2;
+                    }
+                },
+                None => out.clone(),
             };
+            let (_resolved_file, _raw_bytes, doc, portable, ws, _portable_guard) =
+                match load_scene_confined(&file, granted_ws.as_ref()) {
+                    Ok(v) => v,
+                    Err((rc, e)) => {
+                        eprintln!("Error: {e}");
+                        return rc;
+                    }
+                };
             let catalog = Catalog::discover(&cli.packs);
             let kind = match fmt {
                 ExportFormatArg::Svg => ExportKind::Svg,
@@ -742,24 +831,36 @@ pub fn execute(cli: Cli) -> i32 {
                 }
                 return 4;
             }
-            if let Err(e) = atomic_write(&out, &encoded.bytes) {
-                eprintln!("Error writing {}: {e}", out.display());
+            if let Err(e) = atomic_write(&resolved_out, &encoded.bytes) {
+                eprintln!("Error writing {}: {e}", resolved_out.display());
                 return 1;
             }
             let credits = figsmith_core::auditor::generate_credits(&doc);
             if !credits.text.is_empty() {
-                let sidecar = PathBuf::from(format!("{}.ATTRIBUTION.md", out.display()));
+                let sidecar = PathBuf::from(format!("{}.ATTRIBUTION.md", resolved_out.display()));
                 let md = crate::tools::attribution_markdown(&doc, &credits);
-                let _ = atomic_write(&sidecar, md.as_bytes());
+                if let Err(e) = atomic_write(&sidecar, md.as_bytes()) {
+                    eprintln!("Error writing {}: {e}", sidecar.display());
+                    return 1;
+                }
             }
+            let reported_target = Target {
+                format: audit_target.format,
+                dpi: if audit_target.dpi.is_some() {
+                    encoded.dpi.or(audit_target.dpi)
+                } else {
+                    None
+                },
+            };
             let out_json = json!({
                 "ok": true,
-                "file": out.display().to_string(),
+                "file": resolved_out.display().to_string(),
                 "bytes": encoded.bytes.len(),
                 "sha256": figsmith_core::sha256_hex(&encoded.bytes),
                 "format": kind.extension(),
                 "cmyk": cmyk,
-                "target": audit_target,
+                "target": reported_target,
+                "actualDpi": encoded.dpi,
                 "status": report.status,
                 "strictBanner": credits.strict_banner,
             });
@@ -768,7 +869,7 @@ pub fn execute(cli: Cli) -> i32 {
             } else {
                 println!(
                     "Exported {} ({} B, {:?}, status={:?})",
-                    out.display(),
+                    resolved_out.display(),
                     encoded.bytes.len(),
                     kind,
                     report.status
@@ -844,19 +945,42 @@ pub fn execute(cli: Cli) -> i32 {
                 }
                 HarnessOp::Repairs => {
                     if let Some(file) = req.get("file").and_then(Value::as_str) {
-                        if let Ok((doc, portable, ws)) = load_scene_path(Path::new(file)) {
-                            let target: Target = req
-                                .get("target")
-                                .and_then(|t| serde_json::from_value(t.clone()).ok())
-                                .unwrap_or(Target {
-                                    format: TargetFormat::Pdf,
-                                    dpi: None,
-                                });
-                            if let Ok(rep) = engine::run_audit(&doc, 0, target, &ws, None, portable) {
-                                let adv = harness::repairs(&h, &doc, &rep);
-                                println!("{}", canonical_text(&adv));
-                                return 0;
+                        match load_scene_confined(Path::new(file), granted_ws.as_ref()) {
+                            Ok((_p, _raw, doc, portable, ws, _guard)) => {
+                                let target: Target = req
+                                    .get("target")
+                                    .and_then(|t| serde_json::from_value(t.clone()).ok())
+                                    .unwrap_or(Target {
+                                        format: TargetFormat::Pdf,
+                                        dpi: None,
+                                    });
+                                let doc_id = doc.document_id.as_str().to_owned();
+                                let mut repair_h = Harness::new(ws.clone(), Catalog::discover(&cli.packs), policy);
+                                if let Ok(mut b) = Branch::open(doc.clone()) {
+                                    b.portable = portable;
+                                    repair_h.docs.insert(Id::new(doc_id.clone()).unwrap(), b);
+                                    if let Ok(rep) = repair_h.audit_branch(&doc_id, target) {
+                                        let adv = harness::repairs(&repair_h, &doc, &rep);
+                                        println!("{}", canonical_text(&adv));
+                                        return 0;
+                                    }
+                                }
                             }
+                            Err((2, _)) => {
+                                println!(
+                                    "{}",
+                                    canonical_text(&json!({
+                                        "v": 1,
+                                        "ok": false,
+                                        "code": "FORBIDDEN",
+                                        "reason": "workspace",
+                                        "pointer": "/file",
+                                        "currentRev": null
+                                    }))
+                                );
+                                return 2;
+                            }
+                            Err(_) => {}
                         }
                     }
                     println!(
@@ -905,14 +1029,54 @@ pub fn execute(cli: Cli) -> i32 {
             };
             let res = match transport {
                 McpTransport::Stdio => rt.block_on(mcp::run_stdio(h)),
-                McpTransport::Http { port, token } => {
-                    let tok = match token.or_else(|| mcp::generate_bearer_token().ok()) {
-                        Some(t) => t,
-                        None => {
-                            eprintln!("Error: failed to generate CSPRNG bearer token");
-                            return 1;
+                McpTransport::Http {
+                    port,
+                    token,
+                    token_file,
+                } => {
+                    let env_tok = std::env::var("FIGSMITH_MCP_TOKEN")
+                        .ok()
+                        .map(|s| s.trim().to_owned())
+                        .filter(|s| !s.is_empty());
+                    let file_tok = if token.is_none() && env_tok.is_none() {
+                        if let Some(tf) = token_file.as_deref().filter(|p| p.exists()) {
+                            match Workspace::read_regular_no_follow_bounded(tf, 4096, "/tokenFile") {
+                                Ok(bytes) => {
+                                    let s = String::from_utf8_lossy(&bytes).trim().to_owned();
+                                    (!s.is_empty()).then_some(s)
+                                }
+                                Err(f) => {
+                                    eprintln!("Error reading token file ({}): {}", f.code.as_str(), tf.display());
+                                    return 1;
+                                }
+                            }
+                        } else {
+                            None
                         }
+                    } else {
+                        None
                     };
+                    let (tok, generated) = match token.or(env_tok).or(file_tok) {
+                        Some(t) => (t, false),
+                        None => match mcp::generate_bearer_token() {
+                            Ok(t) => (t, true),
+                            Err(_) => {
+                                eprintln!("Error: failed to generate CSPRNG bearer token");
+                                return 1;
+                            }
+                        },
+                    };
+                    if generated {
+                        if let Some(tf) = &token_file {
+                            if let Err(e) = crate::workspace::atomic_write_private(tf, tok.as_bytes()) {
+                                eprintln!("Error writing token file {}: {e}", tf.display());
+                                return 1;
+                            }
+                            eprintln!("FigSmith headless MCP bearer token written (0600): {}", tf.display());
+                        } else {
+                            eprintln!("FigSmith headless MCP bearer token (auto-generated): {tok}");
+                        }
+                    }
                     rt.block_on(mcp::run_http(h, port, tok))
                 }
             };
@@ -1171,13 +1335,27 @@ pub fn execute(cli: Cli) -> i32 {
             out,
             json: as_json,
         } => {
-            let (doc, portable, ws) = match load_scene_path(&file) {
-                Ok(v) => v,
-                Err(e) => {
-                    eprintln!("Error: {e}");
-                    return 1;
+            let resolved_out = match (&out, &granted_ws) {
+                (Some(out_path), Some(ws)) => {
+                    match render_cmd::confine_path_to_workspace(out_path, ws, false, "out") {
+                        Ok(p) => Some(p),
+                        Err(e) => {
+                            eprintln!("Error: {e}");
+                            return 2;
+                        }
+                    }
                 }
+                (Some(out_path), None) => Some(out_path.clone()),
+                (None, _) => None,
             };
+            let (resolved_file, _raw_bytes, doc, portable, ws, _portable_guard) =
+                match load_scene_confined(&file, granted_ws.as_ref()) {
+                    Ok(v) => v,
+                    Err((rc, e)) => {
+                        eprintln!("Error: {e}");
+                        return rc;
+                    }
+                };
             let effective_slug = preset
                 .as_deref()
                 .unwrap_or_else(|| doc.journal_preset.as_str());
@@ -1232,17 +1410,17 @@ pub fn execute(cli: Cli) -> i32 {
                     return 1;
                 }
             };
-            if let Some(out_path) = &out {
+            if let Some(out_path) = &resolved_out {
                 if let Err(e) = atomic_write(out_path, &pretty) {
                     eprintln!("Error writing {}: {e}", out_path.display());
                     return 1;
                 }
             }
-            match (as_json, out.as_ref()) {
+            match (as_json, resolved_out.as_ref()) {
                 (false, Some(out_path)) => {
                     println!(
                         "osi.preflight/1 {}: preset={} passed={} status={:?} -> {}",
-                        file.display(),
+                        resolved_file.display(),
                         report.evaluated_preset.id,
                         report.passed,
                         report.status,

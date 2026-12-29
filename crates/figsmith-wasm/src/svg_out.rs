@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 
 use figsmith_core::bio_typeset::sub_sup_metrics;
 use figsmith_core::figsmith_svg::firewall::{sanitize_and_validate, FirewallConfig};
-use figsmith_core::schema::{Baseline, HashHex, Mime, TextAlign, MM_PER_PT};
+use figsmith_core::schema::{Baseline, FigSmithDocV1, HashHex, Mime, TextAlign, MM_PER_PT};
 
 use crate::display::{Clip, DisplayList, Ink, Item, PathPrim, TextPrim};
 use crate::geom::{base64, esc, num, svg_d, svg_matrix};
@@ -180,14 +180,39 @@ fn scope_ids(svg: &str, prefix: &str) -> String {
     out
 }
 
-/// Re-root a sanitized SVG document so it fills the local box `(0,0,w,h)`. `prefix` must be
-/// unique per instance: it keeps the document's IDs apart from every other one on the page.
+/// Find the byte offset of the closing `>` of an XML start tag, ignoring `>` inside quoted
+/// attribute values (`"..."` or `'...'`).
+fn find_tag_close(s: &str) -> Option<usize> {
+    let bytes = s.as_bytes();
+    let mut i = 0;
+    let mut quote: Option<u8> = None;
+    while i < bytes.len() {
+        let b = bytes[i];
+        match quote {
+            Some(q) if b == q => quote = None,
+            Some(_) => {}
+            None if b == b'"' || b == b'\'' => quote = Some(b),
+            None if b == b'>' => return Some(i),
+            None => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Re-root a sanitized SVG document so it fills the local box `(0,0,w,h)` while preserving
+/// isotropic aspect ratio (`preserveAspectRatio="xMidYMid meet"`). `prefix` must be unique per
+/// instance: it keeps the document's IDs apart from every other one on the page.
 pub fn nest_svg(svg: &str, w: f64, h: f64, prefix: &str) -> Option<String> {
     let svg = &scope_ids(svg, prefix);
     let start = svg.find("<svg")?;
-    let close = svg[start..].find('>')? + start;
-    let self_closing = svg[..close].ends_with('/');
-    let body_end = if self_closing { close - 1 } else { close };
+    let close = find_tag_close(&svg[start..])? + start;
+    let self_closing = svg[..close].trim_end().ends_with('/');
+    let body_end = if self_closing {
+        svg[..close].trim_end().len() - 1
+    } else {
+        close
+    };
     let a = attrs(&svg[start + 4..body_end]);
     let mut view_box = a.iter().find(|(k, _)| k == "viewBox").map(|(_, v)| v.clone());
     if view_box.is_none() {
@@ -201,7 +226,7 @@ pub fn nest_svg(svg: &str, w: f64, h: f64, prefix: &str) -> Option<String> {
         }
     }
     let mut tag = format!(
-        "<svg x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"none\"",
+        "<svg x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"xMidYMid meet\"",
         num(w),
         num(h)
     );
@@ -219,6 +244,206 @@ pub fn nest_svg(svg: &str, w: f64, h: f64, prefix: &str) -> Option<String> {
     }
     tag.push_str(if self_closing { "/>" } else { ">" });
     Some(format!("{tag}{}", &svg[close + 1..]))
+}
+
+/// Preserve authored `motion_hooks` (`data-motion-key`, `data-motion-role`, optional
+/// `data-origin`, and `pathLength="1"` for `"flow"` / `"reveal"` roles) in clean SVG after
+/// `usvg` normalization strips custom `data-*` attributes.
+///
+/// Uses quote-aware, depth-tracked XML scanning (never naive `find("</g>")`) and prefers
+/// stroked `<path>` elements over fill-only shapes when attaching `pathLength="1"`.
+pub fn inject_motion_hooks(svg: &str, doc: &FigSmithDocV1) -> String {
+    let Some(hooks) = &doc.motion_hooks else {
+        return svg.to_owned();
+    };
+    if hooks.is_empty() {
+        return svg.to_owned();
+    }
+    let mut out = svg.to_owned();
+    for (nid, hook) in hooks {
+        let needle = format!("id=\"{}\"", esc(nid.as_str()));
+        let Some((tag_start, tag_end, id_end)) = find_element_with_attr(&out, &needle) else {
+            continue;
+        };
+        let mut extra = String::new();
+        let existing_tag = &out[tag_start..tag_end];
+        if !existing_tag.contains("data-motion-key=") {
+            let _ = write!(extra, " data-motion-key=\"{}\"", esc(&hook.key));
+        }
+        if !existing_tag.contains("data-motion-role=") {
+            let _ = write!(extra, " data-motion-role=\"{}\"", esc(&hook.role));
+        }
+        if let Some([ox, oy]) = hook.origin_mm {
+            if !existing_tag.contains("data-origin=") {
+                let _ = write!(extra, " data-origin=\"{},{}\"", num(ox), num(oy));
+            }
+        }
+        let mut shift = 0usize;
+        if !extra.is_empty() {
+            out.insert_str(id_end, &extra);
+            shift = extra.len();
+        }
+        let new_tag_end = tag_end + shift;
+
+        if matches!(hook.role.as_str(), "flow" | "reveal") {
+            let tag_slice = &out[tag_start..new_tag_end];
+            let is_path_self = tag_slice.starts_with("<path")
+                && tag_slice
+                    .as_bytes()
+                    .get(5)
+                    .is_some_and(|b| b.is_ascii_whitespace() || *b == b'/' || *b == b'>');
+            if is_path_self {
+                if !tag_slice.contains("pathLength=") {
+                    out.insert_str(id_end + shift, " pathLength=\"1\"");
+                }
+            } else if !tag_slice.trim_end().ends_with("/>") {
+                // Depth-track from after this start tag to its matching closing tag.
+                if let Some(subtree_end) = find_matching_close(&out, new_tag_end + 1) {
+                    if let Some(insert_pos) =
+                        find_target_path_in_subtree(&out, new_tag_end + 1, subtree_end)
+                    {
+                        out.insert_str(insert_pos, " pathLength=\"1\"");
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Locate the element start tag containing `attr_needle` (outside text content & comments).
+/// Returns `(tag_start, tag_close_gt, attr_needle_end)`.
+fn find_element_with_attr(svg: &str, attr_needle: &str) -> Option<(usize, usize, usize)> {
+    let mut pos = 0usize;
+    while pos < svg.len() {
+        let rel_lt = svg[pos..].find('<')?;
+        let tag_start = pos + rel_lt;
+        let tail = &svg[tag_start..];
+        if tail.starts_with("<!--") {
+            pos = tail.find("-->").map_or(svg.len(), |e| tag_start + e + 3);
+            continue;
+        }
+        if tail.starts_with("<![CDATA[") {
+            pos = tail.find("]]>").map_or(svg.len(), |e| tag_start + e + 3);
+            continue;
+        }
+        if tail.starts_with("<?") {
+            pos = tail.find("?>").map_or(svg.len(), |e| tag_start + e + 2);
+            continue;
+        }
+        let close_rel = find_tag_close(tail)?;
+        let tag_end = tag_start + close_rel;
+        if !tail.starts_with("</") && !tail.starts_with("<!") {
+            if let Some(rel_attr) = find_attr_in_tag(&svg[tag_start..tag_end], attr_needle) {
+                return Some((tag_start, tag_end, tag_start + rel_attr + attr_needle.len()));
+            }
+        }
+        pos = tag_end + 1;
+    }
+    None
+}
+
+/// Match `attr_needle` (e.g. `id="foo"`) as a standalone attribute name/value inside one start tag.
+fn find_attr_in_tag(tag: &str, attr_needle: &str) -> Option<usize> {
+    let mut search = 0usize;
+    while let Some(rel) = tag[search..].find(attr_needle) {
+        let idx = search + rel;
+        let prev_ok = idx > 0 && tag.as_bytes()[idx - 1].is_ascii_whitespace();
+        let next_idx = idx + attr_needle.len();
+        let next_ok = next_idx == tag.len()
+            || tag.as_bytes()[next_idx].is_ascii_whitespace()
+            || tag.as_bytes()[next_idx] == b'/';
+        if prev_ok && next_ok {
+            return Some(idx);
+        }
+        search = idx + 1;
+    }
+    None
+}
+
+/// Find the byte offset of the matching closing tag for an open container whose body begins at `start`.
+fn find_matching_close(svg: &str, start: usize) -> Option<usize> {
+    let mut depth = 1usize;
+    let mut pos = start;
+    while pos < svg.len() {
+        let rel_lt = svg[pos..].find('<')?;
+        let tag_start = pos + rel_lt;
+        let tail = &svg[tag_start..];
+        if tail.starts_with("<!--") {
+            pos = tail.find("-->").map_or(svg.len(), |e| tag_start + e + 3);
+            continue;
+        }
+        if tail.starts_with("<![CDATA[") {
+            pos = tail.find("]]>").map_or(svg.len(), |e| tag_start + e + 3);
+            continue;
+        }
+        if tail.starts_with("<?") || tail.starts_with("<!") {
+            let close_rel = find_tag_close(tail)?;
+            pos = tag_start + close_rel + 1;
+            continue;
+        }
+        let close_rel = find_tag_close(tail)?;
+        let tag_end = tag_start + close_rel;
+        if tail.starts_with("</") {
+            depth -= 1;
+            if depth == 0 {
+                return Some(tag_start);
+            }
+        } else if !svg[tag_start..tag_end].trim_end().ends_with('/') {
+            depth += 1;
+        }
+        pos = tag_end + 1;
+    }
+    None
+}
+
+/// Find the insertion position right after `<path` for `pathLength="1"` inside `[start..end]`,
+/// preferring stroked `<path>` elements (`stroke` present and `!= "none"`) over fill-only shapes.
+fn find_target_path_in_subtree(svg: &str, start: usize, end: usize) -> Option<usize> {
+    let mut first_unstroked: Option<usize> = None;
+    let mut pos = start;
+    while pos < end {
+        let Some(rel_lt) = svg[pos..end].find('<') else {
+            break;
+        };
+        let tag_start = pos + rel_lt;
+        let tail = &svg[tag_start..end];
+        if tail.starts_with("<!--") {
+            pos = tail.find("-->").map_or(end, |e| tag_start + e + 3);
+            continue;
+        }
+        if tail.starts_with("<![CDATA[") {
+            pos = tail.find("]]>").map_or(end, |e| tag_start + e + 3);
+            continue;
+        }
+        let Some(close_rel) = find_tag_close(tail) else {
+            break;
+        };
+        let tag_end = tag_start + close_rel;
+        if tail.starts_with("<path")
+            && tail
+                .as_bytes()
+                .get(5)
+                .is_some_and(|b| b.is_ascii_whitespace())
+        {
+            let tag_str = &svg[tag_start..tag_end];
+            if !tag_str.contains("pathLength=") {
+                let parsed = attrs(&tag_str[5..]);
+                let has_stroke = parsed
+                    .iter()
+                    .find(|(k, _)| k == "stroke")
+                    .is_some_and(|(_, v)| !v.trim().eq_ignore_ascii_case("none"));
+                if has_stroke {
+                    return Some(tag_start + 5);
+                }
+                if first_unstroked.is_none() {
+                    first_unstroked = Some(tag_start + 5);
+                }
+            }
+        }
+        pos = tag_end + 1;
+    }
+    first_unstroked
 }
 
 fn ink_attrs(s: &mut String, name: &str, ink: &Option<Ink>) {
@@ -240,6 +465,7 @@ fn write_path(
     m: &figsmith_core::spatial::Affine,
     p: &PathPrim,
     paint_n: &mut usize,
+    flow_path_length: bool,
 ) {
     let paint = p.rich.as_ref().map(|r| {
         *paint_n += 1;
@@ -248,6 +474,9 @@ fn write_path(
         id
     });
     let _ = write!(s, "<path transform=\"{}\" d=\"{}\"", svg_matrix(m), svg_d(&p.segs));
+    if flow_path_length && p.stroke.is_some() {
+        s.push_str(" pathLength=\"1\"");
+    }
     match paint {
         Some(id) => {
             let _ = write!(s, " fill=\"url(#{id})\"");
@@ -337,10 +566,16 @@ pub fn text_element(t: &TextPrim, path_id: &str) -> String {
     }
     for (i, line) in t.lines.iter().enumerate() {
         let y = t.at[1] + i as f64 * style.line_height * t.size;
-        for (j, r) in line.iter().enumerate() {
+        let mut positioned = false;
+        let mut cur_shift = 0.0_f64;
+        for r in line {
+            if r.text.is_empty() {
+                continue;
+            }
             s.push_str("<tspan");
-            if j == 0 && style.path.is_none() {
+            if !positioned && style.path.is_none() {
                 let _ = write!(s, " x=\"{}\" y=\"{}\"", num(t.at[0]), num(y));
+                positioned = true;
             }
             if r.bold {
                 s.push_str(" font-weight=\"bold\"");
@@ -348,19 +583,27 @@ pub fn text_element(t: &TextPrim, path_id: &str) -> String {
             if r.italic {
                 s.push_str(" font-style=\"italic\"");
             }
-            if r.baseline != Baseline::Normal {
+            let shift_mm = if r.baseline != Baseline::Normal {
                 let metrics = sub_sup_metrics(r.baseline, t.size / MM_PER_PT);
                 let sub_size_mm = metrics.font_size_pt * MM_PER_PT;
-                let shift_svg_mm = -metrics.baseline_shift_mm;
-                let _ = write!(
-                    s,
-                    " font-size=\"{}\" baseline-shift=\"{}\"",
-                    num(sub_size_mm),
-                    num(shift_svg_mm)
-                );
+                let _ = write!(s, " font-size=\"{}\"", num(sub_size_mm));
                 let ls_total = style.spacing + metrics.letter_spacing_em;
                 if ls_total.abs() > 1e-9 {
                     let _ = write!(s, " letter-spacing=\"{}\"", num(ls_total * sub_size_mm));
+                }
+                metrics.baseline_shift_mm
+            } else {
+                0.0
+            };
+            if style.path.is_some() {
+                if shift_mm.abs() > 1e-6 {
+                    let _ = write!(s, " baseline-shift=\"{}\"", num(-shift_mm));
+                }
+            } else {
+                let dy = shift_mm - cur_shift;
+                cur_shift = shift_mm;
+                if dy.abs() > 1e-6 {
+                    let _ = write!(s, " dy=\"{}\"", num(dy));
                 }
             }
             let _ = write!(s, " fill=\"{}\">{}</tspan>", r.fill, esc(&r.text));
@@ -429,6 +672,7 @@ pub fn to_svg(dl: &DisplayList, assets: &dyn AssetSource) -> String {
     let mut clip_n = 0usize;
     let mut paint_n = 0usize;
     let mut path_n = 0usize;
+    let mut motion_flow_stack: Vec<bool> = Vec::new();
     // Instances of embedded SVG, icons and media alike.
     let mut nest_n = 0usize;
     let mut nest = |svg: String, w: f64, h: f64| {
@@ -468,7 +712,28 @@ pub fn to_svg(dl: &DisplayList, assets: &dyn AssetSource) -> String {
                 s.push_str(">\n");
             }
             Item::Pop => s.push_str("</g>\n"),
-            Item::Path { m, p, .. } => write_path(&mut s, m, p, &mut paint_n),
+            Item::MotionStart { id, hook } => {
+                let _ = write!(
+                    s,
+                    "<g id=\"{}\" data-motion-key=\"{}\" data-motion-role=\"{}\"",
+                    esc(id.as_str()),
+                    esc(&hook.key),
+                    esc(&hook.role)
+                );
+                if let Some([ox, oy]) = hook.origin_mm {
+                    let _ = write!(s, " data-origin=\"{},{}\"", num(ox), num(oy));
+                }
+                s.push_str(">\n");
+                motion_flow_stack.push(matches!(hook.role.as_str(), "flow" | "reveal"));
+            }
+            Item::MotionEnd => {
+                motion_flow_stack.pop();
+                s.push_str("</g>\n");
+            }
+            Item::Path { m, p, .. } => {
+                let in_flow = motion_flow_stack.iter().any(|&v| v);
+                write_path(&mut s, m, p, &mut paint_n, in_flow);
+            }
             Item::Text { m, t, .. } => {
                 if t.style.path.is_some() {
                     path_n += 1;
@@ -601,6 +866,7 @@ mod tests {
             height_mm: 50.0,
             bleed_mm: 0.0,
             background: "#FFFFFF".into(),
+            motion_hooks: std::collections::BTreeMap::new(),
             items: vec![
                 Item::Push {
                     opacity: 1.0,

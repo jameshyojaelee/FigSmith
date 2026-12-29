@@ -4,13 +4,15 @@
 import { editsForFix, resequenceEdits } from "../audit/fixes";
 import { buildAttributionMarkdown, creditText, legendCredits } from "../audit/presentation";
 import { assets } from "../bridge/assets";
-import { engine, wasmRuntime } from "../bridge/engine";
+import { engine, reconcileDocumentAttribution, wasmRuntime } from "../bridge/engine";
 import { base64ToBytes, bytesToBase64 as osiBytesToBase64, isOsiMobileHost, osiPlatform } from "../bridge/osiHost";
 import {
   copyNativeClipboard,
   copyText,
   downloadBlob,
   env,
+  getNativePrivacyPolicyStatus,
+  getNativePrivacyTier,
   handoffSvgToExternalApp,
   listSystemFonts,
   openFile,
@@ -690,14 +692,27 @@ export function focusFinding(nodeIds: Id[], box: { x: number; y: number; w: numb
 }
 
 // ---------------- Privacy Shield ----------------
-export async function updatePrivacyTier(tier: PrivacyTier) {
-  studio.set({ privacyTier: tier });
+export async function updatePrivacyTier(tier: PrivacyTier): Promise<PrivacyTier> {
+  const prevTier = studio.get().privacyTier;
   try {
-    await setNativePrivacyTier(tier);
-  } catch {
-    // Web Studio persists locally; Desktop enforces server-side
+    const authoritative = await setNativePrivacyTier(tier);
+    const applied = authoritative ?? tier;
+    studio.set({ privacyTier: applied });
+    toast(`Privacy Shield set to ${applied}.`);
+    return applied;
+  } catch (err) {
+    // Institutional env floor (e.g., FIGSMITH_MIN_PRIVACY_TIER=airgapped_local_only) rejected the change:
+    // NEVER weaken client-side redaction state; re-sync authoritative tier from Rust (R13-FATAL-1).
+    const status = await getNativePrivacyPolicyStatus();
+    const fallback = status?.tier ?? (await getNativePrivacyTier()) ?? prevTier;
+    studio.set({ privacyTier: fallback });
+    const reason = err instanceof Error ? err.message : String(err);
+    toast(
+      `Privacy Shield locked at ${fallback}${status?.minFloor ? ` (min floor: ${status.minFloor})` : ""}: ${reason}`,
+      "error",
+    );
+    return fallback;
   }
-  toast(`Privacy Shield set to ${tier}.`);
 }
 
 // ---------------- Vector Clipboard (R-10, R-11, R-13) ----------------
@@ -794,7 +809,9 @@ function failedOutcome(message: string): ExportOutcome {
 export async function saveDocument(saveAs = false): Promise<ExportOutcome> {
   const st = studio.get();
   try {
-    const text = engine.save(doc());
+    const current = doc();
+    const reconciled = await reconcileDocumentAttribution(current);
+    const text = engine.save(reconciled);
     const blob = new Blob([text], { type: "application/vnd.figsmith.scene+json" });
     const out = await saveFile(
       blob,
@@ -2729,17 +2746,39 @@ export async function runExportRequest(req: ExportRequest): Promise<ExportOutcom
       return { status: "done" };
     }
     case "eps": {
-      const list = engine.frame(d, mediaFor, studio.get().renderStyle);
-      const rawSvg = await exportSvg(d, list);
-      const eps = buildEpsFromSvg(rawSvg, d.artboard.widthMm, d.artboard.heightMm, {
-        colorSpace: req.cmyk ? "cmyk" : "rgb",
-        title: d.title,
-        creator: "FigSmith Studio",
-      });
-      const saved = await saveFigureFile(d, new Blob([eps], { type: "application/postscript" }), `${base}.eps`, "eps");
+      let epsBlob: Blob;
+      let viaRustWasm = false;
+      if (wasmRuntime.isReady()) {
+        try {
+          const epsBytes = await wasmRuntime.exportEps(d, Boolean(req.cmyk));
+          epsBlob = new Blob([epsBytes as unknown as BlobPart], { type: "application/postscript" });
+          viaRustWasm = true;
+        } catch {
+          const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+          const rawSvg = await exportSvg(d, list);
+          const eps = buildEpsFromSvg(rawSvg, d.artboard.widthMm, d.artboard.heightMm, {
+            colorSpace: req.cmyk ? "cmyk" : "rgb",
+            title: d.title,
+            creator: "FigSmith Studio",
+          });
+          epsBlob = new Blob([eps], { type: "application/postscript" });
+        }
+      } else {
+        const list = engine.frame(d, mediaFor, studio.get().renderStyle);
+        const rawSvg = await exportSvg(d, list);
+        const eps = buildEpsFromSvg(rawSvg, d.artboard.widthMm, d.artboard.heightMm, {
+          colorSpace: req.cmyk ? "cmyk" : "rgb",
+          title: d.title,
+          creator: "FigSmith Studio",
+        });
+        epsBlob = new Blob([eps], { type: "application/postscript" });
+      }
+      const saved = await saveFigureFile(d, epsBlob, `${base}.eps`, "eps");
       if (!saved) return { status: "cancelled" };
       markOnboardingDone("export-or-copy");
-      toast(`Exported vector EPS (${req.cmyk ? "CMYK" : "RGB"}) at ${d.artboard.widthMm}×${d.artboard.heightMm} mm.`);
+      toast(
+        `Exported vector EPS (${req.cmyk ? "CMYK" : "RGB"}${viaRustWasm ? ", Rust EPSF-3.0" : ""}) at ${d.artboard.widthMm}×${d.artboard.heightMm} mm.`,
+      );
       return { status: "done" };
     }
     case "pptx": {

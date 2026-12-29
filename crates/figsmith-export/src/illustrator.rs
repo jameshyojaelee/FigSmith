@@ -36,9 +36,7 @@ pub const ROUNDTRIP_METADATA_ID: &str = "figsmith-roundtrip";
 /// `<metadata>` `data-format` value for round-trip payloads.
 pub const ROUNDTRIP_DATA_FORMAT: &str = "figsmith.v1";
 
-const MAX_TOKEN_DEPTH: usize = 16;
 const MAX_XML_DEPTH: usize = 64;
-const MAX_VAR_EXPAND_FLOOR_BYTES: usize = 8 * 1024 * 1024;
 /// Physical artboard dimension ceiling in millimetres (`50 m`).
 pub const MAX_ARTBOARD_MM: f64 = 50_000.0;
 const INKSCAPE_NS: &str = "http://www.inkscape.org/namespaces/inkscape";
@@ -128,12 +126,15 @@ pub fn export_illustrator_svg(
     // 3. Collect CSS class / element rules from any `<style>` blocks inside the SVG.
     let style_rules = collect_style_rules(root);
 
-    // 4. Compute source coordinate system and exact 72-dpi PostScript pt scaling.
+    // 4. Compute source coordinate system, exact trim box (preserving bleed separately), and
+    // 72-dpi PostScript pt scaling.
     let (min_x, min_y, src_w, src_h) = detect_source_viewbox(root, opts.width_mm, opts.height_mm)?;
-    let vb_w_pt = mm_to_illustrator_pt(opts.width_mm);
-    let vb_h_pt = mm_to_illustrator_pt(opts.height_mm);
-    let sx = vb_w_pt / src_w;
-    let sy = vb_h_pt / src_h;
+    let (trim_w_mm, trim_h_mm, bleed_mm, artboard_min_x, artboard_min_y, trim_src_w, trim_src_h) =
+        detect_trim_and_bleed(root, min_x, min_y, src_w, src_h, opts.width_mm, opts.height_mm);
+    let vb_w_pt = mm_to_illustrator_pt(trim_w_mm);
+    let vb_h_pt = mm_to_illustrator_pt(trim_h_mm);
+    let sx = vb_w_pt / trim_src_w;
+    let sy = vb_h_pt / trim_src_h;
     if !(vb_w_pt.is_finite()
         && vb_h_pt.is_finite()
         && vb_w_pt > 0.0
@@ -156,12 +157,21 @@ pub fn export_illustrator_svg(
         out.push_str(" xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\"");
     }
     out.push_str(&format!(
-        " version=\"1.1\" id=\"FigSmith_Document\" width=\"{}mm\" height=\"{}mm\" viewBox=\"0 0 {} {}\" xml:space=\"preserve\">\n",
-        fmt_num(opts.width_mm, 4),
-        fmt_num(opts.height_mm, 4),
+        " version=\"1.1\" id=\"FigSmith_Document\" width=\"{}mm\" height=\"{}mm\" viewBox=\"0 0 {} {}\"",
+        fmt_num(trim_w_mm, 4),
+        fmt_num(trim_h_mm, 4),
         fmt_num(vb_w_pt, 4),
         fmt_num(vb_h_pt, 4),
     ));
+    if bleed_mm > 0.0 {
+        out.push_str(&format!(
+            " data-trim-box-mm=\"0 0 {} {}\" data-bleed-mm=\"{}\"",
+            fmt_num(trim_w_mm, 4),
+            fmt_num(trim_h_mm, 4),
+            fmt_num(bleed_mm, 4),
+        ));
+    }
+    out.push_str(" xml:space=\"preserve\">\n");
 
     if !opts.title.is_empty() {
         out.push_str(&format!("<title>{}</title>\n", xml_escape(&opts.title)));
@@ -209,7 +219,7 @@ pub fn export_illustrator_svg(
     }
 
     // 7. Build exact 72-dpi artboard transform wrapper.
-    let artboard_transform = format_artboard_transform(sx, sy, min_x, min_y);
+    let artboard_transform = format_artboard_transform(sx, sy, artboard_min_x, artboard_min_y);
     out.push_str(&format!(
         "<g id=\"FigSmith_Artboard\" transform=\"{artboard_transform}\">\n"
     ));
@@ -289,6 +299,63 @@ pub fn extract_roundtrip_metadata(svg: &str) -> Option<String> {
         }
     }
     None
+}
+
+/// Detect trim box and bleed margin so Illustrator always opens at the exact physical trim
+/// dimensions while preserving live bleed artwork extending past `[0..trim_w, 0..trim_h]`.
+///
+/// Supports both explicit `data-trim-box-mm` / `data-bleed-mm` attributes (emitted by `clean_svg`)
+/// and symmetric negative-origin millimeter bleed viewBoxes (`viewBox="-b -b (w+2b) (h+2b)"`
+/// emitted by FigSmith's scene renderer when `bleed_mm > 0`).
+fn detect_trim_and_bleed(
+    root: Node<'_, '_>,
+    min_x: f64,
+    min_y: f64,
+    src_w: f64,
+    src_h: f64,
+    opt_w_mm: f64,
+    opt_h_mm: f64,
+) -> (f64, f64, f64, f64, f64, f64, f64) {
+    // 1. Explicit `data-trim-box-mm="x y w h"` + optional `data-bleed-mm="b"`
+    if let Some(trim_attr) = root.attribute("data-trim-box-mm") {
+        let nums: Vec<f64> = trim_attr
+            .split(|c: char| c.is_whitespace() || c == ',')
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse::<f64>().ok())
+            .collect();
+        if nums.len() == 4
+            && nums.iter().all(|v| v.is_finite())
+            && nums[2] > 0.0
+            && nums[3] > 0.0
+        {
+            let bleed = root
+                .attribute("data-bleed-mm")
+                .and_then(|s| s.trim().parse::<f64>().ok())
+                .filter(|b| b.is_finite() && *b > 0.0)
+                .unwrap_or_else(|| (-min_x).max(0.0));
+            if bleed > 0.0 {
+                // Keep trim origin at (0, 0) in Illustrator artboard space; bleed extends to -bleed.
+                return (nums[2], nums[3], bleed, nums[0], nums[1], nums[2], nums[3]);
+            }
+        }
+    }
+
+    // 2. Symmetric negative-origin millimeter bleed viewBox: `viewBox="-b -b (w+2b) (h+2b)"`
+    if min_x < -1e-6
+        && (min_x - min_y).abs() < 1e-6
+        && (src_w - opt_w_mm).abs() < 1e-2
+        && (src_h - opt_h_mm).abs() < 1e-2
+    {
+        let bleed_mm = -min_x;
+        let trim_w = opt_w_mm - 2.0 * bleed_mm;
+        let trim_h = opt_h_mm - 2.0 * bleed_mm;
+        if trim_w > 0.0 && trim_h > 0.0 {
+            return (trim_w, trim_h, bleed_mm, 0.0, 0.0, trim_w, trim_h);
+        }
+    }
+
+    // 3. No bleed: root artboard matches `(opt_w_mm, opt_h_mm)` directly.
+    (opt_w_mm, opt_h_mm, 0.0, min_x, min_y, src_w, src_h)
 }
 
 fn format_artboard_transform(sx: f64, sy: f64, min_x: f64, min_y: f64) -> String {
@@ -389,20 +456,163 @@ fn collect_style_rules(root: Node<'_, '_>) -> Vec<CssRule> {
     rules
 }
 
+/// Strip CSS `/* ... */` comments while respecting quoted `'...'` and `"..."` strings
+/// (with `\` escapes) so comments inside strings are never corrupted and hostile payloads
+/// cannot use quotes to smuggle comments past sanitization.
 fn strip_css_comments(css: &str) -> String {
     let mut out = String::with_capacity(css.len());
-    let mut rest = css;
-    while let Some(start) = rest.find("/*") {
-        out.push_str(&rest[..start]);
-        let after = &rest[start + 2..];
-        if let Some(end) = after.find("*/") {
-            rest = &after[end + 2..];
+    let bytes = css.as_bytes();
+    let n = bytes.len();
+    let mut i = 0usize;
+    let mut quote: Option<u8> = None;
+
+    while i < n {
+        let b = bytes[i];
+        if let Some(q) = quote {
+            let ch = css[i..].chars().next().unwrap();
+            out.push(ch);
+            i += ch.len_utf8();
+            if b == b'\\' && i < n {
+                let next_ch = css[i..].chars().next().unwrap();
+                out.push(next_ch);
+                i += next_ch.len_utf8();
+            } else if b == q {
+                quote = None;
+            }
+            continue;
+        }
+        if b == b'"' || b == b'\'' {
+            quote = Some(b);
+            out.push(b as char);
+            i += 1;
+            continue;
+        }
+        if b == b'/' && i + 1 < n && bytes[i + 1] == b'*' {
+            i += 2;
+            while i + 1 < n && !(bytes[i] == b'*' && bytes[i + 1] == b'/') {
+                i += 1;
+            }
+            if i + 1 < n {
+                i += 2;
+            } else {
+                i = n;
+            }
+            continue;
+        }
+        let ch = css[i..].chars().next().unwrap();
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    out
+}
+
+/// Decode CSS backslash escapes (e.g. `\75 ` -> `u`) into an ASCII-lowercased string for
+/// safety inspection against obfuscated `url(http://...)`, `expression(...)`, and active schemes.
+fn decode_css_escapes_lower(input: &str) -> String {
+    let stripped = strip_css_comments(input);
+    let mut out = String::with_capacity(stripped.len());
+    let mut chars = stripped.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\\' {
+            let mut hex = String::new();
+            while hex.len() < 6 {
+                if let Some(&nc) = chars.peek() {
+                    if nc.is_ascii_hexdigit() {
+                        hex.push(nc);
+                        chars.next();
+                    } else {
+                        break;
+                    }
+                } else {
+                    break;
+                }
+            }
+            if !hex.is_empty() {
+                // CSS consumes one optional trailing whitespace after a hex escape.
+                if let Some(&ws) = chars.peek() {
+                    if ws.is_ascii_whitespace() {
+                        chars.next();
+                    }
+                }
+                if let Ok(cp) = u32::from_str_radix(&hex, 16) {
+                    if let Some(decoded) = char::from_u32(cp) {
+                        out.push(decoded.to_ascii_lowercase());
+                        continue;
+                    }
+                }
+            } else if let Some(escaped) = chars.next() {
+                out.push(escaped.to_ascii_lowercase());
+                continue;
+            }
         } else {
-            return out;
+            out.push(c.to_ascii_lowercase());
         }
     }
-    out.push_str(rest);
     out
+}
+
+/// Validate a CSS property/presentation attribute value against external resource fetches and
+/// active CSS payloads. Only internal `#fragment` `url(...)` references are permitted; external
+/// `url(http://...)`, `url(https://...)`, `url(file://...)`, `url(//...)`, `url(data:...)`,
+/// `image-set(...)`, `expression(...)`, and active URI schemes are rejected.
+fn is_safe_css_prop_value(val: &str) -> bool {
+    if val.bytes().any(|b| b < 0x20 && !matches!(b, b'\t' | b'\n' | b'\r')) || val.contains('\x7f')
+    {
+        return false;
+    }
+    let decoded = decode_css_escapes_lower(val);
+    let compact: String = decoded.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+    for forbidden in [
+        "javascript:",
+        "vbscript:",
+        "data:text/html",
+        "data:image/svg",
+        "expression(",
+        "image-set(",
+        "-webkit-image-set(",
+        "@import",
+    ] {
+        if compact.contains(forbidden) {
+            return false;
+        }
+    }
+    // Validate every `url(...)` occurrence in the decoded CSS value: only `#fragment` is allowed.
+    let mut rest = decoded.as_str();
+    while let Some(pos) = rest.find("url(") {
+        // Ensure `url(` is not part of a longer identifier like `myurl(`
+        if pos > 0 {
+            let prev = rest[..pos].chars().next_back().unwrap();
+            if prev.is_ascii_alphanumeric() || prev == '-' || prev == '_' {
+                rest = &rest[pos + 4..];
+                continue;
+            }
+        }
+        let after = &rest[pos + 4..];
+        let Some(close) = after.find(')') else {
+            return false;
+        };
+        let raw_target = after[..close].trim();
+        let unquoted = raw_target
+            .strip_prefix('"')
+            .and_then(|s| s.strip_suffix('"'))
+            .or_else(|| {
+                raw_target
+                    .strip_prefix('\'')
+                    .and_then(|s| s.strip_suffix('\''))
+            })
+            .unwrap_or(raw_target)
+            .trim();
+        if !unquoted.starts_with('#')
+            || unquoted.len() < 2
+            || unquoted
+                .chars()
+                .any(|c| c.is_whitespace() || matches!(c, '"' | '\'' | '(' | ')' | '\\'))
+        {
+            return false;
+        }
+        rest = &after[close + 1..];
+    }
+    true
 }
 
 fn parse_css_rules(raw_css: &str, out: &mut Vec<CssRule>) {
@@ -555,10 +765,74 @@ fn sanitize_prop_value(prop: &str, val: &str) -> String {
     trimmed.to_string()
 }
 
+fn is_default_illustrator_sans_family(family_lower: &str) -> bool {
+    matches!(
+        family_lower,
+        "arimo"
+            | "stix two math"
+            | "arial"
+            | "helvetica"
+            | "helvetica neue"
+            | "liberation sans"
+            | "dejavu sans"
+            | "inter"
+            | "-apple-system"
+            | "blinkmacsystemfont"
+            | "sf pro display"
+            | "system-ui"
+            | "sans-serif"
+    )
+}
+
+fn split_css_font_list(raw: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let bytes = raw.as_bytes();
+    let mut start = 0usize;
+    let mut quote: Option<u8> = None;
+    for (i, &b) in bytes.iter().enumerate() {
+        if let Some(q) = quote {
+            if b == q {
+                quote = None;
+            }
+        } else if b == b'"' || b == b'\'' {
+            quote = Some(b);
+        } else if b == b',' {
+            let tok = raw[start..i].trim();
+            if !tok.is_empty() {
+                parts.push(tok);
+            }
+            start = i + 1;
+        }
+    }
+    let tail = raw[start..].trim();
+    if !tail.is_empty() {
+        parts.push(tail);
+    }
+    parts
+}
+
 fn normalize_illustrator_font_family(raw: &str) -> String {
-    // A family chosen on a FigSmith text node stays first: Illustrator may have it installed.
-    if let Some(chosen) = raw.strip_suffix(", Arimo, 'STIX Two Math'") {
-        return format!("{chosen}, Arimo, 'STIX Two Math', Arial, Helvetica, sans-serif");
+    // Parse comma-separated CSS font tokens so custom families chosen on a FigSmith `<text>` node
+    // (e.g. `Georgia`, `'Times New Roman'`) always stay first regardless of which fallback stack
+    // suffix (`DEFAULT_FONT_STACK`, legacy `Arimo, 'STIX Two Math'`, etc.) was appended.
+    let tokens = split_css_font_list(raw);
+    let mut custom_prefix: Vec<&str> = Vec::new();
+    for tok in &tokens {
+        let unquoted = tok
+            .trim()
+            .trim_matches(|c| c == '\'' || c == '"')
+            .trim()
+            .to_ascii_lowercase();
+        if unquoted.is_empty() || is_default_illustrator_sans_family(&unquoted) {
+            break;
+        }
+        custom_prefix.push(tok.trim());
+    }
+    if !custom_prefix.is_empty() {
+        return format!(
+            "{}, Arimo, 'STIX Two Math', Arial, Helvetica, sans-serif",
+            custom_prefix.join(", ")
+        );
     }
     let lower = raw.to_ascii_lowercase();
     if lower.contains("stix") {
@@ -727,6 +1001,9 @@ fn build_resolved_attributes(
         {
             continue;
         }
+        if is_svg_presentation_attr(&name_lower) && !is_safe_css_prop_value(attr.value()) {
+            continue;
+        }
         attrs.insert(name.clone(), sanitize_prop_value(&name_lower, attr.value()));
     }
 
@@ -740,7 +1017,10 @@ fn build_resolved_attributes(
     matched.sort_by_key(|(spec, order, _)| (*spec, *order));
     for (_, _, rule) in matched {
         for (prop, val) in &rule.declarations {
-            if is_unsupported_illustrator_prop(prop) || !is_svg_presentation_attr(prop) {
+            if is_unsupported_illustrator_prop(prop)
+                || !is_svg_presentation_attr(prop)
+                || !is_safe_css_prop_value(val)
+            {
                 continue;
             }
             attrs.insert(prop.clone(), sanitize_prop_value(prop, val));
@@ -749,8 +1029,12 @@ fn build_resolved_attributes(
 
     // 3. Apply inline `style="..."` declarations (highest precedence).
     if let Some(inline_style) = node.attribute("style") {
-        for (prop, val) in parse_style_declarations(inline_style) {
-            if is_unsupported_illustrator_prop(&prop) || !is_svg_presentation_attr(&prop) {
+        let cleaned_inline = strip_css_comments(inline_style);
+        for (prop, val) in parse_style_declarations(&cleaned_inline) {
+            if is_unsupported_illustrator_prop(&prop)
+                || !is_svg_presentation_attr(&prop)
+                || !is_safe_css_prop_value(&val)
+            {
                 continue;
             }
             attrs.insert(prop.clone(), sanitize_prop_value(&prop, &val));
@@ -777,7 +1061,8 @@ fn qualified_attr_name(ns: Option<&str>, local: &str) -> Option<String> {
         None => Some(local.to_string()),
         Some(INKSCAPE_NS) => Some(format!("inkscape:{local}")),
         Some(XLINK_NS) => Some(format!("xlink:{local}")),
-        Some(XML_NS) => Some(format!("xml:{local}")),
+        // Only allow benign XML whitespace/language attributes; strip `xml:base` URI rebasing.
+        Some(XML_NS) if matches!(local, "space" | "lang") => Some(format!("xml:{local}")),
         Some(_) => None,
     }
 }
@@ -889,55 +1174,13 @@ fn serialize_element(
     Ok(())
 }
 
-/// Collect `--name: value` declarations anywhere in `<style>` or `style=""` attributes.
-fn collect_declared_tokens(svg: &str) -> BTreeMap<String, String> {
-    let mut out = BTreeMap::new();
-    let bytes = svg.as_bytes();
-    let mut i = 0;
-    while let Some(rel) = svg[i..].find("--") {
-        let start = i + rel;
-        i = start + 2;
-        let prev = svg[..start].chars().rev().find(|c| !c.is_whitespace());
-        if !matches!(prev, Some('{') | Some(';') | Some('"') | Some('\'')) {
-            continue;
-        }
-        let name_end = svg[start + 2..]
-            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'))
-            .map(|e| start + 2 + e)
-            .unwrap_or(svg.len());
-        let rest = &svg[name_end..];
-        let Some(colon) = rest.find(|c: char| !c.is_whitespace()) else {
-            continue;
-        };
-        if bytes.get(name_end + colon) != Some(&b':') {
-            continue;
-        }
-        let val_start = name_end + colon + 1;
-        let val_end = svg[val_start..]
-            .find([';', '}', '"', '\''])
-            .map(|e| val_start + e)
-            .unwrap_or(svg.len());
-        let name = svg[start + 2..name_end].to_string();
-        let value = svg[val_start..val_end].trim().to_string();
-        if !name.is_empty() && !value.is_empty() {
-            out.entry(name).or_insert(value);
-        }
-        i = val_end;
-    }
-    out
-}
-
-fn has_forbidden_css_var_char(v: &str) -> bool {
-    v.chars()
-        .any(|c| matches!(c, '<' | '>' | '"' | '\'' | '\0' | '\r' | '\n'))
-}
-
-/// Replace all `var(--token)` / `var(--token, fallback)` references with literal values.
+/// Replace CSS `var(--token)` / `var(--token, fallback)` references inside `<style>` blocks and
+/// SVG presentation/style attributes (never inside `<text>`, `<tspan>`, `<title>`, `<desc>`, or
+/// XML character data).
 fn flatten_css_vars(svg: &str) -> Result<String, String> {
-    let mut tokens = collect_declared_tokens(svg);
     // Provide FigSmith Editorial Terracotta & Warm Stone defaults so stray tokens never fail
     // silently or render black in Illustrator.
-    for (k, v) in [
+    const EDITORIAL_DEFAULTS: [(&str, &str); 11] = [
         ("well", "#F8F6F1"),
         ("panel", "#FFFFFF"),
         ("lift", "#EFECE5"),
@@ -949,97 +1192,9 @@ fn flatten_css_vars(svg: &str) -> Result<String, String> {
         ("green", "#2D7A5F"),
         ("ink", "#1A1917"),
         ("stroke", "#1A1917"),
-    ] {
-        tokens.entry(k.to_string()).or_insert_with(|| v.to_string());
-    }
-
-    for (name, val) in &tokens {
-        if has_forbidden_css_var_char(val) {
-            return Err(format!(
-                "CSS custom property '--{name}' contains forbidden XML delimiter (<, >, quote, newline, or NUL)"
-            ));
-        }
-    }
-
-    let max_expanded_len = svg
-        .len()
-        .saturating_mul(4)
-        .max(MAX_VAR_EXPAND_FLOOR_BYTES);
-    let mut s = svg.to_string();
-    for _ in 0..MAX_TOKEN_DEPTH {
-        if !s.contains("var(") {
-            return Ok(s);
-        }
-        s = replace_vars_once(&s, &tokens, max_expanded_len)?;
-    }
-    Err("CSS var() token cycle or nesting depth exceeded 16".to_string())
-}
-
-fn push_checked(out: &mut String, piece: &str, max_len: usize) -> Result<(), String> {
-    if out.len().saturating_add(piece.len()) > max_len {
-        return Err(format!(
-            "CSS var() expansion exceeded maximum size budget of {max_len} bytes"
-        ));
-    }
-    out.push_str(piece);
-    Ok(())
-}
-
-fn replace_vars_once(
-    s: &str,
-    tokens: &BTreeMap<String, String>,
-    max_len: usize,
-) -> Result<String, String> {
-    let mut out = String::with_capacity(s.len().min(max_len));
-    let mut rest = s;
-    while let Some(pos) = rest.find("var(") {
-        push_checked(&mut out, &rest[..pos], max_len)?;
-        let after = &rest[pos + 4..];
-        let mut depth = 1usize;
-        let mut end = None;
-        for (i, c) in after.char_indices() {
-            match c {
-                '(' => depth += 1,
-                ')' => {
-                    depth -= 1;
-                    if depth == 0 {
-                        end = Some(i);
-                        break;
-                    }
-                }
-                _ => {}
-            }
-        }
-        let end = end.ok_or_else(|| "unterminated var(...) expression".to_string())?;
-        let inner = &after[..end];
-        let (name, fallback) = match inner.find(',') {
-            Some(c) => (inner[..c].trim(), Some(inner[c + 1..].trim())),
-            None => (inner.trim(), None),
-        };
-        let key = name.trim_start_matches("--");
-        match (tokens.get(key), fallback) {
-            (Some(v), _) => {
-                if has_forbidden_css_var_char(v) {
-                    return Err(format!(
-                        "CSS custom property '--{key}' contains forbidden XML delimiter"
-                    ));
-                }
-                push_checked(&mut out, v, max_len)?;
-            }
-            (None, Some(f)) => {
-                if has_forbidden_css_var_char(f) {
-                    return Err(format!(
-                        "CSS var() fallback for '{name}' contains forbidden XML delimiter"
-                    ));
-                }
-                push_checked(&mut out, f, max_len)?;
-            }
-            (None, None) => return Err(format!("unresolved CSS custom property: {name}")),
-        }
-        rest = &after[end + 1..];
-    }
-    push_checked(&mut out, rest, max_len)?;
-    Ok(out)
+    ];
+    crate::svg::flatten_css_tokens_with_defaults(svg, &BTreeMap::new(), &EDITORIAL_DEFAULTS)
+        .map_err(|e| e.to_string())
 }
 
 fn fmt_num(v: f64, decimals: usize) -> String {

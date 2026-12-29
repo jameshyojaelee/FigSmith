@@ -1083,7 +1083,7 @@ const studies = {
     ],
   },
   science: {
-    title: 'Logic-gated CAR-T survival and cytotoxicity · Science 183 × 122 mm',
+    title: 'Logic-gated CAR-T survival and cytotoxicity · Nature 2-col 183 × 122 mm',
     scoreBefore: 'RAW DRAFT: 44 / 100 BLOCKED (2E · 5W)',
     templateId: 'v4_fusion_cart_survival_km',
     descriptions: [
@@ -1120,7 +1120,7 @@ function renderStudy() {
   $('#panels').classList.toggle('raw', showRawStudy);
   document.querySelectorAll('#panels svg').forEach((svg, i) => renderPanel(svg, s.panels[i], i, showRawStudy));
   const scoreEl = $('#score');
-  scoreEl.textContent = showRawStudy ? s.scoreBefore : 'RUST AUDIT: 100 / 100 PASS (0E · 0W)';
+  scoreEl.textContent = showRawStudy ? s.scoreBefore : 'FIGSMITH AUDIT: 100 / 100 PASS (0E · 0W)';
   scoreEl.classList.toggle('tag-bad', showRawStudy);
   scoreEl.classList.toggle('tag-ok', !showRawStudy);
   $('#open').href = `../?template=${s.templateId}`;
@@ -1159,8 +1159,8 @@ const commands = {
     'Discovers and installs all 9 SKILL.md modules for OpenCode workspaces.',
   ],
   cli: [
-    'figsmith render figures/ --format pdf,svg,png --audit-fail',
-    'Compile .figsmith figures deterministically in CI, Quarto, or Typst manuscripts — failing the build on any Reviewer #2 error.',
+    'figsmith render figures/ --format pdf,svg,png --strict-audit',
+    'Compile .figsmith figures deterministically in CI, Quarto, or Typst manuscripts — failing the build (exit 4) on any Reviewer #2 error or warning.',
   ],
 };
 

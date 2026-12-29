@@ -1026,6 +1026,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 74
     },
     "pa_m1_k": {
@@ -1174,6 +1175,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 74
     },
     "pa_m3_k": {
@@ -2228,6 +2230,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 74
     },
     "pc_hdr": {
@@ -2773,6 +2776,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 74
     },
     "pd_r3_f": {

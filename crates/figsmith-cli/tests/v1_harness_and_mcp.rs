@@ -81,7 +81,7 @@ fn err_json(res: rmcp::model::CallToolResult) -> Value {
 #[test]
 fn t01_mcp_advertises_exact_34_tools_7_prompts_8_resources() {
     let tools = FigSmithMcpServer::tools_list();
-    assert_eq!(tools.len(), 35);
+    assert_eq!(tools.len(), 38);
     let prompts = FigSmithMcpServer::prompts_list();
     assert_eq!(prompts.len(), 7);
     assert_eq!(PROMPTS.len(), 7);
@@ -880,13 +880,94 @@ fn t06_all_34_mcp_tools_execute_real_logic_end_to_end() {
     assert!(td.path().join("out/doc28.preflight.json").exists());
     called.push("preflight_report");
 
-    // Verify we actually exercised all 35 unique registered tools!
+    // 36. add_data_plot (V4 scientific data-bound plot)
+    let dp = ok_json(
+        srv.execute_tool_call(
+            "add_data_plot",
+            &json!({
+                "documentId": "doc28",
+                "rev": rev,
+                "nodeId": "plot_v4",
+                "layerId": "main",
+                "originMm": [10, 48],
+                "widthMm": 52,
+                "heightMm": 28,
+                "plotKind": "scatter",
+                "title": "Dose response",
+                "xLabel": "Dose",
+                "yLabel": "Signal",
+                "series": [{
+                    "id": "ctrl",
+                    "label": "Ctrl",
+                    "color": "#0072B2",
+                    "points": [{"x": 1, "y": 10}, {"x": 2, "y": 22}, {"x": 3, "y": 31}]
+                }]
+            }),
+        )
+        .unwrap(),
+    );
+    rev = dp["rev"].as_u64().unwrap() as u32;
+    called.push("add_data_plot");
+
+    // 37. add_protein (V4 parametric protein ribbon)
+    let mini_pdb = "\
+ATOM      1  CA  ALA A   1       0.000   0.000   0.000  1.00 85.00           C\n\
+ATOM      2  CA  GLY A   2       3.800   0.000   0.000  1.00 90.00           C\n\
+ATOM      3  CA  VAL A   3       7.600   1.200   0.500  1.00 92.00           C\n\
+ATOM      4  CA  LEU A   4      11.400   0.400   1.200  1.00 88.00           C\n\
+END\n";
+    let prot = ok_json(
+        srv.execute_tool_call(
+            "add_protein",
+            &json!({
+                "documentId": "doc28",
+                "rev": rev,
+                "nodeId": "prot_v4",
+                "layerId": "main",
+                "originMm": [68, 48],
+                "widthMm": 36,
+                "heightMm": 24,
+                "pdbOrCif": mini_pdb,
+                "format": "pdb",
+                "renderStyle": "cartoon_ribbon",
+                "colorMode": "secondary_structure"
+            }),
+        )
+        .unwrap(),
+    );
+    rev = prot["rev"].as_u64().unwrap() as u32;
+    called.push("add_protein");
+
+    // 38. add_vector_path (V4 vector Bézier path)
+    let vp = ok_json(
+        srv.execute_tool_call(
+            "add_vector_path",
+            &json!({
+                "documentId": "doc28",
+                "rev": rev,
+                "nodeId": "vpath_v4",
+                "layerId": "main",
+                "originMm": [110, 50],
+                "anchors": [{"x": 0, "y": 0}, {"x": 25, "y": 10}, {"x": 40, "y": 2}],
+                "closed": false,
+                "fill": null,
+                "stroke": "#0F172A",
+                "strokePt": 1.0
+            }),
+        )
+        .unwrap(),
+    );
+    let _rev = vp["rev"].as_u64().unwrap() as u32;
+    called.push("add_vector_path");
+
+    // Verify we actually exercised all 38 unique registered tools!
     let unique: std::collections::BTreeSet<&str> = called.into_iter().collect();
     let registered: std::collections::BTreeSet<&str> = registry::TOOLS.iter().map(|(n, _)| *n).collect();
-    assert_eq!(unique, registered, "must exercise all 35 grounded MCP tools");
+    assert_eq!(unique, registered, "must exercise all 38 grounded MCP tools");
 
-    // Unknown tool produces protocol error (MethodNotFound), not domain failure
-    assert!(srv.execute_tool_call("raw_svg_inject", &json!({})).is_err());
+    // Unknown tool produces JSON-RPC -32602 InvalidParams protocol error (`R14-M8`), not domain failure
+    let unk = srv.execute_tool_call("raw_svg_inject", &json!({})).unwrap_err();
+    assert_eq!(unk.code, rmcp::model::ErrorCode::INVALID_PARAMS);
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -1145,18 +1226,23 @@ fn t12_copilot_airgap_blocks_cloud_clis_and_allows_local_ollama() {
     let det = copilot::detect_providers(airgap, std::slice::from_ref(&bin_dir));
     assert_eq!(det.providers.len(), 4);
     for p in &det.providers {
+        assert!(!p.allowed_under_privacy);
         if p.is_cloud {
-            assert!(!p.allowed_under_privacy);
             assert_eq!(p.blocked_reason, Some("PRIVACY_AIRGAP_CLOUD_CLI_BLOCKED"));
         } else {
-            assert!(p.allowed_under_privacy);
-            assert_eq!(p.blocked_reason, None);
+            // `ollama run` CLI is blocked under `airgapped_local_only` because it auto-pulls remote models (`R13-MAJOR-1`).
+            assert_eq!(p.blocked_reason, Some("PRIVACY_AIRGAP_OLLAMA_CLI_BLOCKED"));
         }
     }
 
-    for cloud in [CopilotProvider::Claude, CopilotProvider::Codex, CopilotProvider::Gemini] {
+    for provider in [
+        CopilotProvider::Claude,
+        CopilotProvider::Codex,
+        CopilotProvider::Gemini,
+        CopilotProvider::Ollama,
+    ] {
         let err = copilot::run_prompt(
-            cloud,
+            provider,
             "Draft a TCR pathway",
             None,
             airgap,
@@ -1167,16 +1253,17 @@ fn t12_copilot_airgap_blocks_cloud_clis_and_allows_local_ollama() {
         assert_eq!(err.code, FailureCode::PrivacyAirgapCloudCliBlocked);
     }
 
-    // Local ollama is permitted under air-gap!
+    // Under non-airgapped local default, local ollama dry-run is allowed and flag injection is still rejected.
+    let local_open = PrivacyPolicy::default();
     let ok = copilot::run_prompt(
         CopilotProvider::Ollama,
         "Draft a TCR pathway",
         Some("qwen2.5:14b"),
-        airgap,
+        local_open,
         true,
         std::slice::from_ref(&bin_dir),
     )
-    .expect("ollama allowed under air-gap");
+    .expect("ollama allowed under non-airgapped local default");
     assert!(ok.dry_run);
     assert_eq!(ok.args, vec!["run", "qwen2.5:14b"]);
 
@@ -1185,7 +1272,7 @@ fn t12_copilot_airgap_blocks_cloud_clis_and_allows_local_ollama() {
         CopilotProvider::Ollama,
         "hi",
         Some("--evil-flag"),
-        airgap,
+        local_open,
         true,
         std::slice::from_ref(&bin_dir),
     )
@@ -1265,7 +1352,7 @@ fn t15_install_agent_sandboxed_roundtrip_all_9_hosts_and_non_destructive_bak() {
     assert!(codex_toml.contains("[mcp_servers.other]"));
     assert!(codex_toml.contains("[mcp_servers.figsmith]"));
 
-    // 2. VS Code registers all 35 tool names
+    // 2. VS Code registers all 38 tool names
     let vscode_json: Value = serde_json::from_str(
         &fs::read_to_string(home.join(".copilot/mcp-config.json")).unwrap(),
     )
@@ -1275,7 +1362,7 @@ fn t15_install_agent_sandboxed_roundtrip_all_9_hosts_and_non_destructive_bak() {
             .as_array()
             .unwrap()
             .len(),
-        35
+        38
     );
 
     // 3. Ollama registers airgapped_local_only bridge profile

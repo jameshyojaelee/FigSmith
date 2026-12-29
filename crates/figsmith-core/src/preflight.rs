@@ -393,36 +393,78 @@ fn min_protan_deutan_delta_e(colors: &[HexColor]) -> Option<f64> {
 }
 
 fn chain_scale(doc: &FigSmithDocV1, tree: &SceneTree, nid: &Id) -> f64 {
-    let own = |n: &Id| {
-        doc.nodes
-            .get(n)
-            .and_then(|n| n.pose())
-            .map_or(1.0, |p| p.min_scale())
-    };
-    tree.ancestors(nid).iter().fold(own(nid), |s, a| s * own(a))
-}
-
-fn axis_scales(
-    doc: &FigSmithDocV1,
-    tree: &SceneTree,
-    geom: &SceneGeometry,
-    nid: &Id,
-) -> (f64, f64) {
-    let uniform = |n: &Id| {
+    let ancestors = tree.ancestors(nid);
+    let all_uniform = std::iter::once(nid).chain(ancestors.iter()).all(|n| {
         doc.nodes
             .get(n)
             .and_then(|n| n.pose())
             .is_none_or(|p| p.is_uniform())
-    };
-    match geom.world.get(nid) {
-        Some(m) if !(uniform(nid) && tree.ancestors(nid).iter().all(uniform)) => {
-            (m.a.hypot(m.b), m.c.hypot(m.d))
-        }
-        _ => {
-            let s = chain_scale(doc, tree, nid);
-            (s, s)
+    });
+    if all_uniform {
+        let own = |n: &Id| {
+            doc.nodes
+                .get(n)
+                .and_then(|n| n.pose())
+                .map_or(1.0, |p| p.scale)
+        };
+        return ancestors.iter().fold(own(nid), |s, a| s * own(a));
+    }
+    let mut world = crate::spatial::Affine::IDENTITY;
+    for a in ancestors.iter().rev() {
+        if let Some(p) = doc.nodes.get(a).and_then(|n| n.pose()) {
+            world = world.then_local(&crate::spatial::pose_affine(&p));
         }
     }
+    if let Some(p) = doc.nodes.get(nid).and_then(|n| n.pose()) {
+        world = world.then_local(&crate::spatial::pose_affine(&p));
+    }
+    world.singular_values().0
+}
+
+fn world_linear_for(
+    doc: &FigSmithDocV1,
+    tree: &SceneTree,
+    geom: &SceneGeometry,
+    nid: &Id,
+) -> crate::spatial::Affine {
+    geom.world.get(nid).copied().unwrap_or_else(|| {
+        let s = chain_scale(doc, tree, nid);
+        crate::spatial::Affine::scale(s)
+    })
+}
+
+/// Effective `(dpi_min, dpi_max)` computed from the 2x2 pixel-to-mm Jacobian singular values so
+/// equal-norm shear (`skewX` + `scaleY`) cannot hide pixel stretching or low effective DPI.
+fn jacobian_dpi_bounds(
+    px: [u32; 2],
+    local_w_mm: f64,
+    local_h_mm: f64,
+    world: &crate::spatial::Affine,
+) -> Option<(f64, f64)> {
+    if px[0] == 0
+        || px[1] == 0
+        || !local_w_mm.is_finite()
+        || local_w_mm <= 0.0
+        || !local_h_mm.is_finite()
+        || local_h_mm <= 0.0
+    {
+        return None;
+    }
+    let mx = local_w_mm / (px[0] as f64);
+    let my = local_h_mm / (px[1] as f64);
+    let jac = crate::spatial::Affine {
+        a: world.a * mx,
+        b: world.b * mx,
+        c: world.c * my,
+        d: world.d * my,
+        e: 0.0,
+        f: 0.0,
+    };
+    let (j_min, j_max) = jac.singular_values();
+    if !(j_min.is_finite() && j_max.is_finite() && j_min > 0.0 && j_max > 0.0) {
+        return None;
+    }
+    Some((25.4 / j_max, 25.4 / j_min))
 }
 
 pub fn mapped_v1_preset_for_journal(spec: &JournalColumnPresetSpec, fallback: Preset) -> Preset {
@@ -506,9 +548,16 @@ pub fn evaluate_preflight_report(
         ));
     }
 
+    // Continuous range presets like `plos-pace` enforce exact `[66.8, 190.5]` mm bounds
+    // matching `auditor.rs` (`FIG-006 WIDTH`), whereas fixed-width presets allow ±0.5 mm.
+    let width_tol = if preset_spec.id == "plos-pace" {
+        0.0
+    } else {
+        WIDTH_TOLERANCE_MM
+    };
     let width_within_bounds = w_valid
-        && raw_w >= preset_spec.min_width_mm - WIDTH_TOLERANCE_MM - 1e-9
-        && raw_w <= preset_spec.max_width_mm + WIDTH_TOLERANCE_MM + 1e-9;
+        && raw_w >= preset_spec.min_width_mm - width_tol - 1e-9
+        && raw_w <= preset_spec.max_width_mm + width_tol + 1e-9;
     if w_valid && !width_within_bounds {
         dim_issues.push(format!(
             "Artboard width {:.3} mm is outside {} ({}) bounds [{:.3}, {:.3}] mm (±{:.1} mm)",
@@ -517,7 +566,7 @@ pub fn evaluate_preflight_report(
             preset_spec.journal,
             preset_spec.min_width_mm,
             preset_spec.max_width_mm,
-            WIDTH_TOLERANCE_MM
+            width_tol
         ));
     }
 
@@ -539,7 +588,7 @@ pub fn evaluate_preflight_report(
             .order
             .iter()
             .filter(|nid| tree.effective_visible(eval_doc, nid))
-            .filter_map(|nid| geom.bounds.get(nid).copied())
+            .filter_map(|nid| crate::spatial::world_painted_bounds(eval_doc, geom, nid))
             .filter(|b| b.x.is_finite() && b.y.is_finite() && b.w.is_finite() && b.h.is_finite())
             .reduce(|a, b| a.union(&b)),
         _ => None,
@@ -616,7 +665,7 @@ pub fn evaluate_preflight_report(
         preset_min_width_mm: round_dp(preset_spec.min_width_mm, 3),
         preset_max_width_mm: round_dp(preset_spec.max_width_mm, 3),
         preset_max_height_mm: round_dp(preset_spec.max_height_mm, 3),
-        width_tolerance_mm: WIDTH_TOLERANCE_MM,
+        width_tolerance_mm: width_tol,
         content_bounds_mm,
         width_within_bounds,
         height_within_bounds,
@@ -654,80 +703,63 @@ pub fn evaluate_preflight_report(
     let mut unverified_svg_for_dpi = 0usize;
     let mut raster_violations: Vec<PreflightRasterViolation> = Vec::new();
 
-    let mut record_raster_box = |nid: &Id, px_opt: Option<[u32; 2]>, world_w: f64, world_h: f64| {
-        checked_raster_count += 1;
-        let Some(px) = px_opt else {
-            min_eff_dpi = Some(0.0);
-            raster_violations.push(PreflightRasterViolation {
-                node_id: nid.clone(),
-                reason: "missing_native_px".to_owned(),
-                effective_dpi_x: None,
-                effective_dpi_y: None,
-                min_required_dpi: min_req_dpi,
-                max_allowed_dpi: max_allow_dpi,
-            });
-            return;
-        };
-        if px[0] == 0
-            || px[1] == 0
-            || !world_w.is_finite()
-            || world_w <= 0.0
-            || !world_h.is_finite()
-            || world_h <= 0.0
-        {
-            min_eff_dpi = Some(0.0);
-            raster_violations.push(PreflightRasterViolation {
-                node_id: nid.clone(),
-                reason: "zero_or_invalid_dimensions".to_owned(),
-                effective_dpi_x: Some(0.0),
-                effective_dpi_y: Some(0.0),
-                min_required_dpi: min_req_dpi,
-                max_allowed_dpi: max_allow_dpi,
-            });
-            return;
-        }
-        let dx = px[0] as f64 * 25.4 / world_w;
-        let dy = px[1] as f64 * 25.4 / world_h;
-        if !dx.is_finite() || !dy.is_finite() || dx <= 0.0 || dy <= 0.0 {
-            min_eff_dpi = Some(0.0);
-            raster_violations.push(PreflightRasterViolation {
-                node_id: nid.clone(),
-                reason: "non_finite_dpi".to_owned(),
-                effective_dpi_x: Some(0.0),
-                effective_dpi_y: Some(0.0),
-                min_required_dpi: min_req_dpi,
-                max_allowed_dpi: max_allow_dpi,
-            });
-            return;
-        }
-        let dmin = dx.min(dy);
-        let dmax = dx.max(dy);
-        min_eff_dpi = Some(min_eff_dpi.map_or(dmin, |c| c.min(dmin)));
-        max_eff_dpi = Some(max_eff_dpi.map_or(dmax, |c| c.max(dmax)));
-
-        if dmin + 1e-9 < min_req_dpi as f64 {
-            raster_violations.push(PreflightRasterViolation {
-                node_id: nid.clone(),
-                reason: "below_min_dpi".to_owned(),
-                effective_dpi_x: finite_r3(dx),
-                effective_dpi_y: finite_r3(dy),
-                min_required_dpi: min_req_dpi,
-                max_allowed_dpi: max_allow_dpi,
-            });
-        }
-        if let Some(mx) = max_allow_dpi {
-            if dmax - 1e-9 > mx as f64 {
+    let mut record_raster_box =
+        |nid: &Id,
+         px_opt: Option<[u32; 2]>,
+         local_w: f64,
+         local_h: f64,
+         world: &crate::spatial::Affine| {
+            checked_raster_count += 1;
+            let Some(px) = px_opt else {
+                min_eff_dpi = Some(0.0);
                 raster_violations.push(PreflightRasterViolation {
                     node_id: nid.clone(),
-                    reason: "above_max_dpi".to_owned(),
-                    effective_dpi_x: finite_r3(dx),
-                    effective_dpi_y: finite_r3(dy),
+                    reason: "missing_native_px".to_owned(),
+                    effective_dpi_x: None,
+                    effective_dpi_y: None,
+                    min_required_dpi: min_req_dpi,
+                    max_allowed_dpi: max_allow_dpi,
+                });
+                return;
+            };
+            let Some((dmin, dmax)) = jacobian_dpi_bounds(px, local_w, local_h, world) else {
+                min_eff_dpi = Some(0.0);
+                raster_violations.push(PreflightRasterViolation {
+                    node_id: nid.clone(),
+                    reason: "zero_or_invalid_dimensions".to_owned(),
+                    effective_dpi_x: Some(0.0),
+                    effective_dpi_y: Some(0.0),
+                    min_required_dpi: min_req_dpi,
+                    max_allowed_dpi: max_allow_dpi,
+                });
+                return;
+            };
+            min_eff_dpi = Some(min_eff_dpi.map_or(dmin, |c| c.min(dmin)));
+            max_eff_dpi = Some(max_eff_dpi.map_or(dmax, |c| c.max(dmax)));
+
+            if dmin + 1e-9 < min_req_dpi as f64 {
+                raster_violations.push(PreflightRasterViolation {
+                    node_id: nid.clone(),
+                    reason: "below_min_dpi".to_owned(),
+                    effective_dpi_x: finite_r3(dmin),
+                    effective_dpi_y: finite_r3(dmax),
                     min_required_dpi: min_req_dpi,
                     max_allowed_dpi: max_allow_dpi,
                 });
             }
-        }
-    };
+            if let Some(mx) = max_allow_dpi {
+                if dmax - 1e-9 > mx as f64 {
+                    raster_violations.push(PreflightRasterViolation {
+                        node_id: nid.clone(),
+                        reason: "above_max_dpi".to_owned(),
+                        effective_dpi_x: finite_r3(dmin),
+                        effective_dpi_y: finite_r3(dmax),
+                        min_required_dpi: min_req_dpi,
+                        max_allowed_dpi: max_allow_dpi,
+                    });
+                }
+            }
+        };
 
     let node_ids_ordered: Vec<Id> = match eval_tree_opt {
         Some(t) => t.order.clone(),
@@ -750,16 +782,12 @@ pub fn evaluate_preflight_report(
         let Some(ev) = src.current() else {
             continue;
         };
-        let (sx, sy) = match (eval_tree_opt, eval_geom_opt) {
-            (Some(t), Some(g)) => axis_scales(eval_doc, t, g, nid),
-            _ => (p.scale, p.scale),
+        let world = match (eval_tree_opt, eval_geom_opt) {
+            (Some(t), Some(g)) => world_linear_for(eval_doc, t, g, nid),
+            _ => crate::spatial::Affine::scale(p.scale),
         };
         let (cw, ch) = p.crop_rect.map_or((1.0, 1.0), |c| (c.w, c.h));
-        let valid_geom = sx.is_finite()
-            && sx > 0.0
-            && sy.is_finite()
-            && sy > 0.0
-            && cw.is_finite()
+        let valid_geom = cw.is_finite()
             && cw > 0.0
             && ch.is_finite()
             && ch > 0.0
@@ -770,12 +798,12 @@ pub fn evaluate_preflight_report(
 
         match ev.media.mime {
             Mime::Png => {
-                let (ww, wh) = if valid_geom {
-                    (p.width_mm * sx / cw, p.height_mm * sy / ch)
+                let (lw, lh) = if valid_geom {
+                    (p.width_mm / cw, p.height_mm / ch)
                 } else {
                     (0.0, 0.0)
                 };
-                record_raster_box(nid, ev.media.native_px, ww, wh);
+                record_raster_box(nid, ev.media.native_px, lw, lh, &world);
             }
             Mime::Svg => match inputs.linked_art {
                 None => unverified_svg_for_dpi += 1,
@@ -795,6 +823,17 @@ pub fn evaluate_preflight_report(
                                     })
                                     .collect()
                             };
+                        let fit_ok = valid_geom
+                            && src.render.width_mm.is_finite()
+                            && src.render.width_mm > 0.0
+                            && src.render.height_mm.is_finite()
+                            && src.render.height_mm > 0.0;
+                        let fit = if fit_ok {
+                            (p.width_mm / (src.render.width_mm * cw))
+                                .min(p.height_mm / (src.render.height_mm * ch))
+                        } else {
+                            0.0
+                        };
                         for eb in boxes {
                             let fw = if eb.frac_w.is_finite() && eb.frac_w > 0.0 {
                                 eb.frac_w
@@ -806,12 +845,14 @@ pub fn evaluate_preflight_report(
                             } else {
                                 0.0
                             };
-                            let (ww, wh) = if valid_geom && fw > 0.0 && fh > 0.0 {
-                                (p.width_mm * fw * sx / cw, p.height_mm * fh * sy / ch)
+                            let (lw, lh) = if fit_ok && fw > 0.0 && fh > 0.0 {
+                                (src.render.width_mm * fw * fit, src.render.height_mm * fh * fit)
+                            } else if valid_geom && fw > 0.0 && fh > 0.0 {
+                                (p.width_mm * fw / cw, p.height_mm * fh / ch)
                             } else {
                                 (0.0, 0.0)
                             };
-                            record_raster_box(nid, Some(eb.px), ww, wh);
+                            record_raster_box(nid, Some(eb.px), lw, lh, &world);
                         }
                     }
                 },
@@ -897,15 +938,45 @@ pub fn evaluate_preflight_report(
         };
         match node {
             SceneNode::Text(t) => {
-                record_font_pt(nid, "text", t.font_pt, sc);
+                let eff_runs = t.effective_runs();
+                let has_sub_sup = eff_runs.iter().any(|r| {
+                    !r.text.trim().is_empty() && r.baseline != crate::schema::Baseline::Normal
+                });
+                let min_run_pt = if has_sub_sup {
+                    t.font_pt * 0.7
+                } else {
+                    t.font_pt
+                };
+                record_font_pt(nid, "text", min_run_pt, sc);
                 match inputs.glyphs {
                     Some(g) => {
-                        for r in &t.runs {
+                        for r in &eff_runs {
                             missing_glyph_count +=
                                 g.missing_glyphs(&r.text, r.bold, r.italic).len();
                         }
                     }
                     None => glyph_engine_missing = true,
+                }
+            }
+            SceneNode::DataPlot(dp) => {
+                let plot_scene = crate::data_plot::build_plot_scene(dp);
+                let min_plot_pt = plot_scene
+                    .texts
+                    .iter()
+                    .filter(|pt| !pt.text.trim().is_empty() && pt.font_pt.is_finite() && pt.font_pt > 0.0)
+                    .map(|pt| pt.font_pt)
+                    .fold(dp.effective_font_size_pt(), f64::min);
+                record_font_pt(nid, "data_plot", min_plot_pt, sc);
+                if !plot_scene.texts.is_empty() {
+                    match inputs.glyphs {
+                        Some(g) => {
+                            for pt in &plot_scene.texts {
+                                missing_glyph_count +=
+                                    g.missing_glyphs(&pt.text, pt.bold, false).len();
+                            }
+                        }
+                        None => glyph_engine_missing = true,
+                    }
                 }
             }
             SceneNode::Group(g) => {
@@ -1028,13 +1099,18 @@ pub fn evaluate_preflight_report(
                     push_cat(theme.resolve(&p.color));
                 }
                 if s.stroke_pt > 0.0 {
-                    for st in s
-                        .stroke
-                        .iter()
-                        .chain(s.extra_strokes.iter().flatten().map(|e| &e.stroke))
-                    {
+                    if let Some(st) = &s.stroke {
                         push_cat(theme.resolve(st));
                     }
+                }
+                for st in s
+                    .extra_strokes
+                    .iter()
+                    .flatten()
+                    .filter(|e| e.stroke_pt > 0.0)
+                    .map(|e| &e.stroke)
+                {
+                    push_cat(theme.resolve(st));
                 }
             }
             SceneNode::VectorPath(vp) => {
@@ -1045,13 +1121,18 @@ pub fn evaluate_preflight_report(
                     push_cat(theme.resolve(&p.color));
                 }
                 if vp.stroke_pt > 0.0 {
-                    for st in vp
-                        .stroke
-                        .iter()
-                        .chain(vp.extra_strokes.iter().flatten().map(|e| &e.stroke))
-                    {
+                    if let Some(st) = &vp.stroke {
                         push_cat(theme.resolve(st));
                     }
+                }
+                for st in vp
+                    .extra_strokes
+                    .iter()
+                    .flatten()
+                    .filter(|e| e.stroke_pt > 0.0)
+                    .map(|e| &e.stroke)
+                {
+                    push_cat(theme.resolve(st));
                 }
             }
             SceneNode::Connector(c) if c.stroke_pt > 0.0 => {

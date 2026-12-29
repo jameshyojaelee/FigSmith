@@ -965,11 +965,11 @@ describe("Phase 1B Adversarial Review Regression Suite (P0, P1 & P2)", () => {
     const list = buildDisplayList(doc, { recolor: recolorSpec, mediaFor: () => null });
     const svg = await exportSvg(doc, list);
 
-    // Normal 10pt -> size = 3.5278 mm -> ls = 0.3528; sub 7pt -> size = 2.4694 mm -> ls = 0.2469
+    // Normal 10pt -> size = 3.5278 mm -> ls = 0.3528; sub 7.4pt (0.74x + 0.015em optical tracking) -> ls = 0.3002
     expect(svg).not.toMatch(/<text[^>]*letter-spacing=/);
     expect(svg).not.toContain("em\"");
     const normLs = Number((0.1 * 10 * PT_TO_MM).toFixed(4)).toString();
-    const subLs = Number((0.1 * 10 * 0.7 * PT_TO_MM).toFixed(4)).toString();
+    const subLs = Number(((0.1 + 0.015) * 10 * 0.74 * PT_TO_MM).toFixed(4)).toString();
     expect(svg).toContain(`letter-spacing="${normLs}"`);
     expect(svg).toContain(`letter-spacing="${subLs}"`);
   });

@@ -2,87 +2,59 @@
   "artboard": {
     "backgroundHex": "#FFFFFF",
     "bleedMm": 0,
-    "heightMm": 142,
+    "heightMm": 148,
     "unit": "mm",
     "widthMm": 178
   },
   "attribution": {
-    "bioicons_servier_servier_calciumsensing_receptor": {
-      "author": "Servier",
-      "id": "bioicons_servier_servier_calciumsensing_receptor",
+    "fs_ed_sig_cav_voltage_calcium": {
+      "author": "FigSmith Editorial",
+      "id": "fs_ed_sig_cav_voltage_calcium",
       "modifications_history": [
-        "Ingested verbatim from Bioicons (firewall-cleared)",
-        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "Authored verbatim by FigSmith Editorial (CC0-1.0)",
+        "Sanitized via OWASP SVG firewall (PreserveVerbatimSanitized)"
       ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "calciumsensing receptor by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "Voltage-gated calcium channel Cav by FigSmith Editorial (CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/)",
       "ports": [
         {
           "name": "north",
-          "x": 63.5,
-          "y": 7.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 90.5
-        },
-        {
-          "name": "west",
-          "x": 28.5,
-          "y": 63.5
+          "x": 64,
+          "y": 14
         },
         {
           "name": "east",
-          "x": 41.5,
-          "y": 63.5
+          "x": 114,
+          "y": 64
         },
         {
-          "name": "extracellular",
-          "x": 71.5,
-          "y": 6.5
+          "name": "south",
+          "x": 64,
+          "y": 114
         },
         {
-          "name": "membrane_mid",
-          "x": 41.5,
-          "y": 63.5
-        },
-        {
-          "name": "intracellular",
-          "x": 81.5,
-          "y": 121.5
+          "name": "west",
+          "x": 14,
+          "y": 64
         }
       ],
-      "sha256_norm": "ed4694b08b4c0a4829ad57ec1d63c3ad27dfb42aeeb90f192ac9a2ca7b1feded",
-      "sha256_raw": "8f1caa07fe014fa19967e02b60b0d3955446237b9aa188b87b644dfdfe9900f5",
-      "sha256_verbatim": "ed4694b08b4c0a4829ad57ec1d63c3ad27dfb42aeeb90f192ac9a2ca7b1feded",
-      "source": "bioicons_servier",
-      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Receptors_channels/Servier/calciumsensing-receptor.svg",
-      "spdx": "CC-BY-3.0",
+      "sha256_norm": "ce9926f1f501e291055c2d423425e288b0a58ccbba58d6b3a54835f1b6996561",
+      "sha256_raw": "c666b5ab89bb9ae84c2e1e79d33b0f143a69313578131f59862418b933781c02",
+      "sha256_verbatim": "ce9926f1f501e291055c2d423425e288b0a58ccbba58d6b3a54835f1b6996561",
+      "source": "figsmith_editorial",
+      "source_url": "https://figsmith.bioforhumanity.org/editorial-icons",
+      "spdx": "CC0-1.0",
       "tags": [
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "RTK",
-        "Receptors_channels",
-        "Servier",
-        "TCR",
-        "ion channel",
-        "receptor",
-        "signaling",
-        "transporter"
+        "Cav",
+        "calcium",
+        "voltage-gated"
       ],
-      "title": "calciumsensing receptor",
+      "title": "Voltage-gated calcium channel Cav",
       "viewBox": [
         128,
         128
       ],
-      "zero_attribution_eligible": false
+      "zero_attribution_eligible": true
     },
     "niaid_424": {
       "author": "Ryan Kissinger",
@@ -122,30 +94,11 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/424",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
         "CL:0000540",
-        "CNS",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0005694",
-        "GO:0045202",
-        "HDR",
-        "MASH",
-        "MASLD",
-        "MESH:D000715",
-        "MESH:D004247",
         "MESH:D009474",
-        "NHEJ",
-        "RT-qPCR",
-        "SO:0000352",
-        "UBERON:0000062",
-        "anatomy",
-        "axon",
-        "dendrite",
-        "dsDNA"
+        "nerve cell",
+        "neuron",
+        "neuroscience"
       ],
       "title": "Pyramidal Neuron",
       "viewBox": [
@@ -199,16 +152,16 @@
     },
     "a_ch": {
       "creditIds": [
-        "bioicons_servier_servier_calciumsensing_receptor"
+        "fs_ed_sig_cav_voltage_calcium"
       ],
-      "iconId": "bioicons_servier_servier_calciumsensing_receptor",
+      "iconId": "fs_ed_sig_cav_voltage_calcium",
       "id": "a_ch",
       "locked": false,
-      "name": "calciumsensing receptor",
+      "name": "Voltage-Gated CaV Channel",
       "opacity": 1,
       "originMm": [
-        50,
-        26
+        52,
+        20
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -216,7 +169,7 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 18
+      "widthMm": 20
     },
     "a_lbl": {
       "align": "left",
@@ -228,7 +181,7 @@
       "opacity": 1,
       "originMm": [
         8,
-        62
+        66
       ],
       "rotationDeg": 0,
       "runs": [
@@ -251,11 +204,11 @@
       "iconId": "niaid_424",
       "id": "a_pyr",
       "locked": false,
-      "name": "Pyramidal Neuron",
+      "name": "Layer 5 Pyramidal Neuron",
       "opacity": 1,
       "originMm": [
-        12,
-        16
+        14,
+        12
       ],
       "overrides": {},
       "rotationDeg": 0,
@@ -263,63 +216,384 @@
       "style": "original",
       "type": "icon",
       "visible": true,
-      "widthMm": 28
+      "widthMm": 24
     },
-    "b_2p": {
+    "b_fov": {
       "creditIds": [],
-      "heightMm": 56,
-      "id": "b_2p",
+      "heightMm": 52,
+      "id": "b_fov",
       "locked": false,
-      "name": "Pixelogy 2P GCaMP6f",
+      "name": "2P GCaMP6f Micrograph (Synthetic)",
       "opacity": 1,
       "originMm": [
         92,
-        11
+        12
       ],
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_2p",
+      "sourceId": "b_fov",
       "type": "linked_panel",
       "visible": true,
       "widthMm": 82
     },
-    "b_bar": {
+    "b_sbar": {
       "corner": "br",
       "creditIds": [],
-      "fontPt": 6,
-      "id": "b_bar",
+      "fontPt": 7.5,
+      "id": "b_sbar",
       "ink": "#FFFFFF",
       "insetMm": [
         3,
-        3
+        2.5
       ],
       "lengthUm": 50,
       "locked": false,
-      "name": "Scale Bar (50 µm)",
+      "name": "Scale Bar (50.0 µm)",
       "opacity": 1,
-      "panelId": "b_2p",
-      "strokePt": 1.25,
+      "panelId": "b_fov",
+      "strokePt": 1.5,
       "type": "scale_bar",
       "unit": "µm",
       "visible": true
     },
     "c_trace": {
       "creditIds": [],
-      "heightMm": 52,
+      "fontSizePt": 8.6,
+      "heightMm": 56,
       "id": "c_trace",
       "locked": false,
-      "name": "SigCurve Ca2+ Response Curve",
+      "name": "Cortical Ca2+ Transient Kinetics (Synthetic, ΔF/F0)",
       "opacity": 1,
       "originMm": [
         5,
-        84
+        86
       ],
+      "plotKind": "dose_response",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "c_trace",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "gcamp_stim",
+          "label": "GCaMP6f Stimulated",
+          "points": [
+            {
+              "x": 0,
+              "y": 1.97
+            },
+            {
+              "x": 0,
+              "y": 3.16
+            },
+            {
+              "x": 0,
+              "y": 2.08
+            },
+            {
+              "x": 4,
+              "y": 3.49
+            },
+            {
+              "x": 4,
+              "y": 2.72
+            },
+            {
+              "x": 4,
+              "y": 2.56
+            },
+            {
+              "x": 8,
+              "y": 1.31
+            },
+            {
+              "x": 8,
+              "y": 0.66
+            },
+            {
+              "x": 8,
+              "y": 9.43
+            },
+            {
+              "x": 10,
+              "y": 89.02
+            },
+            {
+              "x": 10,
+              "y": 84.86
+            },
+            {
+              "x": 10,
+              "y": 80.81
+            },
+            {
+              "x": 12,
+              "y": 103.97
+            },
+            {
+              "x": 12,
+              "y": 104.12
+            },
+            {
+              "x": 12,
+              "y": 107.85
+            },
+            {
+              "x": 14,
+              "y": 111.61
+            },
+            {
+              "x": 14,
+              "y": 114.67
+            },
+            {
+              "x": 14,
+              "y": 106.1
+            },
+            {
+              "x": 18,
+              "y": 88.26
+            },
+            {
+              "x": 18,
+              "y": 89.05
+            },
+            {
+              "x": 18,
+              "y": 87.37
+            },
+            {
+              "x": 24,
+              "y": 65.41
+            },
+            {
+              "x": 24,
+              "y": 60.59
+            },
+            {
+              "x": 24,
+              "y": 67.91
+            },
+            {
+              "x": 32,
+              "y": 43.38
+            },
+            {
+              "x": 32,
+              "y": 36.53
+            },
+            {
+              "x": 32,
+              "y": 39.16
+            },
+            {
+              "x": 42,
+              "y": 27.27
+            },
+            {
+              "x": 42,
+              "y": 17.95
+            },
+            {
+              "x": 42,
+              "y": 28.17
+            },
+            {
+              "x": 52,
+              "y": 7.99
+            },
+            {
+              "x": 52,
+              "y": 11.09
+            },
+            {
+              "x": 52,
+              "y": 11.27
+            },
+            {
+              "x": 60,
+              "y": 8.82
+            },
+            {
+              "x": 60,
+              "y": 10.12
+            },
+            {
+              "x": 60,
+              "y": 7.87
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "baseline",
+          "label": "Unstimulated Baseline",
+          "points": [
+            {
+              "x": 0,
+              "y": 0.47
+            },
+            {
+              "x": 0,
+              "y": 3.05
+            },
+            {
+              "x": 0,
+              "y": 3.6
+            },
+            {
+              "x": 4,
+              "y": 1.97
+            },
+            {
+              "x": 4,
+              "y": 2.21
+            },
+            {
+              "x": 4,
+              "y": 1.55
+            },
+            {
+              "x": 8,
+              "y": 2.27
+            },
+            {
+              "x": 8,
+              "y": 3.1
+            },
+            {
+              "x": 8,
+              "y": 1.62
+            },
+            {
+              "x": 10,
+              "y": 3.48
+            },
+            {
+              "x": 10,
+              "y": 3.62
+            },
+            {
+              "x": 10,
+              "y": 1.83
+            },
+            {
+              "x": 12,
+              "y": 1.5
+            },
+            {
+              "x": 12,
+              "y": 2.42
+            },
+            {
+              "x": 12,
+              "y": 2.79
+            },
+            {
+              "x": 14,
+              "y": 2.21
+            },
+            {
+              "x": 14,
+              "y": 0.16
+            },
+            {
+              "x": 14,
+              "y": 0.02
+            },
+            {
+              "x": 18,
+              "y": -0.33
+            },
+            {
+              "x": 18,
+              "y": 3.53
+            },
+            {
+              "x": 18,
+              "y": 2.21
+            },
+            {
+              "x": 24,
+              "y": 1.1
+            },
+            {
+              "x": 24,
+              "y": 0.16
+            },
+            {
+              "x": 24,
+              "y": 4.49
+            },
+            {
+              "x": 32,
+              "y": 3.47
+            },
+            {
+              "x": 32,
+              "y": 3.53
+            },
+            {
+              "x": 32,
+              "y": 1.32
+            },
+            {
+              "x": 42,
+              "y": -0.96
+            },
+            {
+              "x": 42,
+              "y": 6.48
+            },
+            {
+              "x": 42,
+              "y": 1.32
+            },
+            {
+              "x": 52,
+              "y": 2.17
+            },
+            {
+              "x": 52,
+              "y": 1.64
+            },
+            {
+              "x": 52,
+              "y": 2.83
+            },
+            {
+              "x": 60,
+              "y": 1.86
+            },
+            {
+              "x": 60,
+              "y": 3.23
+            },
+            {
+              "x": 60,
+              "y": 4.78
+            }
+          ],
+          "shape": "square"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "Cortical Ca2+ Transient Kinetics (Synthetic, ΔF/F0)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 168
+      "widthMm": 168,
+      "xLabel": "Time (s)",
+      "xRange": [
+        0,
+        60
+      ],
+      "yLabel": "ΔF / F0 (%)",
+      "yRange": [
+        -5,
+        125
+      ]
     },
     "panel_a": {
       "children": [
@@ -339,7 +613,7 @@
       ],
       "panel": {
         "frame": {
-          "h": 68,
+          "h": 70,
           "w": 84,
           "x": 2,
           "y": 2
@@ -358,8 +632,8 @@
     },
     "panel_b": {
       "children": [
-        "b_2p",
-        "b_bar"
+        "b_fov",
+        "b_sbar"
       ],
       "creditIds": [],
       "id": "panel_b",
@@ -372,7 +646,7 @@
       ],
       "panel": {
         "frame": {
-          "h": 68,
+          "h": 70,
           "w": 87,
           "x": 89,
           "y": 2
@@ -404,10 +678,10 @@
       ],
       "panel": {
         "frame": {
-          "h": 65,
+          "h": 69,
           "w": 174,
           "x": 2,
-          "y": 74
+          "y": 76
         },
         "labelPt": 10,
         "letter": "C",
@@ -423,77 +697,40 @@
     }
   },
   "provenance": {
-    "b_2p": {
+    "b_fov": {
       "history": [
         {
-          "appVersion": "1.0.0",
+          "appVersion": "0.4.0",
           "audit": [],
           "media": {
-            "bytes": 65536,
+            "bytes": 146142,
             "embeddedBarVerified": false,
             "mime": "image/png",
             "nativePx": [
-              1024,
-              700
+              1230,
+              780
             ],
-            "sha256": "e9c4a55bdb432ba6cd2203d473e8c8195f1238c340d66591e5db7e9798e51953",
-            "umPerPx": 0.4
+            "sha256": "55a33bdd9c1f3524fd5efe924cca20343439d31b0294724eb6ae5f3b37584918",
+            "umPerPx": 0.3
           },
           "modality": "fluorescence",
-          "rawInputSha256s": [
-            "ad407efdeb1932bf52d36b2872a79d1206f78b7fb956916df06cd1aa019129e4"
-          ],
-          "reproScriptSha256": "cb14bb395f5ff01f5654337c56089c017ffb16172b3918aeba319001a0662f78",
-          "sourceSha256": "e2ce75820a758e1611c2def680151d701788a89ec970a1f1f7f161e8f1afeeee"
+          "rawInputSha256s": [],
+          "reproScriptSha256": "473114caec0d5801840ea0cd7022c578a10501422261252865d786018a7e3142",
+          "sourceSha256": "55a33bdd9c1f3524fd5efe924cca20343439d31b0294724eb6ae5f3b37584918"
         }
       ],
       "render": {
-        "dpi": 600,
+        "dpi": 381,
         "format": "png",
-        "heightMm": 56,
+        "heightMm": 52,
         "preset": "pnas",
         "widthMm": 82
       },
       "selector": {
-        "app": "pixelogy",
-        "file": "data/microscopy/gcamp6f_2p.tiff",
-        "key": "cortex_2p",
-        "kind": "panel"
-      }
-    },
-    "c_trace": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "005c98ae600de4f62c6a39e2cfd44a2f871c72e8a7086a5110277c30637cbf4d",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "a0d7a6455c3f1ec649f722c7153f691c16609fa892d66cc632967b70b7879284"
-          ],
-          "reproScriptSha256": "01a28e5959210808d36d312c0a4998f33b42f1afe4c20bc594b30486bee924c0",
-          "sourceSha256": "24e61a2fa5e0816b2c978a052b9177747f1798b47a8a8e0a8fd795e2a0592e2b"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
-        "heightMm": 52,
-        "preset": "pnas",
-        "widthMm": 168
-      },
-      "selector": {
-        "app": "sigcurve",
-        "file": "data/assays/df_over_f_trace.csv",
-        "key": "ca_kinetics",
-        "kind": "plot"
+        "app": "local",
+        "file": "fixtures/cortical_2p_gcamp.png",
+        "key": "b_fov",
+        "kind": "image"
       }
     }
   },

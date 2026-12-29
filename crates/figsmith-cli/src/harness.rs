@@ -1584,27 +1584,60 @@ pub struct RepairRun {
 }
 
 /// Two repair rounds maximum: apply current native Report.fix IDs as one batch, keep the trial
-/// only if it removes findings without new or worsened errors, warnings or incomplete checks.
+/// only if it removes findings without introducing new errors or `FIG-005 OVERLAP` collisions,
+/// and without silently resequencing panel letters (`R14-F4`).
 pub fn repair_loop(h: &mut Harness, doc_id: &str, target: Target) -> Result<RepairRun, Failure> {
+    repair_loop_with_options(h, doc_id, target, false)
+}
+
+/// Bounded native repair loop with explicit opt-in for `FixAction::Resequence` (`R14-F4`).
+pub fn repair_loop_with_options(
+    h: &mut Harness,
+    doc_id: &str,
+    target: Target,
+    allow_resequence: bool,
+) -> Result<RepairRun, Failure> {
     let initial = h.audit_branch(doc_id, target)?;
     let mut current = initial.clone();
     let mut applied = Vec::new();
     let mut rounds = 0;
     let incomplete = |r: &Report| r.checks.iter().filter(|c| c.status == CheckStatus::Incomplete).count();
+    let fkey = |f: &figsmith_core::auditor::Finding| {
+        (f.rule, f.code.as_str().to_owned(), f.node_ids.clone())
+    };
     while rounds < 2 {
-        let fixes: Vec<Id> = current.all_findings().filter_map(|f| f.fix.as_ref().map(|x| x.id.clone())).collect();
+        let fixes: Vec<Id> = current
+            .all_findings()
+            .filter_map(|f| {
+                let fx = f.fix.as_ref()?;
+                if fx.action == FixAction::Resequence && !allow_resequence {
+                    return None;
+                }
+                Some(fx.id.clone())
+            })
+            .collect();
         if fixes.is_empty() {
             break;
         }
         rounds += 1;
+        let before_err_keys: BTreeSet<_> = current.errors.iter().map(fkey).collect();
+        let before_all_keys: BTreeSet<_> = current.all_findings().map(fkey).collect();
         let snapshot = h.branch(doc_id)?.clone();
         let ws = h.ws.clone();
         let b = h.docs.get_mut(doc_id).ok_or_else(|| Failure::new(FailureCode::NotFound, "/documentId"))?;
         let (_, rep) = crate::engine::apply_fixes(b, &current, &fixes, &ws, None)?;
         let rep = h.audit_branch(doc_id, target).unwrap_or(rep);
         let improved = rep.errors.len() + rep.warnings.len() < current.errors.len() + current.warnings.len();
-        let regressed = rep.errors.len() > current.errors.len() || rep.warnings.len() > current.warnings.len() || incomplete(&rep) > incomplete(&current);
-        if !improved || regressed {
+        let regressed = rep.errors.len() > current.errors.len()
+            || rep.warnings.len() > current.warnings.len()
+            || incomplete(&rep) > incomplete(&current);
+        let introduced_new_error = rep.errors.iter().any(|f| !before_err_keys.contains(&fkey(f)));
+        let introduced_overlap = rep.all_findings().any(|f| {
+            f.rule == Rule::Fig005
+                && f.code.as_str() == "OVERLAP"
+                && !before_all_keys.contains(&fkey(f))
+        });
+        if !improved || regressed || introduced_new_error || introduced_overlap {
             h.docs.insert(id(doc_id), snapshot);
             break;
         }

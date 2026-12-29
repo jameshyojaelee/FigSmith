@@ -69,6 +69,10 @@ pub struct BooleanOptions {
     pub fill_rule_a: FillRule,
     /// Fill rule applied to operand `B`.
     pub fill_rule_b: FillRule,
+    /// When `true`, reject open subpaths (lacking `ClosePath` or unclosed endpoint)
+    /// and leading drawing commands without `MoveTo` instead of implicitly closing them.
+    #[serde(default)]
+    pub require_closed: bool,
 }
 
 impl Default for BooleanOptions {
@@ -78,15 +82,24 @@ impl Default for BooleanOptions {
             merge_tol_mm: 1.8e-3,
             fill_rule_a: FillRule::NonZero,
             fill_rule_b: FillRule::NonZero,
+            require_closed: false,
         }
     }
 }
+
+/// Safe maximum half-span (in mm) for coordinates in boolean operations to prevent
+/// floating-point area/product overflow on astronomical spans (e.g. `±1e100`).
+const MAX_SAFE_HALF_SPAN_MM: f64 = 1.0e12;
 
 /// Execute a curve-preserving 2D boolean operation on two [`kurbo::BezPath`]s.
 ///
 /// Outer contours are emitted counter-clockwise (positive signed area) and
 /// interior holes clockwise (negative signed area), compatible with both
 /// `NonZero` and `EvenOdd` fill rules.
+///
+/// Open subpaths are implicitly closed by a straight line back to their `MoveTo`
+/// origin. To reject unclosed paths with [`GeomError::DegenerateGeometry`], call
+/// [`boolean_op_with_options`] with `require_closed: true`.
 pub fn boolean_op(
     a: &BezPath,
     b: &BezPath,
@@ -101,8 +114,8 @@ pub fn boolean_op(
     boolean_op_with_options(a, b, op, &opts)
 }
 
-/// Compute the shared bounding-box midpoint of two paths using overflow-safe halving.
-fn combined_centroid(a: &BezPath, b: &BezPath) -> Option<Vec2> {
+/// Compute the shared bounding-box midpoint and half-span of two paths using overflow-safe halving.
+fn combined_centroid_and_half_span(a: &BezPath, b: &BezPath) -> Option<(Vec2, f64)> {
     let mut min_x = f64::INFINITY;
     let mut min_y = f64::INFINITY;
     let mut max_x = f64::NEG_INFINITY;
@@ -135,11 +148,81 @@ fn combined_centroid(a: &BezPath, b: &BezPath) -> Option<Vec2> {
     }
     let cx = 0.5 * min_x + 0.5 * max_x;
     let cy = 0.5 * min_y + 0.5 * max_y;
-    if cx.is_finite() && cy.is_finite() {
-        Some(Vec2::new(cx, cy))
+    let hx = (0.5 * max_x - 0.5 * min_x).abs();
+    let hy = (0.5 * max_y - 0.5 * min_y).abs();
+    let half_span = hx.max(hy);
+    if cx.is_finite() && cy.is_finite() && half_span.is_finite() {
+        Some((Vec2::new(cx, cy), half_span))
     } else {
         None
     }
+}
+
+/// Validate that every non-empty subpath in `path` starts with `MoveTo` and is explicitly closed.
+fn validate_closed_path(path: &BezPath, tol: f64, label: &str) -> GeomResult<()> {
+    let mut start: Option<Point> = None;
+    let mut cur: Option<Point> = None;
+    let mut has_draw = false;
+    for el in path.elements() {
+        match *el {
+            PathEl::MoveTo(p) => {
+                if has_draw {
+                    if let (Some(s), Some(c)) = (start, cur) {
+                        if s.distance(c) > tol * 4.0 {
+                            return Err(GeomError::DegenerateGeometry(format!(
+                                "{label} contains an unclosed subpath"
+                            )));
+                        }
+                    }
+                }
+                start = Some(p);
+                cur = Some(p);
+                has_draw = false;
+            }
+            PathEl::LineTo(p) => {
+                if cur.is_none() {
+                    return Err(GeomError::DegenerateGeometry(format!(
+                        "{label} has LineTo without preceding MoveTo"
+                    )));
+                }
+                cur = Some(p);
+                has_draw = true;
+            }
+            PathEl::QuadTo(_, p2) => {
+                if cur.is_none() {
+                    return Err(GeomError::DegenerateGeometry(format!(
+                        "{label} has QuadTo without preceding MoveTo"
+                    )));
+                }
+                cur = Some(p2);
+                has_draw = true;
+            }
+            PathEl::CurveTo(_, _, p3) => {
+                if cur.is_none() {
+                    return Err(GeomError::DegenerateGeometry(format!(
+                        "{label} has CurveTo without preceding MoveTo"
+                    )));
+                }
+                cur = Some(p3);
+                has_draw = true;
+            }
+            PathEl::ClosePath => {
+                start = None;
+                cur = None;
+                has_draw = false;
+            }
+        }
+    }
+    if has_draw {
+        if let (Some(s), Some(c)) = (start, cur) {
+            if s.distance(c) > tol * 4.0 {
+                return Err(GeomError::DegenerateGeometry(format!(
+                    "{label} contains an unclosed subpath"
+                )));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Execute a curve-preserving 2D boolean operation with custom options.
@@ -163,12 +246,21 @@ pub fn boolean_op_with_options(
             "merge_tol_mm must be non-negative".to_string(),
         ));
     }
+    if options.require_closed {
+        validate_closed_path(a, tol, "boolean operand A")?;
+        validate_closed_path(b, tol, "boolean operand B")?;
+    }
 
     // Translate operands to their shared centroid before evaluation (eliminates both ULP collapse
     // at large offsets like 1e12 and i64 spatial-grid overflow at 1e16), then translate back.
-    let Some(centroid) = combined_centroid(a, b) else {
+    let Some((centroid, half_span)) = combined_centroid_and_half_span(a, b) else {
         return Ok(BezPath::new());
     };
+    if half_span > MAX_SAFE_HALF_SPAN_MM {
+        return Err(GeomError::InvalidParameter(format!(
+            "boolean operand coordinate half-span ({half_span:.3e} mm) exceeds safe geometric bound ({MAX_SAFE_HALF_SPAN_MM:.1e} mm)"
+        )));
+    }
     let mut a_centered = a.clone();
     let mut b_centered = b.clone();
     if centroid.x != 0.0 || centroid.y != 0.0 {
@@ -179,8 +271,9 @@ pub fn boolean_op_with_options(
     check_finite_path(&a_centered, "centered boolean operand A")?;
     check_finite_path(&b_centered, "centered boolean operand B")?;
 
-    let raw_a = extract_closed_segments(&a_centered);
-    let raw_b = extract_closed_segments(&b_centered);
+    let min_seg_len = (tol * 1e-3).clamp(1e-15, 1e-9);
+    let raw_a = extract_closed_segments(&a_centered, min_seg_len);
+    let raw_b = extract_closed_segments(&b_centered, min_seg_len);
 
     // Fast empty-operand handling.
     if raw_a.is_empty() && raw_b.is_empty() {
@@ -197,8 +290,8 @@ pub fn boolean_op_with_options(
     }
 
     // Stage 1: Split into strictly x- and y-monotone sub-segments.
-    let mono_a = split_all_monotone(&raw_a);
-    let mono_b = split_all_monotone(&raw_b);
+    let mono_a = split_all_monotone(&raw_a, min_seg_len);
+    let mono_b = split_all_monotone(&raw_b, min_seg_len);
 
     let mut all_mono: Vec<Seg> = Vec::with_capacity(mono_a.len() + mono_b.len());
     all_mono.extend_from_slice(&mono_a);
@@ -208,52 +301,61 @@ pub fn boolean_op_with_options(
         return Ok(BezPath::new());
     }
 
-    // Stage 2: Spatial R-tree candidate pruning & pairwise intersection finding.
-    let seg_tree = build_seg_rtree(&all_mono, tol * 4.0);
-    let mut split_params: Vec<Vec<f64>> = vec![Vec::new(); all_mono.len()];
+    // Stage 2: Sub-arc R-tree candidate pruning & pairwise intersection finding.
+    // Splitting cubics into 8 tight sub-arc AABBs avoids O(N^2) bounding-box
+    // false positives on nested/concentric curves.
+    let (seg_entries, seg_tree) = build_seg_rtree(&all_mono, tol * 4.0);
+    let mut split_params: Vec<Vec<(f64, Point)>> = vec![Vec::new(); all_mono.len()];
 
-    for (i, seg_i) in all_mono.iter().enumerate() {
-        let bb = seg_i.bbox();
-        let pad = tol * 4.0;
-        let query = AABB::from_corners([bb.x0 - pad, bb.y0 - pad], [bb.x1 + pad, bb.y1 + pad]);
-        for entry in seg_tree.locate_in_envelope_intersecting(query) {
-            let j = entry.index;
+    for entry_i in &seg_entries {
+        let i = entry_i.index;
+        for entry_j in seg_tree.locate_in_envelope_intersecting(entry_i.aabb) {
+            let j = entry_j.index;
             if j <= i {
                 continue;
             }
-            let hits = intersect_segs(*seg_i, all_mono[j], tol);
-            for (ti, tj) in hits {
+            let sub_i = all_mono[i].subsegment(entry_i.t0, entry_i.t1);
+            let sub_j = all_mono[j].subsegment(entry_j.t0, entry_j.t1);
+            let hits = intersect_segs(sub_i, sub_j, tol);
+            for (si, sj) in hits {
+                let ti = entry_i.t0 + si * (entry_i.t1 - entry_i.t0);
+                let tj = entry_j.t0 + sj * (entry_j.t1 - entry_j.t0);
+                let pi = all_mono[i].eval(ti);
+                let pj = all_mono[j].eval(tj);
+                let p_shared = pi.midpoint(pj);
                 if ti > 1e-9 && ti < 1.0 - 1e-9 {
-                    split_params[i].push(ti);
+                    split_params[i].push((ti, p_shared));
                 }
                 if tj > 1e-9 && tj < 1.0 - 1e-9 {
-                    split_params[j].push(tj);
+                    split_params[j].push((tj, p_shared));
                 }
             }
         }
     }
 
     // Stage 3: Split segments into atomic pieces and snap endpoints into vertices.
-    let snap_tol = (tol * 20.0).max(2e-5);
-    let mut raw_pieces: Vec<Seg> = Vec::with_capacity(all_mono.len() * 2);
+    // Respect caller-supplied `tol_mm` without hardcoded absolute floors that erase slivers.
+    let scale = (2.0 * half_span).max(1.0);
+    let snap_tol = (tol * 4.0).max(scale * 1e-12);
+    let mut raw_pieces: Vec<(Seg, Point, Point)> = Vec::with_capacity(all_mono.len() * 2);
     for (seg, params) in all_mono.iter().zip(split_params.iter_mut()) {
-        params.sort_by(f64::total_cmp);
-        let mut cuts: Vec<f64> = Vec::with_capacity(params.len() + 2);
-        cuts.push(0.0);
-        let mut last_pt = seg.start();
-        for &t in params.iter() {
-            let p = seg.eval(t);
-            if p.distance(last_pt) > snap_tol * 0.25 && p.distance(seg.end()) > snap_tol * 0.25 {
-                cuts.push(t);
-                last_pt = p;
+        params.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut cuts: Vec<(f64, Point)> = Vec::with_capacity(params.len() + 2);
+        cuts.push((0.0, seg.start()));
+        for &(t, p_shared) in params.iter() {
+            let last_pt = cuts.last().unwrap().1;
+            if p_shared.distance(last_pt) > snap_tol * 0.25
+                && p_shared.distance(seg.end()) > snap_tol * 0.25
+            {
+                cuts.push((t, p_shared));
             }
         }
-        cuts.push(1.0);
+        cuts.push((1.0, seg.end()));
+        // Keep every sub-piece until vertex interning so we never tear open a closed chain;
+        // zero-length collapsed self-loops (`u == v`) are discarded cleanly afterwards.
         for w in cuts.windows(2) {
-            let piece = seg.subsegment(w[0], w[1]);
-            if piece.arclen() > snap_tol * 0.5 {
-                raw_pieces.push(piece);
-            }
+            let piece = seg.subsegment(w[0].0, w[1].0);
+            raw_pieces.push((piece, w[0].1, w[1].1));
         }
     }
 
@@ -261,12 +363,12 @@ pub fn boolean_op_with_options(
         return Ok(BezPath::new());
     }
 
-    // Cluster endpoints into canonical vertices.
+    // Cluster endpoints into canonical vertices using the shared intersection coordinates.
     let mut vertices = VertexPool::new(snap_tol);
     let mut edges: Vec<GraphEdge> = Vec::with_capacity(raw_pieces.len());
-    for piece in raw_pieces {
-        let u = vertices.intern(piece.start());
-        let v = vertices.intern(piece.end());
+    for (piece, p_start, p_end) in raw_pieces {
+        let u = vertices.intern(p_start);
+        let v = vertices.intern(p_end);
         let pu = vertices.pos(u);
         let pv = vertices.pos(v);
         let snapped = piece.snap_endpoints(pu, pv);
@@ -281,7 +383,7 @@ pub fn boolean_op_with_options(
     }
 
     // Deduplicate geometrically coincident edges between the same vertex pair.
-    let dedup_tol = (snap_tol * 4.0).max(1e-4);
+    let dedup_tol = (tol * 5.0).max(snap_tol * 1.25);
     let unique_edges = deduplicate_edges(edges, dedup_tol);
     if unique_edges.is_empty() {
         return Ok(BezPath::new());
@@ -289,13 +391,14 @@ pub fn boolean_op_with_options(
 
     // Stage 4: Classify each unique undirected edge via adaptive left/right face probes.
     let arr_segs: Vec<Seg> = unique_edges.iter().map(|e| e.seg).collect();
-    let arr_tree = build_seg_rtree(&arr_segs, tol * 4.0);
+    let (_, arr_tree) = build_seg_rtree(&arr_segs, tol * 4.0);
     let mono_a_index = WindingIndex::new(&mono_a);
     let mono_b_index = WindingIndex::new(&mono_b);
 
     let mut kept_half_edges: Vec<DirectedEdge> = Vec::new();
     for (idx, edge) in unique_edges.iter().enumerate() {
-        let Some((p_left, p_right)) = compute_safe_side_probes(edge.seg, idx, &arr_segs, &arr_tree)
+        let Some((p_left, p_right)) =
+            compute_safe_side_probes(edge.seg, idx, &arr_segs, &arr_tree, tol)
         else {
             continue;
         };
@@ -327,18 +430,19 @@ pub fn boolean_op_with_options(
         return Ok(BezPath::new());
     }
 
-    // Stage 5: Extract closed non-crossing loops using exact angular ordering at vertices.
-    let loops = extract_boundary_loops(&kept_half_edges);
+    // Stage 5: Extract strictly closed non-crossing loops using exact wrapped angular ordering.
+    let loops = extract_boundary_loops(&kept_half_edges, snap_tol)?;
 
     // Stage 6: Coalesce collinear lines and G1-continuous cubics within merge_tol_mm.
+    let min_loop_area = (tol * tol).max(1e-24);
     let mut out = BezPath::new();
     for raw_loop in loops {
         let merged = merge_loop_segments(raw_loop, merge_tol);
         if merged.is_empty() {
             continue;
         }
-        // Discard zero-area numerical sliver loops.
-        if loop_signed_area(&merged).abs() < 1e-8 {
+        // Discard zero-area numerical sliver loops relative to `tol_mm`.
+        if loop_signed_area(&merged).abs() < min_loop_area {
             continue;
         }
         emit_loop_to_bezpath(&merged, &mut out);
@@ -354,27 +458,67 @@ pub fn boolean_op_with_options(
 /// Compute the exact signed area of a closed [`kurbo::BezPath`] (in mm²).
 ///
 /// Positive for counter-clockwise contours, negative for clockwise contours.
-/// Translates to the path centroid before applying Green's theorem so large coordinate
-/// offsets (e.g. `1e12`) do not suffer catastrophic cancellation.
+/// Translates each subpath independently to its own local centroid before applying
+/// Green's theorem so widely separated subpaths (e.g. `(0, 0)` and `(1e9, 1e9)`)
+/// do not suffer catastrophic cancellation.
 pub fn path_area(path: &BezPath) -> GeomResult<f64> {
     check_finite_path(path, "path_area")?;
-    let Some(centroid) = combined_centroid(path, path) else {
-        return Ok(0.0);
-    };
-    let mut centered = path.clone();
-    if centroid.x != 0.0 || centroid.y != 0.0 {
-        centered.apply_affine(Affine::translate(-centroid));
+    let subpaths = split_bezpath_subpaths(path);
+    let mut total = 0.0_f64;
+    for sp in subpaths {
+        let Some((centroid, _)) = combined_centroid_and_half_span(&sp, &sp) else {
+            continue;
+        };
+        let mut centered = sp;
+        if centroid.x != 0.0 || centroid.y != 0.0 {
+            centered.apply_affine(Affine::translate(-centroid));
+        }
+        let segs = extract_closed_segments(&centered, 1e-12);
+        let sp_area: f64 = segs.iter().map(Seg::signed_area).sum();
+        total += sp_area;
     }
-    let segs = extract_closed_segments(&centered);
-    Ok(segs.iter().map(Seg::signed_area).sum())
+    Ok(total)
+}
+
+fn split_bezpath_subpaths(path: &BezPath) -> Vec<BezPath> {
+    let mut out = Vec::new();
+    let mut cur = BezPath::new();
+    let mut has_any = false;
+    for el in path.elements() {
+        match *el {
+            PathEl::MoveTo(p) => {
+                if has_any {
+                    out.push(std::mem::take(&mut cur));
+                }
+                cur.move_to(p);
+                has_any = true;
+            }
+            PathEl::ClosePath => {
+                if has_any {
+                    cur.close_path();
+                    out.push(std::mem::take(&mut cur));
+                    has_any = false;
+                }
+            }
+            other => {
+                if has_any {
+                    cur.push(other);
+                }
+            }
+        }
+    }
+    if has_any {
+        out.push(cur);
+    }
+    out
 }
 
 /// Compute the exact analytical winding number of a closed [`kurbo::BezPath`] at `p`.
 pub fn winding_number(path: &BezPath, p: Point) -> GeomResult<i32> {
     check_finite_path(path, "winding_number path")?;
     check_finite_point(p, "winding_number point")?;
-    let raw = extract_closed_segments(path);
-    let mono = split_all_monotone(&raw);
+    let raw = extract_closed_segments(path, 1e-12);
+    let mono = split_all_monotone(&raw, 1e-12);
     let idx = WindingIndex::new(&mono);
     Ok(idx.winding(p))
 }
@@ -389,8 +533,8 @@ pub fn point_in_path(path: &BezPath, p: Point, fill_rule: FillRule) -> GeomResul
 pub fn hausdorff_distance(a: &BezPath, b: &BezPath, samples_per_seg: usize) -> GeomResult<f64> {
     check_finite_path(a, "hausdorff path A")?;
     check_finite_path(b, "hausdorff path B")?;
-    let segs_a = extract_closed_segments(a);
-    let segs_b = extract_closed_segments(b);
+    let segs_a = extract_closed_segments(a, 1e-12);
+    let segs_b = extract_closed_segments(b, 1e-12);
     if segs_a.is_empty() && segs_b.is_empty() {
         return Ok(0.0);
     }
@@ -595,14 +739,14 @@ impl Seg {
         }
     }
 
-    /// Signed curvature magnitude at `t = 0.5`.
-    fn mid_curvature_abs(self) -> f64 {
+    /// Signed curvature magnitude at parameter `t`.
+    fn curvature_abs_at(self, t: f64) -> f64 {
         match self {
             Seg::Line(_) => 0.0,
             Seg::Cubic(c) => {
                 let q = c.deriv();
-                let d1 = q.eval(0.5).to_vec2();
-                let d2 = q.deriv().eval(0.5).to_vec2();
+                let d1 = q.eval(t).to_vec2();
+                let d2 = q.deriv().eval(t).to_vec2();
                 let speed = d1.hypot();
                 if speed < 1e-9 {
                     0.0
@@ -661,7 +805,7 @@ fn loop_signed_area(segs: &[Seg]) -> f64 {
     segs.iter().map(Seg::signed_area).sum()
 }
 
-fn extract_closed_segments(path: &BezPath) -> Vec<Seg> {
+fn extract_closed_segments(path: &BezPath, min_len: f64) -> Vec<Seg> {
     let mut out = Vec::new();
     let mut subpath_start: Option<Point> = None;
     let mut cur: Option<Point> = None;
@@ -672,7 +816,7 @@ fn extract_closed_segments(path: &BezPath) -> Vec<Seg> {
                          cur: &mut Option<Point>,
                          subpath_start_idx: usize| {
         if let (Some(s), Some(c)) = (*subpath_start, *cur) {
-            if out.len() > subpath_start_idx && s.distance(c) > 1e-9 {
+            if out.len() > subpath_start_idx && s.distance(c) > min_len {
                 out.push(Seg::Line(Line::new(c, s)));
             }
         }
@@ -690,7 +834,7 @@ fn extract_closed_segments(path: &BezPath) -> Vec<Seg> {
             }
             PathEl::LineTo(p) => {
                 if let Some(c) = cur {
-                    if c.distance(p) > 1e-9 {
+                    if c.distance(p) > min_len {
                         out.push(Seg::Line(Line::new(c, p)));
                     }
                     cur = Some(p);
@@ -700,7 +844,7 @@ fn extract_closed_segments(path: &BezPath) -> Vec<Seg> {
                 if let Some(c) = cur {
                     let q = kurbo::QuadBez::new(c, p1, p2);
                     let cb = q.raise();
-                    if cb.arclen(1e-6) > 1e-9 {
+                    if cb.arclen(1e-6) > min_len {
                         out.push(Seg::Cubic(cb));
                     }
                     cur = Some(p2);
@@ -709,7 +853,7 @@ fn extract_closed_segments(path: &BezPath) -> Vec<Seg> {
             PathEl::CurveTo(p1, p2, p3) => {
                 if let Some(c) = cur {
                     let cb = CubicBez::new(c, p1, p2, p3);
-                    if cb.arclen(1e-6) > 1e-9 {
+                    if cb.arclen(1e-6) > min_len {
                         out.push(Seg::Cubic(cb));
                     }
                     cur = Some(p3);
@@ -724,12 +868,12 @@ fn extract_closed_segments(path: &BezPath) -> Vec<Seg> {
     out
 }
 
-fn split_all_monotone(segs: &[Seg]) -> Vec<Seg> {
+fn split_all_monotone(segs: &[Seg], min_len: f64) -> Vec<Seg> {
     let mut out = Vec::with_capacity(segs.len() * 2);
     for &seg in segs {
         match seg {
             Seg::Line(l) => {
-                if l.p0.distance(l.p1) > 1e-9 {
+                if l.p0.distance(l.p1) > min_len {
                     out.push(Seg::Line(l));
                 }
             }
@@ -750,7 +894,7 @@ fn split_all_monotone(segs: &[Seg]) -> Vec<Seg> {
                 cuts.push(1.0);
                 for w in cuts.windows(2) {
                     let sub = c.subsegment(w[0]..w[1]);
-                    if sub.arclen(1e-6) > 1e-9 {
+                    if sub.arclen(1e-6) > min_len {
                         out.push(Seg::Cubic(sub));
                     }
                 }
@@ -767,6 +911,8 @@ fn split_all_monotone(segs: &[Seg]) -> Vec<Seg> {
 #[derive(Debug, Clone, Copy)]
 struct SegEntry {
     index: usize,
+    t0: f64,
+    t1: f64,
     aabb: AABB<[f64; 2]>,
 }
 
@@ -778,54 +924,141 @@ impl RTreeObject for SegEntry {
     }
 }
 
-fn build_seg_rtree(segs: &[Seg], pad: f64) -> RTree<SegEntry> {
-    let entries: Vec<SegEntry> = segs
-        .iter()
-        .enumerate()
-        .map(|(index, s)| {
-            let bb = s.bbox();
-            SegEntry {
-                index,
-                aabb: AABB::from_corners([bb.x0 - pad, bb.y0 - pad], [bb.x1 + pad, bb.y1 + pad]),
+fn build_seg_rtree(segs: &[Seg], pad: f64) -> (Vec<SegEntry>, RTree<SegEntry>) {
+    const CUBIC_SUBS: usize = 8;
+    let mut entries: Vec<SegEntry> = Vec::with_capacity(segs.len() * 4);
+    for (index, &s) in segs.iter().enumerate() {
+        match s {
+            Seg::Line(_) => {
+                let bb = s.bbox();
+                entries.push(SegEntry {
+                    index,
+                    t0: 0.0,
+                    t1: 1.0,
+                    aabb: AABB::from_corners([bb.x0 - pad, bb.y0 - pad], [bb.x1 + pad, bb.y1 + pad]),
+                });
             }
-        })
-        .collect();
-    RTree::bulk_load(entries)
+            Seg::Cubic(c) => {
+                for k in 0..CUBIC_SUBS {
+                    let t0 = k as f64 / CUBIC_SUBS as f64;
+                    let t1 = (k + 1) as f64 / CUBIC_SUBS as f64;
+                    let bb = c.subsegment(t0..t1).bounding_box();
+                    entries.push(SegEntry {
+                        index,
+                        t0,
+                        t1,
+                        aabb: AABB::from_corners(
+                            [bb.x0 - pad, bb.y0 - pad],
+                            [bb.x1 + pad, bb.y1 + pad],
+                        ),
+                    });
+                }
+            }
+        }
+    }
+    let tree = RTree::bulk_load(entries.clone());
+    (entries, tree)
 }
 
 // -----------------------------------------------------------------------------
 // Analytical monotone winding number index
 // -----------------------------------------------------------------------------
 
+#[derive(Debug, Clone, Copy)]
+struct WindingEntry {
+    index: usize,
+    aabb: AABB<[f64; 2]>,
+}
+
+impl RTreeObject for WindingEntry {
+    type Envelope = AABB<[f64; 2]>;
+
+    fn envelope(&self) -> Self::Envelope {
+        self.aabb
+    }
+}
+
 struct WindingIndex {
     segs: Vec<Seg>,
     ys: Vec<(f64, f64)>,
+    tree: RTree<WindingEntry>,
+    max_x: f64,
 }
 
 impl WindingIndex {
     fn new(mono_segs: &[Seg]) -> Self {
         let mut segs = Vec::with_capacity(mono_segs.len());
         let mut ys = Vec::with_capacity(mono_segs.len());
+        let mut entries = Vec::with_capacity(mono_segs.len());
+        let mut max_x = f64::NEG_INFINITY;
         for &s in mono_segs {
             let y0 = s.start().y;
             let y1 = s.end().y;
             // Pure horizontal segments never cross a horizontal ray.
-            if (y1 - y0).abs() > 1e-12 {
-                segs.push(s);
-                ys.push((y0.min(y1), y0.max(y1)));
+            if (y1 - y0).abs() <= 1e-14 {
+                continue;
+            }
+            match s {
+                Seg::Line(_) => {
+                    let ymin = y0.min(y1);
+                    let ymax = y0.max(y1);
+                    let bb = s.bbox();
+                    let idx = segs.len();
+                    max_x = max_x.max(bb.x1);
+                    segs.push(s);
+                    ys.push((ymin, ymax));
+                    entries.push(WindingEntry {
+                        index: idx,
+                        aabb: AABB::from_corners([bb.x0, ymin], [bb.x1, ymax]),
+                    });
+                }
+                Seg::Cubic(c) => {
+                    // Partition strictly monotone cubics into 4 disjoint y-intervals for tight R-tree bounds.
+                    for k in 0..4 {
+                        let sub = c.subsegment((k as f64 * 0.25)..((k + 1) as f64 * 0.25));
+                        let sy0 = sub.p0.y;
+                        let sy1 = sub.p3.y;
+                        if (sy1 - sy0).abs() <= 1e-14 {
+                            continue;
+                        }
+                        let ymin = sy0.min(sy1);
+                        let ymax = sy0.max(sy1);
+                        let bb = sub.bounding_box();
+                        let idx = segs.len();
+                        max_x = max_x.max(bb.x1);
+                        segs.push(Seg::Cubic(sub));
+                        ys.push((ymin, ymax));
+                        entries.push(WindingEntry {
+                            index: idx,
+                            aabb: AABB::from_corners([bb.x0, ymin], [bb.x1, ymax]),
+                        });
+                    }
+                }
             }
         }
-        Self { segs, ys }
+        Self {
+            segs,
+            ys,
+            tree: RTree::bulk_load(entries),
+            max_x,
+        }
     }
 
     fn winding(&self, p: Point) -> i32 {
+        if self.segs.is_empty() || p.x > self.max_x {
+            return 0;
+        }
+        let query = AABB::from_corners([p.x - 1e-12, p.y], [self.max_x + 1.0, p.y]);
         let mut w = 0i32;
-        for (seg, &(ymin, ymax)) in self.segs.iter().zip(self.ys.iter()) {
+        for entry in self.tree.locate_in_envelope_intersecting(query) {
+            let idx = entry.index;
+            let (ymin, ymax) = self.ys[idx];
             // Half-open y-interval [ymin, ymax) prevents vertex double counting.
             if p.y < ymin || p.y >= ymax {
                 continue;
             }
-            let x_cross = match *seg {
+            let seg = self.segs[idx];
+            let x_cross = match seg {
                 Seg::Line(l) => {
                     let frac = (p.y - l.p0.y) / (l.p1.y - l.p0.y);
                     l.p0.x + frac * (l.p1.x - l.p0.x)
@@ -851,32 +1084,39 @@ impl WindingIndex {
     }
 }
 
-/// Solve `c.eval(t).y == target_y` on a strictly y-monotone cubic via bisection + Newton.
+/// Solve `c.eval(t).y == target_y` on a strictly y-monotone cubic via safeguarded Newton-bisection.
 fn solve_monotone_y(c: CubicBez, target_y: f64) -> f64 {
-    let increasing = c.p3.y >= c.p0.y;
+    let dy_total = c.p3.y - c.p0.y;
+    let increasing = dy_total >= 0.0;
     let mut lo = 0.0_f64;
     let mut hi = 1.0_f64;
-    for _ in 0..48 {
-        let mid = 0.5 * (lo + hi);
-        let ym = c.eval(mid).y;
-        if (ym - target_y).abs() < 1e-13 {
-            return mid;
-        }
-        if (ym < target_y) == increasing {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    let mut t = 0.5 * (lo + hi);
+    let mut t = if dy_total.abs() > 1e-15 {
+        ((target_y - c.p0.y) / dy_total).clamp(0.0, 1.0)
+    } else {
+        0.5
+    };
     let dc = c.deriv();
-    for _ in 0..4 {
+
+    for _ in 0..48 {
         let f = c.eval(t).y - target_y;
-        let df = dc.eval(t).y;
-        if df.abs() < 1e-15 {
-            break;
+        if f.abs() < 1e-13 || (hi - lo) < 1e-14 {
+            return t;
         }
-        t = (t - f / df).clamp(0.0, 1.0);
+        if (f < 0.0) == increasing {
+            lo = t;
+        } else {
+            hi = t;
+        }
+        let df = dc.eval(t).y;
+        let newton_ok = df.abs() > 1e-15;
+        if newton_ok {
+            let cand = t - f / df;
+            if cand > lo && cand < hi {
+                t = cand;
+                continue;
+            }
+        }
+        t = 0.5 * (lo + hi);
     }
     t
 }
@@ -1127,9 +1367,16 @@ fn solve_quadratic_in_unit(a: f64, b: f64, c: f64) -> Vec<f64> {
     out
 }
 
-/// Exact cubic–cubic intersection using coincident-overlap detection plus
-/// Sederberg–Nishita fat-line Bézier clipping and de Casteljau subdivision.
+/// Exact cubic–cubic intersection using fast fat-line rejection, coincident-overlap
+/// detection, and bounded Sederberg–Nishita fat-line Bézier clipping with flatness
+/// termination and exact Newton polishing.
 fn intersect_cubic_cubic(c1: CubicBez, c2: CubicBez, tol: f64) -> Vec<(f64, f64)> {
+    // Fast O(1) convex-hull fat-line rejection before any expensive `nearest()` calls
+    // (eliminates O(N^2) blowup on concentric non-intersecting arcs).
+    if fat_line_clip(c1, c2, tol * 3.0).is_none() || fat_line_clip(c2, c1, tol * 3.0).is_none() {
+        return Vec::new();
+    }
+
     // Step 1: Detect coincident or partially overlapping monotone cubics.
     if let Some(overlap_ends) = detect_cubic_overlap(c1, c2, tol) {
         return overlap_ends;
@@ -1139,21 +1386,95 @@ fn intersect_cubic_cubic(c1: CubicBez, c2: CubicBez, tol: f64) -> Vec<(f64, f64)
 
     // Step 2: Check endpoint-on-curve T-junctions directly.
     for &(t1, p) in &[(0.0, c1.p0), (1.0, c1.p3)] {
-        let n = c2.nearest(p, 1e-9);
+        let n = c2.nearest(p, 1e-10);
         if n.distance_sq.sqrt() <= tol * 2.5 {
             out.push((t1, n.t));
         }
     }
     for &(t2, p) in &[(0.0, c2.p0), (1.0, c2.p3)] {
-        let n = c1.nearest(p, 1e-9);
+        let n = c1.nearest(p, 1e-10);
         if n.distance_sq.sqrt() <= tol * 2.5 {
             out.push((n.t, t2));
         }
     }
 
-    // Step 3: Recursive fat-line clipping & de Casteljau subdivision.
-    clip_cubic_pair(c1, c2, c1, 0.0, 1.0, c2, 0.0, 1.0, false, tol, 0, &mut out);
+    // Step 3: Bounded recursive fat-line clipping & de Casteljau subdivision.
+    let mut budget: usize = 4096;
+    clip_cubic_pair(
+        c1,
+        c2,
+        c1,
+        0.0,
+        1.0,
+        c2,
+        0.0,
+        1.0,
+        false,
+        tol,
+        0,
+        &mut budget,
+        &mut out,
+    );
     out
+}
+
+/// Exact upper bound on the deviation of a cubic Bézier curve from its chord `p0..p3`.
+#[inline]
+fn cubic_flatness(c: CubicBez) -> f64 {
+    let chord = c.p3 - c.p0;
+    let len = chord.hypot();
+    if len < 1e-14 {
+        return c.p0.distance(c.p1).max(c.p0.distance(c.p2));
+    }
+    let d1 = (c.p1 - c.p0).cross(chord).abs() / len;
+    let d2 = (c.p2 - c.p0).cross(chord).abs() / len;
+    // Also bound longitudinal overshoot outside the chord endpoints.
+    let u1 = (c.p1 - c.p0).dot(chord) / (len * len);
+    let u2 = (c.p2 - c.p0).dot(chord) / (len * len);
+    let over1 = if u1 < 0.0 {
+        -u1 * len
+    } else if u1 > 1.0 {
+        (u1 - 1.0) * len
+    } else {
+        0.0
+    };
+    let over2 = if u2 < 0.0 {
+        -u2 * len
+    } else if u2 > 1.0 {
+        (u2 - 1.0) * len
+    } else {
+        0.0
+    };
+    0.75 * d1.max(d2).max(over1).max(over2)
+}
+
+/// Exact Euclidean distance between two straight line segments.
+fn line_line_distance(a: Line, b: Line) -> f64 {
+    let d1 = a.p1 - a.p0;
+    let d2 = b.p1 - b.p0;
+    let cross = d1.cross(d2);
+    if cross.abs() > 1e-14 {
+        let diff = b.p0 - a.p0;
+        let t = diff.cross(d2) / cross;
+        let u = diff.cross(d1) / cross;
+        if (0.0..=1.0).contains(&t) && (0.0..=1.0).contains(&u) {
+            return 0.0;
+        }
+    }
+    let pt_seg = |p: Point, l: Line| -> f64 {
+        let d = l.p1 - l.p0;
+        let l2 = d.hypot2();
+        let t = if l2 > 1e-18 {
+            ((p - l.p0).dot(d) / l2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        p.distance(l.eval(t))
+    };
+    pt_seg(a.p0, b)
+        .min(pt_seg(a.p1, b))
+        .min(pt_seg(b.p0, a))
+        .min(pt_seg(b.p1, a))
 }
 
 fn detect_cubic_overlap(c1: CubicBez, c2: CubicBez, tol: f64) -> Option<Vec<(f64, f64)>> {
@@ -1161,13 +1482,13 @@ fn detect_cubic_overlap(c1: CubicBez, c2: CubicBez, tol: f64) -> Option<Vec<(f64
     let mut pairs: Vec<(f64, f64)> = Vec::new();
 
     for &(t1, p) in &[(0.0, c1.p0), (1.0, c1.p3)] {
-        let n = c2.nearest(p, 1e-9);
+        let n = c2.nearest(p, 1e-10);
         if n.distance_sq.sqrt() <= check_tol {
             pairs.push((t1, n.t));
         }
     }
     for &(t2, p) in &[(0.0, c2.p0), (1.0, c2.p3)] {
-        let n = c1.nearest(p, 1e-9);
+        let n = c1.nearest(p, 1e-10);
         if n.distance_sq.sqrt() <= check_tol {
             pairs.push((n.t, t2));
         }
@@ -1188,7 +1509,7 @@ fn detect_cubic_overlap(c1: CubicBez, c2: CubicBez, tol: f64) -> Option<Vec<(f64
         let frac = k as f64 / 6.0;
         let t = first.0 + frac * (last.0 - first.0);
         let p = c1.eval(t);
-        let n = c2.nearest(p, 1e-9);
+        let n = c2.nearest(p, 1e-10);
         if n.distance_sq.sqrt() > check_tol * 2.0 {
             return None;
         }
@@ -1209,8 +1530,22 @@ fn clip_cubic_pair(
     swapped: bool,
     tol: f64,
     depth: usize,
+    budget: &mut usize,
     out: &mut Vec<(f64, f64)>,
 ) {
+    if *budget == 0 {
+        let (tm, um) = if swapped {
+            (0.5 * (tb0 + tb1), 0.5 * (ta0 + ta1))
+        } else {
+            (0.5 * (ta0 + ta1), 0.5 * (tb0 + tb1))
+        };
+        if let Some((tr, ur)) = polish_cubic_intersection(orig_a, orig_b, tm, um, tol) {
+            out.push((tr, ur));
+        }
+        return;
+    }
+    *budget -= 1;
+
     let ba = ca.bounding_box();
     let bb = cb.bounding_box();
     let pad = tol * 2.0;
@@ -1223,7 +1558,7 @@ fn clip_cubic_pair(
 
     if (diag_a < tol * 0.5 && diag_b < tol * 0.5)
         || ((ta1 - ta0) < 1e-11 && (tb1 - tb0) < 1e-11)
-        || depth >= 48
+        || depth >= 36
     {
         let (tm, um) = if swapped {
             (0.5 * (tb0 + tb1), 0.5 * (ta0 + ta1))
@@ -1236,31 +1571,107 @@ fn clip_cubic_pair(
         return;
     }
 
-    // Attempt fat-line clipping of cb against ca's chord baseline.
-    if let Some((s_min, s_max)) = fat_line_clip(ca, cb, tol * 0.5) {
-        if s_max - s_min < 0.8 {
-            let new_tb0 = tb0 + s_min * (tb1 - tb0);
-            let new_tb1 = tb0 + s_max * (tb1 - tb0);
-            let sub_b = cb.subsegment(s_min..s_max);
-            clip_cubic_pair(
-                orig_a,
-                orig_b,
-                sub_b,
-                new_tb0,
-                new_tb1,
-                ca,
-                ta0,
-                ta1,
-                !swapped,
-                tol,
-                depth + 1,
-                out,
-            );
+    // Flatness termination: when both sub-curves are flat within 0.25 * tol, solve
+    // analytically as line segments and polish against the exact parent cubics.
+    // This eliminates exponential bisection on tangent, osculating, and near-coincident arcs.
+    if cubic_flatness(ca) <= tol * 0.25 && cubic_flatness(cb) <= tol * 0.25 {
+        let la = Line::new(ca.p0, ca.p3);
+        let lb = Line::new(cb.p0, cb.p3);
+        if line_line_distance(la, lb) > tol * 2.5 {
             return;
         }
-    } else {
-        // Fat-line proved zero intersection.
+        let line_hits = intersect_line_line(la, lb, tol * 2.5);
+        for (sa, sb) in &line_hits {
+            let ta = ta0 + sa * (ta1 - ta0);
+            let tb = tb0 + sb * (tb1 - tb0);
+            let (t_orig, u_orig) = if swapped { (tb, ta) } else { (ta, tb) };
+            if let Some((tr, ur)) = polish_cubic_intersection(orig_a, orig_b, t_orig, u_orig, tol) {
+                out.push((tr, ur));
+            }
+        }
+        // Also polish the chord midpoint once (catches quadratic tangency inside the flat box).
+        let (tm, um) = if swapped {
+            (0.5 * (tb0 + tb1), 0.5 * (ta0 + ta1))
+        } else {
+            (0.5 * (ta0 + ta1), 0.5 * (tb0 + tb1))
+        };
+        if let Some((tr, ur)) = polish_cubic_intersection(orig_a, orig_b, tm, um, tol) {
+            out.push((tr, ur));
+        }
         return;
+    }
+
+    // Attempt fat-line clipping in BOTH directions (cb against ca, and ca against cb).
+    let clip_b = match fat_line_clip(ca, cb, tol * 0.5) {
+        Some(range) => range,
+        None => return,
+    };
+    let clip_a = match fat_line_clip(cb, ca, tol * 0.5) {
+        Some(range) => range,
+        None => return,
+    };
+
+    let span_b = clip_b.1 - clip_b.0;
+    let span_a = clip_a.1 - clip_a.0;
+
+    if span_b < 0.8 && span_b <= span_a {
+        let new_tb0 = tb0 + clip_b.0 * (tb1 - tb0);
+        let new_tb1 = tb0 + clip_b.1 * (tb1 - tb0);
+        let sub_b = cb.subsegment(clip_b.0..clip_b.1);
+        clip_cubic_pair(
+            orig_a,
+            orig_b,
+            sub_b,
+            new_tb0,
+            new_tb1,
+            ca,
+            ta0,
+            ta1,
+            !swapped,
+            tol,
+            depth + 1,
+            budget,
+            out,
+        );
+        return;
+    }
+    if span_a < 0.8 {
+        let new_ta0 = ta0 + clip_a.0 * (ta1 - ta0);
+        let new_ta1 = ta0 + clip_a.1 * (ta1 - ta0);
+        let sub_a = ca.subsegment(clip_a.0..clip_a.1);
+        clip_cubic_pair(
+            orig_a,
+            orig_b,
+            sub_a,
+            new_ta0,
+            new_ta1,
+            cb,
+            tb0,
+            tb1,
+            swapped,
+            tol,
+            depth + 1,
+            budget,
+            out,
+        );
+        return;
+    }
+
+    // Local sub-segment overlap detection when fat-line clipping stalls at depth >= 6.
+    if depth >= 6 {
+        if let Some(local_ov) = detect_cubic_overlap(ca, cb, tol) {
+            for (sa, sb) in local_ov {
+                let ta = ta0 + sa * (ta1 - ta0);
+                let tb = tb0 + sb * (tb1 - tb0);
+                let (t_orig, u_orig) = if swapped { (tb, ta) } else { (ta, tb) };
+                if let Some((tr, ur)) =
+                    polish_cubic_intersection(orig_a, orig_b, t_orig, u_orig, tol)
+                {
+                    out.push((tr, ur));
+                }
+            }
+            return;
+        }
     }
 
     // Bisect the larger sub-curve via exact de Casteljau subdivision.
@@ -1280,6 +1691,7 @@ fn clip_cubic_pair(
             swapped,
             tol,
             depth + 1,
+            budget,
             out,
         );
         clip_cubic_pair(
@@ -1294,6 +1706,7 @@ fn clip_cubic_pair(
             swapped,
             tol,
             depth + 1,
+            budget,
             out,
         );
     } else {
@@ -1312,6 +1725,7 @@ fn clip_cubic_pair(
             swapped,
             tol,
             depth + 1,
+            budget,
             out,
         );
         clip_cubic_pair(
@@ -1326,6 +1740,7 @@ fn clip_cubic_pair(
             swapped,
             tol,
             depth + 1,
+            budget,
             out,
         );
     }
@@ -1402,8 +1817,8 @@ fn fat_line_clip(ca: CubicBez, cb: CubicBez, pad: f64) -> Option<(f64, f64)> {
     }
 }
 
-/// Polish `(t, u)` for both transverse crossings (Newton) and tangent contacts
-/// (alternating closest-point projection).
+/// Polish `(t, u)` for both transverse crossings (damped 2D Newton with exact Cramer's rule)
+/// and tangent/singular contacts (alternating closest-point projection + 1D refinement).
 fn polish_cubic_intersection(
     c1: CubicBez,
     c2: CubicBez,
@@ -1414,7 +1829,7 @@ fn polish_cubic_intersection(
     let dc1 = c1.deriv();
     let dc2 = c2.deriv();
 
-    for _ in 0..10 {
+    for _ in 0..16 {
         let p1 = c1.eval(t);
         let p2 = c2.eval(u);
         let r = p1 - p2;
@@ -1426,21 +1841,31 @@ fn polish_cubic_intersection(
         let v2 = dc2.eval(u).to_vec2();
         let det = -v1.x * v2.y + v1.y * v2.x;
         let scale = v1.hypot() * v2.hypot();
-        if scale > 1e-14 && det.abs() > 1e-7 * scale {
-            // Solve [v1, -v2] [dt, du]^T = -r
+        if scale > 1e-14 && det.abs() > 1e-12 * scale {
+            // Solve [v1, -v2] [dt, du]^T = -r via Cramer's rule:
+            //   det = -v1.x * v2.y + v1.y * v2.x
+            //   dt  = (r.x * v2.y - r.y * v2.x) / det
+            //   du  = (v1.y * r.x - v1.x * r.y) / det
             let dt = (r.x * v2.y - r.y * v2.x) / det;
-            let du = (v1.x * r.y - v1.y * r.x) / det;
-            let nt = (t + dt).clamp(0.0, 1.0);
-            let nu = (u + du).clamp(0.0, 1.0);
-            if c1.eval(nt).distance(c2.eval(nu)) < dist {
-                t = nt;
-                u = nu;
+            let du = (v1.y * r.x - v1.x * r.y) / det;
+            let mut accepted = false;
+            for &lambda in &[1.0, 0.5, 0.25, 0.125] {
+                let nt = (t + lambda * dt).clamp(0.0, 1.0);
+                let nu = (u + lambda * du).clamp(0.0, 1.0);
+                if c1.eval(nt).distance(c2.eval(nu)) < dist {
+                    t = nt;
+                    u = nu;
+                    accepted = true;
+                    break;
+                }
+            }
+            if accepted {
                 continue;
             }
         }
         // Fallback for tangent/singular Jacobian: alternating exact projection.
-        let n2 = c2.nearest(c1.eval(t), 1e-10);
-        let n1 = c1.nearest(c2.eval(n2.t), 1e-10);
+        let n2 = c2.nearest(c1.eval(t), 1e-11);
+        let n1 = c1.nearest(c2.eval(n2.t), 1e-11);
         let new_dist = c1.eval(n1.t).distance(c2.eval(n2.t));
         if new_dist < dist {
             t = n1.t;
@@ -1475,7 +1900,7 @@ impl VertexPool {
             tol,
             positions: Vec::new(),
             grid: BTreeMap::new(),
-            cell_size: (tol * 4.0).max(1e-5),
+            cell_size: (tol * 4.0).max(1e-12),
         }
     }
 
@@ -1563,7 +1988,7 @@ fn deduplicate_edges(edges: Vec<GraphEdge>, tol: f64) -> Vec<GraphEdge> {
 }
 
 fn segments_coincident(a: Seg, b: Seg, tol: f64) -> bool {
-    for &t in &[0.25, 0.5, 0.75] {
+    for &t in &[0.2, 0.4, 0.5, 0.6, 0.8] {
         if a.eval(t).distance(b.eval(t)) > tol {
             // Check nearest distance in case of differing parameterization.
             if b.distance_to_point(a.eval(t)) > tol || a.distance_to_point(b.eval(t)) > tol {
@@ -1581,64 +2006,71 @@ fn compute_safe_side_probes(
     self_idx: usize,
     all_segs: &[Seg],
     tree: &RTree<SegEntry>,
+    tol: f64,
 ) -> Option<(Point, Point)> {
     let len = seg.arclen();
-    if len < 1e-10 {
+    let min_len = (tol * 1e-3).clamp(1e-15, 1e-10);
+    if len < min_len {
         return None;
     }
 
-    // Pick a midpoint with non-zero tangent.
-    let mut mid_t = 0.5;
-    let mut tan = seg.deriv(mid_t);
-    if tan.hypot() < 1e-11 {
-        for &cand in &[0.4, 0.6, 0.3, 0.7] {
-            let d = seg.deriv(cand);
-            if d.hypot() > tan.hypot() {
-                tan = d;
-                mid_t = cand;
-            }
+    let mut fallback: Option<(Point, Point)> = None;
+    for &cand_t in &[0.5, 0.25, 0.75, 0.15, 0.85, 0.35, 0.65] {
+        let tan = seg.deriv(cand_t);
+        let tan_len = tan.hypot();
+        if tan_len < 1e-12 {
+            continue;
+        }
+        let mid = seg.eval(cand_t);
+        let n_left = Vec2::new(-tan.y / tan_len, tan.x / tan_len);
+
+        // Limit step by segment length and local radius of curvature AT `cand_t`.
+        let mut base_delta = (len * 0.15).min(0.05).max(tol * 0.25);
+        let kappa = seg.curvature_abs_at(cand_t);
+        if kappa > 1e-6 {
+            base_delta = base_delta.min(0.25 / kappa);
+        }
+
+        let min_delta = (tol * 1e-4).min(1e-12);
+        let left_opt =
+            safe_probe_in_direction(mid, n_left, base_delta, min_delta, self_idx, all_segs, tree);
+        let right_opt =
+            safe_probe_in_direction(mid, -n_left, base_delta, min_delta, self_idx, all_segs, tree);
+        if let (Some(pl), Some(pr)) = (left_opt, right_opt) {
+            return Some((pl, pr));
+        }
+        if fallback.is_none() {
+            let pl = left_opt.unwrap_or(mid + n_left * min_delta);
+            let pr = right_opt.unwrap_or(mid - n_left * min_delta);
+            fallback = Some((pl, pr));
         }
     }
-    let tan_len = tan.hypot();
-    if tan_len < 1e-12 {
-        return None;
-    }
-    let mid = seg.eval(mid_t);
-    let n_left = Vec2::new(-tan.y / tan_len, tan.x / tan_len);
 
-    // Limit step by segment length and local radius of curvature.
-    let mut base_delta = (len * 0.15).clamp(1e-5, 0.05);
-    let kappa = seg.mid_curvature_abs();
-    if kappa > 1e-6 {
-        base_delta = base_delta.min(0.25 / kappa);
-    }
-
-    let p_left = safe_probe_in_direction(mid, n_left, base_delta, self_idx, all_segs, tree);
-    let p_right = safe_probe_in_direction(mid, -n_left, base_delta, self_idx, all_segs, tree);
-    Some((p_left, p_right))
+    fallback
 }
 
 fn safe_probe_in_direction(
     mid: Point,
     dir: Vec2,
     init_delta: f64,
+    min_delta: f64,
     self_idx: usize,
     all_segs: &[Seg],
     tree: &RTree<SegEntry>,
-) -> Point {
+) -> Option<Point> {
     let mut delta = init_delta;
-    for _ in 0..32 {
+    for _ in 0..40 {
         let probe_end = mid + dir * delta;
         let probe_line = Line::new(mid, probe_end);
         let bb = Rect::from_points(mid, probe_end);
-        let pad = (delta * 0.1).max(1e-8);
+        let pad = (delta * 0.1).max(min_delta);
         let query = AABB::from_corners([bb.x0 - pad, bb.y0 - pad], [bb.x1 + pad, bb.y1 + pad]);
         let mut blocked = false;
         for entry in tree.locate_in_envelope_intersecting(query) {
             if entry.index == self_idx {
                 continue;
             }
-            let other = all_segs[entry.index];
+            let other = all_segs[entry.index].subsegment(entry.t0, entry.t1);
             let hits = intersect_segs(Seg::Line(probe_line), other, (delta * 1e-3).min(1e-7));
             if !hits.is_empty() || other.distance_to_point(probe_end) < delta * 0.1 {
                 blocked = true;
@@ -1646,34 +2078,31 @@ fn safe_probe_in_direction(
             }
         }
         if !blocked {
-            return probe_end;
+            return Some(probe_end);
         }
         delta *= 0.5;
-        if delta < 1e-10 {
+        if delta < min_delta {
             break;
         }
     }
-    mid + dir * delta
+    None
 }
 
-/// Walk kept directed half-edges into closed non-crossing boundary loops.
+/// Walk kept directed half-edges into strictly closed non-crossing boundary loops.
 ///
 /// At pinch vertices (out-degree > 1), arriving along `in_edge` and selecting
 /// the first outgoing edge encountered sweeping **clockwise** from the incoming
 /// backward tangent hugs the face interior on the left without crossing.
-fn extract_boundary_loops(edges: &[DirectedEdge]) -> Vec<Vec<Seg>> {
+/// Uses exact wrapped CW-sweep comparison (zero `0/2π` branch-cut or sort-transitivity bugs).
+fn extract_boundary_loops(edges: &[DirectedEdge], snap_tol: f64) -> GeomResult<Vec<Vec<Seg>>> {
     let mut outgoing: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
     for (idx, e) in edges.iter().enumerate() {
         outgoing.entry(e.u).or_default().push(idx);
     }
 
-    // Sort outgoing edges CCW around each vertex by departure tangent + curvature.
-    for list in outgoing.values_mut() {
-        list.sort_by(|&ia, &ib| compare_outgoing_ccw(edges[ia].seg, edges[ib].seg));
-    }
-
     let mut visited = vec![false; edges.len()];
-    let mut loops = Vec::new();
+    let mut closed_loops: Vec<Vec<Seg>> = Vec::new();
+    let mut open_chains: Vec<Vec<Seg>> = Vec::new();
 
     for start_idx in 0..edges.len() {
         if visited[start_idx] {
@@ -1682,6 +2111,7 @@ fn extract_boundary_loops(edges: &[DirectedEdge]) -> Vec<Vec<Seg>> {
         let mut loop_segs = Vec::new();
         let mut cur_idx = start_idx;
         let start_vertex = edges[start_idx].u;
+        let mut closed = false;
 
         for _ in 0..=edges.len() {
             if visited[cur_idx] {
@@ -1692,8 +2122,7 @@ fn extract_boundary_loops(edges: &[DirectedEdge]) -> Vec<Vec<Seg>> {
             loop_segs.push(cur.seg);
 
             if cur.v == start_vertex {
-                // Close loop immediately when we return to start unless there's an unvisited branch
-                // — actually closing immediately at `start_vertex` ensures simple cycles!
+                closed = true;
                 break;
             }
 
@@ -1709,13 +2138,56 @@ fn extract_boundary_loops(edges: &[DirectedEdge]) -> Vec<Vec<Seg>> {
         }
 
         if !loop_segs.is_empty() {
-            loops.push(loop_segs);
+            if closed {
+                closed_loops.push(loop_segs);
+            } else {
+                open_chains.push(loop_segs);
+            }
         }
     }
 
-    loops
+    // Attempt to stitch any tiny-gap open chains (within 4 * snap_tol) before rejecting.
+    let stitch_tol = (snap_tol * 4.0).max(1e-6);
+    while let Some(mut chain) = open_chains.pop() {
+        loop {
+            let tail = chain.last().unwrap().end();
+            let head = chain[0].start();
+            if tail.distance(head) <= stitch_tol {
+                let last_seg = chain.pop().unwrap();
+                chain.push(last_seg.snap_endpoints(last_seg.start(), head));
+                closed_loops.push(chain);
+                break;
+            }
+            // Look for another open chain whose start matches our tail within stitch_tol.
+            let mut best_idx = None;
+            let mut best_d = stitch_tol;
+            for (idx, other) in open_chains.iter().enumerate() {
+                let d = tail.distance(other[0].start());
+                if d <= best_d {
+                    best_d = d;
+                    best_idx = Some(idx);
+                }
+            }
+            if let Some(idx) = best_idx {
+                let mut next_chain = open_chains.remove(idx);
+                let mid = tail.midpoint(next_chain[0].start());
+                let last_seg = chain.pop().unwrap();
+                chain.push(last_seg.snap_endpoints(last_seg.start(), mid));
+                next_chain[0] = next_chain[0].snap_endpoints(mid, next_chain[0].end());
+                chain.extend(next_chain);
+            } else {
+                let gap = tail.distance(head);
+                return Err(GeomError::DegenerateGeometry(format!(
+                    "boolean boundary extraction produced unclosed chain (gap={gap:.6} mm)"
+                )));
+            }
+        }
+    }
+
+    Ok(closed_loops)
 }
 
+#[inline]
 fn normalized_angle(v: Vec2) -> f64 {
     let a = v.y.atan2(v.x);
     if a < 0.0 {
@@ -1725,60 +2197,84 @@ fn normalized_angle(v: Vec2) -> f64 {
     }
 }
 
-fn compare_outgoing_ccw(a: Seg, b: Seg) -> Ordering {
-    let ang_a = normalized_angle(a.start_tangent_dir());
-    let ang_b = normalized_angle(b.start_tangent_dir());
-    let diff = ang_a - ang_b;
-    if diff.abs() > 1e-5 {
-        return ang_a.total_cmp(&ang_b);
+/// Compute a strictly well-ordered CW sweep key `(cw_angle, tangent_rank)` from
+/// `back_seg` to candidate outgoing edge `cand`, completely free of `0/2π` wraparound
+/// discontinuities and comparator non-transitivity.
+fn cw_sweep_key(back_seg: Seg, cand: Seg) -> (f64, f64, f64) {
+    let t_back = back_seg.start_tangent_dir();
+    let t_cand = cand.start_tangent_dir();
+    let ang_back = normalized_angle(t_back);
+    let ang_cand = normalized_angle(t_cand);
+
+    // Wrapped angular separation in [0, π] via exact dot/cross (immune to 0/2π branch cut).
+    let sin_diff = t_back.cross(t_cand);
+    let cos_diff = t_back.dot(t_cand);
+    let ang_diff = sin_diff.atan2(cos_diff); // in (-π, π], positive = cand is CCW of back
+
+    const TANGENT_ANG_TOL: f64 = 1e-5;
+    if ang_diff.abs() <= TANGENT_ANG_TOL {
+        // Tangent outgoing edge: tie-break by curvature (and small-arc perpendicular offset).
+        // A curve with `k_cand < k_back` bends MORE CW than `back_seg`, so sweeping CW from
+        // `back_seg` hits it immediately (angle ~0); `k_cand > k_back` bends more CCW (~TAU).
+        let k_back = back_seg.start_curvature();
+        let k_cand = cand.start_curvature();
+        let dk = k_cand - k_back;
+
+        // Secondary geometric probe at small shared arc-length along both curves.
+        let probe = back_seg.arclen().min(cand.arclen()) * 0.05;
+        let tb = (probe / back_seg.arclen().max(1e-12)).clamp(1e-4, 0.25);
+        let tc = (probe / cand.arclen().max(1e-12)).clamp(1e-4, 0.25);
+        let off_back = t_back.cross(back_seg.eval(tb) - back_seg.start());
+        let off_cand = t_back.cross(cand.eval(tc) - cand.start());
+        let doff = off_cand - off_back;
+
+        let more_cw = if dk.abs() > 1e-6 {
+            dk < 0.0
+        } else {
+            doff < 0.0
+        };
+        if more_cw {
+            // Sweeping CW hits `cand` immediately; closer curvature (`dk` less negative) comes first.
+            (0.0, -dk, -doff)
+        } else {
+            // Sweeping CW wraps almost a full turn around to hit `cand`.
+            (std::f64::consts::TAU, -dk, -doff)
+        }
+    } else {
+        // Non-tangent: exact CW sweep angle from `back_seg` to `cand` in (0, TAU).
+        let cw_angle = (ang_back - ang_cand).rem_euclid(std::f64::consts::TAU);
+        (cw_angle, 0.0, 0.0)
     }
-    // Tie-break tangent curves by signed curvature (higher curvature bends CCW).
-    let ka = a.start_curvature();
-    let kb = b.start_curvature();
-    if (ka - kb).abs() > 1e-6 {
-        return ka.total_cmp(&kb);
-    }
-    // Secondary tie-break: angle to point slightly along curve.
-    let probe = a.arclen().min(b.arclen()) * 0.05;
-    let ta = (probe / a.arclen().max(1e-9)).clamp(1e-4, 0.25);
-    let tb = (probe / b.arclen().max(1e-9)).clamp(1e-4, 0.25);
-    let pa = normalized_angle(a.eval(ta) - a.start());
-    let pb = normalized_angle(b.eval(tb) - b.start());
-    pa.total_cmp(&pb)
 }
 
 fn pick_next_cw_edge(
     back_seg: Seg,
-    candidates_ccw: &[usize],
+    candidates: &[usize],
     edges: &[DirectedEdge],
     visited: &[bool],
 ) -> Option<usize> {
-    let unvisited: Vec<usize> = candidates_ccw
-        .iter()
-        .copied()
-        .filter(|&i| !visited[i])
-        .collect();
-    if unvisited.is_empty() {
-        return None;
-    }
-    if unvisited.len() == 1 {
-        return Some(unvisited[0]);
-    }
-    // Find the position where `back_seg` would sit in CCW order; stepping CW
-    // means taking the element immediately BEFORE that position (wrapping around).
-    let mut insert_pos = unvisited.len();
-    for (idx, &edge_id) in unvisited.iter().enumerate() {
-        if compare_outgoing_ccw(back_seg, edges[edge_id].seg) == Ordering::Less {
-            insert_pos = idx;
-            break;
+    let mut best: Option<(usize, (f64, f64, f64))> = None;
+    for &edge_id in candidates {
+        if visited[edge_id] {
+            continue;
+        }
+        let key = cw_sweep_key(back_seg, edges[edge_id].seg);
+        let better = match best {
+            None => true,
+            Some((best_id, best_key)) => {
+                key.0
+                    .total_cmp(&best_key.0)
+                    .then_with(|| key.1.total_cmp(&best_key.1))
+                    .then_with(|| key.2.total_cmp(&best_key.2))
+                    .then_with(|| edge_id.cmp(&best_id))
+                    == Ordering::Less
+            }
+        };
+        if better {
+            best = Some((edge_id, key));
         }
     }
-    let chosen_pos = if insert_pos == 0 {
-        unvisited.len() - 1
-    } else {
-        insert_pos - 1
-    };
-    Some(unvisited[chosen_pos])
+    best.map(|(id, _)| id)
 }
 
 // -----------------------------------------------------------------------------
@@ -2037,7 +2533,7 @@ fn fit_single_cubic_refined(
 }
 
 fn refit_smooth_cubic_runs(segs: Vec<Seg>, merge_tol: f64) -> Vec<Seg> {
-    if segs.len() < 5 {
+    if segs.len() < 3 {
         return segs;
     }
     let mut out = Vec::with_capacity(segs.len());
@@ -2064,8 +2560,18 @@ fn refit_smooth_cubic_runs(segs: Vec<Seg>, merge_tol: f64) -> Vec<Seg> {
                 Seg::Line(_) => unreachable!(),
             })
             .collect();
-        if run.len() >= 5 {
-            if let Some(reduced) = try_refit_cubic_chain(&run, run.len() - 1, merge_tol) {
+        if run.len() >= 3 {
+            // Iteratively search for the minimum cubic count that fits within `merge_tol`
+            // under bidirectional Hausdorff error.
+            let mut best: Option<Vec<CubicBez>> = None;
+            for target in (1..run.len()).rev() {
+                if let Some(reduced) = try_refit_cubic_chain(&run, target, merge_tol) {
+                    best = Some(reduced);
+                } else {
+                    break;
+                }
+            }
+            if let Some(reduced) = best {
                 out.extend(reduced.into_iter().map(Seg::Cubic));
                 continue;
             }
@@ -2083,26 +2589,61 @@ fn try_refit_cubic_chain(
     if target_count == 0 || target_count >= chain.len() {
         return None;
     }
-    let lens: Vec<f64> = chain.iter().map(|c| c.arclen(1e-6)).collect();
-    let total_len: f64 = lens.iter().sum();
+
+    // Build accurate per-cubic arc-length lookup tables so `sample_at(s)` inverts true
+    // arc-length rather than falsely assuming `t == s / L`.
+    const LUT_STEPS: usize = 32;
+    let mut luts: Vec<[f64; LUT_STEPS + 1]> = Vec::with_capacity(chain.len());
+    let mut lens: Vec<f64> = Vec::with_capacity(chain.len());
+    let mut total_len = 0.0_f64;
+
+    for &c in chain {
+        let mut table = [0.0_f64; LUT_STEPS + 1];
+        let mut prev = c.eval(0.0);
+        let mut cum = 0.0_f64;
+        for (step, slot) in table.iter_mut().enumerate().skip(1) {
+            let p = c.eval(step as f64 / LUT_STEPS as f64);
+            cum += prev.distance(p);
+            *slot = cum;
+            prev = p;
+        }
+        luts.push(table);
+        lens.push(cum);
+        total_len += cum;
+    }
     if total_len < 1e-9 {
         return None;
     }
 
-    // Evaluate point & unit tangent at any arc-length `s ∈ [0, total_len]`.
     let sample_at = |s: f64| -> (Point, Vec2) {
         let s = s.clamp(0.0, total_len);
         let mut acc = 0.0;
         for (idx, &l) in lens.iter().enumerate() {
             if s <= acc + l || idx + 1 == chain.len() {
-                let local = if l > 1e-12 {
-                    ((s - acc) / l).clamp(0.0, 1.0)
+                let target_local = (s - acc).clamp(0.0, l);
+                let table = &luts[idx];
+                let local_t = if l > 1e-12 {
+                    let pos = table.partition_point(|&v| v < target_local);
+                    if pos == 0 {
+                        0.0
+                    } else if pos >= LUT_STEPS {
+                        1.0
+                    } else {
+                        let s0 = table[pos - 1];
+                        let s1 = table[pos];
+                        let frac = if s1 - s0 > 1e-15 {
+                            (target_local - s0) / (s1 - s0)
+                        } else {
+                            0.0
+                        };
+                        ((pos - 1) as f64 + frac) / LUT_STEPS as f64
+                    }
                 } else {
                     0.0
                 };
                 let c = chain[idx];
-                let p = c.eval(local);
-                let d = c.deriv().eval(local).to_vec2();
+                let p = c.eval(local_t);
+                let d = c.deriv().eval(local_t).to_vec2();
                 let t = if d.hypot() > 1e-12 {
                     d.normalize()
                 } else {
@@ -2132,11 +2673,11 @@ fn try_refit_cubic_chain(
             sample_at(s1)
         };
 
-        let mut pts: Vec<Point> = Vec::with_capacity(13);
-        let mut us = Vec::with_capacity(13);
+        let mut pts: Vec<Point> = Vec::with_capacity(17);
+        let mut us = Vec::with_capacity(17);
         let mut cum = 0.0_f64;
-        for m in 0..=12 {
-            let frac = m as f64 / 12.0;
+        for m in 0..=16 {
+            let frac = m as f64 / 16.0;
             let (pm, _) = sample_at(s0 + frac * (s1 - s0));
             if let Some(&prev) = pts.last() {
                 cum += prev.distance(pm);
@@ -2159,13 +2700,27 @@ fn try_refit_cubic_chain(
         fitted.push(cb);
     }
 
-    // Also verify all original chain midpoints stay within `tol`.
+    // Bidirectional error verification:
+    // (1) Every original chain sample stays within `tol` of `fitted`.
     for orig in chain {
-        for &u in &[0.25, 0.5, 0.75] {
-            let p = orig.eval(u);
+        for m in 1..8 {
+            let p = orig.eval(m as f64 / 8.0);
             let best = fitted
                 .iter()
                 .map(|c| c.nearest(p, 1e-8).distance_sq.sqrt())
+                .fold(f64::INFINITY, f64::min);
+            if best > tol {
+                return None;
+            }
+        }
+    }
+    // (2) Every fitted cubic sample stays within `tol` of `chain` (catches handle bulges).
+    for cb in &fitted {
+        for m in 1..16 {
+            let p = cb.eval(m as f64 / 16.0);
+            let best = chain
+                .iter()
+                .map(|orig| orig.nearest(p, 1e-8).distance_sq.sqrt())
                 .fold(f64::INFINITY, f64::min);
             if best > tol {
                 return None;

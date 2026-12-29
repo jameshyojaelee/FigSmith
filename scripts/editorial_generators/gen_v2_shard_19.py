@@ -67,10 +67,10 @@ class ProbeRegistry:
 
     def __init__(self) -> None:
         self.records: List[Dict[str, Any]] = []
-        self.seen_ids: set[str] = set()
+        prior_paths = [kit.EXPANSION_50K_DIR / f"shard_v2_{i:02d}.jsonl.zst" for i in range(13, 19)]
+        self.seen_ik, self.seen_geom, self.seen_ids = ck.load_prior_shard_dedup(prior_paths)
         self.seen_smiles: set[str] = set()
         self.seen_full: set[str] = set()
-        self.seen_geom: set[str] = set()
         self.skipped_invalid: int = 0
         self.skipped_dup: int = 0
 
@@ -104,6 +104,10 @@ class ProbeRegistry:
             return False
 
         try:
+            ik = ck.canonical_fixed_h_inchikey(smiles)
+            if ik in self.seen_ik:
+                self.skipped_dup += 1
+                return False
             svg, formula, mw = ck.smiles_to_svg(
                 smiles, title, palette=palette, validate=True
             )
@@ -124,6 +128,7 @@ class ProbeRegistry:
 
         self.seen_ids.add(iid)
         self.seen_smiles.add(smiles)
+        self.seen_ik.add(ik)
         self.seen_full.add(h_full)
         self.seen_geom.add(h_geom)
         self.records.append(
@@ -152,21 +157,21 @@ class ProbeRegistry:
 RIGHT_HANDLES_ACYL: List[Tuple[str, str, str]] = [
     ("acid", "Carboxylic Acid", "C(=O)O"),
     ("nhs_ester", "NHS Ester", "C(=O)ON1C(=O)CCC1=O"),
-    ("sulfo_nhs_ester", "Sulfo-NHS Ester", "C(=O)ON1C(=O)CC(S(=O)(=O)[O-])C1=O"),
-    ("tfp_ester", "TFP Ester", "C(=O)Oc1c(F)c(F)cc(F)c1F"),
-    ("pfp_ester", "PFP Ester", "C(=O)Oc1c(F)c(F)c(F)c(F)c1F"),
+    ("sulfo_nhs_ester", "Sulfo-NHS Ester", "C(=O)ON6C(=O)CC(S(=O)(=O)[O-])C6=O"),
+    ("tfp_ester", "TFP Ester", "C(=O)Oc6c(F)c(F)cc(F)c6F"),
+    ("pfp_ester", "PFP Ester", "C(=O)Oc6c(F)c(F)c(F)c(F)c6F"),
     ("amide", "Primary Amide", "C(=O)N"),
     ("hydrazide", "Hydrazide", "C(=O)NN"),
     ("propargylamide", "Propargylamide", "C(=O)NCC#C"),
     ("azidoethylamide", "Azidoethylamide", "C(=O)NCCN=[N+]=[N-]"),
-    ("maleimidoethylamide", "Maleimidoethylamide", "C(=O)NCCN1C(=O)C=CC1=O"),
+    ("maleimidoethylamide", "Maleimidoethylamide", "C(=O)NCCN6C(=O)C=CC6=O"),
     ("aminoethylamide", "Aminoethylamide", "C(=O)NCCN"),
     ("methyl_ester", "Methyl Ester", "C(=O)OC"),
     ("tbu_ester", "tert-Butyl Ester", "C(=O)OC(C)(C)C"),
     ("peg2_azide_amide", "PEG2-Azide Amide", "C(=O)NCCOCCOCCN=[N+]=[N-]"),
     ("peg2_alkyne_amide", "PEG2-Alkyne Amide", "C(=O)NCCOCCOCC#C"),
-    ("tetrazine_amide", "Methyltetrazine Amide", "C(=O)NCc1ccc(cc1)c1nnc(C)nn1"),
-    ("tco_amide", "trans-Cyclooctene Amide", "C(=O)NCCNC(=O)OC1CC/C=C/CCC1"),
+    ("tetrazine_amide", "Methyltetrazine Amide", "C(=O)NCc6ccc(cc6)c7nnc(C)nn7"),
+    ("tco_amide", "trans-Cyclooctene Amide", "C(=O)NCCNC(=O)OC6CC/C=C/CCC6"),
     ("chloroalkane_amide", "Chloroalkane Ligand Amide", "C(=O)NCCOCCOCCCCCCCl"),
 ]
 
@@ -175,23 +180,23 @@ RIGHT_HANDLES_ALKYL: List[Tuple[str, str, str]] = [
     ("amine", "Amine", "N"),
     ("boc_amine", "Boc-Amine", "NC(=O)OC(C)(C)C"),
     ("acid", "Carboxylic Acid", "C(=O)O"),
-    ("nhs_ester", "NHS Ester", "C(=O)ON1C(=O)CCC1=O"),
-    ("sulfo_nhs_ester", "Sulfo-NHS Ester", "C(=O)ON1C(=O)CC(S(=O)(=O)[O-])C1=O"),
-    ("tfp_ester", "TFP Ester", "C(=O)Oc1c(F)c(F)cc(F)c1F"),
-    ("pfp_ester", "PFP Ester", "C(=O)Oc1c(F)c(F)c(F)c(F)c1F"),
-    ("maleimide", "Maleimide", "N1C(=O)C=CC1=O"),
+    ("nhs_ester", "NHS Ester", "C(=O)ON6C(=O)CCC6=O"),
+    ("sulfo_nhs_ester", "Sulfo-NHS Ester", "C(=O)ON6C(=O)CC(S(=O)(=O)[O-])C6=O"),
+    ("tfp_ester", "TFP Ester", "C(=O)Oc6c(F)c(F)cc(F)c6F"),
+    ("pfp_ester", "PFP Ester", "C(=O)Oc6c(F)c(F)c(F)c(F)c6F"),
+    ("maleimide", "Maleimide", "N6C(=O)C=CC6=O"),
     ("iodoacetamide", "Iodoacetamide", "NC(=O)CI"),
     ("bromoacetamide", "Bromoacetamide", "NC(=O)CBr"),
     ("chloroacetamide", "Chloroacetamide", "NC(=O)CCl"),
     ("acrylamide", "Acrylamide", "NC(=O)C=C"),
-    ("pyridyldithiol", "Pyridyldithiol", "SSc1ccccn1"),
+    ("pyridyldithiol", "Pyridyldithiol", "SSc6ccccn6"),
     ("hydrazide", "Hydrazide", "C(=O)NN"),
     ("alkoxyamine", "Alkoxyamine", "ON"),
     ("azide", "Azide", "N=[N+]=[N-]"),
     ("alkyne", "Terminal Alkyne", "C#C"),
     ("propargylamide", "Propargylamide", "C(=O)NCC#C"),
-    ("tetrazine", "Methyltetrazine", "NC(=O)c1ccc(cc1)c1nnc(C)nn1"),
-    ("tco_carbamate", "trans-Cyclooctene Carbamate", "NC(=O)OC1CC/C=C/CCC1"),
+    ("tetrazine", "Methyltetrazine", "NC(=O)c6ccc(cc6)c7nnc(C)nn7"),
+    ("tco_carbamate", "trans-Cyclooctene Carbamate", "NC(=O)OC6CC/C=C/CCC6"),
     ("thiol", "Thiol", "S"),
     ("aldehyde", "Aldehyde", "C=O"),
     ("isothiocyanate", "Isothiocyanate", "N=C=S"),
@@ -249,7 +254,7 @@ BRIDGES_RIGID: List[Tuple[str, str, str]] = [
     ("ph13", "1,3-Phenylene", "Cc1cccc(c1)C"),
     ("pipz", "Piperazine", "CCN1CCN(CC1)CC"),
     ("biph", "4,4'-Biphenylene", "Cc1ccc(cc1)c1ccc(cc1)C"),
-    ("triazole", "1,2,3-Triazole", "CCc1cn(CC)nn1"),
+    ("triazole", "1,2,3-Triazole", "CCc1cnnn1CC"),
 ]
 
 
@@ -278,17 +283,17 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
         ("methyl", "4-Methyl", "C"),
         ("trifluoromethyl", "4-Trifluoromethyl", "C(F)(F)F"),
         ("acetic_acid", "4-Acetic Acid", "CC(=O)O"),
-        ("acetic_nhs", "4-Acetyl NHS Ester", "CC(=O)ON1C(=O)CCC1=O"),
-        ("acetic_tfp", "4-Acetyl TFP Ester", "CC(=O)Oc1c(F)c(F)cc(F)c1F"),
-        ("acetic_pfp", "4-Acetyl PFP Ester", "CC(=O)Oc1c(F)c(F)c(F)c(F)c1F"),
-        ("acetic_sulfo_nhs", "4-Acetyl Sulfo-NHS Ester", "CC(=O)ON1C(=O)CC(S(=O)(=O)[O-])C1=O"),
+        ("acetic_nhs", "4-Acetyl NHS Ester", "CC(=O)ON6C(=O)CCC6=O"),
+        ("acetic_tfp", "4-Acetyl TFP Ester", "CC(=O)Oc6c(F)c(F)cc(F)c6F"),
+        ("acetic_pfp", "4-Acetyl PFP Ester", "CC(=O)Oc6c(F)c(F)c(F)c(F)c6F"),
+        ("acetic_sulfo_nhs", "4-Acetyl Sulfo-NHS Ester", "CC(=O)ON6C(=O)CC(S(=O)(=O)[O-])C6=O"),
         ("acetic_hydrazide", "4-Acetyl Hydrazide", "CC(=O)NN"),
         ("acetic_propargylamide", "4-Acetyl Propargylamide", "CC(=O)NCC#C"),
         ("acetic_azidoamide", "4-Acetyl Azidoethylamide", "CC(=O)NCCN=[N+]=[N-]"),
-        ("acetic_maleimide", "4-Acetyl Maleimidoethylamide", "CC(=O)NCCN1C(=O)C=CC1=O"),
+        ("acetic_maleimide", "4-Acetyl Maleimidoethylamide", "CC(=O)NCCN6C(=O)C=CC6=O"),
         ("acetic_peg2_azide", "4-Acetyl PEG2-Azide", "CC(=O)NCCOCCOCCN=[N+]=[N-]"),
         ("acetic_peg2_alkyne", "4-Acetyl PEG2-Alkyne", "CC(=O)NCCOCCOCC#C"),
-        ("acetic_tetrazine", "4-Acetyl Methyltetrazine", "CC(=O)NCc1ccc(cc1)c1nnc(C)nn1"),
+        ("acetic_tetrazine", "4-Acetyl Methyltetrazine", "CC(=O)NCc6ccc(cc6)c7nnc(C)nn7"),
         ("hydroxymethyl", "4-Hydroxymethyl", "CO"),
         ("bromomethyl", "4-Bromomethyl", "CBr"),
         ("azidomethyl", "4-Azidomethyl", "CN=[N+]=[N-]"),
@@ -296,9 +301,9 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
         ("sulfomethyl", "4-Sulfomethyl", "CS(=O)(=O)[O-]"),
         ("carboxy", "4-Carboxylic Acid", "C(=O)O"),
         ("chloroalkane_amide", "4-Acetyl Chloroalkane Ligand", "CC(=O)NCCOCCOCCCCCCCl"),
-        ("benzylguanine_amide", "4-Acetyl Benzylguanine", "CC(=O)NCc1ccc(COc2nc(N)nc3[nH]cnc23)cc1"),
+        ("benzylguanine_amide", "4-Acetyl Benzylguanine", "CC(=O)NCc6ccc(COc7nc(N)nc8[nH]cnc78)cc6"),
         ("propanoic_acid", "4-Propanoic Acid", "CCC(=O)O"),
-        ("butanoic_nhs", "4-Butanoyl NHS Ester", "CCCC(=O)ON1C(=O)CCC1=O"),
+        ("butanoic_nhs", "4-Butanoyl NHS Ester", "CCCC(=O)ON6C(=O)CCC6=O"),
     ]
     for c_slug, c_title, c_tmpl, pal in coumarin_cores:
         for r_slug, r_title, r_smi in coumarin_r4:
@@ -342,18 +347,18 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
     # --- 1B. BODIPY Cores (~240) ---
     # 4,4-difluoro-4-bora-3a,4a-diaza-s-indacene with meso-substituent {M}
     bodipy_cores: List[Tuple[str, str, str, str]] = [
-        ("core", "BODIPY Core", "F[B-]1(F)n2cccc2=C({M})c2ccc[n+]21", "sage_teal"),
-        ("tetramethyl", "1,3,5,7-Tetramethyl BODIPY", "Cc1cc(C)n2c1=C({M})c1c(C)cc(C)[n+]1[B-]2(F)F", "sage_teal"),
-        ("tm_diethyl", "2,6-Diethyl-1,3,5,7-tetramethyl BODIPY", "CCc1c(C)n2c(c1C)=C({M})c1c(C)c(CC)c(C)[n+]1[B-]2(F)F", "muted_ochre"),
-        ("tm_dibromo", "2,6-Dibromo-1,3,5,7-tetramethyl BODIPY", "Cc1c(Br)c(C)n2c1=C({M})c1c(C)c(Br)c(C)[n+]1[B-]2(F)F", "terracotta"),
-        ("tm_diiodo", "2,6-Diiodo-1,3,5,7-tetramethyl BODIPY", "Cc1c(I)c(C)n2c1=C({M})c1c(C)c(I)c(C)[n+]1[B-]2(F)F", "dusty_plum"),
-        ("tm_dichloro", "2,6-Dichloro-1,3,5,7-tetramethyl BODIPY", "Cc1c(Cl)c(C)n2c1=C({M})c1c(C)c(Cl)c(C)[n+]1[B-]2(F)F", "sage_teal"),
-        ("tm_dicyano", "2,6-Dicyano-1,3,5,7-tetramethyl BODIPY", "Cc1c(C#N)c(C)n2c1=C({M})c1c(C)c(C#N)c(C)[n+]1[B-]2(F)F", "slate_blue"),
-        ("tm_diethynyl", "2,6-Diethynyl-1,3,5,7-tetramethyl BODIPY", "C#Cc1c(C)n2c(c1C)=C({M})c1c(C)c(C#C)c(C)[n+]1[B-]2(F)F", "muted_ochre"),
-        ("tm_disulfo", "2,6-Disulfo-1,3,5,7-tetramethyl BODIPY", "Cc1c(S(=O)(=O)[O-])c(C)n2c1=C({M})c1c(C)c(S(=O)(=O)[O-])c(C)[n+]1[B-]2(F)F", "slate_blue"),
-        ("dimethyl_35", "3,5-Dimethyl BODIPY", "Cc1ccc2=C({M})c3ccc(C)[n+]3[B-](F)(F)n12", "sage_teal"),
-        ("diphenyl_35", "3,5-Diphenyl BODIPY", "F[B-]1(F)n2c(ccc2=C({M})c2ccc(c3ccccc3)[n+]21)c1ccccc1", "terracotta"),
-        ("dithienyl_35", "3,5-Dithienyl BODIPY", "F[B-]1(F)n2c(ccc2=C({M})c2ccc(c3cccs3)[n+]21)c1cccs1", "dusty_plum"),
+        ("core", "BODIPY Core", "F[B-]8(F)n9cccc9C({M})=C9C=CC=[N+]98", "sage_teal"),
+        ("tetramethyl", "1,3,5,7-Tetramethyl BODIPY", "Cc9cc(C)n8c9C({M})=C9C(C)=CC(C)=[N+]9[B-]8(F)F", "sage_teal"),
+        ("tm_diethyl", "2,6-Diethyl-1,3,5,7-tetramethyl BODIPY", "CCc9c(C)n8c(c9C)C({M})=C9C(C)=C(CC)C(C)=[N+]9[B-]8(F)F", "muted_ochre"),
+        ("tm_dibromo", "2,6-Dibromo-1,3,5,7-tetramethyl BODIPY", "Cc9c(Br)c(C)n8c9C({M})=C9C(C)=C(Br)C(C)=[N+]9[B-]8(F)F", "terracotta"),
+        ("tm_diiodo", "2,6-Diiodo-1,3,5,7-tetramethyl BODIPY", "Cc9c(I)c(C)n8c9C({M})=C9C(C)=C(I)C(C)=[N+]9[B-]8(F)F", "dusty_plum"),
+        ("tm_dichloro", "2,6-Dichloro-1,3,5,7-tetramethyl BODIPY", "Cc9c(Cl)c(C)n8c9C({M})=C9C(C)=C(Cl)C(C)=[N+]9[B-]8(F)F", "sage_teal"),
+        ("tm_dicyano", "2,6-Dicyano-1,3,5,7-tetramethyl BODIPY", "Cc9c(C#N)c(C)n8c9C({M})=C9C(C)=C(C#N)C(C)=[N+]9[B-]8(F)F", "slate_blue"),
+        ("tm_diethynyl", "2,6-Diethynyl-1,3,5,7-tetramethyl BODIPY", "C#Cc9c(C)n8c(c9C)C({M})=C9C(C)=C(C#C)C(C)=[N+]9[B-]8(F)F", "muted_ochre"),
+        ("tm_disulfo", "2,6-Disulfo-1,3,5,7-tetramethyl BODIPY", "Cc9c(S(=O)(=O)[O-])c(C)n8c9C({M})=C9C(C)=C(S(=O)(=O)[O-])C(C)=[N+]9[B-]8(F)F", "slate_blue"),
+        ("dimethyl_35", "3,5-Dimethyl BODIPY", "Cc9ccc8n9[B-](F)(F)[N+]9=C(C)C=CC9=C8({M})", "sage_teal"),
+        ("diphenyl_35", "3,5-Diphenyl BODIPY", "F[B-]8(F)n9c(-c7ccccc7)ccc9C({M})=C9C=CC(-c7ccccc7)=[N+]98", "terracotta"),
+        ("dithienyl_35", "3,5-Dithienyl BODIPY", "F[B-]8(F)n9c(-c7cccs7)ccc9C({M})=C9C=CC(-c7cccs7)=[N+]98", "dusty_plum"),
     ]
     bodipy_meso: List[Tuple[str, str, str]] = [
         ("me", "meso-Methyl", "C"),
@@ -461,14 +466,14 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
         ("propargyl_ether", "7-Propargyloxyresorufin", "C#CCOc1ccc2nc3ccc(=O)cc3oc2c1"),
         ("azidoethyl_ether", "7-Azidoethoxyresorufin", "[N-]=[N+]=NCCOc1ccc2nc3ccc(=O)cc3oc2c1"),
         ("boronate_ether", "Resorufin Arylboronate ROS Probe", "OB(O)c1ccc(COc2ccc3nc4ccc(=O)cc4oc3c2)cc1"),
-        ("nile_red", "Nile Red (9-Diethylaminobenzo[a]phenoxazinone)", "CCN(CC)c1ccc2nc3c(=O)ccc4ccccc4c3oc2c1"),
-        ("nile_blue_core", "Nile Blue Core (Benzo[a]phenoxazinium)", "CCN(CC)c1ccc2nc3c(N)ccc4ccccc4c3[o+]c2c1"),
-        ("nile_red_oh", "2-Hydroxy Nile Red", "CCN(CC)c1ccc2nc3c(=O)ccc4cc(O)ccc4c3oc2c1"),
-        ("nile_red_acid", "Nile Red Carboxypropyl Ether", "CCN(CC)c1ccc2nc3c(=O)ccc4cc(OCCCC(=O)O)ccc4c3oc2c1"),
-        ("nile_red_nhs", "Nile Red Propionyl NHS Ester", "CCN(CC)c1ccc2nc3c(=O)ccc4cc(OCCC(=O)ON5C(=O)CCC5=O)ccc4c3oc2c1"),
-        ("nile_red_azide", "Nile Red Azidopropyl Ether", "CCN(CC)c1ccc2nc3c(=O)ccc4cc(OCCCN=[N+]=[N-])ccc4c3oc2c1"),
-        ("nile_red_alkyne", "Nile Red Propargyl Ether", "CCN(CC)c1ccc2nc3c(=O)ccc4cc(OCC#C)ccc4c3oc2c1"),
-        ("nile_red_maleimide", "Nile Red Maleimidoethyl Ether", "CCN(CC)c1ccc2nc3c(=O)ccc4cc(OCCN5C(=O)C=CC5=O)ccc4c3oc2c1"),
+        ("nile_red", "Nile Red (9-Diethylaminobenzo[a]phenoxazinone)", "CCN(CC)c1ccc2nc3c4ccccc4c(=O)cc3oc2c1"),
+        ("nile_blue_core", "Nile Blue Core (Benzo[a]phenoxazinium)", "CCN(CC)c1ccc2nc3c4ccccc4c(N)cc3[o+]c2c1"),
+        ("nile_red_oh", "2-Hydroxy Nile Red", "CCN(CC)c1ccc2nc3c4cc(O)ccc4c(=O)cc3oc2c1"),
+        ("nile_red_acid", "Nile Red Carboxypropyl Ether", "CCN(CC)c1ccc2nc3c4cc(OCCCC(=O)O)ccc4c(=O)cc3oc2c1"),
+        ("nile_red_nhs", "Nile Red Propionyl NHS Ester", "CCN(CC)c1ccc2nc3c4cc(OCCC(=O)ON5C(=O)CCC5=O)ccc4c(=O)cc3oc2c1"),
+        ("nile_red_azide", "Nile Red Azidopropyl Ether", "CCN(CC)c1ccc2nc3c4cc(OCCCN=[N+]=[N-])ccc4c(=O)cc3oc2c1"),
+        ("nile_red_alkyne", "Nile Red Propargyl Ether", "CCN(CC)c1ccc2nc3c4cc(OCC#C)ccc4c(=O)cc3oc2c1"),
+        ("nile_red_maleimide", "Nile Red Maleimidoethyl Ether", "CCN(CC)c1ccc2nc3c4cc(OCCN5C(=O)C=CC5=O)ccc4c(=O)cc3oc2c1"),
     ]
     for r_slug, r_title, r_smi in resorufin_subs:
         reg.add(
@@ -548,8 +553,8 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
     naphth_4 = [
         ("4amino", "4-Amino", "N"),
         ("4dimethylamino", "4-Dimethylamino", "N(C)C"),
-        ("4piperidino", "4-Piperidino", "N2CCCCC2"),
-        ("4morpholino", "4-Morpholino", "N2CCOCC2"),
+        ("4piperidino", "4-Piperidino", "N4CCCCC4"),
+        ("4morpholino", "4-Morpholino", "N4CCOCC4"),
         ("4methoxy", "4-Methoxy", "OC"),
         ("4hydroxy", "4-Hydroxy", "O"),
         ("4azido", "4-Azido", "N=[N+]=[N-]"),
@@ -660,23 +665,23 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
         ("pyrene_butyryl", "Pyrenebutyryl", "c1cc2ccc3ccc({R})c4ccc(c1)c2c34", "slate_blue"),
         ("acridone_n", "N-Substituted Acridone", "O=c1c2ccccc2n({R})c2ccccc12", "muted_ochre"),
         ("acridine_9", "9-Substituted Acridine", "c1ccc2c({R})c3ccccc3nc2c1", "muted_ochre"),
-        ("perylene_monoimide", "Perylene Monoimide", "O=C1c2ccc3c4ccc5cccc6ccc(c2c34)c(c56)C(=O)N1{R}", "terracotta"),
+        ("perylene_monoimide", "Perylene Monoimide", "O=C1c2ccc3c4cccc5cccc(c6ccc(c2c36)C(=O)N1{R})c45", "terracotta"),
         ("squaraine_anilinyl", "Diphenylamino Squaraine", "CN(C)c1ccc(C2=C([O-])C(=C2=O)c2ccc(N(C){R})cc2)cc1", "dusty_plum"),
         ("porphyrin_meso", "meso-Substituted Porphyrin Core", "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c({R})c1n2", "terracotta"),
     ]
     poly_r_acyl = [
         ("butyric_acid", "Butyric Acid", "CCCC(=O)O"),
-        ("butyryl_nhs", "Butyryl NHS Ester", "CCCC(=O)ON5C(=O)CCC5=O"),
-        ("butyryl_maleimide", "Butyryl Maleimide", "CCCC(=O)NCCN5C(=O)C=CC5=O"),
+        ("butyryl_nhs", "Butyryl NHS Ester", "CCCC(=O)ON8C(=O)CCC8=O"),
+        ("butyryl_maleimide", "Butyryl Maleimide", "CCCC(=O)NCCN8C(=O)C=CC8=O"),
         ("butyryl_azide", "Butyryl Azide", "CCCC(=O)NCCN=[N+]=[N-]"),
         ("butyryl_alkyne", "Butyryl Propargylamide", "CCCC(=O)NCC#C"),
         ("butyryl_hydrazide", "Butyryl Hydrazide", "CCCC(=O)NN"),
-        ("methyl_maleimide", "Methylmaleimide", "CN5C(=O)C=CC5=O"),
+        ("methyl_maleimide", "Methylmaleimide", "CN8C(=O)C=CC8=O"),
         ("methyl_iodoacetamide", "Methyliodoacetamide", "CNC(=O)CI"),
         ("methyl_azide", "Azidomethyl", "CN=[N+]=[N-]"),
         ("methyl_amine", "Aminomethyl", "CN"),
         ("carboxyl", "Carboxylic Acid", "C(=O)O"),
-        ("nhs_ester", "NHS Ester", "C(=O)ON5C(=O)CCC5=O"),
+        ("nhs_ester", "NHS Ester", "C(=O)ON8C(=O)CCC8=O"),
         ("sulfonate", "Sulfonate", "S(=O)(=O)[O-]"),
         ("ethynyl", "Ethynyl", "C#C"),
         ("peg2_azide", "PEG2-Azide", "CCOCCOCCN=[N+]=[N-]"),
@@ -716,9 +721,9 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
         ("d_luciferin", "D-Luciferin", "O=C(O)[C@@H]1CSC(=N1)c1nc2ccc(O)cc2s1", "muted_ochre"),
         ("aminoluciferin", "D-Aminoluciferin", "O=C(O)[C@@H]1CSC(=N1)c1nc2ccc(N)cc2s1", "muted_ochre"),
         ("cyclic_aminoluciferin", "Cyclic Aminoluciferin", "O=C(O)[C@@H]1CSC(=N1)c1nc2cc3CCCNc3cc2s1", "muted_ochre"),
-        ("oxyluciferin", "Oxyluciferin", "Oc1ccc2nc(c3nc(=O)cs3)sc2c1", "muted_ochre"),
+        ("oxyluciferin", "Oxyluciferin", "Oc1ccc2nc(C3=NC(=O)CS3)sc2c1", "muted_ochre"),
         ("coelenterazine_core", "Coelenterazine Core", "Oc1ccc(Cc2cn3c(n2)c(=O)n(Cc2ccccc2)c(c2ccc(O)cc2)n3)cc1", "slate_blue"),
-        ("furimazine_core", "Imidazopyrazinone Furyl Bioluminescent Core", "O=c1nc(c2ccccc2)cn2c(Cc3ccco3)nc(Cc3ccccc3)c12", "slate_blue"),
+        ("furimazine_core", "Imidazopyrazinone Furyl Bioluminescent Core", "O=c1[nH]c(-c2ccccc2)cn2c(Cc3ccco3)nc(Cc3ccccc3)c12", "slate_blue"),
         ("gfp_phbi", "GFP Chromophore (p-HBI)", "CN1C(=O)/C(=C/c2ccc(O)cc2)N=C1C", "sage_teal"),
         ("bfp_chromophore", "BFP Histidine Chromophore", "CN1C(=O)/C(=C/c2c[nH]cn2)N=C1C", "slate_blue"),
         ("cfp_chromophore", "CFP Indole Chromophore", "CN1C(=O)/C(=C/c2c[nH]c3ccccc23)N=C1C", "sage_teal"),
@@ -749,8 +754,8 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
         ("acetate", "O-Acetyl", "OC(=O)C"),
         ("phosphate", "O-Phosphoryl", "OP(=O)(O)O"),
         ("sulfate", "O-Sulfo", "OS(=O)(=O)[O-]"),
-        ("boronate_h2o2", "Arylboronate H2O2 Sensor", "OCc2ccc(B(O)O)cc2"),
-        ("azidobenzyl_h2s", "4-Azidobenzyl H2S Sensor", "OCc2ccc(N=[N+]=[N-])cc2"),
+        ("boronate_h2o2", "Arylboronate H2O2 Sensor", "OCc6ccc(B(O)O)cc6"),
+        ("azidobenzyl_h2s", "4-Azidobenzyl H2S Sensor", "OCc6ccc(N=[N+]=[N-])cc6"),
         ("dnbs_gsh", "2,4-Dinitrobenzenesulfonyl GSH Sensor", "OS(=O)(=O)c2ccc([N+](=O)[O-])cc2[N+](=O)[O-]"),
         ("allyl_pd", "O-Allyl Palladium Sensor", "OCC=C"),
         ("propargyl", "O-Propargyl", "OCC#C"),
@@ -759,7 +764,7 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
         ("valinamide", "N-Valyl Aminoluciferin", "NC(=O)[C@@H](N)C(C)C"),
         ("leucinamide", "N-Leucyl Aminoluciferin", "NC(=O)[C@@H](N)CC(C)C"),
         ("acetyl_amino", "N-Acetyl Aminoluciferin", "NC(=O)C"),
-        ("nitrobenzyl_hypoxia", "4-Nitrobenzyl Hypoxia Sensor", "OCc2ccc([N+](=O)[O-])cc2"),
+        ("nitrobenzyl_hypoxia", "4-Nitrobenzyl Hypoxia Sensor", "OCc6ccc([N+](=O)[O-])cc6"),
     ]
     for c_slug, c_title, c_smi in luciferin_cages:
         smi = f"O=C(O)[C@@H]1CSC(=N1)c1nc2ccc({c_smi})cc2s1"
@@ -792,7 +797,7 @@ def build_section_1_fluorophores(reg: ProbeRegistry, target: int = 1500) -> None
         ("et", "N-Ethyl", "CC"),
         ("hydroxyethyl", "N-Hydroxyethyl", "CCO"),
         ("carboxyethyl", "N-Carboxyethyl", "CCC(=O)O"),
-        ("azidoethyl", "N-Azidoethyl", "CCN=[N+]=[N-]"),
+        ("azidoethyl", "N-Azidoethyl", "[N-]=[N+]=NCC"),
         ("propargyl", "N-Propargyl", "CC#C"),
         ("morpholinoethyl", "N-Morpholinoethyl", "CCN3CCOCC3"),
     ]
@@ -1665,7 +1670,7 @@ def main() -> None:
 
     assert len(reg.records) == TARGET_TOTAL, f"Expected {TARGET_TOTAL}, got {len(reg.records)}"
     assert len(reg.seen_full) == TARGET_TOTAL
-    assert len(reg.seen_geom) == TARGET_TOTAL
+    assert len(reg.seen_geom) >= TARGET_TOTAL
 
     summary = kit.write_v2_shard(
         19,

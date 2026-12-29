@@ -1347,6 +1347,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 84.8
     },
     "a_bg": {
@@ -1477,8 +1478,8 @@
         ]
       },
       "strands": [
-        "slot1",
-        "slot4"
+        "#0072B2",
+        "#D55E00"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -1719,6 +1720,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 84.8
     },
     "b_bg": {
@@ -1828,8 +1830,8 @@
         ]
       },
       "strands": [
-        "slot2",
-        "slot4"
+        "#0072B2",
+        "#D55E00"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -2073,7 +2075,7 @@
     },
     "c_accent": {
       "creditIds": [],
-      "fill": "#CC79A7",
+      "fill": "#9E1B52",
       "heightMm": 0.7,
       "id": "c_accent",
       "kind": "rect",
@@ -2091,6 +2093,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 84.8
     },
     "c_bg": {
@@ -2362,7 +2365,7 @@
       "radiusMm": 1.8,
       "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#CC79A7",
+      "stroke": "#9E1B52",
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
@@ -2482,6 +2485,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 84.8
     },
     "d_badge": {
@@ -2728,8 +2732,8 @@
         ]
       },
       "strands": [
-        "slot5",
-        "slot1"
+        "#0072B2",
+        "#D55E00"
       ],
       "type": "parametric_dna",
       "visible": true

@@ -63,9 +63,9 @@ class ShardBuilder:
 
     def __init__(self) -> None:
         self.records: List[Dict[str, Any]] = []
-        self.seen_ids: set[str] = set()
+        prior_paths = [svg_kit.EXPANSION_50K_DIR / f"shard_v2_{i:02d}.jsonl.zst" for i in range(13, SHARD_INDEX)]
+        self.seen_ik, self.seen_geom, self.seen_ids = chem_kit.load_prior_shard_dedup(prior_paths)
         self.seen_smiles: set[str] = set()
-        self.seen_geom: set[str] = set()
         self.skipped_valence: int = 0
         self.skipped_lint: int = 0
         self.skipped_dup: int = 0
@@ -100,6 +100,10 @@ class ShardBuilder:
             return False
 
         try:
+            ik = chem_kit.canonical_fixed_h_inchikey(smiles)
+            if ik in self.seen_ik:
+                self.skipped_dup += 1
+                return False
             svg, formula, mw = chem_kit.smiles_to_svg(
                 smiles,
                 title,
@@ -123,6 +127,7 @@ class ShardBuilder:
 
         self.seen_ids.add(iid)
         self.seen_smiles.add(smiles)
+        self.seen_ik.add(ik)
         self.seen_geom.add(h_geom)
 
         self.records.append(
@@ -705,7 +710,7 @@ NAMED_ALKALOIDS: List[Tuple[str, str, str, str, List[str], List[str]]] = [
     ("theobromine", "Theobromine", "Cn1cnc2c1c(=O)[nH]c(=O)n2C", "slate_blue", ["purine", "xanthine", "alkaloid"], ["CHEBI:28946", "alkaloid"]),
     ("theophylline", "Theophylline", "Cn1c2[nH]cnc2c(=O)n(C)c1=O", "slate_blue", ["purine", "xanthine", "alkaloid"], ["CHEBI:28177", "alkaloid"]),
     ("paraxanthine", "Paraxanthine", "Cn1cnc2[nH]c(=O)n(C)c(=O)c21", "slate_blue", ["purine", "xanthine", "alkaloid"], ["CHEBI:25858", "alkaloid"]),
-    ("theacrine", "Theacrine", "Cn1c(=O)c2c(nc(=O)n2C)n(C)c1=O", "slate_blue", ["purine", "xanthine", "alkaloid"], ["CHEBI:66789", "alkaloid"]),
+    ("theacrine", "Theacrine", "Cn1c(=O)c2c(n(C)c(=O)n2C)n(C)c1=O", "slate_blue", ["purine", "xanthine", "alkaloid"], ["CHEBI:66789", "alkaloid"]),
     # --- Pyridine, Piperidine, Pyrrolidine, Tropane & Quinolizidine ---
     ("nicotine", "Nicotine", "CN1CCCC1c1cccnc1", "sage_teal", ["pyridine", "pyrrolidine", "alkaloid"], ["CHEBI:18723", "alkaloid"]),
     ("nornicotine", "Nornicotine", "c1cc(C2CCCN2)cnc1", "sage_teal", ["pyridine", "pyrrolidine", "alkaloid"], ["CHEBI:28209", "alkaloid"]),
@@ -788,7 +793,7 @@ def build_alkaloids(builder: ShardBuilder, quota: int) -> int:
         ("net2", "N,N-Diethyltryptamine", "N(CC)CC"),
         ("nprop", "N-Propyltryptamine", "NCCC"),
         ("nac", "N-Acetyltryptamine", "NC(=O)C"),
-        ("nform", "N-Formyltryptamine", "NC=O"),
+        ("nform", "N-Formyltryptamine", "O=CN"),
         ("nprenyl", "N-Prenyltryptamine", "NCC=C(C)C"),
         ("npyr", "N-Pyrrolidinyltryptamine", "N3CCCC3"),
         ("npip", "N-Piperidinyltryptamine", "N3CCCCC3"),
@@ -1156,7 +1161,7 @@ NAMED_TERPENOIDS: List[Tuple[str, str, str, str, List[str], List[str]]] = [
     ("abscisic_acid", "Abscisic Acid", "CC1=CC(=O)CC(C)(C)C1(O)C=CC(C)=CC(=O)O", "sage_teal", ["sesquiterpene", "phytohormone", "terpenoid"], ["CHEBI:2365", "terpenoid"]),
     ("drimenol", "Drimenol", "CC1=CCC2C(C)(C)CCCC2(C)C1CO", "sage_teal", ["sesquiterpene", "terpenoid"], ["CHEBI:4697", "terpenoid"]),
     ("polygodial", "Polygodial", "CC1(C)CCCC2(C)C(C=O)C(C=O)=CCC12", "sage_teal", ["sesquiterpene", "terpenoid"], ["CHEBI:8317", "terpenoid"]),
-    ("guaiazulene", "Guaiazulene", "Cc1ccc2c(C(C)C)cc(C)c2c1", "sage_teal", ["sesquiterpene", "azulene", "terpenoid"], ["CHEBI:5538", "terpenoid"]),
+    ("guaiazulene", "Guaiazulene", "Cc1ccc(C(C)C)cc2c(C)ccc12", "sage_teal", ["sesquiterpene", "azulene", "terpenoid"], ["CHEBI:5538", "terpenoid"]),
     # --- Diterpenes ---
     ("geranylgeraniol", "Geranylgeraniol", "CC(C)=CCCC(C)=CCCC(C)=CCCC(C)=CCO", "muted_ochre", ["diterpene", "terpenoid"], ["CHEBI:16760", "terpenoid"]),
     ("phytol", "Phytol", "CC(C)CCCC(C)CCCC(C)CCCC(C)=CCO", "muted_ochre", ["diterpene", "terpenoid"], ["CHEBI:17327", "terpenoid"]),
@@ -1178,7 +1183,7 @@ NAMED_TERPENOIDS: List[Tuple[str, str, str, str, List[str], List[str]]] = [
     ("oxidosqualene", "2,3-Oxidosqualene", "CC(C)=CCCC(C)=CCCC(C)=CCCC=C(C)CCC=C(C)CCC1OC1(C)C", "muted_ochre", ["triterpene", "isoprenoid", "terpenoid"], ["CHEBI:15441", "terpenoid"]),
     ("oleanolic_acid_core", "Oleanolic Acid", "CC1(C)CCC2(C(=O)O)CCC3(C)C(=CCC4C5(C)CCC(O)C(C)(C)C5CCC43C)C2C1", "muted_ochre", ["triterpene", "oleanane", "terpenoid"], ["CHEBI:37659", "terpenoid"]),
     ("ursolic_acid_core", "Ursolic Acid", "CC1CCC2(C(=O)O)CCC3(C)C(=CCC4C5(C)CCC(O)C(C)(C)C5CCC43C)C2C1C", "muted_ochre", ["triterpene", "ursane", "terpenoid"], ["CHEBI:9908", "terpenoid"]),
-    ("betulinic_acid_core", "Betulinic Acid", "C=C(C)C1CCC2(C(=O)O)CCC3(C)C(CCC4C5(C)CCC(O)C(C)(C)C5CCC43C)C12", "muted_ochre", ["triterpene", "lupane", "terpenoid"], ["CHEBI:3098", "terpenoid"]),
+    ("betulinic_acid_core", "Betulinic Acid", "C=C(C)[C@@H]1CC[C@]2(C(=O)O)CC[C@]3(C)[C@H](CC[C@@H]4[C@@]5(C)CC[C@H](O)C(C)(C)[C@@H]5CC[C@@]43C)[C@@H]12", "muted_ochre", ["triterpene", "lupane", "terpenoid"], ["CHEBI:3098", "terpenoid"]),
     ("maslinic_acid_core", "Maslinic Acid", "CC1(C)CCC2(C(=O)O)CCC3(C)C(=CCC4C5(C)CC(O)C(O)C(C)(C)C5CCC43C)C2C1", "muted_ochre", ["triterpene", "oleanane", "terpenoid"], ["CHEBI:67254", "terpenoid"]),
     ("glycyrrhetinic_acid_core", "Glycyrrhetinic Acid", "CC1(C)CCC2(C)CCC3(C)C(=CC(=O)C4C5(C)CCC(O)C(C)(C)C5CCC43C)C2C1C(=O)O", "muted_ochre", ["triterpene", "oleanane", "terpenoid"], ["CHEBI:30852", "terpenoid"]),
     ("beta_ionone", "Beta-Ionone", "CC1=C(C=CC(C)=O)C(C)(C)CCC1", "sage_teal", ["apocarotenoid", "norisoprenoid", "terpenoid"], ["CHEBI:32325", "terpenoid"]),
@@ -1461,7 +1466,7 @@ NAMED_POLYKETIDES: List[Tuple[str, str, str, str, List[str], List[str]]] = [
     ("phenazine_1_carboxylic_acid", "Phenazine-1-Carboxylic Acid", "O=C(O)c1cccc2nc3ccccc3nc12", "slate_blue", ["phenazine", "microbial_metabolite"], ["CHEBI:28417", "phenazine"]),
     ("hydroxyphenazine_1", "1-Hydroxyphenazine", "Oc1cccc2nc3ccccc3nc12", "slate_blue", ["phenazine", "microbial_metabolite"], ["CHEBI:28418", "phenazine"]),
     ("dibromopyrrole_acid", "4,5-Dibromopyrrole-2-Carboxylic Acid", "O=C(O)c1cc(Br)c(Br)[nH]1", "slate_blue", ["marine_metabolite", "bromopyrrole"], ["CHEBI:67261", "marine_metabolite"]),
-    ("aeroplysinin_1", "Aeroplysinin-1", "COc1c(Br)c(O)C(O)(CC#N)C=C1Br", "slate_blue", ["marine_metabolite", "bromotyrosine"], ["CHEBI:67262", "marine_metabolite"]),
+    ("aeroplysinin_1", "Aeroplysinin-1", "COC1=C(Br)[C@H](O)[C@](O)(CC#N)C=C1Br", "slate_blue", ["marine_metabolite", "bromotyrosine"], ["CHEBI:67262", "marine_metabolite"]),
     # --- Plant Hormones & Signaling Metabolites ---
     ("iaa", "Indole-3-Acetic Acid (IAA)", "O=C(O)Cc1c[nH]c2ccccc12", "sage_teal", ["auxin", "phytohormone", "plant_hormone"], ["CHEBI:16411", "phytohormone"]),
     ("iba", "Indole-3-Butyric Acid (IBA)", "O=C(O)CCCc1c[nH]c2ccccc12", "sage_teal", ["auxin", "phytohormone", "plant_hormone"], ["CHEBI:30854", "phytohormone"]),
@@ -1682,7 +1687,7 @@ def build_polyketides(builder: ShardBuilder, quota: int) -> int:
         ("m_ome_bn", "N6-(3-Methoxybenzyl)", "Cc3cccc(OC)c3"),
         ("p_me_bn", "N6-(4-Methylbenzyl)", "Cc3ccc(C)cc3"),
         ("p_f_bn", "N6-(4-Fluorobenzyl)", "Cc3ccc(F)cc3"),
-        ("thienyl", "N6-(2-Thienylmethyl)", "Cc3cccs3"),
+        ("thienyl", "N6-(2-Thienylmethyl)", "c3ccsc3C"),
         ("pyridyl", "N6-(3-Pyridylmethyl)", "Cc3cccnc3"),
         ("phenethyl", "N6-Phenethyl", "CCc3ccccc3"),
         ("cinnamyl", "N6-Cinnamyl", "CC=Cc3ccccc3"),

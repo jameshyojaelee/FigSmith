@@ -6,7 +6,61 @@
     "unit": "mm",
     "widthMm": 190.5
   },
-  "attribution": {},
+  "attribution": {
+    "bioicons_servier_servier_plasmid": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_plasmid",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "plasmid by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 119.5
+        },
+        {
+          "name": "west",
+          "x": 11.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 117.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "c17d6a448b4a1fa88362c72c53a1ce26a490ee2ceb46f1381a43364ad19a5698",
+      "sha256_raw": "beff4a1c1b7b8d1105d8e6df74d1f9a5a546f71373d4acd862d55b2b2a24b32a",
+      "sha256_verbatim": "c17d6a448b4a1fa88362c72c53a1ce26a490ee2ceb46f1381a43364ad19a5698",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Nucleic_acids/Servier/plasmid.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "DNA",
+        "MESH:D010957",
+        "Nucleic_acids",
+        "SO:0000155",
+        "Servier",
+        "circular DNA",
+        "plasmid"
+      ],
+      "title": "plasmid",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    }
+  },
   "captionPanelRefs": [
     "A",
     "B",
@@ -28,6 +82,122 @@
     }
   ],
   "nodes": {
+    "a_box": {
+      "creditIds": [],
+      "fill": "#F8FAFC",
+      "heightMm": 110,
+      "id": "a_box",
+      "kind": "rect",
+      "locked": false,
+      "name": "Aim 1 Construct Card",
+      "opacity": 1,
+      "originMm": [
+        5,
+        24
+      ],
+      "radiusMm": 1.5,
+      "rotationDeg": 0,
+      "scale": 1,
+      "stroke": "stroke",
+      "strokePt": 0.6,
+      "type": "shape",
+      "visible": true,
+      "widthMm": 54
+    },
+    "a_c": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "a_pl",
+        "port": "south"
+      },
+      "id": "a_c",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "a_dna",
+        "port": "north"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "a_cap": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 8.2,
+      "id": "a_cap",
+      "locked": false,
+      "name": "Label: CRISPR Reporter Knock-In",
+      "opacity": 1,
+      "originMm": [
+        8,
+        118
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "CRISPR Reporter Knock-In"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "a_dna": {
+      "amplitudeMm": 2.2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "a_dna",
+      "locked": false,
+      "name": "Knock-In Locus",
+      "opacity": 1,
+      "originMm": [
+        11,
+        82
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 10,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              13.86,
+              0
+            ],
+            "c2": [
+              28.14,
+              0
+            ],
+            "end": [
+              42,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot6"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
     "a_hdr": {
       "align": "left",
       "creditIds": [],
@@ -54,61 +224,165 @@
       "type": "text",
       "visible": true
     },
-    "a_map": {
-      "creditIds": [],
-      "heightMm": 96,
-      "id": "a_map",
+    "a_pl": {
+      "creditIds": [
+        "bioicons_servier_servier_plasmid"
+      ],
+      "iconId": "bioicons_servier_servier_plasmid",
+      "id": "a_pl",
       "locked": false,
-      "name": "pStash Aim 1 Construct",
+      "name": "Reporter Plasmid",
       "opacity": 1,
       "originMm": [
-        5,
-        24
+        22,
+        34
       ],
+      "overrides": {},
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "a_map",
-      "type": "linked_panel",
+      "style": "studio",
+      "type": "icon",
       "visible": true,
-      "widthMm": 54
-    },
-    "b_bar": {
-      "corner": "br",
-      "creditIds": [],
-      "fontPt": 6,
-      "id": "b_bar",
-      "ink": "#FFFFFF",
-      "insetMm": [
-        2.5,
-        2.5
-      ],
-      "lengthUm": 50,
-      "locked": false,
-      "name": "Scale Bar (50 µm)",
-      "opacity": 1,
-      "panelId": "b_img",
-      "strokePt": 1.25,
-      "type": "scale_bar",
-      "unit": "µm",
-      "visible": true
+      "widthMm": 20
     },
     "b_flow": {
       "creditIds": [],
-      "heightMm": 52,
+      "fontSizePt": 9.8,
+      "heightMm": 54,
       "id": "b_flow",
       "locked": false,
-      "name": "FlowCyto Cohort Gate",
+      "name": "Flow Gate (Synthetic)",
       "opacity": 1,
       "originMm": [
         68,
-        86
+        84
       ],
+      "plotKind": "scatter",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_flow",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "gated_pos",
+          "label": "Activated",
+          "points": [
+            {
+              "x": 4.24,
+              "y": 3.38
+            },
+            {
+              "x": 4.19,
+              "y": 4.42
+            },
+            {
+              "x": 3.32,
+              "y": 4.47
+            },
+            {
+              "x": 4.22,
+              "y": 3.83
+            },
+            {
+              "x": 3.69,
+              "y": 4.14
+            },
+            {
+              "x": 3.72,
+              "y": 4.04
+            },
+            {
+              "x": 3.99,
+              "y": 3.37
+            },
+            {
+              "x": 4.16,
+              "y": 4.22
+            },
+            {
+              "x": 4.4,
+              "y": 4.23
+            },
+            {
+              "x": 4.05,
+              "y": 4.26
+            },
+            {
+              "x": 3.44,
+              "y": 3.95
+            },
+            {
+              "x": 4.36,
+              "y": 4.5
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "background",
+          "label": "Naive",
+          "points": [
+            {
+              "x": 1.12,
+              "y": 2.07
+            },
+            {
+              "x": 1.8,
+              "y": 1.55
+            },
+            {
+              "x": 1.24,
+              "y": 2.05
+            },
+            {
+              "x": 1.38,
+              "y": 1.75
+            },
+            {
+              "x": 1.18,
+              "y": 1.71
+            },
+            {
+              "x": 1.53,
+              "y": 1.44
+            },
+            {
+              "x": 1.28,
+              "y": 1.14
+            },
+            {
+              "x": 2.06,
+              "y": 1.77
+            },
+            {
+              "x": 1.11,
+              "y": 1.74
+            },
+            {
+              "x": 1.94,
+              "y": 1.32
+            }
+          ],
+          "shape": "triangle"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "Flow Gate (Synthetic)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 56
+      "widthMm": 56,
+      "xLabel": "CD44 (log10 MFI)",
+      "xRange": [
+        0.5,
+        5
+      ],
+      "yLabel": "CD69 (log10 MFI)",
+      "yRange": [
+        0.5,
+        5
+      ]
     },
     "b_hdr": {
       "align": "left",
@@ -138,21 +412,126 @@
     },
     "b_img": {
       "creditIds": [],
-      "heightMm": 56,
+      "fontSizePt": 9.8,
+      "heightMm": 54,
       "id": "b_img",
       "locked": false,
-      "name": "Pixelogy Histology",
+      "name": "Histology (Synthetic)",
       "opacity": 1,
       "originMm": [
         68,
         24
       ],
+      "plotKind": "bar_points",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_img",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "ctrl",
+          "label": "WT Cohort",
+          "points": [
+            {
+              "x": 4,
+              "y": 0.4
+            },
+            {
+              "x": 4,
+              "y": 0.5
+            },
+            {
+              "x": 4,
+              "y": 0.6
+            },
+            {
+              "x": 8,
+              "y": 0.5
+            },
+            {
+              "x": 8,
+              "y": 0.6
+            },
+            {
+              "x": 8,
+              "y": 0.4
+            },
+            {
+              "x": 12,
+              "y": 0.5
+            },
+            {
+              "x": 12,
+              "y": 0.7
+            },
+            {
+              "x": 12,
+              "y": 0.6
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "trt",
+          "label": "KO Cohort",
+          "points": [
+            {
+              "x": 4,
+              "y": 1.6
+            },
+            {
+              "x": 4,
+              "y": 1.9
+            },
+            {
+              "x": 4,
+              "y": 2.1
+            },
+            {
+              "x": 8,
+              "y": 3.1
+            },
+            {
+              "x": 8,
+              "y": 3.5
+            },
+            {
+              "x": 8,
+              "y": 3.8
+            },
+            {
+              "x": 12,
+              "y": 4.6
+            },
+            {
+              "x": 12,
+              "y": 4.9
+            },
+            {
+              "x": 12,
+              "y": 5.3
+            }
+          ],
+          "shape": "square"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "Histology (Synthetic)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 56
+      "widthMm": 56,
+      "xLabel": "Age (wk)",
+      "xRange": [
+        2,
+        14
+      ],
+      "yLabel": "Pathology Score",
+      "yRange": [
+        0,
+        6
+      ]
     },
     "c_hdr": {
       "align": "left",
@@ -182,26 +561,231 @@
     },
     "c_sig": {
       "creditIds": [],
+      "fontSizePt": 9.8,
       "heightMm": 114,
       "id": "c_sig",
       "locked": false,
-      "name": "SigCurve Efficacy Curve",
+      "name": "Efficacy (Synthetic)",
       "opacity": 1,
       "originMm": [
         132,
         24
       ],
+      "plotKind": "dose_response",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "c_sig",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "treated",
+          "label": "Lead Therapy",
+          "points": [
+            {
+              "x": -1,
+              "y": 2.98
+            },
+            {
+              "x": -1,
+              "y": 5.81
+            },
+            {
+              "x": -1,
+              "y": 2.08
+            },
+            {
+              "x": -0.5,
+              "y": 7.11
+            },
+            {
+              "x": -0.5,
+              "y": 9.22
+            },
+            {
+              "x": -0.5,
+              "y": 10.62
+            },
+            {
+              "x": 0,
+              "y": 20.86
+            },
+            {
+              "x": 0,
+              "y": 21.82
+            },
+            {
+              "x": 0,
+              "y": 25.16
+            },
+            {
+              "x": 0.5,
+              "y": 47.68
+            },
+            {
+              "x": 0.5,
+              "y": 50
+            },
+            {
+              "x": 0.5,
+              "y": 52.81
+            },
+            {
+              "x": 1,
+              "y": 71.05
+            },
+            {
+              "x": 1,
+              "y": 74.28
+            },
+            {
+              "x": 1,
+              "y": 76.54
+            },
+            {
+              "x": 1.5,
+              "y": 86.71
+            },
+            {
+              "x": 1.5,
+              "y": 82.83
+            },
+            {
+              "x": 1.5,
+              "y": 86.29
+            },
+            {
+              "x": 2,
+              "y": 85.42
+            },
+            {
+              "x": 2,
+              "y": 94.72
+            },
+            {
+              "x": 2,
+              "y": 86.54
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "control",
+          "label": "Vehicle",
+          "points": [
+            {
+              "x": -1,
+              "y": 2.35
+            },
+            {
+              "x": -1,
+              "y": 3.07
+            },
+            {
+              "x": -1,
+              "y": 2.66
+            },
+            {
+              "x": -0.5,
+              "y": 1.51
+            },
+            {
+              "x": -0.5,
+              "y": 2.84
+            },
+            {
+              "x": -0.5,
+              "y": 4.62
+            },
+            {
+              "x": 0,
+              "y": 3.58
+            },
+            {
+              "x": 0,
+              "y": 1.24
+            },
+            {
+              "x": 0,
+              "y": 3.95
+            },
+            {
+              "x": 0.5,
+              "y": 1
+            },
+            {
+              "x": 0.5,
+              "y": 5.42
+            },
+            {
+              "x": 0.5,
+              "y": 2.01
+            },
+            {
+              "x": 1,
+              "y": 2.08
+            },
+            {
+              "x": 1,
+              "y": 3.63
+            },
+            {
+              "x": 1,
+              "y": 2.81
+            },
+            {
+              "x": 1.5,
+              "y": 1.95
+            },
+            {
+              "x": 1.5,
+              "y": 5.14
+            },
+            {
+              "x": 1.5,
+              "y": 3.1
+            },
+            {
+              "x": 2,
+              "y": 5.06
+            },
+            {
+              "x": 2,
+              "y": 4.72
+            },
+            {
+              "x": 2,
+              "y": 3.1
+            }
+          ],
+          "shape": "square"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "Efficacy (Synthetic)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 55
+      "widthMm": 55,
+      "xLabel": "log10 Dose (mg/kg)",
+      "xRange": [
+        -1.2,
+        2.2
+      ],
+      "yLabel": "Tumor Growth Inhib. (%)",
+      "yRange": [
+        0,
+        110
+      ]
     },
     "panel_a": {
       "children": [
         "a_hdr",
-        "a_map"
+        "a_box",
+        "a_pl",
+        "a_dna",
+        "a_c",
+        "a_cap"
       ],
       "creditIds": [],
       "id": "panel_a",
@@ -235,7 +819,6 @@
       "children": [
         "b_hdr",
         "b_img",
-        "b_bar",
         "b_flow"
       ],
       "creditIds": [],
@@ -300,151 +883,7 @@
       "visible": true
     }
   },
-  "provenance": {
-    "a_map": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "6622ac4311bc58ab0dcf16f5958ff452307cfa029a62d828f38f85b7ade07b2a",
-            "umPerPx": null
-          },
-          "modality": "map",
-          "rawInputSha256s": [
-            "c936744dcc0d8ca4036a033a6ac3c4adabe6e870659862804bd8bef887322141"
-          ],
-          "reproScriptSha256": "5aa2fc96e947e6f5d529743380202ee9ad94c294ed8c2b5652680cb29982f02c",
-          "sourceSha256": "97a2e2477528689332bf0002043d05176ba12dcb03a9ea6668205a09cae52e87"
-        }
-      ],
-      "render": {
-        "dpi": 300,
-        "format": "svg",
-        "heightMm": 96,
-        "preset": "nih-r01",
-        "widthMm": 54
-      },
-      "selector": {
-        "app": "pstash",
-        "file": "data/plasmids/aim1_reporter.gbk",
-        "key": "aim1_map",
-        "kind": "map"
-      }
-    },
-    "b_flow": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "fe9bb3922406a2db2ec67cefab671be14e46b8b68ffcf876f83dcd108b058fe5",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "43bf81751d5a7a5c22031c5c312e9bb738b3db05f46eb356a9749e72197e8a84"
-          ],
-          "reproScriptSha256": "d82b3eb1f37388253c36ddbb582c988c789613004ba905b0b029208824c60595",
-          "sourceSha256": "a1cca95c1543b59566f3125e7345ee1982f3d1e39160106861fb9f305dd61d4d"
-        }
-      ],
-      "render": {
-        "dpi": 300,
-        "format": "svg",
-        "heightMm": 52,
-        "preset": "nih-r01",
-        "widthMm": 56
-      },
-      "selector": {
-        "app": "flowcyto",
-        "file": "data/fcs/aim2_cohort.fcs",
-        "key": "aim2_gate",
-        "kind": "gate"
-      }
-    },
-    "b_img": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 65536,
-            "embeddedBarVerified": false,
-            "mime": "image/png",
-            "nativePx": [
-              1400,
-              1400
-            ],
-            "sha256": "85be22cd687c1365d3dc6fcd217984867f390d174ff763aae439e70875d0a495",
-            "umPerPx": 0.35
-          },
-          "modality": "brightfield",
-          "rawInputSha256s": [
-            "46bfaa87124406c8099554600c1bfb64848caf168a80df814cdffadca5c7161b"
-          ],
-          "reproScriptSha256": "8873c68ed2150b8b07adaaa5981595eca50b21d8ded13199289688f1ee17679b",
-          "sourceSha256": "41c04a4c3ec5f5f8e73178a97e74aa1845213969fb05d86059e16e2fb8f71a59"
-        }
-      ],
-      "render": {
-        "dpi": 300,
-        "format": "png",
-        "heightMm": 56,
-        "preset": "nih-r01",
-        "widthMm": 56
-      },
-      "selector": {
-        "app": "pixelogy",
-        "file": "data/microscopy/aim2_tissue.tiff",
-        "key": "aim2_ihc",
-        "kind": "panel"
-      }
-    },
-    "c_sig": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "e48698b3fc19766a5c9a28e06c9adbbed984eb54f9c7286cf68b61025e649203",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "bad0134988990978ef4367ec30c7fabc32dbaaa33519fb6db86fdc65bcfac5a7"
-          ],
-          "reproScriptSha256": "1b48c56ebae8052d6db695ecd5fea63c40fd88ef5590dc418a4c9b50012ce6ed",
-          "sourceSha256": "a35bf02f377e08f46f23b00579a641d632597de05c226d3772d4676ccde53b36"
-        }
-      ],
-      "render": {
-        "dpi": 300,
-        "format": "svg",
-        "heightMm": 114,
-        "preset": "nih-r01",
-        "widthMm": 55
-      },
-      "selector": {
-        "app": "sigcurve",
-        "file": "data/assays/aim3_efficacy.csv",
-        "key": "aim3_dose",
-        "kind": "plot"
-      }
-    }
-  },
+  "provenance": {},
   "schemaVersion": "figsmith-v1.0.0",
   "theme": {
     "paletteId": "okabe-ito",

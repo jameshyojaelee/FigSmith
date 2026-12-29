@@ -214,48 +214,6 @@
       "visible": true,
       "widthMm": 174.2
     },
-    "a_c1": {
-      "creditIds": [],
-      "from": {
-        "nodeId": "a_card_eff",
-        "port": "east"
-      },
-      "id": "a_c1",
-      "kind": "activation",
-      "locked": false,
-      "name": "Pathway Connector",
-      "opacity": 1,
-      "route": "straight",
-      "stroke": "#111827",
-      "strokePt": 0.9,
-      "to": {
-        "nodeId": "a_card_scm",
-        "port": "west"
-      },
-      "type": "connector",
-      "visible": true
-    },
-    "a_c2": {
-      "creditIds": [],
-      "from": {
-        "nodeId": "a_card_scm",
-        "port": "east"
-      },
-      "id": "a_c2",
-      "kind": "activation",
-      "locked": false,
-      "name": "Pathway Connector",
-      "opacity": 1,
-      "route": "straight",
-      "stroke": "#111827",
-      "strokePt": 0.9,
-      "to": {
-        "nodeId": "a_card_tex",
-        "port": "west"
-      },
-      "type": "connector",
-      "visible": true
-    },
     "a_card_eff": {
       "creditIds": [],
       "fill": "#F8FAFC",
@@ -435,11 +393,12 @@
     },
     "a_t_eff_2": {
       "align": "left",
+      "bioTypeset": true,
       "creditIds": [],
       "fontPt": 7.5,
       "id": "a_t_eff_2",
       "locked": false,
-      "name": "Label: GZMB+ · PRF1+",
+      "name": "Label: GZMB · PRF1 high",
       "opacity": 1,
       "originMm": [
         26,
@@ -452,7 +411,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": false,
-          "text": "GZMB+ · PRF1+"
+          "text": "GZMB · PRF1 high"
         }
       ],
       "scale": 1,
@@ -539,11 +498,12 @@
     },
     "a_t_scm_2": {
       "align": "left",
+      "bioTypeset": true,
       "creditIds": [],
       "fontPt": 7.5,
       "id": "a_t_scm_2",
       "locked": false,
-      "name": "Label: TCF1+ · CCR7+",
+      "name": "Label: TCF7 · CCR7 high",
       "opacity": 1,
       "originMm": [
         85,
@@ -556,7 +516,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": false,
-          "text": "TCF1+ · CCR7+"
+          "text": "TCF7 · CCR7 high"
         }
       ],
       "scale": 1,
@@ -643,11 +603,12 @@
     },
     "a_t_tex_2": {
       "align": "left",
+      "bioTypeset": true,
       "creditIds": [],
       "fontPt": 7.5,
       "id": "a_t_tex_2",
       "locked": false,
-      "name": "Label: TOX+ · PD-1hi",
+      "name": "Label: TOX · PDCD1 high",
       "opacity": 1,
       "originMm": [
         144,
@@ -660,7 +621,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": false,
-          "text": "TOX+ · PD-1hi"
+          "text": "TOX · PDCD1 high"
         }
       ],
       "scale": 1,
@@ -738,7 +699,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "CD8+ T-cell functional state stratification"
+          "text": "CD8+ T-cell functional state stratification (independent cohort subsets)"
         }
       ],
       "scale": 1,
@@ -1044,11 +1005,11 @@
       "showTrend": true,
       "sourceFile": "simpson_cd8_subtypes_data.csv",
       "sourceSha256": "075f80d80e63dca945bbca2dc90ef97765d55e95601f3e74e4613a1587793340",
-      "title": "Pooled CD8+ Cohort (n = 54, r = −0.64)",
+      "title": "Pooled CD8+ Cohort (Synthetic, n = 54, r = −0.64)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 80.5,
-      "xLabel": "Activation Stress Score (a.u.)",
+      "xLabel": "Chronic Antigen Exposure Score (a.u.)",
       "xRange": [
         0,
         9
@@ -1078,7 +1039,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Pooled association (r = −0.64)"
+          "text": "Pooled association (r = −0.64, synthetic)"
         }
       ],
       "scale": 1,
@@ -1400,11 +1361,11 @@
       "showTrend": true,
       "sourceFile": "simpson_cd8_subtypes_data.csv",
       "sourceSha256": "075f80d80e63dca945bbca2dc90ef97765d55e95601f3e74e4613a1587793340",
-      "title": "Subtype-Stratified CD8+ States (n = 18/state)",
+      "title": "Subtype-Stratified CD8+ States (Synthetic, n = 18/state)",
       "type": "data_plot",
       "visible": true,
       "widthMm": 80.5,
-      "xLabel": "Activation Stress Score (a.u.)",
+      "xLabel": "Chronic Antigen Exposure Score (a.u.)",
       "xRange": [
         0,
         9
@@ -1421,7 +1382,7 @@
       "fontPt": 8,
       "id": "c_title",
       "locked": false,
-      "name": "Label: Within-subtype stratific",
+      "name": "Label: Subtype stratification (",
       "opacity": 1,
       "originMm": [
         101.5,
@@ -1434,7 +1395,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Within-subtype stratification (r > 0)"
+          "text": "Subtype stratification (r > 0, synth.)"
         }
       ],
       "scale": 1,
@@ -1463,9 +1424,7 @@
         "a_t_tex_1",
         "a_t_tex_2",
         "a_t_tex_3",
-        "a_t_tex_4",
-        "a_c1",
-        "a_c2"
+        "a_t_tex_4"
       ],
       "creditIds": [],
       "id": "panel_a",

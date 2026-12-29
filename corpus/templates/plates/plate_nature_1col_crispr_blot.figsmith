@@ -2,7 +2,7 @@
   "artboard": {
     "backgroundHex": "#FFFFFF",
     "bleedMm": 0,
-    "heightMm": 142,
+    "heightMm": 146,
     "unit": "mm",
     "widthMm": 89
   },
@@ -45,23 +45,13 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Nucleic_acids/Servier/plasmid.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
         "DNA",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
-        "NHEJ",
+        "MESH:D010957",
         "Nucleic_acids",
-        "RT-qPCR",
-        "SO:0000352",
+        "SO:0000155",
         "Servier",
-        "dsDNA",
-        "plasmid",
-        "qPCR"
+        "circular DNA",
+        "plasmid"
       ],
       "title": "plasmid",
       "viewBox": [
@@ -155,7 +145,7 @@
       },
       "strands": [
         "slot1",
-        "slot2"
+        "slot4"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -166,7 +156,7 @@
       "fontPt": 7,
       "id": "a_lbl",
       "locked": false,
-      "name": "Label: Cas9 / sgRNA Locus Cleav",
+      "name": "Label: SpCas9 / sgRNA Locus Cle",
       "opacity": 1,
       "originMm": [
         8,
@@ -179,7 +169,7 @@
           "bold": true,
           "ink": "stroke",
           "italic": false,
-          "text": "Cas9 / sgRNA Locus Cleavage"
+          "text": "SpCas9 / sgRNA Locus Cleavage"
         }
       ],
       "scale": 1,
@@ -207,38 +197,12 @@
       "visible": true,
       "widthMm": 16
     },
-    "b_lbl": {
-      "align": "left",
+    "b_blot": {
       "creditIds": [],
-      "fontPt": 6.5,
-      "id": "b_lbl",
+      "heightMm": 36,
+      "id": "b_blot",
       "locked": false,
-      "name": "Label: pStash Live Vector Const",
-      "opacity": 1,
-      "originMm": [
-        6,
-        90
-      ],
-      "rotationDeg": 0,
-      "runs": [
-        {
-          "baseline": "normal",
-          "bold": false,
-          "ink": "stroke",
-          "italic": false,
-          "text": "pStash Live Vector Construct"
-        }
-      ],
-      "scale": 1,
-      "type": "text",
-      "visible": true
-    },
-    "b_map": {
-      "creditIds": [],
-      "heightMm": 40,
-      "id": "b_map",
-      "locked": false,
-      "name": "pStash Plasmid Map",
+      "name": "CRISPR KO Western Blot (Synthetic)",
       "opacity": 1,
       "originMm": [
         5,
@@ -246,48 +210,151 @@
       ],
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_map",
+      "sourceId": "b_blot",
       "type": "linked_panel",
       "visible": true,
       "widthMm": 79
     },
-    "c_bar": {
-      "corner": "br",
+    "b_lbl": {
+      "align": "left",
       "creditIds": [],
-      "fontPt": 6,
-      "id": "c_bar",
-      "ink": "#FFFFFF",
-      "insetMm": [
-        2.5,
-        2.5
-      ],
-      "lengthUm": 25,
+      "fontPt": 6.5,
+      "id": "b_lbl",
       "locked": false,
-      "name": "Scale Bar (25 µm)",
+      "name": "Label: Western Blot: Target (75",
       "opacity": 1,
-      "panelId": "c_img",
-      "strokePt": 1.25,
-      "type": "scale_bar",
-      "unit": "µm",
+      "originMm": [
+        5,
+        89
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Western Blot: Target (75 kDa) / GAPDH (Synthetic)"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
       "visible": true
     },
-    "c_img": {
+    "c_plot": {
       "creditIds": [],
-      "heightMm": 38,
-      "id": "c_img",
+      "fontSizePt": 7.5,
+      "heightMm": 42,
+      "id": "c_plot",
       "locked": false,
-      "name": "Pixelogy IF Panel",
+      "name": "Target Abundance (Synthetic, n = 3)",
       "opacity": 1,
       "originMm": [
         5,
         99
       ],
+      "plotKind": "bar_points",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "c_img",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "sg_ntc",
+          "label": "sgNTC",
+          "points": [
+            {
+              "x": 1,
+              "y": 96.2
+            },
+            {
+              "x": 1,
+              "y": 102.4
+            },
+            {
+              "x": 1,
+              "y": 101.4
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "clone_1",
+          "label": "KO-1",
+          "points": [
+            {
+              "x": 2,
+              "y": 12.1
+            },
+            {
+              "x": 2,
+              "y": 15.6
+            },
+            {
+              "x": 2,
+              "y": 14.3
+            }
+          ],
+          "shape": "square"
+        },
+        {
+          "color": "#009E73",
+          "id": "clone_2",
+          "label": "KO-2",
+          "points": [
+            {
+              "x": 3,
+              "y": 6.8
+            },
+            {
+              "x": 3,
+              "y": 9.4
+            },
+            {
+              "x": 3,
+              "y": 7.8
+            }
+          ],
+          "shape": "triangle"
+        },
+        {
+          "color": "#CC79A7",
+          "id": "clone_3",
+          "label": "KO-3",
+          "points": [
+            {
+              "x": 4,
+              "y": 9.5
+            },
+            {
+              "x": 4,
+              "y": 12.8
+            },
+            {
+              "x": 4,
+              "y": 10.7
+            }
+          ],
+          "shape": "diamond"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": false,
+      "showTrend": false,
+      "title": "Target Abundance (Synthetic, n = 3)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 79
+      "widthMm": 79,
+      "xLabel": "Clone",
+      "xRange": [
+        0.4,
+        4.6
+      ],
+      "yLabel": "Target / GAPDH (%)",
+      "yRange": [
+        0,
+        120
+      ]
     },
     "panel_a": {
       "children": [
@@ -326,7 +393,7 @@
     },
     "panel_b": {
       "children": [
-        "b_map",
+        "b_blot",
         "b_lbl"
       ],
       "creditIds": [],
@@ -359,8 +426,7 @@
     },
     "panel_c": {
       "children": [
-        "c_img",
-        "c_bar"
+        "c_plot"
       ],
       "creditIds": [],
       "id": "panel_c",
@@ -373,7 +439,7 @@
       ],
       "panel": {
         "frame": {
-          "h": 44,
+          "h": 48,
           "w": 83,
           "x": 3,
           "y": 95
@@ -392,77 +458,40 @@
     }
   },
   "provenance": {
-    "b_map": {
+    "b_blot": {
       "history": [
         {
-          "appVersion": "1.0.0",
+          "appVersion": "0.4.0",
           "audit": [],
           "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "88aaf17c8411545e92581e85fa48c9ff4bf0af4b919c4827eff003a0d44a00cb",
-            "umPerPx": null
-          },
-          "modality": "map",
-          "rawInputSha256s": [
-            "52580ee26d5d28b27556a8ad65e872b80bc44b78c9642a1854a39c30873a7b9c"
-          ],
-          "reproScriptSha256": "22aaa8b021e778dfd447e9795d888471428df75ad548d5aeaae44286d055cabf",
-          "sourceSha256": "1e5545d304bee3bda80693fe00d98534b3d5ca7b4bc5153b9ef268a067120a98"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
-        "heightMm": 40,
-        "preset": "nature-1col",
-        "widthMm": 79
-      },
-      "selector": {
-        "app": "pstash",
-        "file": "data/plasmids/px459_sgrna.gbk",
-        "key": "px459_map",
-        "kind": "map"
-      }
-    },
-    "c_img": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 65536,
+            "bytes": 69185,
             "embeddedBarVerified": false,
             "mime": "image/png",
             "nativePx": [
-              1600,
-              810
+              1185,
+              540
             ],
-            "sha256": "47afca671479024b843ab4387302ec7d723bd07bd63da75d95daad0a20c5976d",
-            "umPerPx": 0.25
+            "sha256": "9bfc7499b77e92ef01d46182ddc6d5dfc9e3cf8dbc34ef9e772d4521d88cce1d",
+            "umPerPx": null
           },
-          "modality": "fluorescence",
-          "rawInputSha256s": [
-            "24425ea7264a2fc60f6cc66fd14b2e0ab89b9c373fcd7c7871db035db83944ed"
-          ],
-          "reproScriptSha256": "16415b1f8d5d2ddda28eeadd905054e0eea667658d9aa004f0b21e902c8c3586",
-          "sourceSha256": "a9e825be578e60c66366afe014b192956ca4fa7980889c36407e29aca446eaca"
+          "modality": "blot",
+          "rawInputSha256s": [],
+          "reproScriptSha256": "8d9813ba8b4517f562d3165cef351ffa2c25f00a3159b1ddd382d78793352748",
+          "sourceSha256": "9bfc7499b77e92ef01d46182ddc6d5dfc9e3cf8dbc34ef9e772d4521d88cce1d"
         }
       ],
       "render": {
-        "dpi": 600,
+        "dpi": 381,
         "format": "png",
-        "heightMm": 40,
+        "heightMm": 36,
         "preset": "nature-1col",
         "widthMm": 79
       },
       "selector": {
-        "app": "pixelogy",
-        "file": "data/microscopy/crispr_ko_if.tiff",
-        "key": "ko_if_panel",
-        "kind": "panel"
+        "app": "local",
+        "file": "fixtures/crispr_western_blot.png",
+        "key": "b_blot",
+        "kind": "image"
       }
     }
   },
@@ -479,5 +508,5 @@
     ],
     "stroke": "#233044"
   },
-  "title": "Nature 1-Col: CRISPR Editing & Validation"
+  "title": "Nature 1-Col: CRISPR Editing & Western Blot Validation"
 }

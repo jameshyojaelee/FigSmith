@@ -45,30 +45,12 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/380",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CL:0000094",
         "CL:0000775",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0005694",
-        "HDR",
-        "MASH",
-        "MASLD",
-        "MESH:D000715",
-        "MESH:D004247",
         "MESH:D009504",
-        "NETosis",
-        "NETs",
-        "NHEJ",
         "PMN",
-        "RT-qPCR",
-        "SO:0000352",
-        "UBERON:0000062",
-        "anatomy",
-        "dsDNA"
+        "granulocyte",
+        "leukocyte",
+        "neutrophil"
       ],
       "title": "Neutrophil",
       "viewBox": [
@@ -77,85 +59,71 @@
       ],
       "zero_attribution_eligible": true
     },
-    "niaid_651": {
-      "author": "Alexander Stewart",
-      "id": "niaid_651",
+    "niaid_700": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_700",
       "modifications_history": [
         "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
-        "FigSmith v1.0: stripped 123B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+        "FigSmith v1.0: stripped 228B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
       ],
       "normalization_tier": "HarmonizeFull",
-      "notice": "Receptor Protein by Alexander Stewart (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "notice": "Toll-like Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
       "ports": [
         {
           "name": "north",
           "x": 63.5,
-          "y": 29.5
+          "y": 13.5
         },
         {
           "name": "south",
           "x": 63.5,
-          "y": 105.5
+          "y": 97.5
         },
         {
           "name": "west",
-          "x": 7.5,
-          "y": 63.5
+          "x": 55.5,
+          "y": 62.5
         },
         {
           "name": "east",
-          "x": 121.5,
-          "y": 63.5
+          "x": 72.5,
+          "y": 62.5
         },
         {
           "name": "extracellular",
-          "x": 7.5,
-          "y": 13.5
+          "x": 54.5,
+          "y": 6.5
         },
         {
           "name": "membrane_mid",
           "x": 63.5,
-          "y": 63.5
+          "y": 62.5
         },
         {
           "name": "intracellular",
-          "x": 120.5,
-          "y": 114.5
+          "x": 60.5,
+          "y": 119.5
         }
       ],
-      "sha256_norm": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
-      "sha256_raw": "90a603d6ef1c4fdef553ea26364becaa7c9c9821655e4cf5e632a4edb110cba6",
-      "sha256_verbatim": "3444aaac6d5c6d9080da7eee0e4660208f98ef2c860a6ca6f2fab9418361e868",
+      "sha256_norm": "c442df5d397fa3f1c09fb8478ba7bbc855bcc17a5685d3146b99fe98827892f2",
+      "sha256_raw": "c772a98cbcd24eb0c6e5ed4fd2e1c3b7af789ddd4d33b743cc024cc15f7a1b8a",
+      "sha256_verbatim": "c442df5d397fa3f1c09fb8478ba7bbc855bcc17a5685d3146b99fe98827892f2",
       "source": "niaid_bioart",
-      "source_url": "https://bioart.niaid.nih.gov/bioart/651",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/700",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
+        "Immunity",
         "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "NHEJ",
-        "PD-1",
-        "PD-L1",
-        "RT-qPCR",
-        "RTK",
-        "SO:0000352",
-        "TCR"
+        "TRL",
+        "dendritic cells",
+        "macrophages",
+        "receptor",
+        "sentinel cells",
+        "signaling",
+        "single-spanning receptors"
       ],
-      "title": "Receptor Protein",
+      "title": "Toll-like Receptor",
       "viewBox": [
         128,
         128
@@ -200,30 +168,8 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/765",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "Cryo-EM",
-        "DNA",
-        "GO:0003674",
-        "GO:0005694",
-        "HDR",
         "Line Art",
-        "MESH:D004247",
-        "MESH:D011506",
-        "NHEJ",
-        "Proteins",
-        "RT-qPCR",
-        "SO:0000352",
-        "Vector",
-        "cytokine",
-        "dsDNA",
-        "enzyme",
-        "kinase",
-        "plasmid",
-        "protein"
+        "proteins"
       ],
       "title": "Signaling Protein",
       "viewBox": [
@@ -270,29 +216,17 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/790",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "Bacteria",
-        "CRISPR",
-        "Cas9",
         "Cells",
         "Cells and Organelles",
-        "ChIP-seq",
-        "DNA",
-        "GO:0005694",
         "Gram Negative Bacteria",
-        "HDR",
-        "MESH:D004247",
-        "NHEJ",
-        "RT-qPCR",
-        "SO:0000352",
-        "Vector",
+        "MESH:D001419",
+        "NCBITaxon:2",
         "bacteria",
+        "bacterium",
         "blue",
-        "dsDNA",
         "ecoli",
-        "plasmid",
-        "qPCR"
+        "microbe",
+        "microbiology"
       ],
       "title": "Bacteria",
       "viewBox": [
@@ -517,7 +451,7 @@
       },
       "strands": [
         "slot1",
-        "slot2"
+        "slot4"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -539,7 +473,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "slot3",
+          "ink": "#B42318",
           "italic": false,
           "text": "+P IκBα"
         }
@@ -627,9 +561,9 @@
     },
     "tlr": {
       "creditIds": [
-        "niaid_651"
+        "niaid_700"
       ],
-      "iconId": "niaid_651",
+      "iconId": "niaid_700",
       "id": "tlr",
       "locked": false,
       "name": "Surface TLR",

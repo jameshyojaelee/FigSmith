@@ -587,8 +587,12 @@ export function shouldRedactHistoryForTier(
   activeTier: PrivacyTier,
   _nextProvider: ExtendedCopilotProviderId,
 ): boolean {
-  if (activeTier !== "metrics_only_redaction") return false;
-  return originTier !== "metrics_only_redaction";
+  if (activeTier === "open_local_default") return false;
+  if (activeTier === "metrics_only_redaction") {
+    return originTier !== "metrics_only_redaction";
+  }
+  // Escalation to airgapped_local_only also withholds open_local_default origin prose (R13-MINOR-1)
+  return originTier !== "airgapped_local_only" && originTier !== "metrics_only_redaction";
 }
 
 /**
@@ -619,7 +623,13 @@ export function buildMultiTurnPrompt(params: {
   const parts: string[] = [contextHeader];
 
   if (scopedPolicy && docForScope) {
-    const env = buildSpatialPromptEnvelope(docForScope, scopedPolicy.region, userText, scopedPolicy);
+    const env = buildSpatialPromptEnvelope(
+      docForScope,
+      scopedPolicy.region,
+      userText,
+      scopedPolicy,
+      privacyTier,
+    );
     parts.push(env.systemConstraintBlock);
   }
 

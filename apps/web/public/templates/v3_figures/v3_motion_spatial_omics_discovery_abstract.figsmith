@@ -1372,6 +1372,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 111.8
     },
     "a_adt": {
@@ -1742,6 +1743,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 111.8
     },
     "b_bg": {
@@ -2045,6 +2047,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 111.8
     },
     "c_bg": {
@@ -2330,7 +2333,7 @@
     },
     "d_accent": {
       "creditIds": [],
-      "fill": "#CC79A7",
+      "fill": "#9E1B52",
       "heightMm": 0.7,
       "id": "d_accent",
       "kind": "rect",
@@ -2348,6 +2351,7 @@
       "strokePt": 0.5,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 111.8
     },
     "d_adc": {

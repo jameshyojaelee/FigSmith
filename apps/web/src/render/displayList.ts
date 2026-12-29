@@ -40,6 +40,7 @@ import {
   mul,
   parentMap,
   poseMatrix,
+  projectProteinResiduePorts,
   routeConnectorAuto,
   routeConnectorBetween,
   sampleAtDistance,
@@ -246,7 +247,7 @@ export function buildAmbientContactShadowPaths(
 function buildRimBevelPaths(
   bounds: Box,
   radiusMm = 0,
-  lightAngleDeg = 135,
+  lightAngleDeg = 45,
 ): { clipCmds: Cmd[]; highlightCmds: Cmd[]; shadowCmds: Cmd[] } {
   const r = Math.max(0, Math.min(radiusMm, bounds.w / 2, bounds.h / 2));
   const rad = (lightAngleDeg * Math.PI) / 180;
@@ -739,24 +740,19 @@ export function buildProteinSchematicOps(n: ParametricProteinNode, theme: Theme)
     }
   }
 
-  // Subtle pinned residue anchor rings when residue callout ports are configured
+  // Subtle pinned residue anchor rings at actual quaternion-projected 3D C-alpha coordinates
   if (n.pinnedResidues && n.pinnedResidues.length > 0) {
-    const cxMm = w * 0.5;
-    const cyMm = h * 0.5;
-    const rx = w * 0.34;
-    const ry = h * 0.34;
-    n.pinnedResidues.forEach((_, idx) => {
-      const ang = (idx / Math.max(1, n.pinnedResidues!.length)) * Math.PI * 2 - Math.PI / 4;
+    for (const port of projectProteinResiduePorts(n)) {
       ops.push({
         kind: "path",
         path: {
-          path: circle(cxMm + Math.cos(ang) * rx, cyMm + Math.sin(ang) * ry, 0.9),
+          path: circle(port.xMm, port.yMm, 0.9),
           fill: "#FFFFFF",
           stroke: "#C9265E",
           strokePt: 0.75,
         },
       });
-    });
+    }
   }
 
   return ops;
@@ -1070,10 +1066,20 @@ function plotMarkerCmds(shape: DataPlotShape, cx: number, cy: number, r: number)
   }
 }
 
+/** 64-bit SplitMix64 jitter in `[-1, 1]` matching Rust `figsmith-core/src/data_plot.rs::deterministic_jitter`. */
+const MASK_64 = (1n << 64n) - 1n;
 function deterministicJitter(seriesIdx: number, ptIdx: number): number {
-  let s = (Math.imul(seriesIdx + 1, 73856093) ^ Math.imul(ptIdx + 1, 19349663)) >>> 0;
-  s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-  return (s / 4294967296 - 0.5) * 2; // [-1, 1]
+  let x =
+    (((BigInt(seriesIdx) * 0x9e3779b97f4a7c15n) & MASK_64) ^
+      (((BigInt(ptIdx) + 1n) * 0xbf58476d1ce4e5b9n) & MASK_64)) &
+    MASK_64;
+  x = (x ^ (x >> 30n)) & MASK_64;
+  x = (x * 0xbf58476d1ce4e5b9n) & MASK_64;
+  x = (x ^ (x >> 27n)) & MASK_64;
+  x = (x * 0x94d049bb133111ebn) & MASK_64;
+  x = (x ^ (x >> 31n)) & MASK_64;
+  const unit = Number(x >> 11n) / 9007199254740992; // 2^53
+  return unit * 2 - 1;
 }
 
 function quantileSorted(sorted: readonly number[], q: number): number {
@@ -1103,49 +1109,215 @@ interface DataPlotBuildBundle {
   rotatedTexts?: DataPlotRotatedText[];
 }
 
+/** Exact two-sided 95% Student-t critical value (matches Rust `data_plot.rs::t_critical_95`, max err 1.75e-6). */
+const T_CRIT_95_TABLE: readonly number[] = [
+  12.706204736432095, 4.302652729911275, 3.182446305284263, 2.7764451051977987, 2.5705818366147395,
+  2.4469118487916806, 2.3646242510102993, 2.3060041350333704, 2.2621571627409915, 2.2281388519649385,
+  2.200985160082949, 2.1788128296634177, 2.1603686564610127, 2.1447866879169273, 2.131449545559323,
+  2.1199052992210112, 2.1098155778331806, 2.10092204024096, 2.093024054408263, 2.0859634472658364,
+  2.079613844727662, 2.0738730679040147, 2.0686576104190406, 2.0638985616280205, 2.059538552753294,
+  2.055529438642871, 2.0518305164802833, 2.048407141795244, 2.045229642132703, 2.0422724563012373,
+];
+
 function studentT95(df: number): number {
-  if (df <= 1) return 12.706;
-  if (df === 2) return 4.303;
-  if (df === 3) return 3.182;
-  if (df === 4) return 2.776;
-  if (df === 5) return 2.571;
-  if (df <= 10) return 2.228 + (10 - df) * 0.055;
-  return 1.96 + 2.37 / df + 3.2 / (df * df);
+  if (df <= 0) return 1.959963984540054;
+  if (df <= 30) return T_CRIT_95_TABLE[df - 1];
+  const z = 1.959963984540054;
+  const z2 = z * z;
+  const z3 = z2 * z;
+  const z5 = z3 * z2;
+  const z7 = z5 * z2;
+  const z9 = z7 * z2;
+  const d = df;
+  const g1 = (z3 + z) / 4;
+  const g2 = (5 * z5 + 16 * z3 + 3 * z) / 96;
+  const g3 = (3 * z7 + 19 * z5 + 17 * z3 - 15 * z) / 384;
+  const g4 = (79 * z9 + 776 * z7 + 1482 * z5 - 1920 * z3 - 945 * z) / 92160;
+  return z + g1 / d + g2 / (d * d) + g3 / (d * d * d) + g4 / (d * d * d * d);
+}
+
+function isDegeneratePlotSpan(lo: number, hi: number): boolean {
+  const span = Math.abs(hi - lo);
+  const scale = Math.max(Math.abs(lo), Math.abs(hi));
+  return !Number.isFinite(span) || span <= scale * 1e-12 || span <= Number.MIN_VALUE * 1e12;
+}
+
+type ColumnGroup = {
+  seriesIdx: number;
+  xVal: number;
+  pts: Array<{ ptIdx: number; pt: DataBoundPlotNode["series"][number]["points"][number] }>;
+};
+
+function groupByPlotColumn(series: DataBoundPlotNode["series"]): ColumnGroup[] {
+  const allXs: number[] = [];
+  for (const s of series) {
+    for (const p of s.points) {
+      if (Number.isFinite(p.x) && Number.isFinite(p.y)) allXs.push(p.x);
+    }
+  }
+  if (allXs.length === 0) return [];
+  allXs.sort((a, b) => a - b);
+  const xLo = allXs[0];
+  const xHi = allXs[allXs.length - 1];
+  const xSpan = Math.abs(xHi - xLo);
+  const xScale = Math.max(Math.abs(xLo), Math.abs(xHi));
+  const tol = Math.max(xSpan * 1e-6, xScale * 1e-12, 1e-300);
+
+  const binCenters: number[] = [];
+  for (const x of allXs) {
+    if (binCenters.length > 0 && Math.abs(x - binCenters[binCenters.length - 1]) <= tol) continue;
+    binCenters.push(x);
+  }
+  const findBin = (x: number): number => {
+    let bestI = 0;
+    let bestD = Infinity;
+    for (let i = 0; i < binCenters.length; i++) {
+      const d = Math.abs(x - binCenters[i]);
+      if (d < bestD) {
+        bestD = d;
+        bestI = i;
+      }
+    }
+    return bestI;
+  };
+
+  const map = new Map<string, { bIdx: number; sIdx: number; xVal: number; pts: ColumnGroup["pts"] }>();
+  for (let sIdx = 0; sIdx < series.length; sIdx++) {
+    const s = series[sIdx];
+    for (let ptIdx = 0; ptIdx < s.points.length; ptIdx++) {
+      const pt = s.points[ptIdx];
+      if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) continue;
+      const bIdx = findBin(pt.x);
+      const key = `${bIdx}:${sIdx}`;
+      let entry = map.get(key);
+      if (!entry) {
+        entry = { bIdx, sIdx, xVal: binCenters[bIdx], pts: [] };
+        map.set(key, entry);
+      }
+      entry.pts.push({ ptIdx, pt });
+    }
+  }
+
+  return Array.from(map.values())
+    .sort((a, b) => (a.bIdx !== b.bIdx ? a.bIdx - b.bIdx : a.sIdx - b.sIdx))
+    .map((e) => ({ seriesIdx: e.sIdx, xVal: e.xVal, pts: e.pts }));
+}
+
+function layoutDodgedPlotColumns(
+  groups: readonly ColumnGroup[],
+  sx: (x: number) => number,
+  plotW: number,
+): Array<{ seriesIdx: number; cxMm: number; slotWMm: number; dodged: boolean; pts: ColumnGroup["pts"] }> {
+  if (groups.length === 0) return [];
+  const xs = Array.from(new Set(groups.map((g) => Number(sx(g.xVal).toFixed(2))))).sort((a, b) => a - b);
+  let minGapAll = Infinity;
+  for (let i = 1; i < xs.length; i++) {
+    const g = Math.abs(xs[i] - xs[i - 1]);
+    if (g > 0.25) minGapAll = Math.min(minGapAll, g);
+  }
+  const fallback = plotW / (Math.max(1, xs.length) + 1);
+  const rawColW = Number.isFinite(minGapAll) ? minGapAll * 0.72 : fallback * 0.65;
+  const colW = Math.max(2.2, Math.min(Math.max(2.2, Math.min(14.0, plotW * 0.28)), rawColW));
+
+  const clusters: Array<{ cx: number; idxs: number[] }> = [];
+  for (let gi = 0; gi < groups.length; gi++) {
+    const cx = sx(groups[gi].xVal);
+    const last = clusters[clusters.length - 1];
+    if (last && Math.abs(cx - last.cx) <= 0.01) {
+      last.idxs.push(gi);
+    } else {
+      clusters.push({ cx, idxs: [gi] });
+    }
+  }
+
+  let minClusterGap = Infinity;
+  for (let i = 1; i < clusters.length; i++) {
+    const g = Math.abs(clusters[i].cx - clusters[i - 1].cx);
+    if (g > 0.25) minClusterGap = Math.min(minClusterGap, g);
+  }
+
+  const out: Array<{ seriesIdx: number; cxMm: number; slotWMm: number; dodged: boolean; pts: ColumnGroup["pts"] }> = [];
+  for (const cl of clusters) {
+    const k = cl.idxs.length;
+    if (k === 1) {
+      const grp = groups[cl.idxs[0]];
+      out.push({ seriesIdx: grp.seriesIdx, cxMm: cl.cx, slotWMm: colW, dodged: false, pts: grp.pts });
+    } else {
+      const clusterW = Number.isFinite(minClusterGap)
+        ? Math.max(2.4, Math.min(Math.max(2.4, plotW * 0.45), minClusterGap * 0.8))
+        : Math.max(2.4, Math.min(24.0, plotW * 0.55));
+      const slotStep = clusterW / k;
+      cl.idxs.forEach((gi, rank) => {
+        const grp = groups[gi];
+        const offset = (rank - (k - 1) / 2) * slotStep;
+        out.push({
+          seriesIdx: grp.seriesIdx,
+          cxMm: cl.cx + offset,
+          slotWMm: slotStep,
+          dodged: true,
+          pts: grp.pts,
+        });
+      });
+    }
+  }
+  return out;
+}
+
+/** Smooth monotone-clamped cubic Bézier spline matching Rust `data_plot.rs::smooth_curve_segs`. */
+function smoothPlotCurveCmds(pts: readonly Point[]): Cmd[] {
+  if (pts.length === 0) return [];
+  if (pts.length === 1) return [["M", pts[0][0], pts[0][1]]];
+  if (pts.length === 2) return [["M", pts[0][0], pts[0][1]], ["L", pts[1][0], pts[1][1]]];
+  const cmds: Cmd[] = [["M", pts[0][0], pts[0][1]]];
+  const n = pts.length;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = i === 0 ? pts[0] : pts[i - 1];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = i + 2 < n ? pts[i + 2] : pts[n - 1];
+    const minX = Math.min(p1[0], p2[0]);
+    const maxX = Math.max(p1[0], p2[0]);
+    const ySpan = Math.abs(p2[1] - p1[1]);
+    const minY = Math.min(p1[1], p2[1]) - ySpan * 0.25;
+    const maxY = Math.max(p1[1], p2[1]) + ySpan * 0.25;
+    const c1x = Math.max(minX, Math.min(maxX, p1[0] + (p2[0] - p0[0]) / 6));
+    const c1y = Math.max(minY, Math.min(maxY, p1[1] + (p2[1] - p0[1]) / 6));
+    const c2x = Math.max(minX, Math.min(maxX, p2[0] - (p3[0] - p1[0]) / 6));
+    const c2y = Math.max(minY, Math.min(maxY, p2[1] - (p3[1] - p1[1]) / 6));
+    cmds.push(["C", c1x, c1y, c2x, c2y, p2[0], p2[1]]);
+  }
+  return cmds;
 }
 
 function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildBundle {
   const w = n.widthMm ?? DEFAULT_DATA_PLOT_WIDTH_MM;
   const h = n.heightMm ?? DEFAULT_DATA_PLOT_HEIGHT_MM;
-  const fontPt = Math.max(4.5, Math.min(18, n.fontSizePt ?? 7));
+  const fontPt = Math.max(4.0, Math.min(24.0, n.fontSizePt ?? 7.5));
   const em = fontPt * PT_TO_MM;
-  const tickFont = Math.max(4.5, fontPt * 0.85);
+  const tickFont = Math.max(Math.min(fontPt, 5.2), fontPt * 0.88);
   const tickEm = tickFont * PT_TO_MM;
-  const legFont = Math.max(4.5, fontPt * 0.78);
+  const legFont = Math.max(5.0, fontPt * 0.82);
   const legEm = legFont * PT_TO_MM;
   const ink: Hex = theme.stroke || "#1E293B";
-  const mutedInk: Hex = "#475569";
+  const mutedInk: Hex = "#334155";
   const gridInk: Hex = "#CBD5E1";
 
-  const categoricalKind = n.plotKind === "violin_box" || n.plotKind === "bar_points";
+  const isGroupedKind = n.plotKind === "violin_box" || n.plotKind === "bar_points";
+  const groups = isGroupedKind ? groupByPlotColumn(n.series) : [];
+  // Categorical x-ticks apply when each series occupies a single distinct x column (matching Rust `categorical_columns`)
+  const seenSeriesInGroups = new Set(groups.map((g) => g.seriesIdx));
+  const seenBinsInGroups = new Set(groups.map((g) => g.xVal));
+  const categoricalKind =
+    isGroupedKind &&
+    groups.length > 0 &&
+    groups.length === n.series.length &&
+    seenSeriesInGroups.size === n.series.length &&
+    seenBinsInGroups.size === groups.length;
   const showLegend = n.showLegend !== false && n.series.length > 0;
 
-  // Compute real category x positions for bar_points / violin_box (honoring 1-based pt.x when present)
-  const catXs: number[] = [];
-  if (categoricalKind && n.series.length > 0) {
-    const rawMeans = n.series.map((s, si) => {
-      const finiteXs = s.points.map((p) => p.x).filter((x) => Number.isFinite(x));
-      if (finiteXs.length === 0) return si;
-      return finiteXs.reduce((acc, v) => acc + v, 0) / finiteXs.length;
-    });
-    const uniqueCount = new Set(rawMeans.map((v) => Number(v.toFixed(4)))).size;
-    for (let si = 0; si < n.series.length; si++) {
-      catXs.push(uniqueCount === n.series.length ? rawMeans[si] : si);
-    }
-  }
-
-  // Pre-compute horizontal top-strip legend rows so legends never clip off the right edge
+  // Pre-compute horizontal top-strip legend rows with FULL labels (no truncation / 12-series cap)
   const padLeft = (n.yLabel ? em * 3.7 : em * 2.55) + 2.2;
-  const padRight = 2.6;
+  const padRight = 2.8;
   const approxPlotW = Math.max(12, w - padLeft - padRight);
   const swatchR = Math.max(0.55, Math.min(0.95, legEm * 0.34));
   const legendRows: Array<Array<{ label: string; color: Hex; shape: DataPlotShape; widthMm: number }>> = [];
@@ -1153,9 +1325,9 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
     let curRow: Array<{ label: string; color: Hex; shape: DataPlotShape; widthMm: number }> = [];
     let curW = 0;
     const itemGap = 2.2;
-    for (let si = 0; si < Math.min(12, n.series.length); si++) {
+    for (let si = 0; si < n.series.length; si++) {
       const s = n.series[si];
-      const lbl = (s.label || s.id).trim().slice(0, 28);
+      const lbl = (s.label || s.id).trim();
       const shape: DataPlotShape = s.shape ?? DATA_PLOT_SHAPES[si % DATA_PLOT_SHAPES.length];
       const itemW = swatchR * 2.4 + 0.6 + lbl.length * legEm * 0.54;
       if (curRow.length > 0 && curW + itemGap + itemW > approxPlotW + 0.5) {
@@ -1169,23 +1341,24 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
     }
     if (curRow.length > 0) legendRows.push(curRow);
   }
-  const legendRowH = Math.max(2.3, legEm * 1.42);
+  const legendRowH = Math.max(2.3, legEm * 1.4);
   const legendBandH = legendRows.length > 0 ? legendRows.length * legendRowH + 1.2 : 0;
 
-  // Detect whether categorical x-axis labels need -35 deg rotation to avoid overlapping
+  // Detect whether categorical x-axis labels need -35 deg rotation (using FULL untruncated label lengths)
   let rotateCatTicks = false;
   let maxCatLabelLen = 0;
-  if (categoricalKind && n.series.length > 1) {
-    const slotW = approxPlotW / Math.max(1, n.series.length);
-    for (const s of n.series) {
-      const lblLen = Math.min(18, (s.label || s.id).length);
+  if (categoricalKind && groups.length > 1) {
+    const slotW = approxPlotW / Math.max(1, groups.length);
+    for (const g of groups) {
+      const s = n.series[g.seriesIdx];
+      const lblLen = (s.label || s.id).length;
       if (lblLen > maxCatLabelLen) maxCatLabelLen = lblLen;
       if (lblLen * tickEm * 0.56 > slotW * 0.86) {
         rotateCatTicks = true;
       }
     }
   }
-  const catTickExtraBottom = rotateCatTicks ? Math.min(7.5, maxCatLabelLen * tickEm * 0.32) : 0;
+  const catTickExtraBottom = rotateCatTicks ? Math.min(8.5, maxCatLabelLen * tickEm * 0.34) : 0;
 
   const titleBandH = n.title ? em * 1.85 : em * 0.55;
   const padTop = Math.min(h * 0.42, titleBandH + legendBandH + 1.4);
@@ -1198,76 +1371,147 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
   const ops: LocalOp[] = [];
   const rotatedTexts: DataPlotRotatedText[] = [];
 
-  // Gather finite data bounds
+  // 0. Clean white plot area background (matching Rust `data_plot.rs:1244`)
+  ops.push({
+    kind: "path",
+    path: {
+      path: rect(0, 0, w, h),
+      fill: "#FFFFFF",
+      fillOpacity: 1.0,
+      stroke: null,
+      strokePt: 0,
+      role: "plot_bg",
+    },
+  });
+
+  // Gather finite data bounds (matching Rust `data_plot.rs::compute_domains`)
   let rawXMin = Infinity;
   let rawXMax = -Infinity;
   let rawYMin = Infinity;
   let rawYMax = -Infinity;
 
-  if (categoricalKind && catXs.length > 0) {
-    const minCat = Math.min(...catXs);
-    const maxCat = Math.max(...catXs);
-    const minStep = catXs.length > 1 ? Math.max(0.5, (maxCat - minCat) / (catXs.length - 1)) : 1.0;
-    rawXMin = minCat - minStep * 0.6;
-    rawXMax = maxCat + minStep * 0.6;
-  }
-
   for (const s of n.series) {
     for (const pt of s.points) {
-      if (!categoricalKind) {
-        if (pt.x < rawXMin) rawXMin = pt.x;
-        if (pt.x > rawXMax) rawXMax = pt.x;
-      }
+      if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) continue;
+      if (pt.x < rawXMin) rawXMin = pt.x;
+      if (pt.x > rawXMax) rawXMax = pt.x;
       if (pt.y < rawYMin) rawYMin = pt.y;
       if (pt.y > rawYMax) rawYMax = pt.y;
-      if (pt.yLow !== undefined && pt.yLow < rawYMin) rawYMin = pt.yLow;
-      if (pt.yHigh !== undefined && pt.yHigh > rawYMax) rawYMax = pt.yHigh;
+      if (pt.yLow !== undefined && Number.isFinite(pt.yLow)) {
+        rawYMin = Math.min(rawYMin, pt.yLow);
+        rawYMax = Math.max(rawYMax, pt.yLow);
+      }
+      if (pt.yHigh !== undefined && Number.isFinite(pt.yHigh)) {
+        rawYMin = Math.min(rawYMin, pt.yHigh);
+        rawYMax = Math.max(rawYMax, pt.yHigh);
+      }
+    }
+  }
+  // Include bar_points group mean ± SD in auto-domain so SD error bars are never clipped
+  if (n.plotKind === "bar_points") {
+    for (const grp of groups) {
+      if (grp.pts.length >= 2) {
+        const mean = grp.pts.reduce((acc, p) => acc + p.pt.y, 0) / grp.pts.length;
+        const sd = Math.sqrt(
+          grp.pts.reduce((acc, p) => acc + (p.pt.y - mean) * (p.pt.y - mean), 0) / (grp.pts.length - 1),
+        );
+        if (Number.isFinite(sd)) {
+          rawYMin = Math.min(rawYMin, mean - sd);
+          rawYMax = Math.max(rawYMax, mean + sd);
+        }
+      }
     }
   }
   if (n.referenceLines) {
     for (const rl of n.referenceLines) {
-      if (rl.axis === "x" && !categoricalKind) {
-        if (rl.value < rawXMin) rawXMin = rl.value;
-        if (rl.value > rawXMax) rawXMax = rl.value;
-      } else if (rl.axis === "y") {
-        if (rl.value < rawYMin) rawYMin = rl.value;
-        if (rl.value > rawYMax) rawYMax = rl.value;
+      if (!Number.isFinite(rl.value)) continue;
+      if (rl.axis === "x" && Number.isFinite(rawXMin)) {
+        rawXMin = Math.min(rawXMin, rl.value);
+        rawXMax = Math.max(rawXMax, rl.value);
+      } else if (rl.axis === "y" && Number.isFinite(rawYMin)) {
+        rawYMin = Math.min(rawYMin, rl.value);
+        rawYMax = Math.max(rawYMax, rl.value);
       }
     }
   }
-  if (!Number.isFinite(rawXMin) || !Number.isFinite(rawXMax)) {
+  if (!Number.isFinite(rawXMin) || !Number.isFinite(rawXMax) || !Number.isFinite(rawYMin) || !Number.isFinite(rawYMax)) {
     rawXMin = 0;
     rawXMax = 1;
-  }
-  if (!Number.isFinite(rawYMin) || !Number.isFinite(rawYMax)) {
     rawYMin = 0;
     rawYMax = 1;
   }
-  if (n.plotKind === "bar_points" && rawYMin > 0) rawYMin = 0;
-  if (n.plotKind === "kaplan_meier") {
-    rawYMin = Math.min(0, rawYMin);
-    rawYMax = Math.max(1, rawYMax);
-  }
-  if (Math.abs(rawXMax - rawXMin) < 1e-9) {
-    rawXMin -= 1;
-    rawXMax += 1;
-  }
-  if (Math.abs(rawYMax - rawYMin) < 1e-9) {
-    rawYMin -= 1;
-    rawYMax += 1;
+
+  let xMin: number;
+  let xMax: number;
+  if (n.xRange && Number.isFinite(n.xRange[0]) && Number.isFinite(n.xRange[1]) && n.xRange[0] < n.xRange[1]) {
+    xMin = n.xRange[0];
+    xMax = n.xRange[1];
+  } else if (isDegeneratePlotSpan(rawXMin, rawXMax)) {
+    const pad = Math.max(Math.abs(rawXMin), 1.0);
+    xMin = rawXMin - pad;
+    xMax = rawXMax + pad;
+  } else {
+    const padFrac = isGroupedKind ? 0.14 : n.plotKind === "kaplan_meier" ? 0.03 : 0.06;
+    const pad = (rawXMax - rawXMin) * padFrac;
+    xMin = n.plotKind === "kaplan_meier" && rawXMin >= 0 ? 0 : rawXMin - pad;
+    xMax = rawXMax + pad;
   }
 
-  const xPad = categoricalKind ? 0 : (rawXMax - rawXMin) * 0.06;
-  const yPad = (rawYMax - rawYMin) * 0.08;
-  const xMin = n.xRange ? n.xRange[0] : rawXMin - xPad;
-  const xMax = n.xRange ? n.xRange[1] : rawXMax + xPad;
-  const yMin = n.yRange ? n.yRange[0] : n.plotKind === "bar_points" && rawYMin === 0 ? 0 : rawYMin - yPad;
-  const yMax = n.yRange ? n.yRange[1] : rawYMax + yPad;
-  const xSpan = Math.max(1e-9, xMax - xMin);
-  const ySpan = Math.max(1e-9, yMax - yMin);
+  let yMin: number;
+  let yMax: number;
+  if (n.yRange && Number.isFinite(n.yRange[0]) && Number.isFinite(n.yRange[1]) && n.yRange[0] < n.yRange[1]) {
+    yMin = n.yRange[0];
+    yMax = n.yRange[1];
+  } else if (n.plotKind === "kaplan_meier") {
+    // NEVER pad survival probability to -8%! Match Rust [0, 1.02] / [0, 102].
+    if (rawYMax <= 1.05 && rawYMin >= -0.05) {
+      yMin = 0.0;
+      yMax = 1.02;
+    } else if (rawYMax <= 105.0 && rawYMin >= -5.0) {
+      yMin = 0.0;
+      yMax = 102.0;
+    } else {
+      const span = Math.max(rawYMax - rawYMin, Math.max(Math.abs(rawYMax), 1.0) * 1e-6);
+      yMin = Math.min(0.0, rawYMin);
+      yMax = rawYMax + span * 0.06;
+    }
+  } else if (n.plotKind === "bar_points") {
+    const lo = Math.min(rawYMin, 0);
+    const hi = Math.max(rawYMax, 0);
+    if (isDegeneratePlotSpan(lo, hi)) {
+      yMin = 0;
+      yMax = 1;
+    } else {
+      const span = hi - lo;
+      yMin = lo < 0 ? lo - span * 0.08 : 0;
+      yMax = hi > 0 ? hi + span * 0.12 : 0;
+    }
+  } else if (isDegeneratePlotSpan(rawYMin, rawYMax)) {
+    const pad = Math.max(Math.abs(rawYMin), 1.0);
+    yMin = rawYMin - pad;
+    yMax = rawYMax + pad;
+  } else {
+    const pad = (rawYMax - rawYMin) * 0.08;
+    yMin = n.plotKind === "volcano" && rawYMin >= 0 ? 0 : rawYMin - pad;
+    yMax = rawYMax + pad;
+  }
 
-  const sx = (x: number) => plotX + ((x - xMin) / xSpan) * plotW;
-  const sy = (y: number) => plotY + plotH - ((y - yMin) / ySpan) * plotH;
+  const xSpan = xMax - xMin;
+  const ySpan = yMax - yMin;
+
+  const sx = (x: number) =>
+    Number.isFinite(xSpan) && Math.abs(xSpan) > Number.MIN_VALUE
+      ? plotX + ((x - xMin) / xSpan) * plotW
+      : plotX;
+  const sy = (y: number) =>
+    Number.isFinite(ySpan) && Math.abs(ySpan) > Number.MIN_VALUE
+      ? plotY + plotH - ((y - yMin) / ySpan) * plotH
+      : plotY + plotH;
+  const inPlot = (x: number, y: number) => {
+    const epsX = Math.abs(xSpan) * 1e-9;
+    const epsY = Math.abs(ySpan) * 1e-9;
+    return x >= xMin - epsX && x <= xMax + epsX && y >= yMin - epsY && y <= yMax + epsY;
+  };
 
   // 1. Tufte left & bottom axes + ticks (no top/right chartjunk box)
   ops.push({
@@ -1320,10 +1564,11 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
     });
   }
 
-  if (categoricalKind && n.series.length > 0) {
-    n.series.forEach((s, si) => {
-      const px = sx(catXs[si]);
-      if (px < plotX - 0.5 || px > plotX + plotW + 0.5) return;
+  if (categoricalKind && groups.length > 0) {
+    for (const grp of groups) {
+      const s = n.series[grp.seriesIdx];
+      const px = sx(grp.xVal);
+      if (px < plotX - 0.5 || px > plotX + plotW + 0.5) continue;
       ops.push({
         kind: "path",
         path: {
@@ -1334,7 +1579,7 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
           role: "tick_x",
         },
       });
-      const lbl = (s.label || s.id).slice(0, 18);
+      const lbl = s.label || s.id;
       if (rotateCatTicks) {
         rotatedTexts.push({
           at: [px + 0.4, plotY + plotH + tickLen + tickEm * 0.85],
@@ -1356,7 +1601,7 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
           },
         });
       }
-    });
+    }
   } else {
     const xTicks = nicePlotTicks(xMin, xMax, 4);
     for (const tv of xTicks) {
@@ -1446,8 +1691,6 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
             role: "ref_line",
           });
           if (rl.label) {
-            // Place horizontal reference label cleanly on the left below threshold for volcano FDR,
-            // or neatly right-aligned above the line elsewhere with a white pill backing.
             const putLeftBelow = n.plotKind === "volcano" && py > plotY + plotH * 0.55;
             const lx = putLeftBelow ? plotX + 0.8 : plotX + plotW - 0.8;
             const ly = putLeftBelow
@@ -1479,7 +1722,7 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
     }
   }
 
-  // 3. Plot-kind geometry
+  // 3. Plot-kind geometry (unified with Rust `data_plot.rs`)
   const directLabels: Array<{ px: number; py: number; r: number; text: string; color: Hex; bold: boolean; italic: boolean }> = [];
 
   if (n.plotKind === "dot_plot") {
@@ -1498,382 +1741,536 @@ function buildDataPlotBundle(n: DataBoundPlotNode, theme: Theme): DataPlotBuildB
     }
   }
 
-  n.series.forEach((s, si) => {
-    const color = s.color.toUpperCase();
-    const shape: DataPlotShape = s.shape ?? DATA_PLOT_SHAPES[si % DATA_PLOT_SHAPES.length];
-    const pts = s.points;
-    if (pts.length === 0) return;
+  // Precompute max dot size for zero-origin area-proportional dot_plot (Tufte Lie Factor = 1.0)
+  let dotSizeMax = 0;
+  if (n.plotKind === "dot_plot") {
+    for (const s of n.series) {
+      for (const p of s.points) {
+        if (p.size !== undefined && Number.isFinite(p.size) && p.size > 0) {
+          dotSizeMax = Math.max(dotSizeMax, p.size);
+        }
+      }
+    }
+  }
+  const dotRMax = Math.max(1.5, Math.min(2.8, Math.min(plotW, plotH) * 0.085));
+  const dotRDefault = dotRMax * 0.55;
 
-    if (n.plotKind === "scatter" || n.plotKind === "volcano" || n.plotKind === "dot_plot") {
-      // Optional OLS trend line + 95% pointwise confidence ribbon for scatter
-      if (n.plotKind === "scatter" && n.showTrend && pts.length >= 2) {
-        let sumX = 0, sumY = 0;
-        let minPx = Infinity, maxPx = -Infinity;
-        for (const pt of pts) {
-          sumX += pt.x;
-          sumY += pt.y;
-          if (pt.x < minPx) minPx = pt.x;
-          if (pt.x > maxPx) maxPx = pt.x;
-        }
-        const mX = sumX / pts.length;
-        const mY = sumY / pts.length;
-        let sxx = 0, sxy = 0;
-        for (const pt of pts) {
-          const dx = pt.x - mX;
-          sxx += dx * dx;
-          sxy += dx * (pt.y - mY);
-        }
-        if (sxx > 1e-12 && maxPx > minPx) {
-          const slope = sxy / sxx;
-          const intercept = mY - slope * mX;
-          if (pts.length >= 3) {
-            let sse = 0;
-            for (const pt of pts) {
-              const resid = pt.y - (intercept + slope * pt.x);
-              sse += resid * resid;
+  if (n.plotKind === "violin_box" || n.plotKind === "bar_points") {
+    // Dodged multi-series layout mirroring Rust `layout_dodged_columns`
+    const dodgedCols = layoutDodgedPlotColumns(groups, sx, plotW);
+    for (const col of dodgedCols) {
+      const si = col.seriesIdx;
+      const s = n.series[si];
+      const color = s.color.toUpperCase();
+      const shape: DataPlotShape = s.shape ?? DATA_PLOT_SHAPES[si % DATA_PLOT_SHAPES.length];
+      const cx = col.cxMm;
+      const colW = col.slotWMm;
+      const pts = col.pts;
+      if (pts.length === 0) continue;
+
+      if (n.plotKind === "violin_box") {
+        const ys = pts.map((p) => p.pt.y).sort((a, b) => a - b);
+        const halfViolin = col.dodged ? colW * 0.44 : colW * 0.46;
+        const q1 = quantileSorted(ys, 0.25);
+        const med = quantileSorted(ys, 0.5);
+        const q3 = quantileSorted(ys, 0.75);
+        const iqr = Math.max(0, q3 - q1);
+        const lowFence = q1 - 1.5 * iqr;
+        const highFence = q3 + 1.5 * iqr;
+        const wLow = ys.find((v) => v >= lowFence) ?? ys[0];
+        const wHigh = [...ys].reverse().find((v) => v <= highFence) ?? ys[ys.length - 1];
+
+        if (ys.length >= 3) {
+          const mean = ys.reduce((acc, v) => acc + v, 0) / ys.length;
+          const variance = ys.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / (ys.length - 1);
+          const sd = Math.sqrt(variance);
+          // Silverman's rule of thumb: h = 0.9 * min(sd, IQR/1.349) * n^(-1/5)
+          const robustScale = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
+          const span = Math.max(0, ys[ys.length - 1] - ys[0]);
+          const domSpan = Math.abs(yMax - yMin);
+          const bw = Math.max(
+            robustScale > 0
+              ? 0.9 * robustScale * Math.pow(ys.length, -0.2)
+              : span > 0
+                ? span * 0.1
+                : domSpan * 0.02,
+            domSpan * 1e-4,
+            1e-12,
+          );
+          const evalY: number[] = [];
+          const coreLo = Math.max(ys[0], wLow - 2 * bw);
+          const coreHi = Math.min(ys[ys.length - 1], wHigh + 2 * bw);
+          if (coreHi > coreLo) {
+            for (let k = 0; k <= 24; k++) evalY.push(coreLo + ((coreHi - coreLo) * k) / 24);
+          }
+          if (span > 0) {
+            for (let k = 0; k <= 20; k++) evalY.push(ys[0] + (span * k) / 20);
+          } else {
+            evalY.push(ys[0] - bw, ys[0], ys[0] + bw);
+          }
+          evalY.sort((a, b) => a - b);
+          const densities: Array<{ yv: number; d: number }> = [];
+          let maxD = 0;
+          for (const yv of evalY) {
+            let d = 0;
+            for (const v of ys) {
+              const u = (yv - v) / bw;
+              d += Math.exp(-0.5 * u * u);
             }
-            const df = pts.length - 2;
-            const s2 = sse / df;
-            const tCrit = studentT95(df);
-            const steps = 20;
-            const upper: Point[] = [];
-            const lower: Point[] = [];
-            for (let k = 0; k <= steps; k++) {
-              const xv = minPx + ((maxPx - minPx) * k) / steps;
-              const yHat = intercept + slope * xv;
-              const se = Math.sqrt(Math.max(0, s2 * (1 / pts.length + ((xv - mX) * (xv - mX)) / sxx)));
-              const margin = tCrit * se;
-              upper.push([sx(xv), sy(yHat + margin)]);
-              lower.push([sx(xv), sy(yHat - margin)]);
-            }
+            if (d > maxD) maxD = d;
+            densities.push({ yv, d });
+          }
+          if (maxD > 1e-12) {
+            const leftSide: Point[] = densities.map(({ yv, d }) => [cx - (d / maxD) * halfViolin, sy(yv)]);
+            const rightSide: Point[] = [...densities].reverse().map(({ yv, d }) => [cx + (d / maxD) * halfViolin, sy(yv)]);
             clippedPaths.push({
-              path: polyline([...upper, ...lower.reverse()], true),
+              path: polyline([...leftSide, ...rightSide], true),
+              fill: color,
+              fillOpacity: 0.2,
+              stroke: color,
+              strokePt: 0.4,
+              role: "violin_body",
+            });
+          }
+        }
+        const boxHalf = colW * 0.19;
+        const capHalf = colW * 0.11;
+        clippedPaths.push({ path: polyline([[cx, sy(wLow)], [cx, sy(q1)]]), fill: null, stroke: ink, strokePt: 0.5, role: "box_whisker" });
+        clippedPaths.push({ path: polyline([[cx, sy(q3)], [cx, sy(wHigh)]]), fill: null, stroke: ink, strokePt: 0.5, role: "box_whisker" });
+        clippedPaths.push({ path: polyline([[cx - capHalf, sy(wLow)], [cx + capHalf, sy(wLow)]]), fill: null, stroke: ink, strokePt: 0.5, role: "box_whisker_cap" });
+        clippedPaths.push({ path: polyline([[cx - capHalf, sy(wHigh)], [cx + capHalf, sy(wHigh)]]), fill: null, stroke: ink, strokePt: 0.5, role: "box_whisker_cap" });
+        const boxTop = Math.min(sy(q3), sy(q1));
+        const boxBot = Math.max(sy(q3), sy(q1));
+        clippedPaths.push({
+          path: rect(cx - boxHalf, boxTop, boxHalf * 2, Math.max(0.4, boxBot - boxTop)),
+          fill: color,
+          fillOpacity: 0.42,
+          stroke: ink,
+          strokePt: 0.5,
+          role: "iqr_box",
+        });
+        clippedPaths.push({
+          path: polyline([[cx - boxHalf, sy(med)], [cx + boxHalf, sy(med)]]),
+          fill: null,
+          stroke: ink,
+          strokePt: 1.1,
+          role: "median_bar",
+        });
+        if (n.showIndividuals !== false) {
+          const jitterHalf = colW * 0.24;
+          for (const { ptIdx, pt } of pts) {
+            if (!inPlot(pt.x, pt.y)) continue;
+            const jx = cx + deterministicJitter(si, ptIdx) * jitterHalf;
+            const py = sy(pt.y);
+            clippedPaths.push({
+              path: plotMarkerCmds(shape, jx, py, pt.highlight ? 0.88 : 0.62),
+              fill: color,
+              fillOpacity: 0.88,
+              stroke: "#FFFFFF",
+              strokePt: 0.25,
+              role: "data_point",
+            });
+          }
+        } else {
+          // Always render Tukey outlier fliers when showIndividuals === false
+          for (const { pt } of pts) {
+            if ((pt.y < lowFence || pt.y > highFence) && inPlot(pt.x, pt.y)) {
+              clippedPaths.push({
+                path: plotMarkerCmds("diamond", cx, sy(pt.y), 0.72),
+                fill: "#FFFFFF",
+                fillOpacity: 1.0,
+                stroke: color,
+                strokePt: 0.45,
+                role: "outlier_flier",
+              });
+            }
+          }
+        }
+      } else {
+        // bar_points: mean ± sample SD (n - 1 denominator, matching Rust `data_plot.rs:render_bar_points`)
+        const barW = col.dodged ? Math.max(0.8, colW * 0.8) : colW * 0.62;
+        const ys = pts.map((p) => p.pt.y);
+        const mean = ys.reduce((acc, v) => acc + v, 0) / ys.length;
+        const sd =
+          ys.length >= 2
+            ? Math.sqrt(ys.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / (ys.length - 1))
+            : 0;
+        const errLow =
+          ys.length >= 2
+            ? mean - sd
+            : pts[0].pt.yLow !== undefined
+              ? pts[0].pt.yLow
+              : mean;
+        const errHigh =
+          ys.length >= 2
+            ? mean + sd
+            : pts[0].pt.yHigh !== undefined
+              ? pts[0].pt.yHigh
+              : mean;
+        const baseY = Math.max(yMin, Math.min(yMax, 0));
+        const syMean = sy(Math.max(yMin, Math.min(yMax, mean)));
+        const syBase = sy(baseY);
+        const yTop = Math.min(syMean, syBase);
+        const yBot = Math.max(syMean, syBase);
+        clippedPaths.push({
+          path: rect(cx - barW * 0.5, yTop, barW, Math.max(0.2, yBot - yTop)),
+          fill: color,
+          fillOpacity: 0.28,
+          stroke: color,
+          strokePt: 0.55,
+          role: "bar",
+        });
+        if (errHigh > errLow) {
+          const capHalf = Math.max(0.45, Math.min(2.2, barW * 0.24));
+          const pyLo = sy(Math.max(yMin, Math.min(yMax, errLow)));
+          const pyHi = sy(Math.max(yMin, Math.min(yMax, errHigh)));
+          clippedPaths.push({ path: polyline([[cx, pyLo], [cx, pyHi]]), fill: null, stroke: ink, strokePt: 0.55, role: "error_bar" });
+          clippedPaths.push({ path: polyline([[cx - capHalf, pyLo], [cx + capHalf, pyLo]]), fill: null, stroke: ink, strokePt: 0.55, role: "error_cap" });
+          clippedPaths.push({ path: polyline([[cx - capHalf, pyHi], [cx + capHalf, pyHi]]), fill: null, stroke: ink, strokePt: 0.55, role: "error_cap" });
+        }
+        if (n.showIndividuals !== false) {
+          const jitterHalf = Math.min(barW * 0.3, Math.max(0, barW * 0.5 - 0.25));
+          for (const { ptIdx, pt } of pts) {
+            if (!inPlot(pt.x, pt.y)) continue;
+            const jx = cx + deterministicJitter(si, ptIdx) * jitterHalf;
+            const py = sy(pt.y);
+            clippedPaths.push({
+              path: plotMarkerCmds(shape, jx, py, pt.highlight ? 0.9 : 0.68),
+              fill: color,
+              fillOpacity: 0.92,
+              stroke: "#FFFFFF",
+              strokePt: 0.25,
+              role: "data_point",
+            });
+          }
+        }
+      }
+    }
+  } else {
+    n.series.forEach((s, si) => {
+      const color = s.color.toUpperCase();
+      const shape: DataPlotShape = s.shape ?? DATA_PLOT_SHAPES[si % DATA_PLOT_SHAPES.length];
+      const pts = s.points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+      if (pts.length === 0) return;
+
+      if (n.plotKind === "scatter" || n.plotKind === "volcano" || n.plotKind === "dot_plot") {
+        // Rescaled OLS trend line + exact Student-t 95% pointwise CI ribbon (scale-invariant!)
+        if (n.plotKind === "scatter" && n.showTrend && pts.length >= 2) {
+          let sumX = 0, sumY = 0;
+          let minPx = Infinity, maxPx = -Infinity;
+          for (const pt of pts) {
+            sumX += pt.x;
+            sumY += pt.y;
+            if (pt.x < minPx) minPx = pt.x;
+            if (pt.x > maxPx) maxPx = pt.x;
+          }
+          const mX = sumX / pts.length;
+          const mY = sumY / pts.length;
+          let dxMax = 0, dyMax = 0;
+          for (const pt of pts) {
+            dxMax = Math.max(dxMax, Math.abs(pt.x - mX));
+            dyMax = Math.max(dyMax, Math.abs(pt.y - mY));
+          }
+          const xScaleMag = Math.max(Math.abs(minPx), Math.abs(maxPx));
+          if (dxMax > xScaleMag * 1e-12 && dxMax > 1e-300 && maxPx > minPx) {
+            const safeDy = dyMax > 1e-300 ? dyMax : 1;
+            let suu = 0, suv = 0;
+            for (const pt of pts) {
+              const u = (pt.x - mX) / dxMax;
+              const v = (pt.y - mY) / safeDy;
+              suu += u * u;
+              suv += u * v;
+            }
+            if (suu > 1e-24 && Number.isFinite(suu)) {
+              const slopeNorm = suv / suu;
+              const fit = (xv: number) => mY + slopeNorm * safeDy * ((xv - mX) / dxMax);
+              if (pts.length >= 3) {
+                let rssV = 0;
+                for (const pt of pts) {
+                  const u = (pt.x - mX) / dxMax;
+                  const v = (pt.y - mY) / safeDy;
+                  const r = v - slopeNorm * u;
+                  rssV += r * r;
+                }
+                const df = pts.length - 2;
+                const seY = safeDy * Math.sqrt(rssV / df);
+                const tCrit = studentT95(df);
+                const steps = 32;
+                const upper: Point[] = [];
+                const lower: Point[] = [];
+                for (let k = 0; k <= steps; k++) {
+                  const xv = minPx + ((maxPx - minPx) * k) / steps;
+                  const u = (xv - mX) / dxMax;
+                  const yHat = fit(xv);
+                  const margin = tCrit * seY * Math.sqrt(1 / pts.length + (u * u) / suu);
+                  upper.push([sx(xv), sy(yHat + margin)]);
+                  lower.push([sx(xv), sy(yHat - margin)]);
+                }
+                clippedPaths.push({
+                  path: polyline([...upper, ...lower.reverse()], true),
+                  fill: color,
+                  fillOpacity: 0.16,
+                  stroke: null,
+                  strokePt: 0,
+                  role: "trend_ci_band",
+                });
+              }
+              clippedPaths.push({
+                path: polyline([[sx(minPx), sy(fit(minPx))], [sx(maxPx), sy(fit(maxPx))]]),
+                fill: null,
+                stroke: color,
+                strokePt: 0.85,
+                role: "trend_line",
+              });
+            }
+          }
+        }
+
+        for (const pt of pts) {
+          if (!inPlot(pt.x, pt.y)) continue;
+          const px = sx(pt.x);
+          const py = sy(pt.y);
+          const isVolcano = n.plotKind === "volcano";
+          const isDot = n.plotKind === "dot_plot";
+          let baseR: number;
+          if (isDot) {
+            if (pt.size !== undefined) {
+              if (!Number.isFinite(pt.size) || pt.size <= 0) continue; // omit zero-area bubble
+              baseR = dotSizeMax > 0 ? dotRMax * Math.sqrt(Math.max(0, Math.min(1, pt.size / dotSizeMax))) : dotRDefault;
+            } else {
+              baseR = dotRDefault;
+            }
+          } else if (isVolcano) {
+            baseR = pt.highlight ? 1.05 : 0.72;
+          } else {
+            baseR = pt.highlight ? 1.25 : 0.92;
+          }
+          const fillOpacity = isVolcano ? (pt.highlight ? 0.94 : 0.55) : isDot ? 0.88 : pt.highlight ? 0.96 : 0.82;
+          clippedPaths.push({
+            path: plotMarkerCmds(shape, px, py, baseR),
+            fill: color,
+            fillOpacity,
+            stroke: "#FFFFFF",
+            strokePt: pt.highlight || isDot ? 0.35 : 0.22,
+            role: "data_point",
+          });
+          if (pt.label && (pt.highlight || !isVolcano || directLabels.length < 18)) {
+            directLabels.push({
+              px,
+              py,
+              r: baseR,
+              text: pt.label,
+              color: pt.highlight ? ink : mutedInk,
+              bold: Boolean(pt.highlight),
+              italic: isVolcano,
+            });
+          }
+        }
+      } else if (n.plotKind === "kaplan_meier") {
+        const sorted = [...pts].sort((a, b) => a.x - b.x);
+        // 1. Right-continuous step CI ribbon clipped cleanly to [xMin, xMax] and broken on missing bounds
+        const flushKmCiRun = (run: Array<[number, number, number, number]>) => {
+          if (run.length === 0) return;
+          const poly: Point[] = [];
+          for (const [x0, x1, , hi] of run) {
+            poly.push([sx(x0), sy(hi)], [sx(x1), sy(hi)]);
+          }
+          for (let ri = run.length - 1; ri >= 0; ri--) {
+            const [x0, x1, lo] = run[ri];
+            poly.push([sx(x1), sy(lo)], [sx(x0), sy(lo)]);
+          }
+          if (poly.length >= 3) {
+            clippedPaths.push({
+              path: polyline(poly, true),
               fill: color,
               fillOpacity: 0.16,
               stroke: null,
               strokePt: 0,
-              role: "trend_ci_band",
+              role: "km_ci_band",
             });
           }
+        };
+        let ciRun: Array<[number, number, number, number]> = [];
+        for (let i = 0; i < sorted.length - 1; i++) {
+          const p0 = sorted[i];
+          const p1 = sorted[i + 1];
+          const hasCi =
+            p0.yLow !== undefined &&
+            p0.yHigh !== undefined &&
+            Number.isFinite(p0.yLow) &&
+            Number.isFinite(p0.yHigh) &&
+            p0.yLow <= p0.yHigh;
+          if (!hasCi) {
+            flushKmCiRun(ciRun);
+            ciRun = [];
+            continue;
+          }
+          if (p1.x <= xMin || p0.x >= xMax) continue;
+          const xa = Math.max(p0.x, xMin);
+          const xb = Math.min(p1.x, xMax);
+          if (xb <= xa || p0.yHigh! < yMin || p0.yLow! > yMax) {
+            flushKmCiRun(ciRun);
+            ciRun = [];
+            continue;
+          }
+          const loC = Math.max(yMin, Math.min(yMax, p0.yLow!));
+          const hiC = Math.max(yMin, Math.min(yMax, p0.yHigh!));
+          if (ciRun.length > 0 && Math.abs(ciRun[ciRun.length - 1][1] - xa) > Math.abs(xSpan) * 1e-9) {
+            flushKmCiRun(ciRun);
+            ciRun = [];
+          }
+          ciRun.push([xa, xb, loC, hiC]);
+        }
+        flushKmCiRun(ciRun);
+
+        // 2. Right-continuous step survival curve clipped at [xMin, xMax] WITHOUT dragging post-horizon events onto xMax!
+        const stepPts: Point[] = [];
+        const pushStepSeg = (a: Point, b: Point) => {
+          const sa: Point = [sx(a[0]), sy(Math.max(yMin, Math.min(yMax, a[1])))];
+          const sb: Point = [sx(b[0]), sy(Math.max(yMin, Math.min(yMax, b[1])))];
+          if (stepPts.length === 0) {
+            stepPts.push(sa, sb);
+          } else {
+            const last = stepPts[stepPts.length - 1];
+            if (Math.hypot(last[0] - sa[0], last[1] - sa[1]) > 1e-4) stepPts.push(sa);
+            if (Math.hypot(sa[0] - sb[0], sa[1] - sb[1]) > 1e-6) stepPts.push(sb);
+          }
+        };
+        for (let i = 0; i < sorted.length - 1; i++) {
+          const p0 = sorted[i];
+          const p1 = sorted[i + 1];
+          // Horizontal hold across [p0.x, p1.x] clipped to [xMin, xMax]
+          if (p1.x >= xMin && p0.x <= xMax) {
+            const xa = Math.max(p0.x, xMin);
+            const xb = Math.min(p1.x, xMax);
+            if (xb >= xa) pushStepSeg([xa, p0.y], [xb, p0.y]);
+          }
+          // Vertical drop at p1.x ONLY if p1.x is actually inside [xMin, xMax] (no false cliff at xMax!)
+          if (p1.x >= xMin && p1.x <= xMax && Math.abs(p1.y - p0.y) > 0) {
+            pushStepSeg([p1.x, p0.y], [p1.x, p1.y]);
+          }
+        }
+        if (stepPts.length >= 2) {
           clippedPaths.push({
-            path: polyline([[sx(minPx), sy(intercept + slope * minPx)], [sx(maxPx), sy(intercept + slope * maxPx)]]),
+            path: polyline(stepPts),
             fill: null,
             stroke: color,
             strokePt: 0.95,
-            role: "trend_line",
+            strokeCap: "round",
+            role: "km_curve",
           });
         }
-      }
-
-      for (const pt of pts) {
-        const px = sx(pt.x);
-        const py = sy(pt.y);
-        const isVolcano = n.plotKind === "volcano";
-        const isDot = n.plotKind === "dot_plot";
-        const baseR = isDot
-          ? Math.max(0.65, Math.min(2.8, Math.sqrt(Math.max(0.15, pt.size ?? 1.0)) * 1.1))
-          : isVolcano
-            ? pt.highlight ? 1.15 : 0.72
-            : pt.highlight ? 1.2 : 0.92;
-        const fillOpacity = isVolcano ? (pt.highlight ? 0.95 : 0.58) : isDot ? 0.88 : 0.86;
-        clippedPaths.push({
-          path: plotMarkerCmds(shape, px, py, baseR),
-          fill: color,
-          fillOpacity,
-          stroke: "#FFFFFF",
-          strokePt: pt.highlight || isDot ? 0.3 : 0.22,
-          role: "data_point",
-        });
-        if (pt.label && (pt.highlight || !isVolcano || directLabels.length < 18)) {
-          directLabels.push({
-            px,
-            py,
-            r: baseR,
-            text: pt.label,
-            color: pt.highlight ? ink : mutedInk,
-            bold: Boolean(pt.highlight),
-            italic: isVolcano,
-          });
-        }
-      }
-    } else if (n.plotKind === "violin_box") {
-      const ys = pts.map((p) => p.y).sort((a, b) => a - b);
-      const cx = sx(catXs[si]);
-      const slotW = Math.min(plotW / Math.max(1, n.series.length), 16);
-      const halfViolin = slotW * 0.34;
-      const q1 = quantileSorted(ys, 0.25);
-      const med = quantileSorted(ys, 0.5);
-      const q3 = quantileSorted(ys, 0.75);
-      const iqr = q3 - q1;
-      const wLow = Math.max(ys[0], q1 - 1.5 * iqr);
-      const wHigh = Math.min(ys[ys.length - 1], q3 + 1.5 * iqr);
-      const mean = ys.reduce((acc, v) => acc + v, 0) / ys.length;
-      const variance = ys.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / Math.max(1, ys.length - 1);
-      const sd = Math.sqrt(variance);
-      const bw = Math.max((yMax - yMin) * 0.05, 1.06 * sd * Math.pow(ys.length, -0.2));
-
-      // KDE silhouette polygon
-      const steps = 18;
-      const loV = Math.max(yMin, ys[0] - bw * 0.8);
-      const hiV = Math.min(yMax, ys[ys.length - 1] + bw * 0.8);
-      const densities: Array<{ yv: number; d: number }> = [];
-      let maxD = 1e-9;
-      for (let k = 0; k <= steps; k++) {
-        const yv = loV + ((hiV - loV) * k) / steps;
-        let d = 0;
-        for (const v of ys) {
-          const u = (yv - v) / bw;
-          d += Math.exp(-0.5 * u * u);
-        }
-        if (d > maxD) maxD = d;
-        densities.push({ yv, d });
-      }
-      const leftSide: Point[] = densities.map(({ yv, d }) => [cx - (d / maxD) * halfViolin, sy(yv)]);
-      const rightSide: Point[] = [...densities].reverse().map(({ yv, d }) => [cx + (d / maxD) * halfViolin, sy(yv)]);
-      clippedPaths.push({
-        path: polyline([...leftSide, ...rightSide], true),
-        fill: color,
-        fillOpacity: 0.24,
-        stroke: color,
-        strokePt: 0.55,
-        role: "violin_body",
-      });
-      // Whiskers
-      clippedPaths.push({
-        path: polyline([[cx, sy(wLow)], [cx, sy(wHigh)]]),
-        fill: null,
-        stroke: ink,
-        strokePt: 0.55,
-        role: "box_whisker",
-      });
-      // IQR Box
-      const boxHalf = Math.max(1.1, halfViolin * 0.34);
-      const boxTop = sy(q3);
-      const boxBot = sy(q1);
-      clippedPaths.push({
-        path: rect(cx - boxHalf, boxTop, boxHalf * 2, Math.max(0.4, boxBot - boxTop)),
-        fill: "#FFFFFF",
-        fillOpacity: 0.88,
-        stroke: ink,
-        strokePt: 0.6,
-        role: "iqr_box",
-      });
-      // Median line
-      clippedPaths.push({
-        path: polyline([[cx - boxHalf, sy(med)], [cx + boxHalf, sy(med)]]),
-        fill: null,
-        stroke: ink,
-        strokePt: 1.15,
-        role: "median_bar",
-      });
-      if (n.showIndividuals !== false) {
-        pts.forEach((pt, pi) => {
-          const jx = cx + deterministicJitter(si, pi) * boxHalf * 1.25;
-          const py = sy(pt.y);
-          clippedPaths.push({
-            path: plotMarkerCmds(shape, jx, py, 0.72),
-            fill: color,
-            fillOpacity: 0.85,
-            stroke: "#FFFFFF",
-            strokePt: 0.25,
-            role: "data_point",
-          });
-        });
-      }
-    } else if (n.plotKind === "kaplan_meier") {
-      const sorted = [...pts].sort((a, b) => a.x - b.x);
-      // Optional shaded step CI band
-      const hasCi = sorted.some((p) => p.yLow !== undefined && p.yHigh !== undefined);
-      if (hasCi && sorted.length >= 2) {
-        const upper: Point[] = [];
-        const lower: Point[] = [];
-        for (let i = 0; i < sorted.length; i++) {
-          const cur = sorted[i];
-          const hi = cur.yHigh ?? cur.y;
-          const lo = cur.yLow ?? cur.y;
-          if (i > 0) {
-            const prev = sorted[i - 1];
-            upper.push([sx(cur.x), sy(prev.yHigh ?? prev.y)]);
-            lower.push([sx(cur.x), sy(prev.yLow ?? prev.y)]);
-          }
-          upper.push([sx(cur.x), sy(hi)]);
-          lower.push([sx(cur.x), sy(lo)]);
-        }
-        clippedPaths.push({
-          path: polyline([...upper, ...lower.reverse()], true),
-          fill: color,
-          fillOpacity: 0.16,
-          stroke: null,
-          strokePt: 0,
-          role: "km_ci_band",
-        });
-      }
-      // Step-post survival curve
-      const stepPts: Point[] = [];
-      for (let i = 0; i < sorted.length; i++) {
-        const cur = sorted[i];
-        if (i > 0) {
-          stepPts.push([sx(cur.x), sy(sorted[i - 1].y)]);
-        }
-        stepPts.push([sx(cur.x), sy(cur.y)]);
-      }
-      clippedPaths.push({
-        path: polyline(stepPts),
-        fill: null,
-        stroke: color,
-        strokePt: 1.2,
-        strokeCap: "round",
-        role: "km_curve",
-      });
-      // Censor ticks on highlighted points
-      for (const pt of sorted) {
-        if (pt.highlight || pt.label) {
+        // 3. Censor ticks strictly on `pt.highlight === true` (NEVER on plain labeled deaths!)
+        for (const pt of sorted) {
+          if (!inPlot(pt.x, pt.y)) continue;
           const px = sx(pt.x);
           const py = sy(pt.y);
-          clippedPaths.push({
-            path: polyline([[px, py - 1.1], [px, py + 1.1]]),
-            fill: null,
-            stroke: color,
-            strokePt: 0.65,
-            role: "km_censor",
-          });
+          if (pt.highlight === true) {
+            clippedPaths.push({
+              path: polyline([[px, py - 0.85], [px, py + 0.85]]),
+              fill: null,
+              stroke: color,
+              strokePt: 0.55,
+              role: "km_censor",
+            });
+          }
           if (pt.label) {
             directLabels.push({ px, py, r: 1.1, text: pt.label, color, bold: Boolean(pt.highlight), italic: false });
           }
         }
-      }
-    } else if (n.plotKind === "dose_response") {
-      const sorted = [...pts].sort((a, b) => a.x - b.x);
-      // Subtle shaded uncertainty band when yLow/yHigh are present
-      const hasBand = sorted.length >= 2 && sorted.some((p) => p.yLow !== undefined && p.yHigh !== undefined);
-      if (hasBand) {
-        const upper: Point[] = sorted.map((p) => [sx(p.x), sy(p.yHigh ?? p.y)]);
-        const lower: Point[] = [...sorted].reverse().map((p) => [sx(p.x), sy(p.yLow ?? p.y)]);
-        clippedPaths.push({
-          path: polyline([...upper, ...lower], true),
-          fill: color,
-          fillOpacity: 0.14,
-          stroke: null,
-          strokePt: 0,
-          role: "dose_ci_band",
-        });
-      }
-      // Connecting smooth dose-response curve
-      if (sorted.length >= 2) {
-        clippedPaths.push({
-          path: polyline(sorted.map((p) => [sx(p.x), sy(p.y)] as Point)),
-          fill: null,
-          stroke: color,
-          strokePt: 1.15,
-          strokeCap: "round",
-          role: "dose_curve",
-        });
-      }
-      const capHalf = 0.75;
-      for (const pt of sorted) {
-        const px = sx(pt.x);
-        const py = sy(pt.y);
-        if (pt.yLow !== undefined && pt.yHigh !== undefined) {
-          const yLo = sy(pt.yLow);
-          const yHi = sy(pt.yHigh);
-          clippedPaths.push({
-            path: polyline([[px, yLo], [px, yHi]]),
-            fill: null,
-            stroke: color,
-            strokePt: 0.55,
-            role: "error_bar",
-          });
-          clippedPaths.push({
-            path: polyline([[px - capHalf, yLo], [px + capHalf, yLo]]),
-            fill: null,
-            stroke: color,
-            strokePt: 0.55,
-            role: "error_cap",
-          });
-          clippedPaths.push({
-            path: polyline([[px - capHalf, yHi], [px + capHalf, yHi]]),
-            fill: null,
-            stroke: color,
-            strokePt: 0.55,
-            role: "error_cap",
-          });
+      } else if (n.plotKind === "dose_response") {
+        const sorted = [...pts].sort((a, b) => a.x - b.x);
+        // Aggregate replicate points at identical doses into mean ± SD (matching Rust `aggregate_dose_replicates`)
+        const xLo = sorted[0].x;
+        const xHi = sorted[sorted.length - 1].x;
+        const repTol = Math.max(Math.abs(xHi - xLo) * 1e-9, Math.max(Math.abs(xLo), Math.abs(xHi)) * 1e-12, 1e-300);
+        const agg: Array<{ x: number; y: number; yLow?: number; yHigh?: number; highlight: boolean; label?: string }> = [];
+        for (let i = 0; i < sorted.length; ) {
+          let j = i + 1;
+          while (j < sorted.length && Math.abs(sorted[j].x - sorted[i].x) <= repTol) j++;
+          const grp = sorted.slice(i, j);
+          if (grp.length === 1) {
+            const p = grp[0];
+            agg.push({ x: p.x, y: p.y, yLow: p.yLow, yHigh: p.yHigh, highlight: Boolean(p.highlight), label: p.label });
+          } else {
+            const mx = grp.reduce((acc, p) => acc + p.x, 0) / grp.length;
+            const my = grp.reduce((acc, p) => acc + p.y, 0) / grp.length;
+            const sd = Math.sqrt(grp.reduce((acc, p) => acc + (p.y - my) * (p.y - my), 0) / (grp.length - 1));
+            agg.push({
+              x: mx,
+              y: my,
+              yLow: sd > 0 ? my - sd : undefined,
+              yHigh: sd > 0 ? my + sd : undefined,
+              highlight: grp.some((p) => Boolean(p.highlight)),
+              label: grp.find((p) => p.label)?.label,
+            });
+          }
+          i = j;
         }
-        const r = pt.highlight ? 1.25 : 0.9;
-        clippedPaths.push({
-          path: plotMarkerCmds(shape, px, py, r),
-          fill: color,
-          stroke: "#FFFFFF",
-          strokePt: 0.35,
-          role: "data_point",
-        });
-        if (pt.label) {
-          directLabels.push({ px, py, r, text: pt.label, color: pt.highlight ? color : ink, bold: Boolean(pt.highlight), italic: false });
-        }
-      }
-    } else if (n.plotKind === "bar_points") {
-      const cx = sx(catXs[si]);
-      const slotW = Math.min(plotW / Math.max(1, n.series.length), 16);
-      const barW = slotW * 0.56;
-      const ys = pts.map((p) => p.y);
-      const mean = ys.reduce((acc, v) => acc + v, 0) / ys.length;
-      const sd =
-        ys.length > 1
-          ? Math.sqrt(ys.reduce((acc, v) => acc + (v - mean) * (v - mean), 0) / (ys.length - 1))
-          : 0;
-      const errLow = pts.length === 1 && pts[0].yLow !== undefined ? pts[0].yLow : mean - sd;
-      const errHigh = pts.length === 1 && pts[0].yHigh !== undefined ? pts[0].yHigh : mean + sd;
-      const baseY = Math.max(yMin, Math.min(yMax, 0));
-      const yTop = Math.min(sy(mean), sy(baseY));
-      const yBot = Math.max(sy(mean), sy(baseY));
-      clippedPaths.push({
-        path: rect(cx - barW * 0.5, yTop, barW, Math.max(0.3, yBot - yTop)),
-        fill: color,
-        fillOpacity: 0.28,
-        stroke: color,
-        strokePt: 0.7,
-        role: "bar",
-      });
-      if (errHigh > errLow) {
-        const capHalf = Math.min(1.6, barW * 0.24);
-        const pyLo = sy(errLow);
-        const pyHi = sy(errHigh);
-        clippedPaths.push({
-          path: polyline([[cx, pyLo], [cx, pyHi]]),
-          fill: null,
-          stroke: ink,
-          strokePt: 0.6,
-          role: "error_bar",
-        });
-        clippedPaths.push({
-          path: polyline([[cx - capHalf, pyLo], [cx + capHalf, pyLo]]),
-          fill: null,
-          stroke: ink,
-          strokePt: 0.6,
-          role: "error_cap",
-        });
-        clippedPaths.push({
-          path: polyline([[cx - capHalf, pyHi], [cx + capHalf, pyHi]]),
-          fill: null,
-          stroke: ink,
-          strokePt: 0.6,
-          role: "error_cap",
-        });
-      }
-      if (n.showIndividuals !== false) {
-        pts.forEach((pt, pi) => {
-          const jx = cx + deterministicJitter(si, pi) * barW * 0.28;
-          const py = sy(pt.y);
+        // Break shaded uncertainty ribbon on missing/one-sided (yLow, yHigh)
+        const flushBand = (run: typeof agg) => {
+          if (run.length < 2) return;
+          const upper: Point[] = run.map((p) => [sx(p.x), sy(p.yHigh!)]);
+          const lower: Point[] = [...run].reverse().map((p) => [sx(p.x), sy(p.yLow!)]);
           clippedPaths.push({
-            path: plotMarkerCmds(shape, jx, py, 0.74),
+            path: polyline([...upper, ...lower], true),
             fill: color,
+            fillOpacity: 0.15,
+            stroke: null,
+            strokePt: 0,
+            role: "dose_ci_band",
+          });
+        };
+        let bandRun: typeof agg = [];
+        for (const p of agg) {
+          if (p.yLow !== undefined && p.yHigh !== undefined && Number.isFinite(p.yLow) && Number.isFinite(p.yHigh) && p.yLow <= p.yHigh) {
+            bandRun.push(p);
+          } else {
+            flushBand(bandRun);
+            bandRun = [];
+          }
+        }
+        flushBand(bandRun);
+
+        // Smooth monotone-clamped cubic Bézier curve connecting aggregated doses
+        if (agg.length >= 2) {
+          clippedPaths.push({
+            path: smoothPlotCurveCmds(agg.map((p) => [sx(p.x), sy(p.y)] as Point)),
+            fill: null,
+            stroke: color,
+            strokePt: 0.9,
+            strokeCap: "round",
+            role: "dose_curve",
+          });
+        }
+        const capHalf = 0.85;
+        for (const pt of agg) {
+          if (!inPlot(pt.x, pt.y)) continue;
+          const px = sx(pt.x);
+          const py = sy(pt.y);
+          if (pt.yLow !== undefined && pt.yHigh !== undefined) {
+            const yLo = sy(Math.max(yMin, Math.min(yMax, pt.yLow)));
+            const yHi = sy(Math.max(yMin, Math.min(yMax, pt.yHigh)));
+            clippedPaths.push({ path: polyline([[px, yLo], [px, yHi]]), fill: null, stroke: color, strokePt: 0.5, role: "error_bar" });
+            clippedPaths.push({ path: polyline([[px - capHalf, yLo], [px + capHalf, yLo]]), fill: null, stroke: color, strokePt: 0.5, role: "error_cap" });
+            clippedPaths.push({ path: polyline([[px - capHalf, yHi], [px + capHalf, yHi]]), fill: null, stroke: color, strokePt: 0.5, role: "error_cap" });
+          }
+          const r = pt.highlight ? 1.2 : 0.92;
+          clippedPaths.push({
+            path: plotMarkerCmds(shape, px, py, r),
+            fill: color,
+            fillOpacity: 0.95,
             stroke: "#FFFFFF",
-            strokePt: 0.28,
+            strokePt: 0.32,
             role: "data_point",
           });
-        });
+          if (pt.label) {
+            directLabels.push({ px, py, r, text: pt.label, color: pt.highlight ? color : ink, bold: Boolean(pt.highlight), italic: false });
+          }
+        }
       }
-    }
-  });
+    });
+  }
 
   if (clippedPaths.length > 0) {
     ops.push({ kind: "clip", clipCmds: plotClipCmds, paths: clippedPaths });
@@ -2490,20 +2887,8 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         { name: "south", point: apply(m, [b.x + b.w / 2, b.y + b.h]) },
         { name: "west", point: apply(m, [b.x, b.y + b.h / 2]) },
       ];
-      const cachedPorts = getProteinProjectionCache(n)?.ports;
-      if (cachedPorts && cachedPorts.length > 0) {
-        for (const pp of cachedPorts) {
-          ports.push({ name: pp.id, point: apply(m, [pp.xMm, pp.yMm]) });
-        }
-      } else if (n.pinnedResidues && n.pinnedResidues.length > 0) {
-        const cx = b.x + b.w * 0.5;
-        const cy = b.y + b.h * 0.5;
-        const rx = b.w * 0.34;
-        const ry = b.h * 0.34;
-        n.pinnedResidues.forEach((resId, idx) => {
-          const ang = (idx / Math.max(1, n.pinnedResidues!.length)) * Math.PI * 2 - Math.PI / 4;
-          ports.push({ name: resId, point: apply(m, [cx + Math.cos(ang) * rx, cy + Math.sin(ang) * ry]) });
-        });
+      for (const pp of projectProteinResiduePorts(n)) {
+        ports.push({ name: pp.id, point: apply(m, [pp.xMm, pp.yMm]) });
       }
     } else {
       ports = [
@@ -2675,7 +3060,8 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
               ? Math.min(n.widthMm, n.heightMm) / 2
               : (n.clipRadiusMm ?? 0)
             : 0;
-      const rings = buildAmbientContactShadowPaths(lb, shRadius, 1.0);
+      const elev = Math.max(0.45, Math.min(1.8, Math.min(lb.w, lb.h) * 0.06));
+      const rings = buildAmbientContactShadowPaths(lb, shRadius, elev);
       for (const ring of rings) {
         out.push({
           op: "path",
@@ -2907,7 +3293,9 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         const resolvedFill = lowerRichFill(n.fill, n.fillGradient, n.fillPattern, lb ?? { x: 0, y: 0, w: 1, h: 1 }, m, s, paint, nodeHasAffine);
         const cap = n.lineCap ?? "round";
         const join = n.lineJoin ?? "round";
-        const hasVariableWidth = Boolean(n.widthProfile && n.widthProfile.length > 0 && strokeHex);
+        const hasVariableWidth = Boolean(
+          strokeHex && ((n.widthProfile && n.widthProfile.length > 0) || n.nibAngleDeg !== undefined),
+        );
         emitExtraStrokes(id, worldCmds, n.extraStrokes, true, s, cap, join);
         const pathDraw: PathDraw = {
           op: "path",
@@ -2926,8 +3314,16 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
         if (pathDraw.fill || pathDraw.fillPaint || (pathDraw.stroke && pathDraw.strokePt > 0)) {
           out.push(pathDraw);
         }
-        if (hasVariableWidth && n.widthProfile && strokeHex) {
-          const expandedLocal = expandVariableWidthPath(localCmds, n.widthProfile, n.nibAngleDeg);
+        if (hasVariableWidth && strokeHex) {
+          const halfW = Math.max(0.05, (n.strokePt * PT_TO_MM) * 0.5);
+          const profileStops =
+            n.widthProfile && n.widthProfile.length > 0
+              ? n.widthProfile
+              : [
+                  { t: 0, leftMm: halfW, rightMm: halfW },
+                  { t: 1, leftMm: halfW, rightMm: halfW },
+                ];
+          const expandedLocal = expandVariableWidthPath(localCmds, profileStops, n.nibAngleDeg);
           if (expandedLocal.length > 0) {
             out.push({
               op: "path",
@@ -3231,25 +3627,51 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
               contours = nextContours;
             }
             const combinedCmds: Cmd[] = contours.flatMap((ring) => anchorsToPathCmds(ring, true));
+            const hasClipStack = Boolean(n.clipChildId && clipNode && (clipNode.type === "shape" || clipNode.type === "vector_path"));
+            if (hasClipStack && clipNode && (clipNode.type === "shape" || clipNode.type === "vector_path")) {
+              const clb = localBoxInScope(doc, clipNode, nodeMap);
+              const cm = mul(instGm, mul(poseMatrix(clipNode), localFlipMatrix(clb, clipNode.flipX, clipNode.flipY)));
+              const clipCmds = txPath(cm, shapeOrPathLocalCmds(clipNode));
+              const clipRule = clipNode.type === "vector_path" ? clipNode.fillRule : undefined;
+              out.push({ op: "push", opacity: 1, clip: null, clipCmds, clipRule });
+            }
             if (combinedCmds.length > 0) {
-              const pFill = primaryNode.fill ? paint(primaryNode.fill) : null;
+              const primaryLb = localBoxInScope(doc, primaryNode, nodeMap);
+              const primaryM = mul(instGm, mul(poseMatrix(primaryNode), localFlipMatrix(primaryLb, primaryNode.flipX, primaryNode.flipY)));
+              const resolvedBoolFill = lowerRichFill(
+                primaryNode.fill,
+                primaryNode.fillGradient,
+                primaryNode.fillPattern,
+                primaryLb,
+                primaryM,
+                primaryScale,
+                paint,
+                nodeHasAffine,
+              );
               const pStroke = primaryNode.stroke && primaryNode.strokePt > 0 ? paint(primaryNode.stroke) : null;
+              emitExtraStrokes(id, combinedCmds, primaryNode.extraStrokes, true, primaryScale);
               out.push({
                 op: "path",
                 id,
                 path: combinedCmds,
-                fill: pFill,
-                fillRule: n.booleanOp === "exclude" || contours.length > 1 ? "evenodd" : "nonzero",
+                fill: resolvedBoolFill.fill,
+                fillPaint: resolvedBoolFill.fillPaint,
+                fillRule: n.booleanOp === "exclude" ? "evenodd" : "nonzero",
                 stroke: pStroke,
                 strokePt: pStroke ? primaryNode.strokePt * primaryScale : 0,
               });
+              emitExtraStrokes(id, combinedCmds, primaryNode.extraStrokes, false, primaryScale);
             }
             // Render any non-path children (e.g. text labels, icons, connectors, nested groups) without dropping them
             const boolIdSet = new Set(boolPathChildren.map((cn) => cn.id));
             for (const cid of n.children) {
-              if (!boolIdSet.has(cid)) {
+              if (!boolIdSet.has(cid) && cid !== n.clipChildId) {
                 drawNode(cid, instGm, visible, childScope, symbolStack, nodeHasAffine);
               }
+            }
+            if (hasClipStack && clipNode && (clipNode.type === "shape" || clipNode.type === "vector_path")) {
+              out.push({ op: "pop" });
+              emitClipNodeStrokeOnly(clipNode, instGm, nodeMap);
             }
           } else if (n.clipChildId && clipNode && (clipNode.type === "shape" || clipNode.type === "vector_path")) {
             const clb = localBoxInScope(doc, clipNode, nodeMap);
@@ -3398,7 +3820,7 @@ export function buildDisplayList(doc: FigSmithDocV1, opts: DisplayOptions): Loca
               ? Math.min(n.widthMm, n.heightMm) / 2
               : (n.clipRadiusMm ?? 0)
             : 0;
-      const bevel = buildRimBevelPaths(lb, shR, 135);
+      const bevel = buildRimBevelPaths(lb, shR, 45);
       out.push({ op: "push", opacity: 1, clip: null, clipCmds: txPath(m, bevel.clipCmds) });
       out.push({ op: "path", id, path: txPath(m, bevel.highlightCmds), fill: "#FFFFFF", fillOpacity: 0.38, fillRule: "evenodd", stroke: null, strokePt: 0, dataShader: "directional-rim-bevel" });
       out.push({ op: "path", id, path: txPath(m, bevel.shadowCmds), fill: "#1E293B", fillOpacity: 0.16, fillRule: "evenodd", stroke: null, strokePt: 0, dataShader: "directional-rim-bevel" });
@@ -3981,7 +4403,7 @@ function emitStrokeMarker(
     out.push({
       op: "path",
       id,
-      path: arrowHead(safeFrom, tip, sizeMm * 1.4, sizeMm * 0.9),
+      path: arrowHead(tip, safeFrom, sizeMm * 1.4, sizeMm * 0.9),
       fill: color,
       stroke: null,
       strokePt: 0,
@@ -3990,7 +4412,7 @@ function emitStrokeMarker(
     out.push({
       op: "path",
       id,
-      path: barHead(safeFrom, tip, sizeMm * 1.15),
+      path: barHead(tip, safeFrom, sizeMm * 1.15),
       fill: null,
       stroke: color,
       strokePt: Math.max(strokePt, 0.75),
@@ -4009,7 +4431,7 @@ function emitStrokeMarker(
     out.push({
       op: "path",
       id,
-      path: diamondHead(safeFrom, tip, sizeMm * 1.3, sizeMm * 0.8),
+      path: diamondHead(tip, safeFrom, sizeMm * 1.3, sizeMm * 0.8),
       fill: color,
       stroke: null,
       strokePt: 0,

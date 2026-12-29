@@ -1096,3 +1096,294 @@ fn ssrna_strands_lay_out_at_nucleotide_pitch() {
     assert_clean_svg(&format!("<svg>\n{svg}"));
     assert!(figsmith_bio::nucleic::build_ssrna_along(&sp, &"A".repeat(200), &rp).is_err());
 }
+
+// ---------------------------------------------------------------- Wave A W1-B R05 regressions
+
+/// Minimal exact sRGB -> linear -> CIE Lab + CIEDE2000 + Viénot CVD/Grayscale check.
+fn srgb_to_lab(r: u8, g: u8, b: u8) -> (f64, f64, f64) {
+    let lin = |u: u8| {
+        let s = u as f64 / 255.0;
+        if s <= 0.04045 {
+            s / 12.92
+        } else {
+            ((s + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let (rl, gl, bl) = (lin(r), lin(g), lin(b));
+    let x = (0.4124564 * rl + 0.3575761 * gl + 0.1804375 * bl) / 0.95047;
+    let y = (0.2126729 * rl + 0.7151522 * gl + 0.0721750 * bl) / 1.00000;
+    let z = (0.0193339 * rl + 0.1191920 * gl + 0.9503041 * bl) / 1.08883;
+    let f = |t: f64| {
+        if t > 0.008856 {
+            t.cbrt()
+        } else {
+            7.787 * t + 16.0 / 116.0
+        }
+    };
+    let (fx, fy, fz) = (f(x), f(y), f(z));
+    (116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
+}
+
+fn ciede2000(c1: (u8, u8, u8), c2: (u8, u8, u8)) -> f64 {
+    let (l1, a1, b1) = srgb_to_lab(c1.0, c1.1, c1.2);
+    let (l2, a2, b2) = srgb_to_lab(c2.0, c2.1, c2.2);
+    let c1p_raw = (a1 * a1 + b1 * b1).sqrt();
+    let c2p_raw = (a2 * a2 + b2 * b2).sqrt();
+    let c_bar = 0.5 * (c1p_raw + c2p_raw);
+    let c_bar7 = c_bar.powi(7);
+    let g = 0.5 * (1.0 - (c_bar7 / (c_bar7 + 25.0_f64.powi(7))).sqrt());
+    let a1p = (1.0 + g) * a1;
+    let a2p = (1.0 + g) * a2;
+    let c1p = (a1p * a1p + b1 * b1).sqrt();
+    let c2p = (a2p * a2p + b2 * b2).sqrt();
+    let hp = |b: f64, ap: f64| {
+        if b == 0.0 && ap == 0.0 {
+            0.0
+        } else {
+            b.atan2(ap).to_degrees().rem_euclid(360.0)
+        }
+    };
+    let h1p = hp(b1, a1p);
+    let h2p = hp(b2, a2p);
+    let dlp = l2 - l1;
+    let dcp = c2p - c1p;
+    let dhp = if c1p * c2p == 0.0 {
+        0.0
+    } else if (h2p - h1p).abs() <= 180.0 {
+        h2p - h1p
+    } else if h2p - h1p > 180.0 {
+        h2p - h1p - 360.0
+    } else {
+        h2p - h1p + 360.0
+    };
+    let d_big_hp = 2.0 * (c1p * c2p).sqrt() * (0.5 * dhp).to_radians().sin();
+    let l_bar_p = 0.5 * (l1 + l2);
+    let c_bar_p = 0.5 * (c1p + c2p);
+    let h_bar_p = if c1p * c2p == 0.0 {
+        h1p + h2p
+    } else if (h1p - h2p).abs() <= 180.0 {
+        0.5 * (h1p + h2p)
+    } else if h1p + h2p < 360.0 {
+        0.5 * (h1p + h2p + 360.0)
+    } else {
+        0.5 * (h1p + h2p - 360.0)
+    };
+    let t = 1.0 - 0.17 * (h_bar_p - 30.0).to_radians().cos()
+        + 0.24 * (2.0 * h_bar_p).to_radians().cos()
+        + 0.32 * (3.0 * h_bar_p + 6.0).to_radians().cos()
+        - 0.20 * (4.0 * h_bar_p - 63.0).to_radians().cos();
+    let d_theta = 30.0 * (-((h_bar_p - 275.0) / 25.0).powi(2)).exp();
+    let c_bar_p7 = c_bar_p.powi(7);
+    let rc = 2.0 * (c_bar_p7 / (c_bar_p7 + 25.0_f64.powi(7))).sqrt();
+    let sl = 1.0 + (0.015 * (l_bar_p - 50.0).powi(2)) / (20.0 + (l_bar_p - 50.0).powi(2)).sqrt();
+    let sc = 1.0 + 0.045 * c_bar_p;
+    let sh = 1.0 + 0.015 * c_bar_p * t;
+    let rt = -(2.0 * d_theta).to_radians().sin() * rc;
+    ((dlp / sl).powi(2) + (dcp / sc).powi(2) + (d_big_hp / sh).powi(2) + rt * (dcp / sc) * (d_big_hp / sh))
+        .sqrt()
+}
+
+fn sim_deutan(c: (u8, u8, u8)) -> (u8, u8, u8) {
+    let lin = |u: u8| {
+        let s = u as f64 / 255.0;
+        if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
+    };
+    let unlin = |x: f64| {
+        let y = x.clamp(0.0, 1.0);
+        let s = if y <= 0.0031308 { 12.92 * y } else { 1.055 * y.powf(1.0 / 2.4) - 0.055 };
+        (s * 255.0).round().clamp(0.0, 255.0) as u8
+    };
+    let (r, g, b) = (lin(c.0), lin(c.1), lin(c.2));
+    // Viénot 1999 Deuteranopia linear RGB matrix
+    let dr = 0.29275 * r + 0.70725 * g;
+    let dg = 0.29275 * r + 0.70725 * g;
+    let db = -0.02234 * r + 0.02234 * g + b;
+    (unlin(dr), unlin(dg), unlin(db))
+}
+
+fn sim_gray(c: (u8, u8, u8)) -> (u8, u8, u8) {
+    let lin = |u: u8| {
+        let s = u as f64 / 255.0;
+        if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
+    };
+    let y = 0.2126729 * lin(c.0) + 0.7151522 * lin(c.1) + 0.0721750 * lin(c.2);
+    let s = if y <= 0.0031308 { 12.92 * y } else { 1.055 * y.powf(1.0 / 2.4) - 0.055 };
+    let v = (s * 255.0).round().clamp(0.0, 255.0) as u8;
+    (v, v, v)
+}
+
+#[test]
+fn r05_m04_dna_cvd_safe_nucleotide_palette_polarity_and_no_stub_rungs() {
+    let p = DnaParams {
+        sequence: Some("ATGC".into()),
+        ..DnaParams::default()
+    };
+    let sp = Spine::line(Point::new(0.0, 0.0), Point::new(4.0 * p.pitch, 0.0)).unwrap();
+    let h = build_bdna(&sp, &p).unwrap();
+    let g = h.to_group(&theme());
+    let svg = g.to_fragment().unwrap();
+
+    // 1. Polarity labels 5′ and 3′ emitted by default
+    assert!(svg.contains("5\u{2032}"), "B-DNA must render 5' polarity indicators");
+    assert!(svg.contains("3\u{2032}"), "B-DNA must render 3' polarity indicators");
+    assert_eq!(g.count_tokens("bio-dna-polarity-5p"), 2);
+    assert_eq!(g.count_tokens("bio-dna-polarity-3p"), 2);
+
+    // 2. Every emitted SVG rung half-line must have non-degenerate length >= 0.6 * ribbon_width
+    //    (so full rung >= 1.2 * ribbon_width) and cross across y=0 (no same-side rungs!).
+    let mut rung_colors = std::collections::HashMap::<char, (u8, u8, u8)>::new();
+    let mut rung_halves = 0usize;
+    g.walk(&mut |n| {
+        if let Node::Line { x1, y1, x2, y2, style, token } = n {
+            if let Some(ch_str) = token.strip_prefix("bio-dna-rung-") {
+                rung_halves += 1;
+                let half_len = ((x2 - x1).powi(2) + (y2 - y1).powi(2)).sqrt();
+                assert!(
+                    half_len >= 0.6 * p.ribbon_width - 1e-6,
+                    "degenerate crossing stub rung emitted: half_len={half_len:.3}"
+                );
+                if let (Some(ch), Some(hex)) = (ch_str.chars().next(), style.stroke.as_deref()) {
+                    let rgb = figsmith_bio::color::Rgb::from_hex(hex).unwrap();
+                    rung_colors.insert(ch, (rgb.r, rgb.g, rgb.b));
+                }
+            }
+        }
+    });
+    assert!(rung_halves >= 20, "expected plenty of clean non-degenerate rungs");
+    let ca = rung_colors[&'A'];
+    let ct = rung_colors[&'T'];
+    let cg = rung_colors[&'G'];
+    let cc = rung_colors[&'C'];
+    assert!(
+        ciede2000(sim_deutan(ca), sim_deutan(ct)) >= 12.0,
+        "A-T Deuteranopia ΔE must be >= 12"
+    );
+    assert!(
+        ciede2000(sim_gray(ca), sim_gray(ct)) >= 12.0,
+        "A-T Grayscale ΔE must be >= 12"
+    );
+    assert!(
+        ciede2000(sim_deutan(cg), sim_deutan(cc)) >= 12.0,
+        "G-C Deuteranopia ΔE must be >= 12"
+    );
+    assert!(
+        ciede2000(sim_gray(cg), sim_gray(cc)) >= 12.0,
+        "G-C Grayscale ΔE must be >= 12"
+    );
+}
+
+#[test]
+fn r05_m05_membrane_tight_lumen_guard_geometric_dock_and_outward_receptor_normal() {
+    let p = MembraneParams::default(); // h = 8, r = 3
+
+    // 1. Tight vesicle R = 10 <= h + r = 11 must NOT invert lumen through origin!
+    let tight = Spine::circle(Point::new(0.0, 0.0), 10.0, true).unwrap();
+    let b_tight = build_bilayer(&tight, &p, &[]).unwrap();
+    assert!(
+        b_tight.lumen.is_none(),
+        "tight vesicle R=10 (<= h+r=11) must omit lumen instead of inverting through origin"
+    );
+
+    // 2. Curved vesicle R = 25 with docked receptor width = 16: zero concave-leaflet head penetration!
+    let sp25 = Spine::circle(Point::new(0.0, 0.0), 25.0, true).unwrap();
+    let dock = DockInterval::centered(0.0, 16.0);
+    let b25 = build_bilayer(&sp25, &p, &[dock]).unwrap();
+    for hd in &b25.heads {
+        // Receptor at (25, 0) with tangent +Y, half_width = 8.0; with head radius 3.0,
+        // any head with |x - 25| < h + 2r = 14 must have |y| >= 8.0 + 3.0 = 11.0!
+        if (hd.center.x - 25.0).abs() < p.half_thickness + 2.0 * p.head_radius {
+            assert!(
+                hd.center.y.abs() >= 8.0 + p.head_radius - 1e-5,
+                "concave-leaflet head at ({:.2}, {:.2}) penetrated docked receptor!",
+                hd.center.x,
+                hd.center.y
+            );
+        }
+    }
+
+    // 3. CCW closed vesicle receptor-0 anchor port normal must point strictly OUTWARD!
+    let spec = MembraneSpec {
+        spine: sp25,
+        params: p,
+        docks: vec![dock],
+    };
+    let ports = spec.anchor_ports().unwrap();
+    let rec = ports.iter().find(|pt| pt.id == "receptor-0").unwrap();
+    // At (25, 0) on circle centered at (0, 0), outward unit normal is (+1, 0)
+    let dot = rec.x * rec.nx + rec.y * rec.ny;
+    assert!(
+        dot > 20.0,
+        "CCW vesicle receptor-0 normal ({:.3}, {:.3}) at ({:.1}, {:.1}) must point outward!",
+        rec.nx,
+        rec.ny,
+        rec.x,
+        rec.y
+    );
+}
+
+#[test]
+fn r05_m07_m03_conical_pellet_inside_taper_and_microplate_ovrflw_control_no_collision() {
+    // 1. Conical50 & Conical15 pellets must follow taper walls (never protrude at y=146)
+    for (kind, max_hw_146) in [(LabwareKind::Conical50, 4.0), (LabwareKind::Conical15, 2.2)] {
+        let g = build_labware(
+            &LabwareSpec {
+                pellet: 1.0,
+                ..LabwareSpec::new(kind, 0.5)
+            },
+            &theme(),
+        )
+        .unwrap();
+        let mut checked_146 = false;
+        g.walk(&mut |n| {
+            if let Node::Path { d, token, .. } = n {
+                if token == "bio-labware-pellet" {
+                    for cmd in &d.cmds {
+                        if let figsmith_bio::svg_emit::PathCmd::L(pt) = cmd {
+                            if (pt.y - 146.0).abs() < 1e-6 {
+                                checked_146 = true;
+                                assert!(
+                                    pt.x.abs() <= max_hw_146 + 1e-6,
+                                    "{kind:?} pellet protruded at y=146: |x|={} > {max_hw_146}",
+                                    pt.x.abs()
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        assert!(checked_146, "{kind:?} pellet path must include taper breakpoint at y=146");
+    }
+
+    // 2. Microplate well with BOTH Overflow AND Positive control must offset OVRFLW vs '+'
+    let mut wells = std::collections::BTreeMap::new();
+    wells.insert(
+        (0, 0),
+        figsmith_bio::microplate::WellDatum {
+            value: WellValue::Overflow,
+            control: Some(ControlKind::Positive),
+        },
+    );
+    let plate = PlateData {
+        format: Some(PlateFormat::W24),
+        wells,
+        name: "ovrflw_ctrl".into(),
+    };
+    let rendered = render_plate(&plate, &PlateRenderParams::default(), &theme()).unwrap();
+    let mut y_ovr = None;
+    let mut y_ctl = None;
+    rendered.group.walk(&mut |n| {
+        if let Node::Text(t) = n {
+            if t.token == "bio-plate-overflow-label" {
+                y_ovr = Some(t.y);
+            } else if t.token == "bio-plate-control-label" {
+                y_ctl = Some(t.y);
+            }
+        }
+    });
+    let (yo, yc) = (y_ovr.expect("OVRFLW label"), y_ctl.expect("control label"));
+    assert!(
+        (yo - yc).abs() > 2.0,
+        "OVRFLW (y={yo:.2}) and control badge (y={yc:.2}) collided!"
+    );
+}

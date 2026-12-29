@@ -7,6 +7,7 @@
 //! physical `width="..mm" height="..mm" viewBox="0 0 w h"` (1 user unit = 1 mm, 3-decimal /
 //! 1 µm precision) and a `<metadata>` RDF attribution ledger.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use figsmith_pdf::metadata::normalized_ledger;
@@ -46,25 +47,352 @@ impl Default for SvgExportOptions {
 const MAX_TOKEN_DEPTH: usize = 16;
 const MAX_VAR_EXPAND_FLOOR_BYTES: usize = 8 * 1024 * 1024;
 
-/// Collect `--name: value` custom-property declarations found anywhere in the document text
-/// (`<style>` blocks and `style=""` attributes).
-pub fn collect_declared_tokens(svg: &str) -> BTreeMap<String, String> {
-    let mut out = BTreeMap::new();
+/// Returns `true` if `attr_name` is an SVG `style` or presentation/geometry attribute that may
+/// legitimately contain CSS `var(--...)` custom-property references.
+///
+/// Explicitly excludes metadata/identifier/URI/text attributes (`id`, `class`, `href`,
+/// `xlink:href`, `data-*`, `aria-*`, `xml:*`, `xmlns*`) so scientific text or labels in metadata
+/// attributes are never rewritten.
+fn is_css_var_eligible_attr(attr_name: &str) -> bool {
+    let lower = attr_name.to_ascii_lowercase();
+    matches!(
+        lower.as_str(),
+        "style"
+            | "fill"
+            | "fill-opacity"
+            | "fill-rule"
+            | "stroke"
+            | "stroke-width"
+            | "stroke-opacity"
+            | "stroke-linecap"
+            | "stroke-linejoin"
+            | "stroke-miterlimit"
+            | "stroke-dasharray"
+            | "stroke-dashoffset"
+            | "color"
+            | "opacity"
+            | "display"
+            | "visibility"
+            | "stop-color"
+            | "stop-opacity"
+            | "flood-color"
+            | "flood-opacity"
+            | "lighting-color"
+            | "font-family"
+            | "font-size"
+            | "font-weight"
+            | "font-style"
+            | "font-stretch"
+            | "font-variant"
+            | "letter-spacing"
+            | "word-spacing"
+            | "text-decoration"
+            | "text-anchor"
+            | "dominant-baseline"
+            | "clip-path"
+            | "clip-rule"
+            | "mask"
+            | "filter"
+            | "marker-start"
+            | "marker-mid"
+            | "marker-end"
+            | "paint-order"
+            | "mix-blend-mode"
+            | "isolation"
+            | "vector-effect"
+            | "shape-rendering"
+            | "text-rendering"
+            | "image-rendering"
+            | "color-interpolation"
+            | "color-interpolation-filters"
+            | "background"
+            | "background-color"
+            | "transform"
+    )
+}
+
+#[derive(Debug, Clone, Copy)]
+enum XmlCssSegment<'a> {
+    Passthrough(&'a str),
+    StyleBody(&'a str),
+    AttrValue { name: &'a str, value: &'a str },
+}
+
+/// Lexically partition an SVG XML string into raw passthrough segments, `<style>...</style>` CSS
+/// bodies, and start-tag attribute values. Character data inside `<text>`, `<tspan>`, `<title>`,
+/// `<desc>`, `<metadata>`, XML comments, and non-`<style>` CDATA sections is always yielded as
+/// `Passthrough` and never interpreted as CSS.
+fn visit_xml_css_segments<'a, E, F>(svg: &'a str, mut f: F) -> Result<(), E>
+where
+    F: FnMut(XmlCssSegment<'a>) -> Result<(), E>,
+{
     let bytes = svg.as_bytes();
-    let mut i = 0;
-    while let Some(rel) = svg[i..].find("--") {
-        let start = i + rel;
-        i = start + 2;
-        // must be at a declaration boundary
-        let prev = svg[..start].chars().rev().find(|c| !c.is_whitespace());
-        if !matches!(prev, Some('{') | Some(';') | Some('"') | Some('\'')) {
+    let n = bytes.len();
+    let mut i = 0usize;
+
+    while i < n {
+        let Some(rel_lt) = svg[i..].find('<') else {
+            f(XmlCssSegment::Passthrough(&svg[i..]))?;
+            break;
+        };
+        let lt = i + rel_lt;
+        if lt > i {
+            f(XmlCssSegment::Passthrough(&svg[i..lt]))?;
+        }
+        i = lt;
+
+        // 1. XML comment: <!-- ... -->
+        if svg[i..].starts_with("<!--") {
+            let end = svg[i + 4..]
+                .find("-->")
+                .map(|p| i + 4 + p + 3)
+                .unwrap_or(n);
+            f(XmlCssSegment::Passthrough(&svg[i..end]))?;
+            i = end;
             continue;
         }
-        let name_end = svg[start + 2..]
+        // 2. CDATA section outside <style>: <![CDATA[ ... ]]>
+        if svg[i..].starts_with("<![CDATA[") {
+            let end = svg[i + 9..]
+                .find("]]>")
+                .map(|p| i + 9 + p + 3)
+                .unwrap_or(n);
+            f(XmlCssSegment::Passthrough(&svg[i..end]))?;
+            i = end;
+            continue;
+        }
+        // 3. Processing instruction: <? ... ?>
+        if svg[i..].starts_with("<?") {
+            let end = svg[i + 2..]
+                .find("?>")
+                .map(|p| i + 2 + p + 2)
+                .unwrap_or(n);
+            f(XmlCssSegment::Passthrough(&svg[i..end]))?;
+            i = end;
+            continue;
+        }
+        // 4. Declaration (e.g. <!DOCTYPE ...>): respect quotes and internal [...] subset
+        if svg[i..].starts_with("<!") {
+            let mut j = i + 2;
+            let mut bracket_depth = 0usize;
+            let mut quote: Option<u8> = None;
+            while j < n {
+                let b = bytes[j];
+                if let Some(q) = quote {
+                    if b == q {
+                        quote = None;
+                    }
+                } else {
+                    match b {
+                        b'"' | b'\'' => quote = Some(b),
+                        b'[' => bracket_depth += 1,
+                        b']' => bracket_depth = bracket_depth.saturating_sub(1),
+                        b'>' if bracket_depth == 0 => {
+                            j += 1;
+                            break;
+                        }
+                        _ => {}
+                    }
+                }
+                j += 1;
+            }
+            f(XmlCssSegment::Passthrough(&svg[i..j]))?;
+            i = j;
+            continue;
+        }
+        // 5. Closing tag: </ ... >
+        if svg[i..].starts_with("</") {
+            let end = svg[i + 2..]
+                .find('>')
+                .map(|p| i + 2 + p + 1)
+                .unwrap_or(n);
+            f(XmlCssSegment::Passthrough(&svg[i..end]))?;
+            i = end;
+            continue;
+        }
+
+        // 6. Start or self-closing tag: <tagName attr="val" ...>
+        let name_start = i + 1;
+        let mut name_end = name_start;
+        while name_end < n
+            && !bytes[name_end].is_ascii_whitespace()
+            && !matches!(bytes[name_end], b'/' | b'>' | b'<')
+        {
+            name_end += 1;
+        }
+        if name_end == name_start {
+            // Bare '<' not starting a tag; emit single byte as passthrough to guarantee progress.
+            let next = svg[i..]
+                .char_indices()
+                .nth(1)
+                .map(|(off, _)| i + off)
+                .unwrap_or(n);
+            f(XmlCssSegment::Passthrough(&svg[i..next]))?;
+            i = next;
+            continue;
+        }
+        let full_tag = &svg[name_start..name_end];
+        let local_tag = full_tag.rsplit(':').next().unwrap_or(full_tag);
+        let is_style_tag = local_tag.eq_ignore_ascii_case("style");
+
+        let mut j = name_end;
+        let mut raw_start = i;
+        let mut self_closing = false;
+        let mut closed_tag = false;
+
+        while j < n {
+            while j < n && bytes[j].is_ascii_whitespace() {
+                j += 1;
+            }
+            if j >= n {
+                break;
+            }
+            if bytes[j] == b'>' {
+                j += 1;
+                closed_tag = true;
+                break;
+            }
+            if bytes[j] == b'/' && j + 1 < n && bytes[j + 1] == b'>' {
+                self_closing = true;
+                j += 2;
+                closed_tag = true;
+                break;
+            }
+            // Attribute name
+            let attr_start = j;
+            while j < n
+                && !bytes[j].is_ascii_whitespace()
+                && !matches!(bytes[j], b'=' | b'/' | b'>')
+            {
+                j += 1;
+            }
+            let attr_name = &svg[attr_start..j];
+            if attr_name.is_empty() {
+                j += 1;
+                continue;
+            }
+            while j < n && bytes[j].is_ascii_whitespace() {
+                j += 1;
+            }
+            if j < n && bytes[j] == b'=' {
+                j += 1;
+                while j < n && bytes[j].is_ascii_whitespace() {
+                    j += 1;
+                }
+                if j < n && matches!(bytes[j], b'"' | b'\'') {
+                    let q = bytes[j];
+                    j += 1;
+                    let val_start = j;
+                    if let Some(rel_q) = bytes[j..].iter().position(|&b| b == q) {
+                        let val_end = j + rel_q;
+                        f(XmlCssSegment::Passthrough(&svg[raw_start..val_start]))?;
+                        f(XmlCssSegment::AttrValue {
+                            name: attr_name,
+                            value: &svg[val_start..val_end],
+                        })?;
+                        j = val_end + 1;
+                        raw_start = val_end; // includes closing quote in next Passthrough
+                    } else {
+                        // Unterminated quote: emit remainder as Passthrough
+                        j = n;
+                        break;
+                    }
+                }
+            }
+        }
+        if raw_start < j {
+            f(XmlCssSegment::Passthrough(&svg[raw_start..j]))?;
+        }
+        i = j;
+
+        // If we just opened `<style ...>`, scan raw CSS until closing `</style>`
+        if is_style_tag && closed_tag && !self_closing && i < n {
+            let close_start = find_closing_style_tag(&svg[i..]).map(|rel| i + rel);
+            let body_end = close_start.unwrap_or(n);
+            let body = &svg[i..body_end];
+            // Preserve `<![CDATA[` / `]]>` wrappers inside `<style>` while expanding CSS inside them.
+            let mut k = 0usize;
+            while k < body.len() {
+                if let Some(cd_rel) = body[k..].find("<![CDATA[") {
+                    let cd_start = k + cd_rel;
+                    if cd_start > k {
+                        f(XmlCssSegment::StyleBody(&body[k..cd_start]))?;
+                    }
+                    f(XmlCssSegment::Passthrough("<![CDATA["))?;
+                    let inner_start = cd_start + 9;
+                    if let Some(end_rel) = body[inner_start..].find("]]>") {
+                        let inner_end = inner_start + end_rel;
+                        f(XmlCssSegment::StyleBody(&body[inner_start..inner_end]))?;
+                        f(XmlCssSegment::Passthrough("]]>"))?;
+                        k = inner_end + 3;
+                    } else {
+                        f(XmlCssSegment::StyleBody(&body[inner_start..]))?;
+                        k = body.len();
+                    }
+                } else {
+                    f(XmlCssSegment::StyleBody(&body[k..]))?;
+                    break;
+                }
+            }
+            if let Some(cs) = close_start {
+                let close_end = svg[cs..]
+                    .find('>')
+                    .map(|p| cs + p + 1)
+                    .unwrap_or(n);
+                f(XmlCssSegment::Passthrough(&svg[cs..close_end]))?;
+                i = close_end;
+            } else {
+                i = n;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn find_closing_style_tag(s: &str) -> Option<usize> {
+    let bytes = s.as_bytes();
+    let mut i = 0usize;
+    while let Some(rel) = s[i..].find("</") {
+        let pos = i + rel;
+        let rest = &bytes[pos + 2..];
+        // Match optional prefix: `</style>` or `</svg:style>`
+        let mut k = 0usize;
+        while k < rest.len() && (rest[k].is_ascii_alphanumeric() || rest[k] == b':' || rest[k] == b'_' || rest[k] == b'-') {
+            k += 1;
+        }
+        if let Ok(tag_str) = std::str::from_utf8(&rest[..k]) {
+            let local = tag_str.rsplit(':').next().unwrap_or(tag_str);
+            if local.eq_ignore_ascii_case("style") {
+                let mut m = k;
+                while m < rest.len() && rest[m].is_ascii_whitespace() {
+                    m += 1;
+                }
+                if m < rest.len() && rest[m] == b'>' {
+                    return Some(pos);
+                }
+            }
+        }
+        i = pos + 2;
+    }
+    None
+}
+
+fn collect_declared_tokens_from_css(css: &str, out: &mut BTreeMap<String, String>) {
+    let bytes = css.as_bytes();
+    let mut i = 0usize;
+    while let Some(rel) = css[i..].find("--") {
+        let start = i + rel;
+        i = start + 2;
+        // Must be at a declaration boundary (start of fragment, `{`, `;`, `"`, or `'`)
+        let prev = css[..start].chars().rev().find(|c| !c.is_whitespace());
+        if !matches!(prev, None | Some('{') | Some(';') | Some('"') | Some('\'')) {
+            continue;
+        }
+        let name_end = css[start + 2..]
             .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'))
             .map(|e| start + 2 + e)
-            .unwrap_or(svg.len());
-        let rest = &svg[name_end..];
+            .unwrap_or(css.len());
+        let rest = &css[name_end..];
         let Some(colon) = rest.find(|c: char| !c.is_whitespace()) else {
             continue;
         };
@@ -72,17 +400,33 @@ pub fn collect_declared_tokens(svg: &str) -> BTreeMap<String, String> {
             continue;
         }
         let val_start = name_end + colon + 1;
-        let val_end = svg[val_start..]
-            .find([';', '}', '"', '\''])
+        let val_end = css[val_start..]
+            .find([';', '}'])
             .map(|e| val_start + e)
-            .unwrap_or(svg.len());
-        let name = svg[start + 2..name_end].to_string();
-        let value = svg[val_start..val_end].trim().to_string();
+            .unwrap_or(css.len());
+        let name = css[start + 2..name_end].to_string();
+        let value = css[val_start..val_end].trim().to_string();
         if !name.is_empty() && !value.is_empty() {
             out.entry(name).or_insert(value);
         }
         i = val_end;
     }
+}
+
+/// Collect `--name: value` custom-property declarations found inside `<style>` blocks and
+/// `style=""` attributes (never inside `<text>` or other XML character data).
+pub fn collect_declared_tokens(svg: &str) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    let _: Result<(), std::convert::Infallible> = visit_xml_css_segments(svg, |seg| {
+        match seg {
+            XmlCssSegment::StyleBody(css) => collect_declared_tokens_from_css(css, &mut out),
+            XmlCssSegment::AttrValue { name, value } if name.eq_ignore_ascii_case("style") => {
+                collect_declared_tokens_from_css(value, &mut out);
+            }
+            XmlCssSegment::Passthrough(_) | XmlCssSegment::AttrValue { .. } => {}
+        }
+        Ok(())
+    });
     out
 }
 
@@ -91,15 +435,31 @@ fn has_forbidden_css_token_char(v: &str) -> bool {
         .any(|c| matches!(c, '<' | '>' | '"' | '\'' | '\0' | '\r' | '\n'))
 }
 
-/// Replace every `var(--name)` / `var(--name, fallback)` with its literal value. Caller tokens
-/// override document declarations. Unresolvable tokens without a fallback are an error (never
-/// silently dropped colours).
+/// Replace every `var(--name)` / `var(--name, fallback)` inside CSS contexts (`<style>` blocks and
+/// SVG style/presentation attributes) with its literal value. Never modifies XML character data in
+/// `<text>`, `<tspan>`, `<title>`, `<desc>`, or `<metadata>`. Caller tokens override document
+/// declarations. Unresolvable tokens without a fallback are an error (never silently dropped
+/// colours).
 pub fn flatten_css_tokens(
     svg: &str,
     tokens: &BTreeMap<String, String>,
 ) -> Result<String, ExportError> {
+    flatten_css_tokens_with_defaults(svg, tokens, &[])
+}
+
+/// Internal helper shared with [`crate::illustrator`] so fallback default tokens can be supplied
+/// with lower precedence than document-declared tokens.
+pub(crate) fn flatten_css_tokens_with_defaults(
+    svg: &str,
+    overrides: &BTreeMap<String, String>,
+    defaults: &[(&str, &str)],
+) -> Result<String, ExportError> {
     let mut all = collect_declared_tokens(svg);
-    for (k, v) in tokens {
+    for &(k, v) in defaults {
+        all.entry(k.trim_start_matches("--").to_string())
+            .or_insert_with(|| v.to_string());
+    }
+    for (k, v) in overrides {
         all.insert(k.trim_start_matches("--").to_string(), v.clone());
     }
     for (k, v) in &all {
@@ -113,12 +473,45 @@ pub fn flatten_css_tokens(
         .len()
         .saturating_mul(4)
         .max(MAX_VAR_EXPAND_FLOOR_BYTES);
-    let mut s = svg.to_string();
+    let mut out = String::with_capacity(svg.len().min(max_expanded_len));
+    visit_xml_css_segments(svg, |seg| match seg {
+        XmlCssSegment::Passthrough(chunk) => push_checked(&mut out, chunk, max_expanded_len),
+        XmlCssSegment::StyleBody(css) => {
+            let expanded = expand_css_fragment(css, &all, max_expanded_len.saturating_sub(out.len()))?;
+            push_checked(&mut out, &expanded, max_expanded_len)
+        }
+        XmlCssSegment::AttrValue { name, value } => {
+            if is_css_var_eligible_attr(name) && value.contains("var(") {
+                let expanded =
+                    expand_css_fragment(value, &all, max_expanded_len.saturating_sub(out.len()))?;
+                push_checked(&mut out, &expanded, max_expanded_len)
+            } else {
+                push_checked(&mut out, value, max_expanded_len)
+            }
+        }
+    })?;
+    Ok(out)
+}
+
+fn expand_css_fragment(
+    fragment: &str,
+    tokens: &BTreeMap<String, String>,
+    max_len: usize,
+) -> Result<String, ExportError> {
+    if !fragment.contains("var(") {
+        if fragment.len() > max_len {
+            return Err(ExportError::Svg(format!(
+                "CSS var() expansion exceeded maximum size budget of {max_len} bytes"
+            )));
+        }
+        return Ok(fragment.to_string());
+    }
+    let mut s = fragment.to_string();
     for _ in 0..MAX_TOKEN_DEPTH {
         if !s.contains("var(") {
             return Ok(s);
         }
-        s = replace_vars_once(&s, &all, max_expanded_len)?;
+        s = replace_vars_once(&s, tokens, max_len)?;
     }
     Err(ExportError::UnresolvedToken(
         "token reference cycle or nesting > 16".into(),
@@ -271,6 +664,35 @@ fn fmt3(v: f64) -> String {
     format!("{v:.3}")
 }
 
+/// Escape literal `]]>` outside `<![CDATA[...]]>` sections to `]]&gt;` per XML 1.0 §2.4.
+/// `usvg::Tree::to_string` serializes `>` literally in `<text>` character data, which causes
+/// `roxmltree::Document::parse` (and strict XML parsers) to reject any figure containing `]]>`.
+fn escape_cdata_end_outside_cdata(xml: &str) -> Cow<'_, str> {
+    if !xml.contains("]]>") {
+        return Cow::Borrowed(xml);
+    }
+    let mut out = String::with_capacity(xml.len() + 16);
+    let mut rest = xml;
+    while !rest.is_empty() {
+        if let Some(cd_pos) = rest.find("<![CDATA[") {
+            let before = &rest[..cd_pos];
+            out.push_str(&before.replace("]]>", "]]&gt;"));
+            let after_open = &rest[cd_pos + 9..];
+            if let Some(end_rel) = after_open.find("]]>") {
+                out.push_str(&rest[cd_pos..cd_pos + 9 + end_rel + 3]);
+                rest = &after_open[end_rel + 3..];
+            } else {
+                out.push_str(&rest[cd_pos..]);
+                break;
+            }
+        } else {
+            out.push_str(&rest.replace("]]>", "]]&gt;"));
+            break;
+        }
+    }
+    Cow::Owned(out)
+}
+
 /// Serialize a parsed tree as clean SVG at exact physical size.
 pub fn clean_svg_from_tree(
     tree: &usvg::Tree,
@@ -287,10 +709,11 @@ pub fn clean_svg_from_tree(
         ..usvg::WriteOptions::default()
     };
     let raw = tree.to_string(&wopt);
-    let doc = roxmltree::Document::parse(&raw).map_err(|e| ExportError::Svg(e.to_string()))?;
+    let safe_raw = escape_cdata_end_outside_cdata(&raw);
+    let doc = roxmltree::Document::parse(&safe_raw).map_err(|e| ExportError::Svg(e.to_string()))?;
     let root = doc.root_element();
     let inner = match (root.first_child(), root.last_child()) {
-        (Some(a), Some(b)) => &raw[a.range().start..b.range().end],
+        (Some(a), Some(b)) => &safe_raw[a.range().start..b.range().end],
         _ => "",
     };
     if inner.contains("<foreignObject") {

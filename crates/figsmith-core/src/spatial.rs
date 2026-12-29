@@ -118,14 +118,19 @@ impl Affine {
     pub fn mean_scale(&self) -> f64 {
         (self.a * self.d - self.b * self.c).abs().sqrt()
     }
-    /// Singular values (min, max) of the linear part.
+    /// Singular values `(sigma_min, sigma_max)` of the linear part, computed via the
+    /// cancellation-free `hypot` + `|det|/sigma_max` factorization (immune to `s1^2 - 4*det^2`
+    /// underflow/overflow across the full IEEE-754 exponent range, including reflections).
     pub fn singular_values(&self) -> (f64, f64) {
         let (a, b, c, d) = (self.a, self.b, self.c, self.d);
-        let s1 = a * a + b * b + c * c + d * d;
-        let det = (a * d - b * c).abs();
-        let disc = (s1 * s1 - 4.0 * det * det).max(0.0).sqrt();
-        let max = ((s1 + disc) / 2.0).sqrt();
-        let min = ((s1 - disc) / 2.0).max(0.0).sqrt();
+        let e = (a + d).hypot(b - c);
+        let f = (a - d).hypot(b + c);
+        let max = 0.5 * (e + f);
+        if !max.is_finite() || max == 0.0 {
+            return (0.0, if max.is_finite() { 0.0 } else { max });
+        }
+        // Divide by `max` before multiplying to prevent intermediate `a*d` overflow.
+        let min = ((a / max) * d - (b / max) * c).abs().min(max);
         (min, max)
     }
     /// Map a local box to its world AABB.
@@ -203,6 +208,192 @@ fn inflate(b: BoxMm, r: f64) -> BoxMm {
         y: b.y - r,
         w: b.w + 2.0 * r,
         h: b.h + 2.0 * r,
+    }
+}
+
+/// Exact analytical world AABB of a path after applying affine transform `m` (solving cubic
+/// derivative extrema `B'(t) = 0` per axis in world space rather than rotating a local AABB).
+pub fn segs_world_bounds(segs: &[Seg], m: &Affine) -> Option<BoxMm> {
+    if segs.is_empty() {
+        return None;
+    }
+    let mapped = map(segs, m);
+    let mut min_x = f64::INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    let mut include = |p: Point| {
+        if p[0].is_finite() && p[1].is_finite() {
+            min_x = min_x.min(p[0]);
+            min_y = min_y.min(p[1]);
+            max_x = max_x.max(p[0]);
+            max_y = max_y.max(p[1]);
+        }
+    };
+    let mut cur = [0.0, 0.0];
+    let mut start = [0.0, 0.0];
+    let mut any = false;
+    for s in &mapped {
+        match *s {
+            Seg::M(p) => {
+                cur = p;
+                start = p;
+                include(p);
+                any = true;
+            }
+            Seg::L(p) => {
+                include(cur);
+                include(p);
+                cur = p;
+                any = true;
+            }
+            Seg::C(c1, c2, p3) => {
+                let p0 = cur;
+                include(p0);
+                include(p3);
+                for axis in 0..2 {
+                    let qa = -p0[axis] + 3.0 * c1[axis] - 3.0 * c2[axis] + p3[axis];
+                    let qb = 2.0 * (p0[axis] - 2.0 * c1[axis] + c2[axis]);
+                    let qc = c1[axis] - p0[axis];
+                    let mut roots = [f64::NAN; 2];
+                    let mut rcount = 0usize;
+                    if qa.abs() < 1e-12 {
+                        if qb.abs() > 1e-12 {
+                            roots[0] = -qc / qb;
+                            rcount = 1;
+                        }
+                    } else {
+                        let disc = qb * qb - 4.0 * qa * qc;
+                        if disc >= 0.0 {
+                            let sq = disc.sqrt();
+                            roots[0] = (-qb - sq) / (2.0 * qa);
+                            roots[1] = (-qb + sq) / (2.0 * qa);
+                            rcount = 2;
+                        }
+                    }
+                    for &t in &roots[..rcount] {
+                        if t > 0.0 && t < 1.0 {
+                            include(cubic_point(p0, c1, c2, p3, t));
+                        }
+                    }
+                }
+                cur = p3;
+                any = true;
+            }
+            Seg::Z => {
+                cur = start;
+            }
+        }
+    }
+    if any && min_x.is_finite() && max_x.is_finite() && min_y.is_finite() && max_y.is_finite() {
+        Some(BoxMm {
+            x: min_x,
+            y: min_y,
+            w: (max_x - min_x).max(0.0),
+            h: (max_y - min_y).max(0.0),
+        })
+    } else {
+        None
+    }
+}
+
+/// Convert a [`Spine`] into [`Seg`] commands for exact world-space cubic bounds.
+fn spine_segs(s: &Spine) -> Vec<Seg> {
+    let mut out = Vec::with_capacity(s.segments.len() + 2);
+    out.push(Seg::M(s.start));
+    for seg in &s.segments {
+        out.push(Seg::C(seg.c1, seg.c2, seg.end));
+    }
+    if s.closed {
+        out.push(Seg::Z);
+    }
+    out
+}
+
+/// Half-width world stroke bleed (mm) outside a node's centerline/outline geometry.
+pub fn stroke_bleed_mm(node: &SceneNode, world: &Affine) -> f64 {
+    let smax = world.singular_values().1;
+    if !smax.is_finite() || smax <= 0.0 {
+        return 0.0;
+    }
+    match node {
+        SceneNode::Shape(s) => {
+            let main = if s.stroke.is_some() && s.stroke_pt.is_finite() && s.stroke_pt > 0.0 {
+                s.stroke_pt * MM_PER_PT * 0.5 * smax
+            } else {
+                0.0
+            };
+            let extra = s
+                .extra_strokes
+                .iter()
+                .flatten()
+                .filter(|e| e.stroke_pt.is_finite() && e.stroke_pt > 0.0)
+                .map(|e| e.stroke_pt * MM_PER_PT * 0.5 * smax)
+                .fold(0.0_f64, f64::max);
+            main.max(extra)
+        }
+        SceneNode::VectorPath(vp) => {
+            let main = if vp.stroke.is_some() && vp.stroke_pt.is_finite() && vp.stroke_pt > 0.0 {
+                vp.stroke_pt * MM_PER_PT * 0.5 * smax
+            } else {
+                0.0
+            };
+            let extra = vp
+                .extra_strokes
+                .iter()
+                .flatten()
+                .filter(|e| e.stroke_pt.is_finite() && e.stroke_pt > 0.0)
+                .map(|e| e.stroke_pt * MM_PER_PT * 0.5 * smax)
+                .fold(0.0_f64, f64::max);
+            let profile = if vp.stroke.is_some() {
+                vp.width_profile
+                    .iter()
+                    .flatten()
+                    .map(|w| w.left_mm.max(w.right_mm) * smax)
+                    .filter(|v| v.is_finite() && *v > 0.0)
+                    .fold(0.0_f64, f64::max)
+            } else {
+                0.0
+            };
+            main.max(extra).max(profile)
+        }
+        _ => 0.0,
+    }
+}
+
+/// World bounding box of `nid` including outer stroke half-width bleed (`FIG-006` / preflight).
+pub fn world_painted_bounds(
+    doc: &FigSmithDocV1,
+    geom: &SceneGeometry,
+    nid: &Id,
+) -> Option<BoxMm> {
+    let b = geom.bounds.get(nid).copied()?;
+    let node = doc.nodes.get(nid)?;
+    let world = geom.world.get(nid).copied().unwrap_or(Affine::IDENTITY);
+    let bleed = stroke_bleed_mm(node, &world);
+    Some(if bleed > 0.0 { inflate(b, bleed) } else { b })
+}
+
+/// Exact world AABB of a single posed leaf node (transforming actual outline/spline geometry
+/// for shapes, vector paths, membranes, and DNA instead of rotating an inflated local AABB).
+fn leaf_world_bounds(node: &SceneNode, lb: &BoxMm, t: &Affine) -> BoxMm {
+    match node {
+        SceneNode::Shape(_) | SceneNode::VectorPath(_) => crate::outline::node_outline(node)
+            .and_then(|o| segs_world_bounds(&o.segs, t))
+            .unwrap_or_else(|| t.map_box(lb)),
+        SceneNode::Membrane(n) => {
+            let pad = (n.thickness_mm / 2.0) * t.singular_values().1;
+            segs_world_bounds(&spine_segs(&n.spine), t)
+                .map(|b| inflate(b, pad))
+                .unwrap_or_else(|| t.map_box(lb))
+        }
+        SceneNode::Dna(n) => {
+            let pad = n.amplitude_mm * t.singular_values().1;
+            segs_world_bounds(&spine_segs(&n.spine), t)
+                .map(|b| inflate(b, pad))
+                .unwrap_or_else(|| t.map_box(lb))
+        }
+        _ => t.map_box(lb),
     }
 }
 
@@ -439,6 +630,59 @@ pub fn scale_bar_local_box(
     Some(BoxMm { x, y, w, h })
 }
 
+fn format_scale_bar_num(v: f64) -> String {
+    let mut s = format!("{v:.3}");
+    if s.contains('.') {
+        while s.ends_with('0') {
+            s.pop();
+        }
+        if s.ends_with('.') {
+            s.pop();
+        }
+    }
+    if s == "-0" {
+        "0".to_owned()
+    } else {
+        s
+    }
+}
+
+/// Visual local bounding box of a scale bar inside its panel, unioning the bar width from
+/// [`scale_bar_local_box`] with the centered scale label text width (`FIG-009` overflow check).
+pub fn scale_bar_visual_local_box(
+    doc: &FigSmithDocV1,
+    bar: &crate::schema::ScaleBarNode,
+) -> Option<BoxMm> {
+    let lb = scale_bar_local_box(doc, bar)?;
+    let val = match bar.unit {
+        crate::schema::ScaleUnit::Nm => bar.length_um * 1000.0,
+        crate::schema::ScaleUnit::Um => bar.length_um,
+        crate::schema::ScaleUnit::Mm => bar.length_um / 1000.0,
+    };
+    let label = format!("{} {}", format_scale_bar_num(val), bar.unit.as_str());
+    let label_w = (label.chars().count() as f64) * MEAN_ADVANCE_EM * bar.font_pt * MM_PER_PT;
+    let cx = lb.x + lb.w / 2.0;
+    let x0 = lb.x.min(cx - label_w / 2.0);
+    let x1 = lb.max_x().max(cx + label_w / 2.0);
+    Some(BoxMm {
+        x: x0,
+        y: lb.y,
+        w: (x1 - x0).max(0.0),
+        h: lb.h,
+    })
+}
+
+/// Batch-route same-scope `AutoOrthogonal` / `AutoOrganic` connectors via
+/// [`figsmith_geom::routing::route_batch`] so multi-connector layouts get real parallel-bus
+/// nudging and orthogonal crossing-jump bridge arcs.
+pub fn route_scope_connectors(
+    specs: &[figsmith_geom::ConnectorSpec],
+    obstacles: &[figsmith_geom::ObstacleRect],
+    options: &figsmith_geom::RouteOptions,
+) -> figsmith_geom::GeomResult<Vec<figsmith_geom::RoutedConnector>> {
+    figsmith_geom::routing::route_batch(specs, obstacles, options)
+}
+
 impl SceneGeometry {
     /// Resolve world transforms and bounds (paint order; groups union their children).
     pub fn build(
@@ -499,7 +743,7 @@ impl SceneGeometry {
             g.world.insert(nid.clone(), t);
             if let Some(lb) = local_box(doc, node, metrics) {
                 g.local.insert(nid.clone(), lb);
-                g.bounds.insert(nid.clone(), t.map_box(&lb));
+                g.bounds.insert(nid.clone(), leaf_world_bounds(node, &lb, &t));
             }
         }
         // Text layout; guide paths may follow the text in paint order, hence a separate pass.
@@ -551,83 +795,197 @@ impl SceneGeometry {
                 }
             }
         }
-        // Pass 4: connectors.
+        // Pass 4: connectors. Group same-scope AutoOrthogonal/AutoOrganic connectors and route
+        // them together with `route_batch` so multi-connector layouts receive parallel-bus nudging
+        // and crossing-jump bridge arcs while respecting non-endpoint (and boundary endpoint) boxes.
+        struct PendingAutoConn {
+            nid: Id,
+            from_id: Id,
+            to_id: Id,
+            stroke_pt: f64,
+            route: Route,
+            bend_mm: Option<f64>,
+            pa: Point,
+            na: Point,
+            pb: Point,
+            nb: Point,
+            spec: figsmith_geom::ConnectorSpec,
+        }
+        let mut auto_scopes: BTreeMap<Option<Id>, Vec<PendingAutoConn>> = BTreeMap::new();
         for nid in &tree.order {
-            if let SceneNode::Connector(c) = &doc.nodes[nid] {
-                let a = port_point(doc, &g, &c.from.node_id, c.from.port.as_str());
-                let b = port_point(doc, &g, &c.to.node_id, c.to.port.as_str());
-                if let (Some((pa, na)), Some((pb, nb))) = (a, b) {
-                    if matches!(c.route, Route::AutoOrthogonal | Route::AutoOrganic) {
-                        let style = match c.route {
-                            Route::AutoOrthogonal => figsmith_geom::RouteStyle::AutoOrthogonal,
-                            _ => figsmith_geom::RouteStyle::AutoOrganic,
-                        };
-                        let obstacles: Vec<figsmith_geom::ObstacleRect> = tree
-                            .order
-                            .iter()
-                            .filter(|oid| {
-                                *oid != nid
-                                    && *oid != &c.from.node_id
-                                    && *oid != &c.to.node_id
-                                    && tree.same_scope(oid, nid)
-                                    && tree.effective_visible(doc, oid)
-                                    && doc
-                                        .nodes
-                                        .get(*oid)
-                                        .is_some_and(|n| !n.is_derived())
-                            })
-                            .filter_map(|oid| {
-                                let bx = g.bounds.get(oid)?;
-                                Some(figsmith_geom::ObstacleRect::new(
-                                    oid.as_str(),
-                                    bx.x,
-                                    bx.y,
-                                    bx.max_x(),
-                                    bx.max_y(),
-                                    2.0,
-                                ))
-                            })
-                            .collect();
-                        let src_anchor = figsmith_geom::PortAnchor::new(
+            let SceneNode::Connector(c) = &doc.nodes[nid] else {
+                continue;
+            };
+            let a = port_point(doc, &g, &c.from.node_id, c.from.port.as_str());
+            let b = port_point(doc, &g, &c.to.node_id, c.to.port.as_str());
+            let Some((pa, na)) = a else { continue };
+            let Some((pb, nb)) = b else { continue };
+            if matches!(c.route, Route::AutoOrthogonal | Route::AutoOrganic) {
+                let style = match c.route {
+                    Route::AutoOrthogonal => figsmith_geom::RouteStyle::AutoOrthogonal,
+                    _ => figsmith_geom::RouteStyle::AutoOrganic,
+                };
+                let scope = tree.parent.get(nid).and_then(|p| p.scope()).cloned();
+                auto_scopes.entry(scope).or_default().push(PendingAutoConn {
+                    nid: nid.clone(),
+                    from_id: c.from.node_id.clone(),
+                    to_id: c.to.node_id.clone(),
+                    stroke_pt: c.stroke_pt,
+                    route: c.route,
+                    bend_mm: c.bend_mm,
+                    pa,
+                    na,
+                    pb,
+                    nb,
+                    spec: figsmith_geom::ConnectorSpec {
+                        id: nid.as_str().to_owned(),
+                        source: figsmith_geom::PortAnchor::new(
                             pa[0],
                             pa[1],
                             normal_to_port_dir(na),
-                        );
-                        let dst_anchor = figsmith_geom::PortAnchor::new(
+                        ),
+                        target: figsmith_geom::PortAnchor::new(
                             pb[0],
                             pb[1],
                             normal_to_port_dir(nb),
-                        );
-                        let opts = figsmith_geom::RouteOptions::default();
-                        if let Ok(routed) = figsmith_geom::routing::route_connector(
-                            &src_anchor,
-                            &dst_anchor,
-                            style,
-                            &obstacles,
-                            &opts,
-                        ) {
-                            let segs = crate::appearance::bezpath_to_segs(&routed.path);
-                            let pts: Vec<Point> = if !routed.waypoints.is_empty() {
-                                routed.waypoints.iter().map(|p| [p.x, p.y]).collect()
-                            } else {
-                                seg_endpoints(&segs)
-                            };
-                            let bbox_pts = seg_endpoints(&segs);
-                            if let Some(bx) = aabb_of(&bbox_pts).or_else(|| aabb_of(&pts)) {
-                                g.bounds
-                                    .insert(nid.clone(), inflate(bx, c.stroke_pt * MM_PER_PT / 2.0));
-                            }
-                            g.route_paths.insert(nid.clone(), segs);
-                            g.routes.insert(nid.clone(), pts);
-                            continue;
+                        ),
+                        style,
+                    },
+                });
+            } else {
+                let route = connector_route_with_bend(c.route, pa, na, pb, nb, c.bend_mm);
+                if let Some(bx) = aabb_of(&route) {
+                    g.bounds
+                        .insert(nid.clone(), inflate(bx, c.stroke_pt * MM_PER_PT / 2.0));
+                }
+                g.routes.insert(nid.clone(), route);
+            }
+        }
+        let route_opts = figsmith_geom::RouteOptions::default();
+        for pending in auto_scopes.values() {
+            let Some(rep_nid) = pending.first().map(|p| &p.nid) else {
+                continue;
+            };
+            // Collect all visible non-derived sibling boxes in this scope.
+            let scope_obstacles: Vec<(Id, figsmith_geom::ObstacleRect)> = tree
+                .order
+                .iter()
+                .filter(|oid| {
+                    tree.same_scope(oid, rep_nid)
+                        && tree.effective_visible(doc, oid)
+                        && doc
+                            .nodes
+                            .get(*oid)
+                            .is_some_and(|n| !n.is_derived())
+                })
+                .filter_map(|oid| {
+                    let bx = g.bounds.get(oid)?;
+                    Some((
+                        oid.clone(),
+                        figsmith_geom::ObstacleRect::new(
+                            oid.as_str(),
+                            bx.x,
+                            bx.y,
+                            bx.max_x(),
+                            bx.max_y(),
+                            2.0,
+                        ),
+                    ))
+                })
+                .collect();
+
+            // Exclude only boxes that strictly contain a connector endpoint in their interior
+            // (e.g. interior protein residue pins / custom icon ports); boundary perimeter ports
+            // on endpoint boxes and all non-endpoint sibling boxes stay as real obstacles.
+            let batch_obstacles: Vec<figsmith_geom::ObstacleRect> = scope_obstacles
+                .iter()
+                .filter(|(_, obs)| {
+                    !pending.iter().any(|c| {
+                        obs.contains_interior_point(kurbo::Point::new(c.pa[0], c.pa[1]))
+                            || obs.contains_interior_point(kurbo::Point::new(c.pb[0], c.pb[1]))
+                    })
+                })
+                .map(|(_, obs)| obs.clone())
+                .collect();
+            let specs: Vec<figsmith_geom::ConnectorSpec> =
+                pending.iter().map(|c| c.spec.clone()).collect();
+
+            if let Ok(routed_batch) =
+                route_scope_connectors(&specs, &batch_obstacles, &route_opts)
+            {
+                if routed_batch.len() == pending.len() {
+                    for (c, routed) in pending.iter().zip(routed_batch) {
+                        let segs = crate::appearance::bezpath_to_segs(&routed.path);
+                        let pts: Vec<Point> = if !routed.waypoints.is_empty() {
+                            routed.waypoints.iter().map(|p| [p.x, p.y]).collect()
+                        } else {
+                            seg_endpoints(&segs)
+                        };
+                        let bbox_pts = seg_endpoints(&segs);
+                        if let Some(bx) = aabb_of(&bbox_pts).or_else(|| aabb_of(&pts)) {
+                            g.bounds
+                                .insert(c.nid.clone(), inflate(bx, c.stroke_pt * MM_PER_PT / 2.0));
                         }
+                        g.route_paths.insert(c.nid.clone(), segs);
+                        g.routes.insert(c.nid.clone(), pts);
                     }
-                    let route = connector_route_with_bend(c.route, pa, na, pb, nb, c.bend_mm);
+                    continue;
+                }
+            }
+
+            // Per-connector fallback when the combined batch fails (e.g., one connector unroutable).
+            for c in pending {
+                let per_obs: Vec<figsmith_geom::ObstacleRect> = scope_obstacles
+                    .iter()
+                    .filter(|(_, obs)| {
+                        !obs.contains_interior_point(kurbo::Point::new(c.pa[0], c.pa[1]))
+                            && !obs.contains_interior_point(kurbo::Point::new(c.pb[0], c.pb[1]))
+                    })
+                    .map(|(_, obs)| obs.clone())
+                    .collect();
+                let routed = figsmith_geom::routing::route_connector(
+                    &c.spec.source,
+                    &c.spec.target,
+                    c.spec.style,
+                    &per_obs,
+                    &route_opts,
+                )
+                .or_else(|_| {
+                    let non_end_obs: Vec<figsmith_geom::ObstacleRect> = scope_obstacles
+                        .iter()
+                        .filter(|(oid, _)| *oid != c.from_id && *oid != c.to_id)
+                        .map(|(_, obs)| obs.clone())
+                        .collect();
+                    figsmith_geom::routing::route_connector(
+                        &c.spec.source,
+                        &c.spec.target,
+                        c.spec.style,
+                        &non_end_obs,
+                        &route_opts,
+                    )
+                });
+                if let Ok(routed) = routed {
+                    let segs = crate::appearance::bezpath_to_segs(&routed.path);
+                    let pts: Vec<Point> = if !routed.waypoints.is_empty() {
+                        routed.waypoints.iter().map(|p| [p.x, p.y]).collect()
+                    } else {
+                        seg_endpoints(&segs)
+                    };
+                    let bbox_pts = seg_endpoints(&segs);
+                    if let Some(bx) = aabb_of(&bbox_pts).or_else(|| aabb_of(&pts)) {
+                        g.bounds
+                            .insert(c.nid.clone(), inflate(bx, c.stroke_pt * MM_PER_PT / 2.0));
+                    }
+                    g.route_paths.insert(c.nid.clone(), segs);
+                    g.routes.insert(c.nid.clone(), pts);
+                } else {
+                    let route =
+                        connector_route_with_bend(c.route, c.pa, c.na, c.pb, c.nb, c.bend_mm);
                     if let Some(bx) = aabb_of(&route) {
                         g.bounds
-                            .insert(nid.clone(), inflate(bx, c.stroke_pt * MM_PER_PT / 2.0));
+                            .insert(c.nid.clone(), inflate(bx, c.stroke_pt * MM_PER_PT / 2.0));
                     }
-                    g.routes.insert(nid.clone(), route);
+                    g.routes.insert(c.nid.clone(), route);
                 }
             }
         }
@@ -745,6 +1103,42 @@ pub fn route_polyline(route: Route, pts: &[Point]) -> Vec<Point> {
     } else {
         pts.to_vec()
     }
+}
+
+/// Flatten exact [`Seg`] commands (e.g., `AutoOrganic` cubics or `AutoOrthogonal` crossing-jump
+/// arcs in `SceneGeometry::route_paths`) into a polyline for crossing intersection queries.
+pub fn flatten_segs(segs: &[Seg], cubic_steps: usize) -> Vec<Point> {
+    let steps = cubic_steps.max(2);
+    let mut pts = Vec::new();
+    let mut cur = [0.0, 0.0];
+    let mut start = [0.0, 0.0];
+    for s in segs {
+        match *s {
+            Seg::M(p) => {
+                cur = p;
+                start = p;
+                pts.push(p);
+            }
+            Seg::L(p) => {
+                cur = p;
+                pts.push(p);
+            }
+            Seg::C(c1, c2, p3) => {
+                let p0 = cur;
+                for i in 1..=steps {
+                    pts.push(cubic_point(p0, c1, c2, p3, i as f64 / steps as f64));
+                }
+                cur = p3;
+            }
+            Seg::Z => {
+                if (cur[0] - start[0]).hypot(cur[1] - start[1]) > 1e-9 {
+                    pts.push(start);
+                }
+                cur = start;
+            }
+        }
+    }
+    pts
 }
 
 fn normalize(v: Point) -> Point {
@@ -1105,8 +1499,8 @@ mod wave3_protein_flip_tests {
     fn flipped_parametric_protein_ports_mirror_across_local_box() {
         let mut pdb = String::new();
         for i in 0..8 {
-            let x = (i as f64) * 3.8;
-            let y = if i % 2 == 0 { 0.0 } else { 2.0 };
+            let x = (i as f64) * 3.5;
+            let y = if i % 2 == 0 { 0.0 } else { 1.5 };
             pdb.push_str(&format!(
                 "ATOM  {:5}  CA  ALA A{:4}    {:8.3}{:8.3}{:8.3}  1.00 85.00           C  \n",
                 i + 1,

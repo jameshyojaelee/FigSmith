@@ -6,7 +6,16 @@ import { ensureIconSvg, hydrateWebCatalog, inlineIconSvg } from "../catalog/cata
 import { recolorSvg } from "../color/recolor";
 import { paintMotionBackdrop, paintMotionHud, type HudViewportRect } from "../motion/hudPainter";
 import type { EvaluatedFrame } from "../motion/types";
-import { invert, sampleAtDistance, sampleCmdsArcLength, transformCmds } from "../scene/geometry";
+import {
+  SUB_BASELINE_SHIFT_EM,
+  SUB_SUP_LETTER_SPACING_EM,
+  SUB_SUP_SCALE,
+  SUPER_BASELINE_SHIFT_EM,
+  invert,
+  sampleAtDistance,
+  sampleCmdsArcLength,
+  transformCmds,
+} from "../scene/geometry";
 import { PT_TO_MM } from "../scene/registry";
 import type { Artboard, ArtboardSpec, BlendMode, Cmd, Hex } from "../scene/types";
 import {
@@ -152,6 +161,14 @@ type SpriteSource = { iconId: string; recolor: RecolorSpec | null; tintHex?: Hex
 
 export type PaintStats = { frames: number; lastFrameMs: number; draws: number };
 
+export type GhostDiffCanvasScene = {
+  list: LocalDraw[];
+  artboard: Artboard;
+  extraArtboards?: ArtboardSpec[];
+  splitPct: number;
+  showCurtain: boolean;
+};
+
 export class CanvasRenderer {
   readonly cache: SpriteCache<ImageBitmap>;
   private ctx: CanvasRenderingContext2D;
@@ -160,6 +177,7 @@ export class CanvasRenderer {
   private list: LocalDraw[] = [];
   private artboard: Artboard | null = null;
   private extraArtboards: ArtboardSpec[] = [];
+  private ghostDiffScene: GhostDiffCanvasScene | null = null;
   private sources = new Map<string, SpriteSource>();
   private settleTimer = 0;
   private interacting = false;
@@ -225,6 +243,18 @@ export class CanvasRenderer {
     this.artboard = artboard;
     this.extraArtboards = extraArtboards ?? [];
     this.registerSpriteSources(list);
+    this.invalidate();
+  }
+
+  /**
+   * Configure dual-canvas Before/After GhostDiff rendering (R15-FATAL-7):
+   * - `showCurtain = true`: LEFT (`0 .. splitPct%`) renders `baseDoc` (`this.list`) and RIGHT
+   *   (`splitPct% .. 100%`) renders `proposedDoc` (`scene.list`) with exact device-pixel clip rects.
+   * - `showCurtain = false`: renders the live accepted `scene.list` across the full viewport.
+   */
+  setGhostDiffScene(scene: GhostDiffCanvasScene | null): void {
+    this.ghostDiffScene = scene;
+    if (scene) this.registerSpriteSources(scene.list);
     this.invalidate();
   }
 
@@ -382,35 +412,42 @@ export class CanvasRenderer {
     return null;
   }
 
-  private renderFrame(motionHud: EvaluatedFrame | null, viewportRectCss: HudViewportRect | null): void {
-    const t0 = performance.now();
-    const rootCtx = this.ctx;
-    const k = this.pxPerMm * this.dpr;
-    rootCtx.setTransform(1, 0, 0, 1, 0, 0);
-    rootCtx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-    const ab = this.artboard;
-    if (motionHud && ab) {
-      paintMotionBackdrop(
-        rootCtx,
-        motionHud.backdrop,
-        this.canvas.width,
-        this.canvas.height,
-        ab,
-        k,
-        this.camera.cx,
-        this.camera.cy,
+  private renderScenePass(
+    rootCtx: CanvasRenderingContext2D,
+    list: LocalDraw[],
+    ab: Artboard | null,
+    extraArtboards: ArtboardSpec[],
+    k: number,
+    clipCssRect: { x: number; y: number; w: number; h: number } | null,
+  ): number {
+    if (clipCssRect && (clipCssRect.w <= 0 || clipCssRect.h <= 0)) return 0;
+    rootCtx.save();
+    if (clipCssRect) {
+      rootCtx.setTransform(1, 0, 0, 1, 0, 0);
+      rootCtx.beginPath();
+      rootCtx.rect(
+        clipCssRect.x * this.dpr,
+        clipCssRect.y * this.dpr,
+        clipCssRect.w * this.dpr,
+        clipCssRect.h * this.dpr,
       );
+      rootCtx.clip();
     }
-
-    rootCtx.setTransform(k, 0, 0, k, (this.cssW / 2 - this.camera.cx * this.pxPerMm) * this.dpr, (this.cssH / 2 - this.camera.cy * this.pxPerMm) * this.dpr);
+    rootCtx.setTransform(
+      k,
+      0,
+      0,
+      k,
+      (this.cssW / 2 - this.camera.cx * this.pxPerMm) * this.dpr,
+      (this.cssH / 2 - this.camera.cy * this.pxPerMm) * this.dpr,
+    );
     rootCtx.lineJoin = "round";
     rootCtx.lineCap = "round";
     if (ab && ab.backgroundHex !== "transparent") {
       rootCtx.fillStyle = ab.backgroundHex;
       rootCtx.fillRect(-ab.bleedMm, -ab.bleedMm, ab.widthMm + 2 * ab.bleedMm, ab.heightMm + 2 * ab.bleedMm);
     }
-    for (const eab of this.extraArtboards) {
+    for (const eab of extraArtboards) {
       if (eab.backgroundHex === "transparent") continue;
       rootCtx.fillStyle = eab.backgroundHex;
       rootCtx.fillRect(
@@ -438,7 +475,7 @@ export class CanvasRenderer {
     };
 
     try {
-      for (const d of this.list) {
+      for (const d of list) {
         draws++;
         switch (d.op) {
           case "push": {
@@ -511,6 +548,57 @@ export class CanvasRenderer {
       }
     } finally {
       this.ctx = rootCtx;
+      rootCtx.restore();
+    }
+    return draws;
+  }
+
+  private renderFrame(motionHud: EvaluatedFrame | null, viewportRectCss: HudViewportRect | null): void {
+    const t0 = performance.now();
+    const rootCtx = this.ctx;
+    const k = this.pxPerMm * this.dpr;
+    rootCtx.setTransform(1, 0, 0, 1, 0, 0);
+    rootCtx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    const ab = this.artboard;
+    if (motionHud && ab) {
+      paintMotionBackdrop(
+        rootCtx,
+        motionHud.backdrop,
+        this.canvas.width,
+        this.canvas.height,
+        ab,
+        k,
+        this.camera.cx,
+        this.camera.cy,
+      );
+    }
+
+    let draws = 0;
+    const ghost = !motionHud ? this.ghostDiffScene : null;
+    if (ghost) {
+      if (ghost.showCurtain) {
+        const clampedPct = Math.max(0, Math.min(100, Number.isFinite(ghost.splitPct) ? ghost.splitPct : 50));
+        const splitX = (clampedPct / 100) * this.cssW;
+        // LEFT (0..splitX) = BEFORE (`baseDoc`)
+        draws += this.renderScenePass(rootCtx, this.list, ab, this.extraArtboards, k, {
+          x: 0,
+          y: 0,
+          w: splitX,
+          h: this.cssH,
+        });
+        // RIGHT (splitX..cssW) = AFTER (`proposedDoc` / accepted hunks preview)
+        draws += this.renderScenePass(rootCtx, ghost.list, ghost.artboard, ghost.extraArtboards ?? [], k, {
+          x: splitX,
+          y: 0,
+          w: Math.max(0, this.cssW - splitX),
+          h: this.cssH,
+        });
+      } else {
+        draws += this.renderScenePass(rootCtx, ghost.list, ghost.artboard, ghost.extraArtboards ?? [], k, null);
+      }
+    } else {
+      draws += this.renderScenePass(rootCtx, this.list, ab, this.extraArtboards, k, null);
     }
     if (motionHud) {
       const backingVp: HudViewportRect | null = viewportRectCss
@@ -752,9 +840,10 @@ export class CanvasRenderer {
     const lsEm = d.letterSpacingEm ?? 0;
     const family = d.fontFamily ? `'${d.fontFamily}', Arimo, 'STIX Two Math', sans-serif` : `Arimo, 'STIX Two Math', sans-serif`;
     const fontFor = (r: TextDraw["lines"][0][0]) => {
-      const size = r.baseline === "normal" ? em : em * 0.7;
+      const size = r.baseline === "normal" ? em : em * SUB_SUP_SCALE;
       return `${r.italic ? "italic " : ""}${r.bold ? "700" : "400"} ${size}px ${family}`;
     };
+    const subSupLs = (r: TextDraw["lines"][0][0]) => lsEm + (r.baseline === "normal" ? 0 : SUB_SUP_LETTER_SPACING_EM);
 
     if (d.textPath && d.textPath.cmds.length > 0) {
       const sample = sampleCmdsArcLength(d.textPath.cmds);
@@ -765,18 +854,19 @@ export class CanvasRenderer {
       let totalWorldW = 0;
       if (d.align !== "left") {
         for (const r of flatRuns) {
-          const size = r.baseline === "normal" ? em : em * 0.7;
+          const size = r.baseline === "normal" ? em : em * SUB_SUP_SCALE;
           ctx.font = fontFor(r);
-          totalWorldW += (ctx.measureText(r.text).width + lsEm * size * r.text.length) * d.scale;
+          totalWorldW += (ctx.measureText(r.text).width + subSupLs(r) * size * r.text.length) * d.scale;
         }
       }
       let dist = d.textPath.offset * sample.length - (d.align === "center" ? totalWorldW * 0.5 : d.align === "right" ? totalWorldW : 0);
       for (const r of flatRuns) {
-        const size = r.baseline === "normal" ? em : em * 0.7;
-        const shift = r.baseline === "sub" ? 0.2 * em : r.baseline === "super" ? -0.35 * em : 0;
+        const size = r.baseline === "normal" ? em : em * SUB_SUP_SCALE;
+        const shift = r.baseline === "sub" ? SUB_BASELINE_SHIFT_EM * em : r.baseline === "super" ? SUPER_BASELINE_SHIFT_EM * em : 0;
+        const runLs = subSupLs(r);
         ctx.font = fontFor(r);
         for (const ch of r.text) {
-          const advLocal = ctx.measureText(ch).width + lsEm * size;
+          const advLocal = ctx.measureText(ch).width + runLs * size;
           const advWorld = advLocal * d.scale;
           const midDist = dist + advWorld * 0.5;
           if (midDist >= 0 && midDist <= sample.length) {
@@ -814,16 +904,17 @@ export class CanvasRenderer {
     d.lines.forEach((line, li) => {
       let width = 0;
       for (const r of line) {
-        const size = r.baseline === "normal" ? em : em * 0.7;
+        const size = r.baseline === "normal" ? em : em * SUB_SUP_SCALE;
+        const runLs = subSupLs(r);
         ctx.font = fontFor(r);
-        width += ctx.measureText(r.text).width + (lsEm !== 0 ? lsEm * size * r.text.length : 0);
+        width += ctx.measureText(r.text).width + (runLs !== 0 ? runLs * size * r.text.length : 0);
       }
       let x = d.align === "left" ? 0 : d.align === "center" ? -width / 2 : -width;
       const y = li * em * lh;
       for (const r of line) {
-        const size = r.baseline === "normal" ? em : em * 0.7;
+        const size = r.baseline === "normal" ? em : em * SUB_SUP_SCALE;
         ctx.font = fontFor(r);
-        const shift = r.baseline === "sub" ? 0.2 * em : r.baseline === "super" ? -0.35 * em : 0;
+        const shift = r.baseline === "sub" ? SUB_BASELINE_SHIFT_EM * em : r.baseline === "super" ? SUPER_BASELINE_SHIFT_EM * em : 0;
         const paintRunAt = (txt: string, px: number) => {
           if (d.haloHex) {
             ctx.strokeStyle = d.haloHex;

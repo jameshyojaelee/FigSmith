@@ -1504,7 +1504,7 @@ function buildNodesFromLocalOps(
 
     const { anchors, closed } = cmdsToAnchors(p.path);
     const norm = transformAndNormalizeAnchors(anchors, localToParent);
-    if (!norm || norm.anchors.length === 0) return;
+    if (!norm || norm.anchors.length < 2) return;
     const id = allocId("path");
     const node: VectorPathNode = {
       id,
@@ -1538,7 +1538,9 @@ function buildNodesFromLocalOps(
       const t = op.text;
       if (!t.text) continue;
       const [ox, oy] = applyMat(localToParent, t.at);
-      const rot = normalizeDeg((Math.atan2(localToParent[1], localToParent[0]) * 180) / Math.PI);
+      const rot = normalizeDeg(
+        (Math.atan2(localToParent[1], localToParent[0]) * 180) / Math.PI + (t.rotationDeg ?? 0),
+      );
       const id = allocId("text");
       const textNode: TextNode = {
         id,
@@ -1734,6 +1736,11 @@ function cloneDoc(doc: FigSmithDocV1): FigSmithDocV1 {
   } else {
     delete cloned.motion;
   }
+  if (doc.motionHooks) {
+    cloned.motionHooks = { ...doc.motionHooks };
+  } else {
+    delete cloned.motionHooks;
+  }
   return cloned;
 }
 
@@ -1777,6 +1784,15 @@ function removeFromParent(doc: FigSmithDocV1, nodeId: Id): void {
 }
 
 function pruneMotionForRemoved(doc: FigSmithDocV1, removedId: Id): void {
+  if (doc.motionHooks && Object.hasOwn(doc.motionHooks, removedId)) {
+    const nextHooks = { ...doc.motionHooks };
+    delete nextHooks[removedId];
+    if (Object.keys(nextHooks).length === 0) {
+      delete doc.motionHooks;
+    } else {
+      doc.motionHooks = nextHooks;
+    }
+  }
   if (!doc.motion) return;
   doc.motion.tracks = doc.motion.tracks.filter((tr) => tr.nodeId !== removedId);
   doc.motion.beats = doc.motion.beats.map((b) => {

@@ -1094,10 +1094,16 @@ pub fn build_labware(spec: &LabwareSpec, theme: &BioTheme) -> BioResult<Group> {
         let hb = hw_at(&prof, yb);
         let mut d = PathData::new();
         d.move_to(Point::new(-hb, yb))
-            .quad_to(Point::new(0.0, yb - 0.6 * ph), Point::new(hb, yb))
-            .line_to(Point::new(hw_at(&prof, height), height))
-            .line_to(Point::new(-hw_at(&prof, height), height))
-            .close();
+            .quad_to(Point::new(0.0, yb - 0.6 * ph), Point::new(hb, yb));
+        // Follow all intermediate taper breakpoints along both walls so the pellet
+        // never protrudes outside Conical15 / Conical50 / Microcentrifuge walls.
+        for &(y, hw) in prof.iter().filter(|p| p.0 > yb) {
+            d.line_to(Point::new(hw, y));
+        }
+        for &(y, hw) in prof.iter().rev().filter(|p| p.0 > yb) {
+            d.line_to(Point::new(-hw, y));
+        }
+        d.close();
         g.push(Node::path(
             d,
             Style::fill(&theme.accent()).with_fill_opacity(0.9),

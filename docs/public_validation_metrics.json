@@ -1,11 +1,13 @@
 {
-  "generated_at": "2026-12-20T17:08:43.729763+00:00",
+  "generated_at": "2026-12-29T02:17:07.700816+00:00",
+  "figsmith_binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
   "track1_svg_corpus": {
-    "corpus_tested": 1232,
-    "corpus_passed": 1207,
-    "corpus_pass_rate": 0.9797,
-    "unseen_tested": 70,
-    "unseen_passed": 70,
+    "corpus_source": "corpus/packs+packs-index.json",
+    "corpus_tested": 1200,
+    "corpus_passed": 1199,
+    "corpus_pass_rate": 0.9992,
+    "unseen_tested": 56,
+    "unseen_passed": 56,
     "unseen_rejected": 0,
     "unseen_pass_rate": 1.0,
     "unseen_by_source": {
@@ -18,8 +20,8 @@
         "passed": 20
       },
       "wikimedia_commons": {
-        "tested": 25,
-        "passed": 25
+        "tested": 11,
+        "passed": 11
       }
     },
     "unseen_rejected_details": [],
@@ -104,21 +106,33 @@
         "reason": "legal firewall rejected icon: trademarked logo or branded lab hardware matched denylist term: biorender"
       }
     ],
-    "total_svgs_processed": 1317,
-    "theme_runs_total": 960,
-    "theme_runs_passed": 960,
-    "throughput_svgs_per_sec": 11.9,
-    "elapsed_seconds": 110.41,
-    "median_silhouette_iou": 0.9931,
-    "p10_silhouette_iou": 0.8978,
-    "median_before_recall": 0.3627,
-    "unseen_median_iou": 0.9952,
-    "unseen_median_before_recall": 0.3307,
+    "total_svgs_processed": 1271,
+    "theme_runs_total": 880,
+    "theme_runs_passed": 880,
+    "throughput_svgs_per_sec": 14.4,
+    "elapsed_seconds": 88.03,
+    "median_silhouette_iou": 1.0,
+    "p10_silhouette_iou": 0.994,
+    "median_attempted_silhouette_iou": 1.0,
+    "p10_attempted_silhouette_iou": 0.9786,
+    "attempted_count": 1017,
+    "median_before_recall": 1.0,
+    "median_attempted_before_recall": 1.0,
+    "median_ink_coverage": 0.3043,
+    "unseen_median_iou": 0.999,
+    "unseen_median_attempted_iou": 0.9643,
+    "unseen_median_before_recall": 1.0,
+    "unseen_median_ink_coverage": 0.3418,
     "tier_counts": {
-      "CompositeMultiSlot": 333,
-      "HarmonizeFull": 620,
-      "HarmonizePreserveShading": 164,
-      "PreserveVerbatimSanitized": 160
+      "CompositeMultiSlot": 290,
+      "HarmonizeFull": 559,
+      "HarmonizePreserveShading": 142,
+      "PreserveVerbatimSanitized": 264
+    },
+    "mode_counts": {
+      "KillSwitchFallback": 26,
+      "Restyled": 991,
+      "VerbatimIdentity": 238
     }
   },
   "track2_bio_geometry": {
@@ -165,27 +179,34 @@
           "missing": 9,
           "overflow": 0,
           "undetermined": 0,
-          "active_hits": 33
+          "active_hits": 36
         },
         "well_stats_cat": {
           "ok": 96,
           "missing": 0,
           "overflow": 0,
           "undetermined": 0,
-          "active_hits": 33
+          "active_hits": 36
         },
         "exports": {
           "svg": true,
           "pdf": true,
           "png": true,
           "plos_tiff": {
-            "ok": true,
-            "bytes": 388931,
+            "ok": false,
+            "bytes": 217508,
             "size_px": [
-              3120,
-              2598
+              1560,
+              1299
             ],
+            "expected_px": null,
+            "dim_ok": true,
             "mode": "RGB",
+            "bands": [
+              "R",
+              "G",
+              "B"
+            ],
             "compression_tag": 5,
             "predictor_tag": 2,
             "samples_per_pixel": 3,
@@ -194,8 +215,20 @@
               8,
               8
             ],
-            "dpi": 600,
+            "depth_8bit_rgb_ok": true,
+            "no_alpha_ok": true,
+            "dpi": 300,
+            "x_dpi": 300.0,
+            "y_dpi": 300.0,
             "has_srgb_icc": true,
+            "icc_profile_info": {
+              "valid": true,
+              "is_srgb": true,
+              "description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+              "color_space": "RGB ",
+              "signature": "acsp",
+              "declared_size": 2580
+            },
             "icc_bytes": 2580,
             "size_ok": true
           }
@@ -353,7 +386,7 @@
     "reactome_compose_passed": 10,
     "reactome_zero_errors_after_fix": 10,
     "reactome_pdf_exported": 10,
-    "reactome_png_exported": 9,
+    "reactome_png_exported": 10,
     "pathway_runs": [
       {
         "stId": "R-HSA-202403",
@@ -369,6 +402,8 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
+        "raster_format": "png",
+        "raster_ok": true,
         "png_ok": true
       },
       {
@@ -385,6 +420,8 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
+        "raster_format": "png",
+        "raster_ok": true,
         "png_ok": true
       },
       {
@@ -401,6 +438,8 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
+        "raster_format": "png",
+        "raster_ok": true,
         "png_ok": true
       },
       {
@@ -417,7 +456,9 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
-        "png_ok": false
+        "raster_format": "tiff",
+        "raster_ok": true,
+        "png_ok": true
       },
       {
         "stId": "R-HSA-70171",
@@ -433,6 +474,8 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
+        "raster_format": "png",
+        "raster_ok": true,
         "png_ok": true
       },
       {
@@ -449,6 +492,8 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
+        "raster_format": "png",
+        "raster_ok": true,
         "png_ok": true
       },
       {
@@ -465,6 +510,8 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
+        "raster_format": "png",
+        "raster_ok": true,
         "png_ok": true
       },
       {
@@ -481,6 +528,8 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
+        "raster_format": "png",
+        "raster_ok": true,
         "png_ok": true
       },
       {
@@ -497,6 +546,8 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
+        "raster_format": "png",
+        "raster_ok": true,
         "png_ok": true
       },
       {
@@ -513,6 +564,8 @@
         "errors_after_fix": 0,
         "score_after_fix": 100,
         "pdf_ok": true,
+        "raster_format": "png",
+        "raster_ok": true,
         "png_ok": true
       }
     ],
@@ -671,8 +724,8 @@
       },
       {
         "preset": "nih-r01",
-        "gate": "pass",
-        "score": 100,
+        "gate": "review",
+        "score": 98,
         "pdf_ok": true,
         "mediabox_err_pt": [
           0.0,
@@ -707,195 +760,14 @@
         }
       }
     ],
-    "starter_templates_tested": 30,
-    "starter_templates_pdf_ok": 10,
-    "starter_templates_svg_ok": 10,
-    "starter_templates_pass_or_warn": 10,
-    "starter_templates_blocked": [
-      {
-        "template": "pathway_cart_tcr_signaling.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 1,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_cell_cycle_mitosis.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 1,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_crispr_cas9_editing.figsmith",
-        "gate": "blocked",
-        "score": 88,
-        "errors": 1,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_gpcr_mapk_cascade.figsmith",
-        "gate": "blocked",
-        "score": 82,
-        "errors": 1,
-        "warnings": 4,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_innate_immunity_tlr.figsmith",
-        "gate": "blocked",
-        "score": 90,
-        "errors": 1,
-        "warnings": 0,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_mitochondrial_apoptosis.figsmith",
-        "gate": "blocked",
-        "score": 90,
-        "errors": 1,
-        "warnings": 0,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_cell_1col_organoid_screen.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 2,
-        "warnings": 4,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_cell_2col_immunotherapy_atlas.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 3,
-        "warnings": 4,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_elife_host_pathogen.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 3,
-        "warnings": 4,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_nature_1col_crispr_blot.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 4,
-        "warnings": 2,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_nature_2col_tme_multiomics.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 3,
-        "warnings": 3,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_nih_r01_specific_aims.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 4,
-        "warnings": 5,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_plos_pace_assay_validation.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 4,
-        "warnings": 2,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_pnas_neuro_circuit.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 2,
-        "warnings": 3,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_science_1col_single_cell.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 1,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_science_2col_gene_therapy.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 4,
-        "warnings": 5,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "abstract_cell_graphical_1200x1200.figsmith",
-        "gate": "incomplete",
-        "score": null,
-        "errors": 0,
-        "warnings": 0,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "abstract_zero_attribution_cc0.figsmith",
-        "gate": "incomplete",
-        "score": null,
-        "errors": 0,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "workflow_96well_dose_response.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 2,
-        "warnings": 2,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "workflow_organoid_assay.figsmith",
-        "gate": "blocked",
-        "score": 90,
-        "errors": 1,
-        "warnings": 0,
-        "pdf_ok": false,
-        "svg_ok": false
-      }
-    ],
+    "starter_templates_tested": 95,
+    "starter_templates_pdf_ok": 95,
+    "starter_templates_svg_ok": 95,
+    "starter_templates_pass_or_warn": 95,
+    "starter_templates_blocked": [],
     "starter_templates": [
       {
-        "template": "pathway_antibody_drug_conjugate.figsmith",
+        "template": "editorial_v2/ed01_nature_in_vivo_crispr_lnp.figsmith",
         "gate": "pass",
         "score": 100,
         "errors": 0,
@@ -904,52 +776,7 @@
         "svg_ok": true
       },
       {
-        "template": "pathway_cart_tcr_signaling.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 1,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_cell_cycle_mitosis.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 1,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_crispr_cas9_editing.figsmith",
-        "gate": "blocked",
-        "score": 88,
-        "errors": 1,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_gpcr_mapk_cascade.figsmith",
-        "gate": "blocked",
-        "score": 82,
-        "errors": 1,
-        "warnings": 4,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_innate_immunity_tlr.figsmith",
-        "gate": "blocked",
-        "score": 90,
-        "errors": 1,
-        "warnings": 0,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_lnp_mrna_delivery.figsmith",
+        "template": "editorial_v2/ed02_nature_car_t_solid_tumor.figsmith",
         "gate": "pass",
         "score": 100,
         "errors": 0,
@@ -958,16 +785,7 @@
         "svg_ok": true
       },
       {
-        "template": "pathway_mitochondrial_apoptosis.figsmith",
-        "gate": "blocked",
-        "score": 90,
-        "errors": 1,
-        "warnings": 0,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "pathway_synaptic_transmission.figsmith",
+        "template": "editorial_v2/ed03_science_single_cell_multiome.figsmith",
         "gate": "pass",
         "score": 100,
         "errors": 0,
@@ -976,7 +794,7 @@
         "svg_ok": true
       },
       {
-        "template": "pathway_viral_entry_replication.figsmith",
+        "template": "editorial_v2/ed04_cell_protac_ubiquitin_degradation.figsmith",
         "gate": "pass",
         "score": 100,
         "errors": 0,
@@ -985,133 +803,7 @@
         "svg_ok": true
       },
       {
-        "template": "plate_cell_1col_organoid_screen.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 2,
-        "warnings": 4,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_cell_2col_immunotherapy_atlas.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 3,
-        "warnings": 4,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_elife_host_pathogen.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 3,
-        "warnings": 4,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_nature_1col_crispr_blot.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 4,
-        "warnings": 2,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_nature_2col_tme_multiomics.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 3,
-        "warnings": 3,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_nih_r01_specific_aims.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 4,
-        "warnings": 5,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_plos_pace_assay_validation.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 4,
-        "warnings": 2,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_pnas_neuro_circuit.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 2,
-        "warnings": 3,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_science_1col_single_cell.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 1,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "plate_science_2col_gene_therapy.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 4,
-        "warnings": 5,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "abstract_cell_graphical_1200x1200.figsmith",
-        "gate": "incomplete",
-        "score": null,
-        "errors": 0,
-        "warnings": 0,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "abstract_elsevier_banner_1328x531.figsmith",
-        "gate": "review",
-        "score": 92,
-        "errors": 0,
-        "warnings": 4,
-        "pdf_ok": true,
-        "svg_ok": true
-      },
-      {
-        "template": "abstract_zero_attribution_cc0.figsmith",
-        "gate": "incomplete",
-        "score": null,
-        "errors": 0,
-        "warnings": 1,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "workflow_96well_dose_response.figsmith",
-        "gate": "blocked",
-        "score": null,
-        "errors": 2,
-        "warnings": 2,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "workflow_clinical_trial_cohort.figsmith",
+        "template": "editorial_v2/ed05_nature_neurovascular_microglia.figsmith",
         "gate": "pass",
         "score": 100,
         "errors": 0,
@@ -1120,7 +812,7 @@
         "svg_ok": true
       },
       {
-        "template": "workflow_mouse_immunization_timeline.figsmith",
+        "template": "editorial_v2/ed06_cell_clinical_biomarker_trial.figsmith",
         "gate": "pass",
         "score": 100,
         "errors": 0,
@@ -1129,16 +821,7 @@
         "svg_ok": true
       },
       {
-        "template": "workflow_organoid_assay.figsmith",
-        "gate": "blocked",
-        "score": 90,
-        "errors": 1,
-        "warnings": 0,
-        "pdf_ok": false,
-        "svg_ok": false
-      },
-      {
-        "template": "workflow_plasmid_cloning_expression.figsmith",
+        "template": "pathways/pathway_antibody_drug_conjugate.figsmith",
         "gate": "pass",
         "score": 100,
         "errors": 0,
@@ -1147,7 +830,7 @@
         "svg_ok": true
       },
       {
-        "template": "workflow_scrnaseq_flow_cytometry.figsmith",
+        "template": "pathways/pathway_cart_tcr_signaling.figsmith",
         "gate": "pass",
         "score": 100,
         "errors": 0,
@@ -1156,7 +839,781 @@
         "svg_ok": true
       },
       {
-        "template": "workflow_western_blot_qpcr.figsmith",
+        "template": "pathways/pathway_cell_cycle_mitosis.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathways/pathway_crispr_cas9_editing.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathways/pathway_gpcr_mapk_cascade.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathways/pathway_innate_immunity_tlr.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathways/pathway_lnp_mrna_delivery.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathways/pathway_mitochondrial_apoptosis.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathways/pathway_synaptic_transmission.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "pathways/pathway_viral_entry_replication.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_cell_1col_organoid_screen.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_cell_2col_immunotherapy_atlas.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_elife_host_pathogen.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_nature_1col_crispr_blot.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_nature_2col_tme_multiomics.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_nih_r01_specific_aims.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_plos_pace_assay_validation.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_pnas_neuro_circuit.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_science_1col_single_cell.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "plates/plate_science_2col_gene_therapy.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/aav_gene_therapy_biodistribution.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/adc_bispecific_mechanism.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/car_t_solid_tumor_3d_motion.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/crispr_prime_base_editing.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/crispri_pooled_screen_3d_motion.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/gut_brain_microbiome_axis.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/lnp_crispr_in_vivo_3d_motion.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/mitochondrial_oxphos_mitophagy.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/mrna_lnp_endosomal_escape.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/neuro_immune_microglia_synapse.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/nlrp3_inflammasome_pyroptosis.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/preclinical_oncology_efficacy_plate.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/protac_targeted_degradation.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/single_cell_spatial_omics.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/tcr_cart_synapse_signaling_motion.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "showcase_v2/tme_pd1_checkpoint_blockade.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_aging_mtor_ampk_mitophagy.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_aging_senescence_sasp_senolytics.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_aibio_generative_protein_design.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_aibio_genome_lm_regulatory.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_aibio_multimodal_cell_fm.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_aibio_virtual_cell_perturbation.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_bioeng_hydrogel_3d_bioprinting.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_bioeng_multi_organ_chip_pkpd.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_drug_gpcr_biased_signaling.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_drug_targeted_protein_degrader.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_genome_epigenome_silencing.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_genome_prime_base_editing.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_immuno_adc_bystander_mechanism.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_immuno_logic_gated_cart.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_metab_incretin_multi_organ_axis.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_metab_masld_mash_fibrosis.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_micro_amr_phage_therapy_cycle.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_microbiome_gut_brain_immune_axis.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_motion_cart_synapse_killing_abstract.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_motion_crispr_prime_edit_abstract.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_motion_lnp_mrna_delivery_abstract.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_motion_spatial_omics_discovery_abstract.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_neuro_bbb_glymphatic_clearance.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_neuro_circuit_optogenetics_recording.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_neuro_microglia_tau_amyloid.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_neuro_tripartite_synapse_ltp.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_onc_liquid_biopsy_ctdna_mrd.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_onc_tme_ferroptosis_checkpoint.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_perturb_seq_pooled_screen.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_plant_photosynthesis_carbon_capture.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_proteomics_dia_phospho_workflow.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_rna_adar_aso_splicing.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_rna_lnp_delivery_translation.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_scspatial_multiome_atlas.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_spatial_proteomics_tme_plate.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_spatial_subcellular_ish_niche.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_struct_cryoem_to_atomic_model.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_synbio_closed_loop_biofoundry.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_viro_enveloped_entry_replication.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v3_figures/v3_viro_mosaic_nanoparticle_vaccine.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v4_fusion/v4_fusion_cart_survival_km.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v4_fusion/v4_fusion_crispr_screen_volcano.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "v4_fusion/v4_fusion_simpson_cell_subtypes.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/abstract_cell_graphical_1200x1200.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/abstract_elsevier_banner_1328x531.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/abstract_zero_attribution_cc0.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/workflow_96well_dose_response.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/workflow_clinical_trial_cohort.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/workflow_mouse_immunization_timeline.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/workflow_organoid_assay.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/workflow_plasmid_cloning_expression.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/workflow_scrnaseq_flow_cytometry.figsmith",
+        "gate": "pass",
+        "score": 100,
+        "errors": 0,
+        "warnings": 0,
+        "pdf_ok": true,
+        "svg_ok": true
+      },
+      {
+        "template": "workflows/workflow_western_blot_qpcr.figsmith",
         "gate": "pass",
         "score": 100,
         "errors": 0,
@@ -1177,22 +1634,30 @@
       "blot",
       "brightfield",
       "em",
-      "fluorescence",
       "plot"
     ],
     "extended_plate_png_ok": true,
     "svg_external_qc": {
       "ok": true,
-      "bytes": 15540773,
+      "bytes": 1621324,
       "xml_ok": true,
       "has_mm_viewbox": true,
+      "width_mm": 183.0,
+      "height_mm": 130.0,
+      "viewBox": [
+        0.0,
+        0.0,
+        183.0,
+        130.0
+      ],
+      "transforms_checked": 18,
       "has_rdf_metadata": true,
       "forbidden_hits": {}
     },
     "pdf_external_qc": {
       "ok": true,
       "header_pdf_1_7": true,
-      "bytes": 13717520,
+      "bytes": 1374537,
       "mediabox_pt": [
         518.74,
         368.504
@@ -1208,23 +1673,38 @@
       "mediabox_ok": true,
       "fonts": [
         "/MORMNG+Arimo-Regular",
-        "/UWUCJJ+Arimo-Bold"
+        "/OSLTBR+Arimo-Bold",
+        "MORMNG+Arimo-Regular",
+        "OSLTBR+Arimo-Bold"
       ],
+      "pdffonts_embedded": [
+        "MORMNG+Arimo-Regular",
+        "OSLTBR+Arimo-Bold"
+      ],
+      "pdffonts_unembedded": [],
+      "embedded_fonts_ok": true,
       "has_arimo_or_stix": true,
       "has_xmp": true,
       "has_embedded_attribution_json": false,
-      "extracted_text_len": 175,
-      "extracted_text_sample": "5 0  \u00b5 m\na   F L U O R E S C E N C E  ( R G B )\n1 0 0  \u00b5 m\nb   F L U O R E S C E N C E  ( R G B )\n5 0 0  n m\nc   F L U O",
+      "extracted_text_len": 72,
+      "extracted_text_sample": "50 \u00b5m\na  EM (RGBA)\n100 \u00b5m\nb  EM (RGBA)\n500 nm\nc  EM (RGB)\n1 mm\nd  EM (L)",
       "text_match_ok": true
     },
     "plos_stepdown_tiff_qc": {
       "ok": true,
-      "bytes": 8516497,
+      "bytes": 9400568,
       "size_px": [
-        1560,
-        2126
+        2340,
+        3189
       ],
+      "expected_px": null,
+      "dim_ok": true,
       "mode": "RGB",
+      "bands": [
+        "R",
+        "G",
+        "B"
+      ],
       "compression_tag": 5,
       "predictor_tag": 2,
       "samples_per_pixel": 3,
@@ -1233,20 +1713,33 @@
         8,
         8
       ],
-      "dpi": 300,
+      "depth_8bit_rgb_ok": true,
+      "no_alpha_ok": true,
+      "dpi": 450,
+      "x_dpi": 450.0,
+      "y_dpi": 450.0,
       "has_srgb_icc": true,
+      "icc_profile_info": {
+        "valid": true,
+        "is_srgb": true,
+        "description": "sRGB IEC61966-2.1 (FigSmith CC0)",
+        "color_space": "RGB ",
+        "signature": "acsp",
+        "declared_size": 2580
+      },
       "icc_bytes": 2580,
       "size_ok": true
     },
-    "plos_stepdown_actual_dpi": 300,
-    "plos_stepdown_output_bytes": 8516497,
+    "plos_stepdown_actual_dpi": 450,
+    "plos_stepdown_output_bytes": 9400568,
     "traps_total": 8,
     "traps_caught": 8,
     "traps": {
       "FIG-003_low_72dpi": {
         "caught": true,
         "rules": [
-          "FIG-003"
+          "FIG-003",
+          "FIG-013"
         ]
       },
       "FIG-001_micro_font_3.2pt": {
@@ -1259,7 +1752,8 @@
         "caught": true,
         "rules": [
           "FIG-003",
-          "FIG-009"
+          "FIG-009",
+          "FIG-013"
         ]
       },
       "FIG-004_red_green_fluorescence": {
@@ -1274,19 +1768,25 @@
           "FIG-006"
         ]
       },
-      "FIG-007_missing_icon_credit": {
+      "FIG-010_broken_icon_credit": {
         "caught": true,
-        "returncode": 4,
-        "detail": "{\n  \"v\": 1,\n  \"documentId\": \"trap_missing_credit\",\n  \"rev\": 0,\n  \"preset\": \"nature-2col\",\n  \"target\": {\n    \"format\": \"pdf\",\n    \"dpi\": null\n  },\n  \"checks\": [\n"
+        "rules": [
+          "FIG-010"
+        ],
+        "matched_nodes": [
+          "ic_ccby_broken"
+        ],
+        "returncode": 4
       },
       "ZIP_path_traversal_rejected": {
         "caught": true,
         "returncode": 1,
-        "detail": "Error: load error (INVALID_INPUT): \n"
+        "detail": "Error: load error /scratch/jameslee/tmp/fix_w4d_pubval/out/track5_microscopy/trap_traversal.figsmithz (INVALID_INPUT): \n"
       },
       "FIG-013_duplicated_microscopy": {
         "caught": true,
         "rules": [
+          "FIG-003",
           "FIG-013"
         ]
       }
@@ -1300,10 +1800,16 @@
     "embedded_pdf_fonts": [
       "/CEYVKI+Arimo-Regular",
       "/GEXJBL+STIXTwoMath-Regular",
-      "/QCDEEF+Arimo-Regular",
+      "/KIEHTC+Arimo-Regular",
+      "/MTYPMC+Arimo-Regular",
       "/QFLTEJ+Arimo-Bold",
-      "/ZEWNSL+Arimo-Regular",
-      "/ZPYQHG+Arimo-Regular"
+      "/ZPYQHG+Arimo-Regular",
+      "CEYVKI+Arimo-Regular",
+      "GEXJBL+STIXTwoMath-Regular",
+      "KIEHTC+Arimo-Regular",
+      "MTYPMC+Arimo-Regular",
+      "QFLTEJ+Arimo-Bold",
+      "ZPYQHG+Arimo-Regular"
     ],
     "unexpected_fig002_on_pubmed": [],
     "uncovered_glyph_traps": {
@@ -1313,36 +1819,70 @@
     "all_glyph_traps_caught": true
   },
   "track7_search_benchmark": {
-    "all_7_packs_2746_icons": {
-      "queries_total": 287,
-      "hits_nonzero": 278,
-      "hit_rate": 0.9686,
+    "all_packs": {
+      "pack_count": 8,
+      "entry_count": 83341,
+      "queries_total": 293,
+      "hits_nonzero": 293,
+      "hit_rate": 1.0,
       "gold_queries": 50,
-      "precision_at_1": 0.54,
-      "precision_at_5": 0.88,
-      "latency_ms_p50": 23.137,
-      "latency_ms_p95": 41.501,
-      "latency_ms_p99": 101.988,
+      "precision_at_1": 0.98,
+      "hit_at_5": 0.98,
+      "precision_at_5": 0.98,
+      "latency_ms_p50": 0.629,
+      "latency_ms_p95": 2.915,
+      "latency_ms_p99": 12.015,
+      "brand_terms_checked": [
+        "eppendorf",
+        "biorender",
+        "thermofisher",
+        "corning",
+        "beckman",
+        "falcon",
+        "illumina",
+        "sybr",
+        "matrigel",
+        "ficoll",
+        "sephadex",
+        "tween-80"
+      ],
       "trademark_leaks": []
     },
-    "core_hero_900_icons": {
-      "queries_total": 287,
-      "hits_nonzero": 273,
-      "hit_rate": 0.9512,
+    "core_hero_pack": {
+      "pack_count": 1,
+      "entry_count": 56934,
+      "queries_total": 293,
+      "hits_nonzero": 287,
+      "hit_rate": 0.9795,
       "gold_queries": 50,
-      "precision_at_1": 0.76,
-      "precision_at_5": 0.9,
-      "latency_ms_p50": 7.205,
-      "latency_ms_p95": 12.624,
-      "latency_ms_p99": 31.122,
+      "precision_at_1": 0.96,
+      "hit_at_5": 0.98,
+      "precision_at_5": 0.956,
+      "latency_ms_p50": 0.186,
+      "latency_ms_p95": 1.771,
+      "latency_ms_p99": 4.677,
+      "brand_terms_checked": [
+        "eppendorf",
+        "biorender",
+        "thermofisher",
+        "corning",
+        "beckman",
+        "falcon",
+        "illumina",
+        "sybr",
+        "matrigel",
+        "ficoll",
+        "sephadex",
+        "tween-80"
+      ],
       "trademark_leaks": []
     }
   },
   "track8_mcp_privacy_git": {
-    "mcp_tools_advertised": 28,
-    "mcp_tools_executed_unique": 28,
-    "mcp_prompts_advertised": 6,
-    "mcp_prompts_rendered_ok": 6,
+    "mcp_tools_advertised": 38,
+    "mcp_tools_executed_unique": 38,
+    "mcp_prompts_advertised": 7,
+    "mcp_prompts_rendered_ok": 7,
     "mcp_resources_advertised": 8,
     "mcp_resources_read_ok": 8,
     "portable_figsmithz_stored_zip_ok": true,
@@ -1351,9 +1891,109 @@
     "git_one_line_diff_ok": true,
     "privacy_metrics_only_pixel_redacted": true,
     "privacy_airgap_cloud_cli_blocked": true,
-    "showcase_png": "corpus/qa/public_validation_showcase.png",
-    "showcase_png_bytes": 856116
+    "showcase_png": "/scratch/jameslee/tmp/fix_w4d_pubval/public_validation_showcase.png",
+    "showcase_png_bytes": 724945
   },
-  "total_run_seconds": 254.04,
-  "repo_disk_usage": "8.0G"
+  "total_run_seconds": 360.14,
+  "repo_disk_usage": "1.8G",
+  "overall_status": "PASS",
+  "all_passed": true,
+  "track_gates": {
+    "track1": {
+      "status": "PASS",
+      "passed": true,
+      "checks": {
+        "corpus_nonzero": true,
+        "corpus_pass_rate_99pct": true,
+        "unseen_tested": true,
+        "adversarial_100pct_blocked": true,
+        "themes_all_passed": true,
+        "before_recall_ge_96pct": true
+      },
+      "failures": []
+    },
+    "track2": {
+      "status": "PASS",
+      "passed": true,
+      "checks": {
+        "all_cases_passed": true,
+        "multibranch_graceful": true,
+        "exports_verified": true
+      },
+      "failures": []
+    },
+    "track3": {
+      "status": "PASS",
+      "passed": true,
+      "checks": {
+        "all_6_formats": true,
+        "continuous_clean": true,
+        "categorical_clean": true,
+        "corrupted_ramp_caught": true,
+        "red_green_caught": true
+      },
+      "failures": []
+    },
+    "track4": {
+      "status": "PASS",
+      "passed": true,
+      "checks": {
+        "reactome_all_composed": true,
+        "reactome_zero_errors_after_fix": true,
+        "reactome_all_exports_ok": true,
+        "compose_workflow_ok": true,
+        "compose_plate_ok": true,
+        "presets_all_pdf_verified": true,
+        "poster_memory_guard_active": true,
+        "templates_none_blocked": true
+      },
+      "failures": []
+    },
+    "track5": {
+      "status": "PASS",
+      "passed": true,
+      "checks": {
+        "svg_external_qc_ok": true,
+        "pdf_external_qc_ok": true,
+        "plos_tiff_qc_ok": true,
+        "all_traps_caught": true
+      },
+      "failures": []
+    },
+    "track6": {
+      "status": "PASS",
+      "passed": true,
+      "checks": {
+        "all_pmids_selectable": true,
+        "all_glyph_traps_caught": true
+      },
+      "failures": []
+    },
+    "track7": {
+      "status": "PASS",
+      "passed": true,
+      "checks": {
+        "all_packs_hit_rate_ge_90pct": true,
+        "all_packs_hit_at_5_ge_80pct": true,
+        "zero_trademark_leaks_all": true,
+        "zero_trademark_leaks_hero": true
+      },
+      "failures": []
+    },
+    "track8": {
+      "status": "PASS",
+      "passed": true,
+      "checks": {
+        "all_38_tools_advertised": true,
+        "all_38_tools_executed": true,
+        "all_prompts_rendered": true,
+        "all_resources_read": true,
+        "portable_zip_ok": true,
+        "git_one_line_diff_ok": true,
+        "privacy_pixel_redacted": true,
+        "privacy_airgap_blocked": true
+      },
+      "failures": []
+    }
+  }
 }

@@ -1530,7 +1530,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 1 at 0 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         19.473,
         95.157
@@ -1552,7 +1552,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 2 at 0 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         20.073,
         95.157
@@ -1574,7 +1574,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 3 at 0 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         20.673,
         95.157
@@ -1596,7 +1596,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 4 at 0 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         21.273,
         95.157
@@ -1618,7 +1618,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 1 at 0.25 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         27.03,
         90.386
@@ -1640,7 +1640,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 2 at 0.25 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         27.63,
         88.796
@@ -1662,7 +1662,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 3 at 0.25 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         28.23,
         88.001
@@ -1684,7 +1684,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 4 at 0.25 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         28.83,
         89.591
@@ -1706,7 +1706,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 1 at 0.5 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         34.586,
         83.627
@@ -1728,7 +1728,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 2 at 0.5 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         35.186,
         82.037
@@ -1750,7 +1750,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 3 at 0.5 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         35.786,
         80.844
@@ -1772,7 +1772,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 4 at 0.5 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         36.386,
         83.23
@@ -1794,7 +1794,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 1 at 1 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         49.7,
         75.675
@@ -1816,7 +1816,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 2 at 1 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         50.3,
         72.892
@@ -1838,7 +1838,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 3 at 1 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         50.9,
         74.085
@@ -1860,7 +1860,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 4 at 1 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         51.5,
         72.097
@@ -1882,7 +1882,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 1 at 2 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         79.927,
         70.507
@@ -1904,7 +1904,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 2 at 2 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         80.527,
         68.121
@@ -1926,7 +1926,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 3 at 2 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         81.127,
         66.928
@@ -1948,7 +1948,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Animal 4 at 2 mg/kg",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         81.727,
         68.519

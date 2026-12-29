@@ -791,7 +791,7 @@
       "locked": false,
       "name": "Pathway Connector",
       "opacity": 1,
-      "route": "curve",
+      "route": "straight",
       "stroke": "slot1",
       "strokePt": 0.95,
       "to": {
@@ -1894,7 +1894,7 @@
     },
     "d_bm_ccm": {
       "creditIds": [],
-      "fill": "slot3",
+      "fill": "slot1",
       "heightMm": 16,
       "id": "d_bm_ccm",
       "kind": "rect",
@@ -2094,7 +2094,7 @@
     },
     "d_bm_wt": {
       "creditIds": [],
-      "fill": "slot1",
+      "fill": "#9E9E9E",
       "heightMm": 12.5,
       "id": "d_bm_wt",
       "kind": "rect",
@@ -2133,7 +2133,7 @@
           "bold": true,
           "ink": "stroke",
           "italic": false,
-          "text": "Biomass yield & water-use efficiency under +4 °C heat / drought stress"
+          "text": "Biomass & water-use efficiency (+4 °C stress, synthetic)"
         }
       ],
       "scale": 1,
@@ -2168,7 +2168,7 @@
     },
     "d_wue_ccm": {
       "creditIds": [],
-      "fill": "slot3",
+      "fill": "slot1",
       "heightMm": 13.667,
       "id": "d_wue_ccm",
       "kind": "rect",
@@ -2368,7 +2368,7 @@
     },
     "d_wue_wt": {
       "creditIds": [],
-      "fill": "slot1",
+      "fill": "#9E9E9E",
       "heightMm": 10.667,
       "id": "d_wue_wt",
       "kind": "rect",

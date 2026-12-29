@@ -45,10 +45,62 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Oncology/Servier/cancerous-cell-1.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "Oncology",
         "Servier"
       ],
       "title": "cancerous cell 1",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
+    "bioicons_servier_servier_plasmid": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_plasmid",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "plasmid by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 6.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 119.5
+        },
+        {
+          "name": "west",
+          "x": 11.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 117.5,
+          "y": 63.5
+        }
+      ],
+      "sha256_norm": "c17d6a448b4a1fa88362c72c53a1ce26a490ee2ceb46f1381a43364ad19a5698",
+      "sha256_raw": "beff4a1c1b7b8d1105d8e6df74d1f9a5a546f71373d4acd862d55b2b2a24b32a",
+      "sha256_verbatim": "c17d6a448b4a1fa88362c72c53a1ce26a490ee2ceb46f1381a43364ad19a5698",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Nucleic_acids/Servier/plasmid.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "DNA",
+        "MESH:D010957",
+        "Nucleic_acids",
+        "SO:0000155",
+        "Servier",
+        "circular DNA",
+        "plasmid"
+      ],
+      "title": "plasmid",
       "viewBox": [
         128,
         128
@@ -94,21 +146,12 @@
       "spdx": "CC-BY-3.0",
       "tags": [
         "Blood_Immunology",
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
         "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
         "MESH:D013601",
         "Servier",
         "T cell",
         "T lymphocyte",
-        "TIL",
-        "Th1",
-        "Th17",
-        "Treg",
-        "killer T cell"
+        "lymphocyte"
       ],
       "title": "t lymphocyte",
       "viewBox": [
@@ -170,30 +213,16 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/891",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
-        "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
-        "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
-        "MESH:D011956",
-        "MESH:D013601",
-        "NHEJ",
-        "RT-qPCR"
+        "GO:0042101",
+        "GO:0042611",
+        "HLA",
+        "MESH:D008285",
+        "MESH:D011948",
+        "MHC",
+        "T cell receptor",
+        "TCR",
+        "antigen presentation",
+        "receptor"
       ],
       "title": "MHC TCR",
       "viewBox": [
@@ -357,79 +386,488 @@
       "visible": true,
       "widthMm": 22
     },
-    "b_map": {
+    "b_bg": {
       "creditIds": [],
-      "heightMm": 58,
-      "id": "b_map",
+      "fill": "#F8FAFC",
+      "heightMm": 52,
+      "id": "b_bg",
+      "kind": "rect",
       "locked": false,
-      "name": "pStash Lentiviral CAR",
+      "name": "Lentiviral CAR Frame",
       "opacity": 1,
       "originMm": [
         91,
         13
       ],
+      "radiusMm": 1.5,
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_map",
-      "type": "linked_panel",
+      "stroke": "stroke",
+      "strokePt": 0.6,
+      "type": "shape",
       "visible": true,
       "widthMm": 79
     },
+    "b_c": {
+      "creditIds": [],
+      "from": {
+        "nodeId": "b_pl",
+        "port": "east"
+      },
+      "id": "b_c",
+      "kind": "catalysis",
+      "locked": false,
+      "name": "Pathway Connector",
+      "opacity": 1,
+      "route": "straight",
+      "stroke": "stroke",
+      "strokePt": 0.85,
+      "to": {
+        "nodeId": "b_dna",
+        "port": "west"
+      },
+      "type": "connector",
+      "visible": true
+    },
+    "b_dna": {
+      "amplitudeMm": 2,
+      "bpPerTurn": 10.5,
+      "creditIds": [],
+      "id": "b_dna",
+      "locked": false,
+      "name": "EF1a-scFv-41BB-CD3z",
+      "opacity": 1,
+      "originMm": [
+        122,
+        34
+      ],
+      "phaseDeg": 130,
+      "pitchMm": 9,
+      "rotationDeg": 0,
+      "rungs": true,
+      "scale": 1,
+      "spine": {
+        "closed": false,
+        "segments": [
+          {
+            "c1": [
+              13.86,
+              0
+            ],
+            "c2": [
+              28.14,
+              0
+            ],
+            "end": [
+              42,
+              0
+            ]
+          }
+        ],
+        "start": [
+          0,
+          0
+        ]
+      },
+      "strands": [
+        "slot1",
+        "slot2"
+      ],
+      "type": "parametric_dna",
+      "visible": true
+    },
+    "b_lbl": {
+      "align": "left",
+      "creditIds": [],
+      "fontPt": 7,
+      "id": "b_lbl",
+      "locked": false,
+      "name": "Label: Lentiviral CD19-41BB-CD3",
+      "opacity": 1,
+      "originMm": [
+        95,
+        70
+      ],
+      "rotationDeg": 0,
+      "runs": [
+        {
+          "baseline": "normal",
+          "bold": true,
+          "ink": "stroke",
+          "italic": false,
+          "text": "Lentiviral CD19-41BB-CD3z CAR"
+        }
+      ],
+      "scale": 1,
+      "type": "text",
+      "visible": true
+    },
+    "b_pl": {
+      "creditIds": [
+        "bioicons_servier_servier_plasmid"
+      ],
+      "iconId": "bioicons_servier_servier_plasmid",
+      "id": "b_pl",
+      "locked": false,
+      "name": "CD19 CAR Vector",
+      "opacity": 1,
+      "originMm": [
+        96,
+        22
+      ],
+      "overrides": {},
+      "rotationDeg": 0,
+      "scale": 1,
+      "style": "studio",
+      "type": "icon",
+      "visible": true,
+      "widthMm": 20
+    },
     "c_flow": {
       "creditIds": [],
+      "fontSizePt": 8.6,
       "heightMm": 66,
       "id": "c_flow",
       "locked": false,
-      "name": "FlowCyto CD107a+ Gate",
+      "name": "CAR-T Degranulation (Synthetic)",
       "opacity": 1,
       "originMm": [
         5,
         90
       ],
+      "plotKind": "scatter",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "c_flow",
-      "type": "linked_panel",
-      "visible": true,
-      "widthMm": 78
-    },
-    "d_bar": {
-      "corner": "br",
-      "creditIds": [],
-      "fontPt": 6,
-      "id": "d_bar",
-      "ink": "#FFFFFF",
-      "insetMm": [
-        3,
-        3
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "gated_pos",
+          "label": "CD107a+ CAR-T (72%)",
+          "points": [
+            {
+              "x": 3.47,
+              "y": 4.09
+            },
+            {
+              "x": 4.23,
+              "y": 3.45
+            },
+            {
+              "x": 4.22,
+              "y": 4
+            },
+            {
+              "x": 4.41,
+              "y": 4.46
+            },
+            {
+              "x": 3.7,
+              "y": 4.23
+            },
+            {
+              "x": 4.03,
+              "y": 4.03
+            },
+            {
+              "x": 4.13,
+              "y": 4.26
+            },
+            {
+              "x": 3.54,
+              "y": 3.75
+            },
+            {
+              "x": 3.98,
+              "y": 3.85
+            },
+            {
+              "x": 4.19,
+              "y": 3.61
+            },
+            {
+              "x": 3.54,
+              "y": 3.92
+            },
+            {
+              "x": 3.26,
+              "y": 4.31
+            },
+            {
+              "x": 3.55,
+              "y": 3.3
+            },
+            {
+              "x": 4.14,
+              "y": 3.85
+            },
+            {
+              "x": 3.91,
+              "y": 3.57
+            },
+            {
+              "x": 4.05,
+              "y": 3.98
+            },
+            {
+              "x": 3.29,
+              "y": 4.27
+            },
+            {
+              "x": 3.34,
+              "y": 4.21
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "background",
+          "label": "Untransduced (28%)",
+          "points": [
+            {
+              "x": 1.61,
+              "y": 1.45
+            },
+            {
+              "x": 1.21,
+              "y": 1.91
+            },
+            {
+              "x": 2,
+              "y": 1.65
+            },
+            {
+              "x": 1.79,
+              "y": 1.33
+            },
+            {
+              "x": 1.94,
+              "y": 1.43
+            },
+            {
+              "x": 1.62,
+              "y": 1.34
+            },
+            {
+              "x": 1.69,
+              "y": 1.28
+            }
+          ],
+          "shape": "triangle"
+        }
       ],
-      "lengthUm": 10,
-      "locked": false,
-      "name": "Scale Bar (10 µm)",
-      "opacity": 1,
-      "panelId": "d_img",
-      "strokePt": 1.25,
-      "type": "scale_bar",
-      "unit": "µm",
-      "visible": true
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "CAR-T Degranulation (Synthetic)",
+      "type": "data_plot",
+      "visible": true,
+      "widthMm": 78,
+      "xLabel": "CAR-APC (log10 MFI)",
+      "xRange": [
+        0.5,
+        5
+      ],
+      "yLabel": "CD107a-BV421 (log10 MFI)",
+      "yRange": [
+        0.5,
+        5
+      ]
     },
     "d_img": {
       "creditIds": [],
+      "fontSizePt": 8.6,
       "heightMm": 66,
       "id": "d_img",
       "locked": false,
-      "name": "Pixelogy Live Synapse",
+      "name": "Specific Cytolysis (Synthetic)",
       "opacity": 1,
       "originMm": [
         91,
         90
       ],
+      "plotKind": "dose_response",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "d_img",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "treated",
+          "label": "CD19 CAR-T",
+          "points": [
+            {
+              "x": -0.602,
+              "y": 10.06
+            },
+            {
+              "x": -0.602,
+              "y": 11.64
+            },
+            {
+              "x": -0.602,
+              "y": 9.94
+            },
+            {
+              "x": -0.301,
+              "y": 24.27
+            },
+            {
+              "x": -0.301,
+              "y": 25.88
+            },
+            {
+              "x": -0.301,
+              "y": 20.99
+            },
+            {
+              "x": 0,
+              "y": 45.15
+            },
+            {
+              "x": 0,
+              "y": 45.41
+            },
+            {
+              "x": 0,
+              "y": 45.88
+            },
+            {
+              "x": 0.301,
+              "y": 69.27
+            },
+            {
+              "x": 0.301,
+              "y": 68.96
+            },
+            {
+              "x": 0.301,
+              "y": 69.33
+            },
+            {
+              "x": 0.602,
+              "y": 83.57
+            },
+            {
+              "x": 0.602,
+              "y": 84.74
+            },
+            {
+              "x": 0.602,
+              "y": 83.27
+            },
+            {
+              "x": 0.903,
+              "y": 92.1
+            },
+            {
+              "x": 0.903,
+              "y": 94.21
+            },
+            {
+              "x": 0.903,
+              "y": 88.28
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "control",
+          "label": "UTD T Cells",
+          "points": [
+            {
+              "x": -0.602,
+              "y": 3.58
+            },
+            {
+              "x": -0.602,
+              "y": 1.78
+            },
+            {
+              "x": -0.602,
+              "y": 2.36
+            },
+            {
+              "x": -0.301,
+              "y": 3.02
+            },
+            {
+              "x": -0.301,
+              "y": 4.23
+            },
+            {
+              "x": -0.301,
+              "y": 4.7
+            },
+            {
+              "x": 0,
+              "y": 4.75
+            },
+            {
+              "x": 0,
+              "y": 6.31
+            },
+            {
+              "x": 0,
+              "y": 6
+            },
+            {
+              "x": 0.301,
+              "y": 7.73
+            },
+            {
+              "x": 0.301,
+              "y": 6.61
+            },
+            {
+              "x": 0.301,
+              "y": 6.45
+            },
+            {
+              "x": 0.602,
+              "y": 8.8
+            },
+            {
+              "x": 0.602,
+              "y": 8.21
+            },
+            {
+              "x": 0.602,
+              "y": 6.89
+            },
+            {
+              "x": 0.903,
+              "y": 10.06
+            },
+            {
+              "x": 0.903,
+              "y": 9.41
+            },
+            {
+              "x": 0.903,
+              "y": 11.32
+            }
+          ],
+          "shape": "square"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "Specific Cytolysis (Synthetic)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 79
+      "widthMm": 79,
+      "xLabel": "log10(E:T Ratio, 0.25–8:1)",
+      "xRange": [
+        -0.8,
+        1.1
+      ],
+      "yLabel": "Target Lysis (%)",
+      "yRange": [
+        0,
+        105
+      ]
     },
     "panel_a": {
       "children": [
@@ -470,7 +908,11 @@
     },
     "panel_b": {
       "children": [
-        "b_map"
+        "b_bg",
+        "b_pl",
+        "b_dna",
+        "b_c",
+        "b_lbl"
       ],
       "creditIds": [],
       "id": "panel_b",
@@ -534,8 +976,7 @@
     },
     "panel_d": {
       "children": [
-        "d_img",
-        "d_bar"
+        "d_img"
       ],
       "creditIds": [],
       "id": "panel_d",
@@ -566,116 +1007,7 @@
       "visible": true
     }
   },
-  "provenance": {
-    "b_map": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "2e2d2a628f3dd272f08c7c682f21bf292e5719ab3f2525696439f63af4c57b0d",
-            "umPerPx": null
-          },
-          "modality": "map",
-          "rawInputSha256s": [
-            "8c92bbf031f81d628acfc8ac9d0bdf64d64ba94e796dac3be6a5953ea5b4d831"
-          ],
-          "reproScriptSha256": "04400a6480e4297a8afa17077e2a18e89653e5ce238f680648fd9043b20694e0",
-          "sourceSha256": "d2e8a70afe521ebafa134dadcb1af950650a8bd29a102daa32790592583a4224"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
-        "heightMm": 58,
-        "preset": "cell-2col",
-        "widthMm": 79
-      },
-      "selector": {
-        "app": "pstash",
-        "file": "data/plasmids/cd19_car_lv.gbk",
-        "key": "cd19_car_map",
-        "kind": "map"
-      }
-    },
-    "c_flow": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "de72868e67bb89f55837af994018a13baf7a1cdee5ccd8b161f76b4481402540",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "bbe49c3da2cdde6261f61a00635b9131243e42ae6a93329aff1b888f68c94b02"
-          ],
-          "reproScriptSha256": "2493e671794e0d4c62f03809a2b20f74b4ab4e5cb2c1c4976914a99016ebeba7",
-          "sourceSha256": "6d32d0230a7cd8a67952b36166ec34ee23fffc1d9fabea99c9a190c332f82c3c"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
-        "heightMm": 66,
-        "preset": "cell-2col",
-        "widthMm": 78
-      },
-      "selector": {
-        "app": "flowcyto",
-        "file": "data/fcs/cart_degranulation.fcs",
-        "key": "cd107a_gate",
-        "kind": "gate"
-      }
-    },
-    "d_img": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 65536,
-            "embeddedBarVerified": false,
-            "mime": "image/png",
-            "nativePx": [
-              1600,
-              1336
-            ],
-            "sha256": "61c039ebd64f081d7ed6e590807518f5c4cc383fd49d24945c61e5624744c21e",
-            "umPerPx": 0.1
-          },
-          "modality": "fluorescence",
-          "rawInputSha256s": [
-            "03fdc755ad512f240df960fef96d3ffde4182a28735b2a8078f754d549ca5c20"
-          ],
-          "reproScriptSha256": "1a4e7c945f8b7d6309d8ffc16b3dfab82648ad840e5905c568ffa6ffd11021c1",
-          "sourceSha256": "786f8f13d2bd413836bf0b91d12f4224d5e393e46caa2dd4fcac0f2cdcf6bc82"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "png",
-        "heightMm": 66,
-        "preset": "cell-2col",
-        "widthMm": 79
-      },
-      "selector": {
-        "app": "pixelogy",
-        "file": "data/microscopy/cart_synapse_live.tiff",
-        "key": "synapse_live",
-        "kind": "panel"
-      }
-    }
-  },
+  "provenance": {},
   "schemaVersion": "figsmith-v1.0.0",
   "theme": {
     "paletteId": "cell-vibrant",

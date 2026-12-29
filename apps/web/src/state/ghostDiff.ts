@@ -14,10 +14,12 @@ import type {
   Id,
   Layer,
   Motion,
+  MotionHook,
   NodeType,
   Point,
   Preset,
   SceneNode,
+  Source,
   SymbolDef,
   Theme,
 } from "../scene/types";
@@ -159,6 +161,38 @@ export type ModifyMetadataHunk = {
   dependsOn: string[];
 };
 
+export type ModifyMotionHooksHunk = {
+  id: string;
+  kind: "ModifyMotionHooks";
+  label: string;
+  baseMotionHooks: Record<Id, MotionHook> | undefined;
+  proposedMotionHooks: Record<Id, MotionHook> | undefined;
+  propertyDiffs: PropertyDiff[];
+  dependsOn: string[];
+};
+
+export type ModifyLayersHunk = {
+  id: string;
+  kind: "ModifyLayers";
+  label: string;
+  baseLayers: Layer[];
+  proposedLayers: Layer[];
+  propertyDiffs: PropertyDiff[];
+  dependsOn: string[];
+};
+
+export type ModifyProvenanceHunk = {
+  id: string;
+  kind: "ModifyProvenance";
+  sourceId: Id;
+  changeType: "add" | "remove" | "modify";
+  label: string;
+  baseSource: Source | null;
+  proposedSource: Source | null;
+  propertyDiffs: PropertyDiff[];
+  dependsOn: string[];
+};
+
 export type GhostHunk =
   | AddNodeHunk
   | RemoveNodeHunk
@@ -166,6 +200,9 @@ export type GhostHunk =
   | ModifyArtboardHunk
   | ModifyPaletteHunk
   | ModifyMotionHunk
+  | ModifyMotionHooksHunk
+  | ModifyLayersHunk
+  | ModifyProvenanceHunk
   | ModifyCreditsHunk
   | ModifySymbolHunk
   | ModifyMetadataHunk;
@@ -179,6 +216,9 @@ export type GhostDiffSummary = {
   artboardChanged: boolean;
   paletteChanged: boolean;
   motionChanged: boolean;
+  motionHooksChanged: boolean;
+  layersChanged: boolean;
+  provenanceChanged: number;
   creditsChanged: number;
   symbolsChanged: number;
 };
@@ -277,9 +317,14 @@ export function modifyCreditHunkId(creditId: Id): string {
 export function modifySymbolHunkId(symbolId: Id): string {
   return `modify-symbol:${symbolId}`;
 }
+export function modifyProvenanceHunkId(sourceId: Id): string {
+  return `modify-provenance:${sourceId}`;
+}
 export const MODIFY_ARTBOARD_HUNK_ID = "modify-artboard";
 export const MODIFY_PALETTE_HUNK_ID = "modify-palette";
 export const MODIFY_MOTION_HUNK_ID = "modify-motion";
+export const MODIFY_MOTION_HOOKS_HUNK_ID = "modify-motion-hooks";
+export const MODIFY_LAYERS_HUNK_ID = "modify-layers";
 export const MODIFY_METADATA_HUNK_ID = "modify-metadata";
 
 function diffRecordFields(
@@ -600,6 +645,133 @@ export function diffDocuments(baseDoc: FigSmithDocV1, proposedDoc: FigSmithDocV1
     });
   }
 
+  // MotionHooks diff (R15-FATAL-8)
+  let motionHooksChanged = false;
+  const baseHooks = baseDoc.motionHooks ?? {};
+  const propHooks = proposedDoc.motionHooks ?? {};
+  const hookDiffs = diffRecordFields(
+    baseHooks as Record<string, unknown>,
+    propHooks as Record<string, unknown>,
+  );
+  if (hookDiffs.length > 0) {
+    motionHooksChanged = true;
+    const hookDeps = new Set<string>();
+    for (const nid of Object.keys(propHooks)) {
+      if (!Object.hasOwn(baseDoc.nodes, nid) && Object.hasOwn(proposedDoc.nodes, nid)) {
+        hookDeps.add(addNodeHunkId(nid));
+      }
+    }
+    hunks.push({
+      id: MODIFY_MOTION_HOOKS_HUNK_ID,
+      kind: "ModifyMotionHooks",
+      label: `Modify motion hooks (${hookDiffs.length} ${hookDiffs.length === 1 ? "node" : "nodes"})`,
+      baseMotionHooks: baseDoc.motionHooks ? clone(baseDoc.motionHooks) : undefined,
+      proposedMotionHooks: proposedDoc.motionHooks ? clone(proposedDoc.motionHooks) : undefined,
+      propertyDiffs: hookDiffs,
+      dependsOn: [...hookDeps].sort(),
+    });
+  }
+
+  // Layers diff: name, visible, locked, layer list/order, and surviving root z-order (R15-FATAL-8)
+  let layersChanged = false;
+  const layerDiffs: PropertyDiff[] = [];
+  const baseLayerIds = baseDoc.layers.map((l) => l.id);
+  const propLayerIds = proposedDoc.layers.map((l) => l.id);
+  if (!canonicalEqual(baseLayerIds, propLayerIds)) {
+    layerDiffs.push({ property: "layerOrder", before: baseLayerIds, after: propLayerIds });
+  }
+  const baseLayerMap = new Map(baseDoc.layers.map((l) => [l.id, l]));
+  const propLayerMap = new Map(proposedDoc.layers.map((l) => [l.id, l]));
+  for (const lid of Array.from(new Set([...baseLayerIds, ...propLayerIds])).sort()) {
+    const bl = baseLayerMap.get(lid);
+    const pl = propLayerMap.get(lid);
+    if (!bl || !pl) continue;
+    if (bl.name !== pl.name) layerDiffs.push({ property: `layers.${lid}.name`, before: bl.name, after: pl.name });
+    if (bl.visible !== pl.visible) layerDiffs.push({ property: `layers.${lid}.visible`, before: bl.visible, after: pl.visible });
+    if (bl.locked !== pl.locked) layerDiffs.push({ property: `layers.${lid}.locked`, before: bl.locked, after: pl.locked });
+    if (sharedChildrenReordered(bl.roots, pl.roots)) {
+      layerDiffs.push({ property: `layers.${lid}.roots`, before: bl.roots, after: pl.roots });
+    }
+  }
+  if (layerDiffs.length > 0) {
+    layersChanged = true;
+    hunks.push({
+      id: MODIFY_LAYERS_HUNK_ID,
+      kind: "ModifyLayers",
+      label: `Modify layers (${layerDiffs.map((d) => d.property).slice(0, 2).join(", ")}${layerDiffs.length > 2 ? "…" : ""})`,
+      baseLayers: clone(baseDoc.layers),
+      proposedLayers: clone(proposedDoc.layers),
+      propertyDiffs: layerDiffs,
+      dependsOn: [],
+    });
+  }
+
+  // Provenance diff: media.sha256, umPerPx, calibration, and source history (R15-FATAL-8)
+  const allProvIds = Array.from(
+    new Set([...Object.keys(baseDoc.provenance), ...Object.keys(proposedDoc.provenance)]),
+  ).sort();
+  let provenanceChanged = 0;
+  for (const sourceId of allProvIds) {
+    const bs = ownGet(baseDoc.provenance, sourceId) ?? null;
+    const ps = ownGet(proposedDoc.provenance, sourceId) ?? null;
+    if (canonicalEqual(bs, ps)) continue;
+    provenanceChanged++;
+    const pDiffs: PropertyDiff[] = [];
+    if (bs && ps) {
+      const bLast = bs.history[bs.history.length - 1];
+      const pLast = ps.history[ps.history.length - 1];
+      if (bLast?.media.sha256 !== pLast?.media.sha256) {
+        pDiffs.push({
+          property: "media.sha256",
+          before: bLast?.media.sha256 ?? null,
+          after: pLast?.media.sha256 ?? null,
+        });
+      }
+      if (bLast?.media.umPerPx !== pLast?.media.umPerPx) {
+        pDiffs.push({
+          property: "media.umPerPx",
+          before: bLast?.media.umPerPx ?? null,
+          after: pLast?.media.umPerPx ?? null,
+        });
+      }
+      if (!canonicalEqual(bs.selector, ps.selector)) {
+        pDiffs.push({ property: "selector", before: bs.selector, after: ps.selector });
+      }
+      if (!canonicalEqual(bs.render, ps.render)) {
+        pDiffs.push({ property: "render", before: bs.render, after: ps.render });
+      }
+      if (pDiffs.length === 0) {
+        pDiffs.push({ property: "history", before: bs.history.length, after: ps.history.length });
+      }
+    } else if (ps) {
+      const pLast = ps.history[ps.history.length - 1];
+      pDiffs.push({ property: "media.sha256", before: null, after: pLast?.media.sha256 ?? null });
+      if (pLast?.media.umPerPx != null) {
+        pDiffs.push({ property: "media.umPerPx", before: null, after: pLast.media.umPerPx });
+      }
+    } else if (bs) {
+      const bLast = bs.history[bs.history.length - 1];
+      pDiffs.push({ property: "media.sha256", before: bLast?.media.sha256 ?? null, after: null });
+    }
+    const changeType: "add" | "remove" | "modify" = !bs ? "add" : !ps ? "remove" : "modify";
+    hunks.push({
+      id: modifyProvenanceHunkId(sourceId),
+      kind: "ModifyProvenance",
+      sourceId,
+      changeType,
+      label:
+        changeType === "add"
+          ? `Add provenance "${sourceId}"`
+          : changeType === "remove"
+            ? `Remove provenance "${sourceId}"`
+            : `Modify provenance "${sourceId}" (${pDiffs.map((d) => d.property).join(", ")})`,
+      baseSource: bs ? clone(bs) : null,
+      proposedSource: ps ? clone(ps) : null,
+      propertyDiffs: pDiffs,
+      dependsOn: [],
+    });
+  }
+
   // Symbols diff (per symbol ID for fine-grained dependency closure)
   const baseSymbols = baseDoc.symbols ?? {};
   const propSymbols = proposedDoc.symbols ?? {};
@@ -737,6 +909,9 @@ export function diffDocuments(baseDoc: FigSmithDocV1, proposedDoc: FigSmithDocV1
       artboardChanged,
       paletteChanged,
       motionChanged,
+      motionHooksChanged,
+      layersChanged,
+      provenanceChanged,
       creditsChanged,
       symbolsChanged,
     },
@@ -1170,6 +1345,33 @@ export function resolveHunkSelection(
               if (accepted.size > beforeSize) grew = true;
             }
           }
+          if (restarted) break;
+
+          // Newly added provenance entry required by linked_panel or bound microplate
+          const neededSourceId =
+            node.type === "linked_panel"
+              ? node.sourceId
+              : node.type === "microplate" && node.sourceId
+                ? node.sourceId
+                : null;
+          if (neededSourceId) {
+            const provHid = modifyProvenanceHunkId(neededSourceId);
+            const provHunk = ownGet(hunkById, provHid);
+            if (provHunk && provHunk.kind === "ModifyProvenance" && provHunk.changeType === "add") {
+              const beforeSize = accepted.size;
+              if (
+                !requireHunk(
+                  provHid,
+                  hid,
+                  `Included provenance "${neededSourceId}" required by node "${node.id}"`,
+                  `Excluded "${node.id}" because required provenance "${neededSourceId}" was rejected`,
+                )
+              ) {
+                break;
+              }
+              if (accepted.size > beforeSize) grew = true;
+            }
+          }
         } else if (hunk.kind === "RemoveNode") {
           // Removing a GroupNode cleanly pulls in RemoveNode for its removed children
           if (hunk.baseNode.type === "group") {
@@ -1287,6 +1489,14 @@ export function resolveHunkSelection(
       const credHunk = ownGet(hunkById, credHid);
       if (credHunk && credHunk.kind === "ModifyCredits" && credHunk.changeType === "remove" && accepted.has(credHid)) {
         forbid(credHid, reason);
+      }
+    };
+
+    const protectProvenance = (sourceId: Id, reason: string) => {
+      const provHid = modifyProvenanceHunkId(sourceId);
+      const provHunk = ownGet(hunkById, provHid);
+      if (provHunk && provHunk.kind === "ModifyProvenance" && provHunk.changeType === "remove" && accepted.has(provHid)) {
+        forbid(provHid, reason);
       }
     };
 
@@ -1424,6 +1634,17 @@ export function resolveHunkSelection(
           `Retained attribution credit "${cid}" because surviving node "${n.id}" references it`,
         );
       }
+      if (n.type === "linked_panel") {
+        protectProvenance(
+          n.sourceId,
+          `Retained provenance "${n.sourceId}" because surviving linked_panel "${n.id}" references it`,
+        );
+      } else if (n.type === "microplate" && n.sourceId) {
+        protectProvenance(
+          n.sourceId,
+          `Retained provenance "${n.sourceId}" because surviving microplate "${n.id}" references it`,
+        );
+      }
     }
 
     for (const sym of effectiveSymbols.values()) {
@@ -1541,12 +1762,43 @@ function sanitizeMotion(motion: Motion | null, survivingNodes: Record<Id, SceneN
         ) {
           return false;
         }
+        if (
+          target.type === "scale_bar" &&
+          (a.kind === "scale_pop" || a.kind === "slide_in" || a.kind === "move_to")
+        ) {
+          return false;
+        }
+        if (
+          target.type === "scale_bar" &&
+          a.kind === "fade_out" &&
+          a.scaleEnd !== undefined &&
+          Math.abs(a.scaleEnd - 1.0) > 1e-6
+        ) {
+          return false;
+        }
         return true;
       });
       return { ...tr, actions };
     })
     .filter((tr) => tr.actions.length > 0);
   return { ...motion, beats, tracks };
+}
+
+function sanitizeMotionHooks(
+  hooks: Record<Id, MotionHook> | undefined,
+  survivingNodes: Record<Id, SceneNode>,
+): Record<Id, MotionHook> | undefined {
+  if (!hooks) return undefined;
+  const out: Record<Id, MotionHook> = {};
+  const seenKeys = new Set<string>();
+  for (const nid of Object.keys(hooks).sort()) {
+    if (!Object.hasOwn(survivingNodes, nid)) continue;
+    const h = hooks[nid];
+    if (!h || seenKeys.has(h.key)) continue;
+    seenKeys.add(h.key);
+    out[nid] = clone(h);
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 
 export type ApplyHunksOptions = {
@@ -1712,23 +1964,38 @@ export function applySelectedHunks(
     }
   }
 
-  // Rebuild layers deterministically (preserving base layers + adding any new proposed layers needed)
+  // Rebuild layers deterministically (honoring ModifyLayers metadata, layer ordering, and root z-order)
+  const layersHunkAccepted = resolvedSet.has(MODIFY_LAYERS_HUNK_ID);
+  const propLayerById = new Map(proposedDoc.layers.map((l) => [l.id, l]));
+  const baseLayerById = new Map(baseDoc.layers.map((l) => [l.id, l]));
   const layerMetaById = new Map<Id, Layer>();
   const layerOrder: Id[] = [];
-  for (const l of baseDoc.layers) {
-    layerMetaById.set(l.id, l);
-    layerOrder.push(l.id);
-  }
-  for (const l of proposedDoc.layers) {
-    if (!layerMetaById.has(l.id)) {
-      if (rootsByLayer.has(l.id) && (rootsByLayer.get(l.id)?.size ?? 0) > 0) {
+
+  if (layersHunkAccepted) {
+    for (const l of proposedDoc.layers) {
+      layerMetaById.set(l.id, l);
+      layerOrder.push(l.id);
+    }
+    for (const l of baseDoc.layers) {
+      if (!layerMetaById.has(l.id) && (rootsByLayer.get(l.id)?.size ?? 0) > 0) {
         layerMetaById.set(l.id, l);
         layerOrder.push(l.id);
       }
     }
+  } else {
+    for (const l of baseDoc.layers) {
+      layerMetaById.set(l.id, l);
+      layerOrder.push(l.id);
+    }
+    for (const l of proposedDoc.layers) {
+      if (!layerMetaById.has(l.id)) {
+        if (rootsByLayer.has(l.id) && (rootsByLayer.get(l.id)?.size ?? 0) > 0) {
+          layerMetaById.set(l.id, l);
+          layerOrder.push(l.id);
+        }
+      }
+    }
   }
-  const propLayerById = new Map(proposedDoc.layers.map((l) => [l.id, l]));
-  const baseLayerById = new Map(baseDoc.layers.map((l) => [l.id, l]));
 
   const targetLayers: Layer[] = layerOrder.map((lid) => {
     const meta = layerMetaById.get(lid)!;
@@ -1740,11 +2007,13 @@ export function applySelectedHunks(
       name: meta.name,
       visible: meta.visible,
       locked: meta.locked,
-      roots: mergeOrderedIds(baseRoots, propRoots, allowedRoots),
+      roots: layersHunkAccepted
+        ? mergeOrderedIds(propRoots, baseRoots, allowedRoots)
+        : mergeOrderedIds(baseRoots, propRoots, allowedRoots),
     };
   });
 
-  // 4. Construct target motion (pruned against survivingNodes)
+  // 4. Construct target motion & motionHooks (pruned against survivingNodes so deletions never crash validateDoc)
   const rawMotion: Motion | null = resolvedSet.has(MODIFY_MOTION_HUNK_ID)
     ? proposedDoc.motion
       ? clone(proposedDoc.motion)
@@ -1753,6 +2022,44 @@ export function applySelectedHunks(
       ? clone(baseDoc.motion)
       : null;
   const targetMotion = sanitizeMotion(rawMotion, survivingNodes);
+  const rawMotionHooks = resolvedSet.has(MODIFY_MOTION_HOOKS_HUNK_ID)
+    ? proposedDoc.motionHooks
+    : baseDoc.motionHooks;
+  const targetMotionHooks = sanitizeMotionHooks(rawMotionHooks, survivingNodes);
+
+  // 4b. Construct target provenance honoring ModifyProvenance hunks and surviving references
+  const targetProvenance: Record<Id, Source> = {};
+  const referencedSourceIds = new Set<Id>();
+  const collectProvRefs = (nodeMap: Record<Id, SceneNode>) => {
+    for (const n of Object.values(nodeMap)) {
+      if (n.type === "linked_panel") referencedSourceIds.add(n.sourceId);
+      if (n.type === "microplate" && n.sourceId) referencedSourceIds.add(n.sourceId);
+    }
+  };
+  collectProvRefs(survivingNodes);
+  if (targetSymbols) {
+    for (const sym of Object.values(targetSymbols)) collectProvRefs(sym.nodes);
+  }
+  const allCandidateProvIds = new Set<Id>([
+    ...Object.keys(baseDoc.provenance),
+    ...Object.keys(proposedDoc.provenance),
+  ]);
+  for (const sid of [...allCandidateProvIds].sort()) {
+    const provHid = modifyProvenanceHunkId(sid);
+    const provAccepted = resolvedSet.has(provHid);
+    const bs = ownGet(baseDoc.provenance, sid);
+    const ps = ownGet(proposedDoc.provenance, sid);
+    const stillValidOwner = Object.hasOwn(survivingNodes, sid) || referencedSourceIds.has(sid);
+    if (!stillValidOwner) continue;
+    if (provAccepted) {
+      if (ps) targetProvenance[sid] = clone(ps);
+      else if (referencedSourceIds.has(sid) && bs) targetProvenance[sid] = clone(bs);
+    } else if (bs) {
+      targetProvenance[sid] = clone(bs);
+    } else if (ps && referencedSourceIds.has(sid)) {
+      targetProvenance[sid] = clone(ps);
+    }
+  }
 
   // 5. Build a single atomic reversible Edit[] batch for 1-step Undo in DocStore
   const editBatch: Edit[] = [];
@@ -1837,10 +2144,16 @@ export function applySelectedHunks(
     }
   }
 
-  // 5h. Motion
+  // 5h. Motion, MotionHooks & Provenance
   const baseMotionOrNull = baseDoc.motion ?? null;
   if (!canonicalEqual(baseMotionOrNull, targetMotion)) {
     editBatch.push({ op: "motion", motion: targetMotion });
+  }
+  if (!canonicalEqual(baseDoc.motionHooks, targetMotionHooks)) {
+    editBatch.push({ op: "motionHooks", motionHooks: targetMotionHooks });
+  }
+  if (!canonicalEqual(baseDoc.provenance, targetProvenance)) {
+    editBatch.push({ op: "provenance", provenance: targetProvenance });
   }
 
   // 6. Apply the atomic editBatch via store.applyEdits with a credit resolver backed by proposedDoc
@@ -1867,40 +2180,6 @@ export function applySelectedHunks(
       if (Object.hasOwn(doc.attribution, hunk.creditId)) {
         doc.attribution[hunk.creditId] = clone(hunk.proposedCredit);
       }
-    }
-  }
-
-  // Ensure any shared provenance keys (where sourceId !== node.id) are synced and orphaned keys pruned
-  const referencedSourceIds = new Set<Id>();
-  const collectProvRefs = (nodeMap: Record<Id, SceneNode>) => {
-    for (const n of Object.values(nodeMap)) {
-      if (n.type === "linked_panel") referencedSourceIds.add(n.sourceId);
-      if (n.type === "microplate" && n.sourceId) referencedSourceIds.add(n.sourceId);
-    }
-  };
-  collectProvRefs(doc.nodes);
-  if (doc.symbols) {
-    for (const sym of Object.values(doc.symbols)) collectProvRefs(sym.nodes);
-  }
-  const untouchedSourceIds = new Set<Id>();
-  for (const [id, n] of Object.entries(doc.nodes)) {
-    const wasAccepted = resolvedSet.has(addNodeHunkId(id)) || resolvedSet.has(modifyNodeHunkId(id));
-    if (!wasAccepted) {
-      if (n.type === "linked_panel") untouchedSourceIds.add(n.sourceId);
-      if (n.type === "microplate" && n.sourceId) untouchedSourceIds.add(n.sourceId);
-    }
-  }
-  for (const sid of referencedSourceIds) {
-    if (!Object.hasOwn(doc.provenance, sid)) {
-      const src = ownGet(baseDoc.provenance, sid) ?? ownGet(proposedDoc.provenance, sid);
-      if (src) doc.provenance[sid] = clone(src);
-    } else if (!untouchedSourceIds.has(sid) && Object.hasOwn(proposedDoc.provenance, sid)) {
-      doc.provenance[sid] = clone(proposedDoc.provenance[sid]);
-    }
-  }
-  for (const key of Object.keys(doc.provenance)) {
-    if (!Object.hasOwn(doc.nodes, key) && !referencedSourceIds.has(key)) {
-      delete doc.provenance[key];
     }
   }
 

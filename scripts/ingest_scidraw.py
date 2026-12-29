@@ -28,10 +28,71 @@ from ingest_common import (
     sha256_hex,
     write_jsonl,
 )
-from ontology_synonyms import enrich_semantics
+from ontology_synonyms import enrich_semantics, match_trademark_term
 
 OUT_DIR = RAW_DIR / "scidraw"
 SVG_DIR = OUT_DIR / "svgs"
+
+_GENERIC_SCIDRAW_AUTHORS = frozenset({"", "scidraw", "scidraw contributor", "unknown", "anonymous"})
+_SCIDRAW_BRAND_LOGO_SLUGS = frozenset({"scidraw_logo", "scidraw_icon", "logo_v1", "logo_icon"})
+
+
+def _normalize_zenodo_creator_name(raw_name: str) -> Optional[str]:
+    """Convert Zenodo 'Last, First' creator string into clean 'First Last' if non-generic."""
+    s = (raw_name or "").strip().strip(",").strip()
+    if not s or s.lower() in _GENERIC_SCIDRAW_AUTHORS:
+        return None
+    if "," in s:
+        parts = [p.strip() for p in s.split(",", 1)]
+        if parts[0] and parts[1]:
+            s = f"{parts[1]} {parts[0]}"
+        else:
+            s = parts[0] or parts[1]
+    if not s or s.lower() in _GENERIC_SCIDRAW_AUTHORS:
+        return None
+    return s
+
+
+def resolve_scidraw_attribution(
+    raw_author: str,
+    doi: Optional[str],
+    svg_url: str,
+    *,
+    fetch_zenodo: bool = True,
+) -> Tuple[str, str]:
+    """Resolve authoritative (author, source_url) for SciDraw icons without fabricating creators.
+
+    - If `raw_author` is a real creator name, keep it and prefer `https://doi.org/<doi>` when available.
+    - If `raw_author` is generic (`"Scidraw"`), check Zenodo API metadata for `doi` (when `fetch_zenodo`
+      is enabled) to recover real listed creators (e.g., Federico Claudi for 10.5281/zenodo.3926029).
+    - If Zenodo itself lists only `", Scidraw"`, return `"SciDraw (DOI: <doi>)"` with `https://doi.org/<doi>`
+      so attribution is legally transparent without fabricating an individual author.
+    """
+    doi_clean = (doi or "").strip() or None
+    canonical_url = f"https://doi.org/{doi_clean}" if doi_clean else svg_url
+    author_clean = (raw_author or "").strip()
+    if author_clean.lower() not in _GENERIC_SCIDRAW_AUTHORS:
+        return author_clean, canonical_url
+
+    if doi_clean and fetch_zenodo and "zenodo." in doi_clean:
+        rec_id = doi_clean.split("zenodo.")[-1].strip()
+        try:
+            zdata = fetch_json(f"https://zenodo.org/api/records/{rec_id}", timeout=10, retries=2)
+            creators = (zdata.get("metadata") or {}).get("creators") or []
+            names = [
+                n for c in creators
+                if isinstance(c, dict)
+                for n in [_normalize_zenodo_creator_name(str(c.get("name") or ""))]
+                if n
+            ]
+            if names:
+                return ", ".join(names), canonical_url
+        except Exception:
+            pass
+
+    if doi_clean:
+        return f"SciDraw (DOI: {doi_clean})", canonical_url
+    return "SciDraw Contributor", svg_url
 
 
 def enumerate_all_scidraw() -> List[Dict[str, Any]]:
@@ -117,25 +178,37 @@ def download_one(item: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Option
         }
     canonical_spdx, _zero_attr = spdx_pair
     author_obj = item.get("primary_author") or {}
-    author = (
-        str(author_obj.get("full_name") or "SciDraw Contributor").strip()
+    raw_author = (
+        str(author_obj.get("full_name") or "").strip()
         if isinstance(author_obj, dict)
-        else "SciDraw Contributor"
+        else ""
     )
+    doi = str(item.get("doi") or "").strip() or None
+    svg_url = str(item.get("image_url") or "").replace("http://scidraw.io/", "https://scidraw.io/")
+    author, canonical_source_url = resolve_scidraw_attribution(raw_author, doi, svg_url)
+
     slug_part = safe_slug(title, max_len=24)
     icon_id = f"scidraw_{short_id}_{slug_part}"
 
-    tm = check_trademark(icon_id, title, author)
-    if tm:
+    # Reject third-party brand logos (e.g. Scidraw Logo / Scidraw Icon) and trademarked hardware
+    if slug_part in _SCIDRAW_BRAND_LOGO_SLUGS or "scidraw" in title.lower():
         return None, {
             "source": "scidraw",
             "id": icon_id,
             "title": title,
             "raw_license": canonical_spdx,
-            "reason": f"reject_trademark:{tm}",
+            "reason": "reject_trademark:scidraw_brand_logo",
         }
-
-    svg_url = str(item.get("image_url") or "").replace("http://scidraw.io/", "https://scidraw.io/")
+    tm = check_trademark(icon_id, title, author)
+    tm_toml = match_trademark_term(f"{icon_id} {title}")
+    if tm or tm_toml:
+        return None, {
+            "source": "scidraw",
+            "id": icon_id,
+            "title": title,
+            "raw_license": canonical_spdx,
+            "reason": f"reject_trademark:{tm or tm_toml[1]}",
+        }
     svg_path = SVG_DIR / f"{icon_id}.svg"
     rel_file = f"scidraw/svgs/{icon_id}.svg"
 
@@ -172,9 +245,8 @@ def download_one(item: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Option
             }
         save_resumable_svg(svg_path, cleaned)
 
-    doi = str(item.get("doi") or "").strip() or None
     tags = [cat] + ([f"doi:{doi}"] if doi else [])
-    sem = enrich_semantics(title, cat, "scidraw", tags)
+    sem = enrich_semantics(title, cat, "scidraw", tags, icon_id=icon_id)
     visual_cat = classify_visual_category("scidraw", cat, title, tags)
 
     entry = {
@@ -182,9 +254,9 @@ def download_one(item: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Option
         "visual_category": visual_cat,
         "meta": {
             "id": icon_id,
-            "title": title.title()[:48],
+            "title": title.title()[:120],
             "source": "scidraw",
-            "source_url": svg_url,
+            "source_url": canonical_source_url,
             "author": author,
             "raw_license": canonical_spdx,
             "collection": "SciDraw",

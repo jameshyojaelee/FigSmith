@@ -1,0 +1,532 @@
+{
+  "schema_version": "figsmith.adversarial_conformance_suite/2",
+  "suite_framing": "Deterministic software-engineering & mathematical adversarial conformance suite for Reviewer #2 (FIG-001..FIG-015). Reports exact deterministic pass/fail counts across 100% structurally unique cases (0 verbatim duplicates). Intentionally omits i.i.d. binomial Wilson confidence intervals because deterministic code-branch conformance tests are not random samples from real-world figures.",
+  "created_utc": "2026-12-29T02:19:25Z",
+  "seed": 20261229,
+  "git_provenance": {
+    "commit": "ce2e29981912098cb39c2c28dfe3b4413d51ebca",
+    "branch": "feat/paper-phase0-phase1",
+    "dirty": true
+  },
+  "binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+  "binary_sha256": "a208167e4e01f07baa7574c9c92ac0de715bda56125973190fbe41e0a2badddf",
+  "all_conformance_gates_passed": true,
+  "structural_uniqueness": {
+    "total_unique_cases": 3050,
+    "isolated_cases": 3000,
+    "composite_cases": 40,
+    "schema_defense_cases": 10,
+    "verbatim_duplicate_count": 0
+  },
+  "wall_time_sec": 15.03,
+  "overall_isolated_3000": {
+    "TP": 1500,
+    "FP": 0,
+    "TN": 1500,
+    "FN": 0,
+    "exact_pass_count": 3000,
+    "exact_pass_rate": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "checks_complete_count": 3000,
+    "reports_not_incomplete_count": 3000,
+    "info_assertions_passed_count": 3000,
+    "boundary_n": 712,
+    "boundary_correct": 712,
+    "boundary_pass_rate": 1.0,
+    "latency_ms": {
+      "p50": 19.72,
+      "p95": 176.85,
+      "p99": 3889.48
+    }
+  },
+  "previously_omitted_codes_verified": {
+    "FIG-003:LINE_DPI": 20,
+    "FIG-005:INVALID_BOUNDS_schema_defense_rejected": 10,
+    "FIG-010:CREDITS_PRESENT": 200,
+    "FIG-013:SCOPE_CROSS_PANEL_ONLY": 975,
+    "FIG-014:SIZE": 10,
+    "FIG-014:STEPPED_DOWN": 17,
+    "FIG-015:CHIRALITY_INVERTED": 15
+  },
+  "adversarial_families": {
+    "connector_scaled_group": {
+      "n_cases": 30,
+      "passed": 30,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "connector_in_scaled_group_hairline",
+        "connector_in_scaled_group_passing"
+      ]
+    },
+    "cvd_perceptual_rg": {
+      "n_cases": 20,
+      "passed": 20,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "red_green_matplotlib_colorbrewer"
+      ]
+    },
+    "dataplot_node": {
+      "n_cases": 130,
+      "passed": 130,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "dataplot_missing_glyph",
+        "dataplot_missing_source",
+        "dataplot_obscures_text",
+        "dataplot_panel_clip",
+        "dataplot_plos_85pt_ticks",
+        "dataplot_plos_passing",
+        "dataplot_portable_covered",
+        "dataplot_stale_source",
+        "verified_dataplot_source"
+      ]
+    },
+    "extra_strokes_translucent": {
+      "n_cases": 50,
+      "passed": 50,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "extra_strokes_cvd",
+        "passing_extra_strokes",
+        "translucent_fill_cvd_collapse"
+      ]
+    },
+    "fig013_adversarial": {
+      "n_cases": 70,
+      "passed": 70,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "independent_western_blots",
+        "inverted_western_blot",
+        "sparse_blue_dapi_rot90",
+        "zoom_spoof_crop999998"
+      ]
+    },
+    "group_isolation": {
+      "n_cases": 37,
+      "passed": 37,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "group_isolated_high_contrast",
+        "group_isolated_translucent_contrast",
+        "translucent_group_overlay_not_obscured"
+      ]
+    },
+    "linked_svg_transform": {
+      "n_cases": 60,
+      "passed": 60,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "linked_svg_arial_sans_serif",
+        "linked_svg_g_scale015",
+        "linked_svg_nonportable_family",
+        "linked_svg_passing_text"
+      ]
+    },
+    "omitted_codes": {
+      "n_cases": 160,
+      "passed": 160,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "line_dpi_plot_raster",
+        "passing_line_dpi_600plus",
+        "plos_size_over_10mb",
+        "plos_stepped_down_600",
+        "valid_credit_with_credits_present_info"
+      ]
+    },
+    "plos_width_range": {
+      "n_cases": 60,
+      "passed": 60,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "bad_width_plos_range",
+        "passing_plos_tiff",
+        "passing_width_plos_range"
+      ]
+    },
+    "protein_node": {
+      "n_cases": 60,
+      "passed": 60,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "inside_protein_node",
+        "outside_protein_node",
+        "protein_chirality_inverted",
+        "protein_chirality_preserved"
+      ]
+    },
+    "rotated_geometry": {
+      "n_cases": 75,
+      "passed": 75,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "inside_rotated_line",
+        "outside_rotated_line",
+        "rotated_text_clean_obb_clearance",
+        "rotated_text_overlap"
+      ]
+    },
+    "shear_svd": {
+      "n_cases": 25,
+      "passed": 25,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "anisotropic_svd_text",
+        "equal_norm_shear_text",
+        "sheared_stroke_hairline"
+      ]
+    },
+    "text_opacity_and_halo": {
+      "n_cases": 33,
+      "passed": 33,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "subcases": [
+        "halo_pt_below_1",
+        "halo_pt_ge_1_rescues",
+        "text_opacity_low"
+      ]
+    }
+  },
+  "multi_defect_composites": {
+    "n_total": 40,
+    "positive_5rule_composites": {
+      "n": 20,
+      "passed": 20,
+      "failed": 0
+    },
+    "clean_4panel_multimodal_composites": {
+      "n": 20,
+      "passed": 20,
+      "failed": 0
+    },
+    "failures": []
+  },
+  "schema_defense_in_depth": {
+    "rule": "FIG-005",
+    "code_guarded": "INVALID_BOUNDS",
+    "explanation": "crates/figsmith-core/src/schema.rs strictly rejects DataBoundPlotNode xRange[0] >= xRange[1] and yRange[0] >= yRange[1] at JSON load time (INVALID_INPUT), making FIG-005 INVALID_BOUNDS a defense-in-depth invariant unreachable from valid .figsmith files.",
+    "n_tested": 10,
+    "rejected_at_schema_load": 10,
+    "failures": []
+  },
+  "per_rule": {
+    "FIG-001": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 95,
+      "boundary_correct": 95,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 16.25,
+      "exec_errors": 0
+    },
+    "FIG-002": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_pass_rate": null,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 14.83,
+      "exec_errors": 0
+    },
+    "FIG-003": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 133,
+      "boundary_correct": 133,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 133.63,
+      "exec_errors": 0
+    },
+    "FIG-004": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 70,
+      "boundary_correct": 70,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 13.45,
+      "exec_errors": 0
+    },
+    "FIG-005": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 50,
+      "boundary_correct": 50,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 15.43,
+      "exec_errors": 0
+    },
+    "FIG-006": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 65,
+      "boundary_correct": 65,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 14.99,
+      "exec_errors": 0
+    },
+    "FIG-007": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 80,
+      "boundary_correct": 80,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 14.32,
+      "exec_errors": 0
+    },
+    "FIG-008": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 53,
+      "boundary_correct": 53,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 14.65,
+      "exec_errors": 0
+    },
+    "FIG-009": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 55,
+      "boundary_correct": 55,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 131.57,
+      "exec_errors": 0
+    },
+    "FIG-010": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_pass_rate": null,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 13.53,
+      "exec_errors": 0
+    },
+    "FIG-011": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_pass_rate": null,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 107.15,
+      "exec_errors": 0
+    },
+    "FIG-012": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_pass_rate": null,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 132.03,
+      "exec_errors": 0
+    },
+    "FIG-013": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 0,
+      "boundary_correct": 0,
+      "boundary_pass_rate": null,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 54.57,
+      "exec_errors": 0
+    },
+    "FIG-014": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 56,
+      "boundary_correct": 56,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 148.46,
+      "exec_errors": 0
+    },
+    "FIG-015": {
+      "n_total": 200,
+      "n_pos": 100,
+      "n_neg": 100,
+      "TP": 100,
+      "FP": 0,
+      "TN": 100,
+      "FN": 0,
+      "exact_pass_count": 200,
+      "exact_pass_rate": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "boundary_n": 55,
+      "boundary_correct": 55,
+      "boundary_pass_rate": 1.0,
+      "checks_complete_count": 200,
+      "latency_p50_ms": 15.59,
+      "exec_errors": 0
+    }
+  },
+  "failures_sample": []
+}

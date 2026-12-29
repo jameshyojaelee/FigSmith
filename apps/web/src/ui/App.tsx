@@ -16,13 +16,16 @@ import {
   detectExternalVectorApps,
   env,
   flushNativeAssetCache,
+  getNativePrivacyPolicyStatus,
   getNativePrivacyTier,
   listenTauriEvent,
   macTauri,
+  setNativePrivacyTier,
   syncNativeActiveDocument,
   updateNativeDocumentSensitivity,
   type DetectedVectorApp,
   type McpDocSyncEvent,
+  type PrivacyTier,
   type UpdateProgressPayload,
 } from "../bridge/platform";
 import { playbackStore } from "../motion/playbackStore";
@@ -72,6 +75,7 @@ import {
   commitReviewer2DemoAutoFix,
   REVIEWER2_DEMO_DOC_ID,
   shouldLaunchReviewer2Demo,
+  summarizeReviewer2Audit,
 } from "./Reviewer2DemoTour";
 import { ReviewerSheet, useReportState } from "./ReviewerSheet";
 import { richTooltipCoordinator, RichTooltipProvider } from "./RichTooltip";
@@ -436,16 +440,17 @@ export function App() {
   const exportHubTab = useStudio((s) => s.exportHubTab);
   const tabCount = useStudio((s) => s.tabs.length);
   const docSnap = useDoc();
-  const { report } = useReportState();
+  const { report, fromRust } = useReportState();
   const [detectedApps, setDetectedApps] = useState<DetectedVectorApp[]>([]);
   const [reviewer2DemoActive, setReviewer2DemoActive] = useState(() =>
     typeof window !== "undefined" && shouldLaunchReviewer2Demo(window.location.search),
   );
   const [reviewer2BeforeScore, setReviewer2BeforeScore] = useState<number | undefined>(() => {
     if (typeof window !== "undefined" && shouldLaunchReviewer2Demo(window.location.search)) {
-      return auditReviewer2DemoDoc(
+      const a = auditReviewer2DemoDoc(
         docStore.doc.documentId === REVIEWER2_DEMO_DOC_ID ? docStore.doc : buildFlawedReviewer2DemoDoc(),
-      ).effectiveScore;
+      );
+      return a.effectiveScore ?? a.estimatedScore;
     }
     return undefined;
   });
@@ -462,7 +467,7 @@ export function App() {
         ? docStore.doc
         : buildFlawedReviewer2DemoDoc();
     const initialAudit = auditReviewer2DemoDoc(flawed);
-    setReviewer2BeforeScore(initialAudit.effectiveScore);
+    setReviewer2BeforeScore(initialAudit.effectiveScore ?? initialAudit.estimatedScore);
     openDocInNewTab(flawed, {
       fileName: `${flawed.title}.figsmith`,
       saveState: "new",
@@ -475,20 +480,27 @@ export function App() {
 
   const reviewer2DemoAudit = useMemo(() => {
     if (!reviewer2DemoActive || docSnap.doc.documentId !== REVIEWER2_DEMO_DOC_ID) return null;
+    if (fromRust && report.documentId === docSnap.doc.documentId && report.rev === docSnap.rev) {
+      return summarizeReviewer2Audit(report);
+    }
     return auditReviewer2DemoDoc(docSnap.doc, docSnap.rev);
-  }, [reviewer2DemoActive, docSnap.doc, docSnap.rev]);
+  }, [reviewer2DemoActive, docSnap.doc, docSnap.rev, fromRust, report]);
 
   const handleReviewer2DemoAutoFix = () => {
     const res = commitReviewer2DemoAutoFix(docStore);
     if (res.ok) {
-      toast("Reviewer #2: 100/100 Pass · 0E 0W (⌘Z to undo)");
+      toast(
+        fromRust
+          ? "Reviewer #2: Auto-fix applied · verifying with Rust auditor (⌘Z to undo)"
+          : "Reviewer #2: Auto-fix applied · 0E 0W (⌘Z to undo)",
+      );
     }
   };
 
   const handleReviewer2DemoReset = () => {
     const fresh = buildFlawedReviewer2DemoDoc();
     const initialAudit = auditReviewer2DemoDoc(fresh);
-    setReviewer2BeforeScore(initialAudit.effectiveScore);
+    setReviewer2BeforeScore(initialAudit.effectiveScore ?? initialAudit.estimatedScore);
     docStore.replace(fresh);
     studio.set({ selection: [] });
     toast("Reviewer #2 demo reset (4 flaws restored)");
@@ -614,10 +626,40 @@ export function App() {
     document.documentElement.dataset.macTauri = String(macTauri);
   }, [chrome]);
 
+  // R-18 Air-Gap boot synchronization (R13-FATAL-1): read authoritative Desktop policy & floor
+  // without ever silently clobbering a persisted or locally-saved stricter tier back to open_local_default.
   useEffect(() => {
-    void getNativePrivacyTier().then((t) => {
-      if (t) studio.set({ privacyTier: t });
-    });
+    const tierRank = (t: PrivacyTier): number =>
+      t === "airgapped_local_only" ? 2 : t === "metrics_only_redaction" ? 1 : 0;
+    let cancelled = false;
+    void (async () => {
+      const status = await getNativePrivacyPolicyStatus();
+      if (cancelled) return;
+      const localSaved = studio.get().privacyTier;
+      if (status) {
+        if (status.persisted || tierRank(status.tier) >= tierRank(localSaved)) {
+          if (status.tier !== localSaved) studio.set({ privacyTier: status.tier });
+        } else {
+          // Rust started unpersisted at a weaker default than local preference: promote Rust to localSaved.
+          try {
+            const promoted = await setNativePrivacyTier(localSaved);
+            if (!cancelled && promoted && promoted !== localSaved) {
+              studio.set({ privacyTier: promoted });
+            }
+          } catch {
+            // Keep stricter local tier on failure
+          }
+        }
+        return;
+      }
+      const fallbackTier = await getNativePrivacyTier();
+      if (!cancelled && fallbackTier && tierRank(fallbackTier) >= tierRank(localSaved)) {
+        if (fallbackTier !== localSaved) studio.set({ privacyTier: fallbackTier });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Open Science Infra iOS/iPadOS host lifecycle hooks:
@@ -675,8 +717,8 @@ export function App() {
     };
   }, [osiMobile]);
 
-  // Desktop-only: listen to native menu commands & signed updater download progress,
-  // and run one quiet startup check (strictly skipped in Air-Gapped mode and on iOS).
+  // Desktop-only: listen to native menu commands & signed updater download progress.
+  // Zero automatic startup network/telemetry update checks (R13-FATAL-3): updates are strictly user-initiated.
   useEffect(() => {
     if (!env.isTauri || osiMobile) return;
     const unlistenMenu = listenTauriEvent<string>("figsmith:menu-action", (actionId) => {
@@ -700,13 +742,7 @@ export function App() {
     const unlistenMcpDoc = listenTauriEvent<McpDocSyncEvent>("figsmith:mcp-doc-sync", (ev) => {
       applyMcpDocSync(ev);
     });
-    const timer = window.setTimeout(() => {
-      if (studio.get().privacyTier !== "airgapped_local_only") {
-        void runUpdateCheck({ silent: true });
-      }
-    }, 3500);
     return () => {
-      window.clearTimeout(timer);
       unlistenMenu();
       unlistenProgress();
       unlistenMcpDoc();
@@ -734,8 +770,13 @@ export function App() {
     const hasRasterNode = Object.values(docSnap.doc.provenance).some((s) =>
       s.history.some((h) => h.media.mime === "image/png"),
     );
+    // Include empirical V4 scientific nodes (data_plot, parametric_protein) & bound microplates (R13-FATAL-2)
     const hasUserTextOrBoundValues = nodes.some(
-      (n) => n.type === "text" || (n.type === "microplate" && n.wells.some((w) => w.status === "ok")),
+      (n) =>
+        n.type === "text" ||
+        n.type === "data_plot" ||
+        n.type === "parametric_protein" ||
+        (n.type === "microplate" && (Boolean(n.sourceId) || n.wells.some((w) => w.status === "ok"))),
     );
     void updateNativeDocumentSensitivity({
       hasRasterNode,

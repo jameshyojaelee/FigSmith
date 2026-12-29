@@ -6,8 +6,14 @@ import { creditText } from "../audit/presentation";
 import { assets } from "../bridge/assets";
 import { ensureIconSvg, hydrateWebCatalog, inlineIconSvg } from "../catalog/catalog";
 import { recolorSvg } from "../color/recolor";
+import {
+  SUB_BASELINE_SHIFT_EM,
+  SUB_SUP_LETTER_SPACING_EM,
+  SUB_SUP_SCALE,
+  SUPER_BASELINE_SHIFT_EM,
+} from "../scene/geometry";
 import { JOURNAL_SPECS, PT_TO_MM } from "../scene/registry";
-import type { ArtboardSpec, Cmd, FigSmithDocV1, Hex, Id } from "../scene/types";
+import type { ArtboardSpec, Cmd, FigSmithDocV1, Hex, Id, MotionHook } from "../scene/types";
 import {
   buildAmbientContactShadowPaths,
   tintSvg,
@@ -87,7 +93,22 @@ function flattenLinesWithSpace(lines: TextDraw["lines"]): TextDraw["lines"][0] {
   return out;
 }
 
-function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string): string {
+function formatMotionHookAttrs(hook: MotionHook | undefined): string {
+  if (!hook) return "";
+  let out = ` data-motion-key="${esc(hook.key)}" data-motion-role="${esc(hook.role)}"`;
+  if (hook.originMm) {
+    out += ` data-origin="${n(hook.originMm[0])},${n(hook.originMm[1])}"`;
+  }
+  return out;
+}
+
+function sanitizePublicSourceFilename(raw: string): string {
+  // Strip local filesystem directory prefixes (Unix `/` and Windows `\`) so private paths never leak into SVGs.
+  const base = raw.replace(/^.*[/\\]/, "").trim();
+  return base || "dataset";
+}
+
+function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string, motionHook?: MotionHook): string {
   const em = d.fontPt * PT_TO_MM;
   const lh = d.lineHeight ?? 1.2;
   const anchor = d.align === "left" ? "start" : d.align === "center" ? "middle" : "end";
@@ -97,6 +118,7 @@ function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string): str
   const lsEm = d.letterSpacingEm && Math.abs(d.letterSpacingEm) > 1e-6 ? d.letterSpacingEm : 0;
   const outlinedAttr = d.outlined ? ' data-outlined="true"' : "";
   const outlinedNote = d.outlined ? "<!-- figsmith:outlined-text-requires-rust-export -->" : "";
+  const hookAttrs = formatMotionHookAttrs(motionHook);
 
   if (d.textPath && d.textPath.cmds.length > 0) {
     const tpId = nextTextPathId();
@@ -107,16 +129,17 @@ function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string): str
     let cur = 0;
     const spans = flattenLinesWithSpace(d.lines)
       .map((r) => {
-        const size = (r.baseline === "normal" ? em : em * 0.7) * d.scale;
-        const shift = (r.baseline === "sub" ? 0.2 * em : r.baseline === "super" ? -0.35 * em : 0) * d.scale;
+        const size = (r.baseline === "normal" ? em : em * SUB_SUP_SCALE) * d.scale;
+        const shift = (r.baseline === "sub" ? SUB_BASELINE_SHIFT_EM * em : r.baseline === "super" ? SUPER_BASELINE_SHIFT_EM * em : 0) * d.scale;
         const dy = shift - cur;
         cur = shift;
-        const lsSpan = lsEm ? ` letter-spacing="${n(lsEm * size)}"` : "";
+        const spanLsEm = lsEm + (r.baseline === "normal" ? 0 : SUB_SUP_LETTER_SPACING_EM);
+        const lsSpan = spanLsEm ? ` letter-spacing="${n(spanLsEm * size)}"` : "";
         return `<tspan font-size="${n(size)}"${lsSpan}${r.bold ? ' font-weight="700"' : ""}${r.italic ? ' font-style="italic"' : ""} fill="${esc(r.ink)}"${dy ? ` dy="${n(dy)}"` : ""}>${esc(r.text)}</tspan>`;
       })
       .join("");
     const startOffset = d.textPath.offset > 0 ? ` startOffset="${n(d.textPath.offset * 100)}%"` : "";
-    return `${outlinedNote}<text font-family="${fontFamily}" text-anchor="${anchor}"${haloAttrPath}${outlinedAttr} xml:space="preserve"><textPath href="#${tpId}"${startOffset}>${spans}</textPath></text>`;
+    return `${outlinedNote}<text font-family="${fontFamily}" text-anchor="${anchor}"${haloAttrPath}${outlinedAttr}${hookAttrs} xml:space="preserve"><textPath href="#${tpId}"${startOffset}>${spans}</textPath></text>`;
   }
 
   const haloAttr = d.haloHex
@@ -130,24 +153,25 @@ function textSvg(d: TextDraw, defs: string[], nextTextPathId: () => string): str
       let cur = 0; // running baseline shift inside the line
       const spans = line
         .map((r) => {
-          const size = r.baseline === "normal" ? em : em * 0.7;
-          const shift = r.baseline === "sub" ? 0.2 * em : r.baseline === "super" ? -0.35 * em : 0;
+          const size = r.baseline === "normal" ? em : em * SUB_SUP_SCALE;
+          const shift = r.baseline === "sub" ? SUB_BASELINE_SHIFT_EM * em : r.baseline === "super" ? SUPER_BASELINE_SHIFT_EM * em : 0;
           const dy = shift - cur;
           cur = shift;
-          const lsSpan = lsEm ? ` letter-spacing="${n(lsEm * size)}"` : "";
+          const spanLsEm = lsEm + (r.baseline === "normal" ? 0 : SUB_SUP_LETTER_SPACING_EM);
+          const lsSpan = spanLsEm ? ` letter-spacing="${n(spanLsEm * size)}"` : "";
           return `<tspan font-size="${n(size)}"${lsSpan}${r.bold ? ' font-weight="700"' : ""}${r.italic ? ' font-style="italic"' : ""} fill="${esc(r.ink)}"${dy ? ` dy="${n(dy)}"` : ""}>${esc(r.text)}</tspan>`;
         })
         .join("");
       return `<tspan x="0" y="${n(li * em * lh)}">${spans}</tspan>`;
     })
     .join("");
-  return `${outlinedNote}<text transform="${tf}" font-family="${fontFamily}" text-anchor="${anchor}"${haloAttr}${outlinedAttr} xml:space="preserve">${lines}</text>`;
+  return `${outlinedNote}<text transform="${tf}" font-family="${fontFamily}" text-anchor="${anchor}"${haloAttr}${outlinedAttr}${hookAttrs} xml:space="preserve">${lines}</text>`;
 }
 
 export async function exportSvg(
   doc: FigSmithDocV1,
   list: LocalDraw[],
-  opts: { embedFonts?: string; transparent?: boolean; artboardId?: Id } = {},
+  opts: { embedFonts?: string; transparent?: boolean; artboardId?: Id; redactMetadata?: boolean } = {},
 ): Promise<string> {
   let extraAb: ArtboardSpec | undefined;
   if (opts.artboardId !== undefined) {
@@ -286,16 +310,32 @@ export async function exportSvg(
     return `url(#${id})`;
   };
 
+  const motionHooks = doc.motionHooks;
+  const emittedHookNodeIds = new Set<string>();
+  const flowRoleStack: Array<{ needsPathLength: boolean }> = [];
+  const lookupHook = (nodeId: string | undefined): MotionHook | undefined => {
+    if (!nodeId || !motionHooks) return undefined;
+    if (Object.hasOwn(motionHooks, nodeId)) return motionHooks[nodeId];
+    return undefined;
+  };
+
   for (const d of list) {
     switch (d.op) {
       case "push": {
         let attrs = "";
+        const gHook = !d.isLayer ? lookupHook(d.groupId) : undefined;
         if (d.groupId) attrs += ` id="${esc(allocGroupId(d.groupId))}"`;
         if (d.groupName) attrs += ` data-name="${esc(d.groupName)}"`;
         if (d.isLayer) {
           attrs += ` inkscape:groupmode="layer"`;
           if (d.groupName) attrs += ` inkscape:label="${esc(d.groupName)}"`;
         }
+        if (gHook && d.groupId && !emittedHookNodeIds.has(d.groupId)) {
+          emittedHookNodeIds.add(d.groupId);
+          attrs += formatMotionHookAttrs(gHook);
+        }
+        const wantsFlowPathLength = Boolean(gHook && (gHook.role === "flow" || gHook.role === "reveal"));
+        flowRoleStack.push({ needsPathLength: wantsFlowPathLength });
         if (d.opacity < 1) attrs += ` opacity="${n(d.opacity)}"`;
         if (d.blendMode && d.blendMode !== "normal") attrs += ` style="mix-blend-mode:${d.blendMode};isolation:isolate"`;
         if (d.booleanOp) attrs += ` data-boolean-op="${esc(d.booleanOp)}"`;
@@ -313,6 +353,7 @@ export async function exportSvg(
         break;
       }
       case "pop":
+        flowRoleStack.pop();
         body.push("</g>");
         break;
       case "path": {
@@ -329,8 +370,26 @@ export async function exportSvg(
         const dashAttr = hasStroke && d.dash ? ` stroke-dasharray="${d.dash.map((x) => n(x * PT_TO_MM)).join(" ")}"` : "";
         const shaderAttr = d.dataShader ? ` data-shader="${esc(d.dataShader)}"` : "";
         const blendAttr = d.blendMode && d.blendMode !== "normal" ? ` style="mix-blend-mode:${esc(d.blendMode)}"` : "";
+        const pHook = !d.dataShader ? lookupHook(d.id) : undefined;
+        let hookAttrs = "";
+        let addPathLength = false;
+        if (pHook && !emittedHookNodeIds.has(d.id)) {
+          emittedHookNodeIds.add(d.id);
+          hookAttrs = ` id="${esc(allocGroupId(d.id))}"${formatMotionHookAttrs(pHook)}`;
+          if (pHook.role === "flow" || pHook.role === "reveal") addPathLength = true;
+        } else if (hasStroke) {
+          // Prefer stroked <path> elements inside a flow/reveal motionHook group
+          for (let fi = flowRoleStack.length - 1; fi >= 0; fi--) {
+            if (flowRoleStack[fi].needsPathLength) {
+              flowRoleStack[fi].needsPathLength = false;
+              addPathLength = true;
+              break;
+            }
+          }
+        }
+        const pathLenAttr = addPathLength ? ' pathLength="1"' : "";
         if (d.shadow) emitPureVectorShadowForBox(boundsOfCmds(d.path));
-        body.push(`<path d="${pathD(d.path)}" fill="${fillVal}"${fillRuleAttr}${fOp}${strokeAttrs}${dashAttr}${shaderAttr}${blendAttr}/>`);
+        body.push(`<path${hookAttrs} d="${pathD(d.path)}" fill="${fillVal}"${fillRuleAttr}${fOp}${strokeAttrs}${dashAttr}${pathLenAttr}${shaderAttr}${blendAttr}/>`);
         break;
       }
       case "sprite": {
@@ -347,7 +406,13 @@ export async function exportSvg(
           }
           tfAttr = tfParts.join(" ");
         }
-        const wrapOpen = `<g transform="${tfAttr}">`;
+        const sHook = lookupHook(d.id);
+        let sHookAttrs = "";
+        if (sHook && !emittedHookNodeIds.has(d.id)) {
+          emittedHookNodeIds.add(d.id);
+          sHookAttrs = ` id="${esc(allocGroupId(d.id))}"${formatMotionHookAttrs(sHook)}`;
+        }
+        const wrapOpen = `<g${sHookAttrs} transform="${tfAttr}">`;
         if (d.media) {
           const blob = assets.get(d.media);
           if (blob) {
@@ -373,18 +438,23 @@ export async function exportSvg(
         }
         break;
       }
-      case "text":
-        body.push(textSvg(d, defs, () => `fs_tp${++tpN}`));
+      case "text": {
+        const tHook = lookupHook(d.id);
+        const hookToEmit = tHook && !emittedHookNodeIds.has(d.id) ? tHook : undefined;
+        if (hookToEmit) emittedHookNodeIds.add(d.id);
+        body.push(textSvg(d, defs, () => `fs_tp${++tpN}`, hookToEmit));
         break;
+      }
     }
   }
   const credits = creditText(doc);
   const dataPlotMeta = Object.values(doc.nodes)
     .filter((node): node is Extract<typeof node, { type: "data_plot" }> => node.type === "data_plot")
-    .map(
-      (dp) =>
-        `<figsmith:dataPlot xmlns:figsmith="https://figsmith.org/ns/1" id="${esc(dp.id)}" kind="${esc(dp.plotKind)}"${dp.title ? ` title="${esc(dp.title)}"` : ""}${dp.sourceFile ? ` sourceFile="${esc(dp.sourceFile)}"` : ""}${dp.sourceSha256 ? ` sourceSha256="${esc(dp.sourceSha256)}"` : ""}/>`,
-    )
+    .map((dp) => {
+      const safeSourceFile = !opts.redactMetadata && dp.sourceFile ? sanitizePublicSourceFilename(dp.sourceFile) : null;
+      const safeSha = !opts.redactMetadata && dp.sourceSha256 ? dp.sourceSha256 : null;
+      return `<figsmith:dataPlot xmlns:figsmith="https://figsmith.org/ns/1" id="${esc(dp.id)}" kind="${esc(dp.plotKind)}"${dp.title ? ` title="${esc(dp.title)}"` : ""}${safeSourceFile ? ` sourceFile="${esc(safeSourceFile)}"` : ""}${safeSha ? ` sourceSha256="${esc(safeSha)}"` : ""}/>`;
+    })
     .join("");
   const meta = `<metadata><figsmith:document xmlns:figsmith="https://figsmith.org/ns/1" schema="figsmith-v1.0.0" preset="${esc(doc.journalPreset)}" title="${esc(doc.title)}"/>${dataPlotMeta}${credits ? `<figsmith:credits xmlns:figsmith="https://figsmith.org/ns/1">${esc(credits)}</figsmith:credits>` : ""}</metadata>`;
   const style = opts.embedFonts ? `<style>${sanitizeStyleCss(opts.embedFonts)}</style>` : "";

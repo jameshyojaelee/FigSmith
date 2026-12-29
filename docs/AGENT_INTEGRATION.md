@@ -1,6 +1,6 @@
 # FigSmith Agent & MCP Integration Guide (V1.0)
 
-FigSmith follows the **Vetted-Vector MCP** paradigm: AI assistants never hallucinate raster pixels or inject raw `<svg>` markup. Instead, one authoritative pure-Rust MCP server (`figsmith`, wrapped by the `< 15 KB` `@figsmith/cli` npm launcher) exposes **34 closed-schema tools** (`28` static figure tools + `6` Motion Studio animation tools) and **7 bundled prompts** that compose and animate 100% editable vector figures strictly from verified open icons, parametric biology primitives, and live BioSuite panels — audited deterministically by Reviewer #2 behind a **3-Tier Air-Gapped Privacy Shield**.
+FigSmith follows the **Vetted-Vector MCP** paradigm: AI assistants never hallucinate raster pixels or inject raw `<svg>` markup. Instead, one authoritative pure-Rust MCP server (`figsmith`, wrapped by the `< 15 KB` `@figsmith/cli` npm launcher) exposes **38 closed-schema tools** (`35` core = `29` V1 static figure tools + `6` Motion Studio animation tools, plus `3` V4 scientific authoring tools: `add_data_plot`, `add_protein`, `add_vector_path`) and **7 bundled prompts** that compose and animate 100% editable vector figures strictly from verified open icons, parametric biology primitives, live data plots, 3D protein projections, and BioSuite panels — audited deterministically by Reviewer #2 behind a **3-Tier Air-Gapped Privacy Shield**.
 
 ---
 
@@ -27,16 +27,16 @@ figsmith mcp http --port 47862
 
 ---
 
-## 2. The 34 Grounded V1.0 MCP Tools (`SCENE_SCHEMA_V1.md §7`)
+## 2. The 38 Grounded MCP Tools (`SCENE_SCHEMA_V1.md §7` + V4 Authoring)
 
-Every tool input is a closed JSON Schema 2020-12 object (`additionalProperties: false`). No unvalidated SVG, arbitrary JSON patch, freehand path command, remote URL, shell execution, or policy-downgrade parameter exists. Tools `1–28` compose, audit, and export static figures; tools `29–34` direct declarative **Motion Studio** animations without mutating base artwork.
+Every tool input is a closed JSON Schema 2020-12 object (`additionalProperties: false`). No unvalidated SVG, arbitrary JSON patch, remote URL, shell execution, or policy-downgrade parameter exists. Tools `1–28` and `35` compose, audit, preflight, and export static figures; tools `29–34` direct declarative **Motion Studio** animations without mutating base artwork; tools `36–38` author V4 data plots, 3D protein projections, and cubic Bézier vector paths.
 
 Flags: `R` = `readOnlyHint`, `D` = `destructiveHint`, `I` = `idempotentHint`, `O` = `openWorldHint` (`1` = true, `0` = false).
 
 | # | Tool Name | Flags (`RDIO`) | Purpose & Key Guardrails |
 | :-: | :--- | :-: | :--- |
 | 1 | `search_icons` | `1010` | Search installed verified catalog by ID, title, hidden brand aliases, or CL/GO/MeSH CURIEs; `effectiveZeroOnly = request.zeroOnly \|\| session.zeroOnly` |
-| 2 | `list_journal_presets` | `1010` | Return all 16 immutable `JournalSpec` presets in byte order |
+| 2 | `list_journal_presets` | `1010` | Return all 18 immutable `JournalSpec` presets (including `card-16x10` and `card-4x5`) in byte order |
 | 3 | `create_journal_plate` | `0000` | Create a new multi-panel plate (`rows × cols`, `1..16`, `panel-1` onward, default `editorial` theme) |
 | 4 | `open_document` | `0010` | Open `.figsmith` or `.figsmithz` under an explicit local read grant |
 | 5 | `get_scene_summary` | `1010` | Preorder traversal of nodes, world AABBs (`mm`), artboard, privacy tier & link states |
@@ -69,6 +69,10 @@ Flags: `R` = `readOnlyHint`, `D` = `destructiveHint`, `I` = `idempotentHint`, `O
 | 32 | `animate_nodes` | `0010` | Atomically set complete declarative motion tracks for one or more existing scene nodes |
 | 33 | `clear_motion` | `0110` | Remove the entire motion timeline or selected node tracks |
 | 34 | `validate_motion` | `1010` | Validate motion structure, timing, loop continuity, and export readiness (including CC-BY credit count) |
+| 35 | `preflight_report` | `0010` | Evaluate and optionally export a structured `osi.preflight/1` journal column preflight report (`Nature`, `Science`, `Cell`, `PLOS`) |
+| 36 | `add_data_plot` | `0000` | Add a V4 live data-bound quantitative plot (`scatter`, `volcano`, `dot_plot`, `violin_box`, `kaplan_meier`, `dose_response`, `bar_points`) |
+| 37 | `add_protein` | `0000` | Add a V4 parametric 3D protein structure node from PDB or mmCIF atomic coordinates |
+| 38 | `add_vector_path` | `0000` | Add a V4 cubic Bézier vector path with optional dash, markers, variable width profile, or calligraphic nib |
 
 ### Recommended Self-Correcting Agent Loop
 1. `search_icons` + `create_journal_plate` (or `open_document`).

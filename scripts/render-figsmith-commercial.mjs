@@ -3383,7 +3383,7 @@ async function studio({ fonts, W, H, FPS, frames, TCR_CROPS }) {
   // =========================================================================
   // ACT V (2412–2640, 40.2–44.0 s): Warm Matte Endcard
   // Subtle 6% warm ivory organic biological contour lines (ZERO sci-fi radar rings!),
-  // Crisp Icon C + bold FigSmith + openscienceinfra.com + legal disclosures -> exact loop fade to #161513
+  // Crisp Icon C + bold FigSmith + github.com/jameshyojaelee/FigSmith + legal disclosures -> exact loop fade to #161513
   // =========================================================================
   function drawOrganicContours(f, alpha) {
     if (alpha <= 0.002) return;
@@ -3438,7 +3438,7 @@ async function studio({ fonts, W, H, FPS, frames, TCR_CROPS }) {
     });
 
     drawJ('FigSmith', 960, 548 + 20 * (1 - nameU), 116, 700, COL.ivory, 'center', nameU);
-    drawM('openscienceinfra.com', 960, 650 + 14 * (1 - domU), 34, COL.terraDark, 'center', domU);
+    drawM('github.com/jameshyojaelee/FigSmith', 960, 650 + 14 * (1 - domU), 34, COL.terraDark, 'center', domU);
     drawM('Open BioSuite · Open Science Infra', 960, 718 + 12 * (1 - suiteU), 25, COL.warmFog, 'center', suiteU);
 
     // Subtle crisp divider above static legal disclosures

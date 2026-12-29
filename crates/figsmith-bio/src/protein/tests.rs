@@ -1192,14 +1192,18 @@ fn p0_3_header_ss_cap_and_fast_apply() {
         s.header_ss.push(HeaderSsSpan {
             chain_id: "A".into(),
             start_seq: 1,
+            start_ins_code: None,
             end_seq: 46,
+            end_ins_code: None,
             ss: SecondaryStructure::BetaStrand,
         });
     }
     s.header_ss.push(HeaderSsSpan {
         chain_id: "A".into(),
         start_seq: 5,
+        start_ins_code: None,
         end_seq: 10,
+        end_ins_code: None,
         ss: SecondaryStructure::AlphaHelix,
     });
     assert!(s.apply_header_ss());
@@ -1209,5 +1213,711 @@ fn p0_3_header_ss_cap_and_fast_apply() {
         } else {
             assert_eq!(res.ss, SecondaryStructure::BetaStrand);
         }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Wave A W1-B Regression Tests (R04 FATAL-01..06, MAJOR-01..08)
+// ---------------------------------------------------------------------------
+
+/// Compute transverse width of a quad shape (minimum of opposite edge pairs).
+fn quad_ribbon_width_mm(sh: &ProteinVectorShape) -> Option<f64> {
+    sh.fill.as_ref()?;
+    let pts = bezpath_vertices(&sh.path);
+    if pts.len() < 4 {
+        return None;
+    }
+    let w0 = pts[0].distance(pts[1]);
+    let w1 = pts[2].distance(pts[3]);
+    Some(0.5 * (w0 + w1))
+}
+
+fn poly_is_convex_and_simple(pts: &[Point]) -> (bool, bool) {
+    if pts.len() < 3 {
+        return (true, false);
+    }
+    let n = pts.len();
+    let mut area = 0.0;
+    for i in 0..n {
+        let a = pts[i];
+        let b = pts[(i + 1) % n];
+        area += a.x * b.y - b.x * a.y;
+    }
+    if area.abs() < 1e-8 {
+        return (true, false);
+    }
+    let sgn = area.signum();
+    let mut convex = true;
+    for i in 0..n {
+        let a = pts[(i + n - 1) % n];
+        let b = pts[i];
+        let c = pts[(i + 1) % n];
+        let cr = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+        if cr * sgn < -1e-5 {
+            convex = false;
+            break;
+        }
+    }
+    let mut transverse_cross = false;
+    if n == 4 {
+        let (a0, a1, b0, b1) = (pts[0], pts[1], pts[3], pts[2]);
+        let r = (a1.x - a0.x, a1.y - a0.y);
+        let s = (b1.x - b0.x, b1.y - b0.y);
+        let denom = r.0 * s.1 - r.1 * s.0;
+        if denom.abs() > 1e-12 {
+            let qp = (b0.x - a0.x, b0.y - a0.y);
+            let t = (qp.0 * s.1 - qp.1 * s.0) / denom;
+            let u = (qp.0 * r.1 - qp.1 * r.0) / denom;
+            if t > 1e-4 && t < 1.0 - 1e-4 && u > 1e-4 && u < 1.0 - 1e-4 {
+                transverse_cross = true;
+            }
+        }
+    }
+    (convex, transverse_cross)
+}
+
+#[test]
+fn fatal01_beta_strand_lies_flat_in_sheet_plane_not_edge_on() {
+    // Build a planar antiparallel beta-sheet strictly in the XY plane (sheet normal = +Z,
+    // strand along +X, carbonyl C=O alternating along +/-Y).
+    let mut pdb = String::from("SHEET    1   A 1 VAL A   1  VAL A   8  0\n");
+    let mut serial = 1usize;
+    for i in 0..8 {
+        let x = i as f64 * 3.35;
+        let pleat_z = if i % 2 == 0 { 0.35 } else { -0.35 };
+        let co_sign = if i % 2 == 0 { 1.0 } else { -1.0 };
+        let n = [x - 1.15, -0.25 * co_sign, pleat_z];
+        let ca = [x, 0.0, pleat_z];
+        let c = [x + 1.15, 0.25 * co_sign, pleat_z];
+        let o = [x + 1.15, 0.25 * co_sign + 1.23 * co_sign, pleat_z];
+        for (aname, p, el) in [(" N  ", n, "N"), (" CA ", ca, "C"), (" C  ", c, "C"), (" O  ", o, "O")] {
+            let _ = writeln!(
+                pdb,
+                "ATOM  {:5} {:4} VAL A{:4}    {:8.3}{:8.3}{:8.3}  1.00 90.00          {:>2}",
+                serial, aname, i + 1, p[0], p[1], p[2], el
+            );
+            serial += 1;
+        }
+    }
+
+    // Face-on camera (looking down +Z at the XY sheet plane)
+    let spec_face = ProteinSpec::new(pdb.clone())
+        .with_style(ProteinRenderStyle::CartoonRibbon)
+        .with_camera(CameraProjection::identity());
+    let proj_face = project_protein(&spec_face, 120.0, 120.0).unwrap();
+    let face_widths: Vec<f64> = proj_face
+        .paths
+        .iter()
+        .filter(|s| s.token == "protein.strand" && s.fill.is_some())
+        .filter_map(quad_ribbon_width_mm)
+        .collect();
+    assert!(!face_widths.is_empty());
+    let mean_face = face_widths.iter().sum::<f64>() / face_widths.len() as f64;
+
+    // Edge-on camera (rotated 90 deg around X, looking into the sheet edge along +Y)
+    let spec_edge = ProteinSpec::new(pdb)
+        .with_style(ProteinRenderStyle::CartoonRibbon)
+        .with_camera(CameraProjection::from_axis_angle([1.0, 0.0, 0.0], std::f64::consts::FRAC_PI_2));
+    let proj_edge = project_protein(&spec_edge, 120.0, 120.0).unwrap();
+    let edge_widths: Vec<f64> = proj_edge
+        .paths
+        .iter()
+        .filter(|s| s.token == "protein.strand" && s.fill.is_some())
+        .filter_map(quad_ribbon_width_mm)
+        .collect();
+    assert!(!edge_widths.is_empty());
+    let mean_edge = edge_widths.iter().sum::<f64>() / edge_widths.len() as f64;
+
+    assert!(
+        mean_face > 2.5 * mean_edge,
+        "beta-strand MUST be wide face-on and thin edge-on (mean_face={mean_face:.3} mm, mean_edge={mean_edge:.3} mm)"
+    );
+    // Edge-on min width must never pinch to zero (FATAL-03 pinch guard)
+    let min_edge = edge_widths.iter().copied().fold(f64::INFINITY, f64::min);
+    assert!(
+        min_edge > 0.15 * mean_face,
+        "edge-on beta-strand pinched too thin: min_edge={min_edge:.4} vs mean_face={mean_face:.4}"
+    );
+}
+
+#[test]
+fn fatal02_alpha_helix_front_back_shading_and_no_radial_flip() {
+    // Ideal 20-residue right-handed alpha-helix oriented strictly along +Y using the
+    // true cylinder centerline (4-residue mean at both ends cancels radial phase offset).
+    let raw = build_nerf_chain(&[(-57.0, -47.0); 20]);
+    let mean4 = |start: usize| -> [f64; 3] {
+        let mut m = [0.0; 3];
+        for r in &raw[start..start + 4] {
+            for c in 0..3 {
+                m[c] += r.1[c] * 0.25;
+            }
+        }
+        m
+    };
+    let c_start = mean4(0);
+    let c_end = mean4(16);
+    let axis = v3_normalize(v3_sub(c_end, c_start)).unwrap();
+    let x_u = v3_normalize(v3_cross([0.0, 0.0, 1.0], axis)).unwrap_or([1.0, 0.0, 0.0]);
+    let z_u = v3_cross(x_u, axis);
+    let origin = c_start;
+    let map = |p: [f64; 3]| -> [f64; 3] {
+        let rel = v3_sub(p, origin);
+        [v3_dot(rel, x_u), v3_dot(rel, axis), v3_dot(rel, z_u)]
+    };
+    let built: Vec<BuiltResidue> = raw
+        .iter()
+        .enumerate()
+        .map(|(i, &(n, ca, c, o, cb))| BuiltResidue {
+            res_name: "ALA",
+            seq_num: (i + 1) as i32,
+            n: map(n),
+            ca: map(ca),
+            c: map(c),
+            o: map(o),
+            cb: Some(map(cb)),
+            bfactor: 95.0,
+        })
+        .collect();
+
+    let cif = format_mmcif(&[("A", &built)], false);
+    let spec = ProteinSpec::new(cif)
+        .with_style(ProteinRenderStyle::CartoonRibbon)
+        .with_camera(CameraProjection::identity());
+    let proj = project_protein(&spec, 120.0, 120.0).unwrap();
+
+    // Every front-turn fill quad (z_depth > +0.8 Å) should be protein.helix.front,
+    // and every back-turn fill quad (z_depth < -0.8 Å) should be protein.helix.back.
+    let mut front_ok = 0usize;
+    let mut front_tot = 0usize;
+    let mut back_ok = 0usize;
+    let mut back_tot = 0usize;
+    let mut bad_front = Vec::new();
+    let mut bad_back = Vec::new();
+    for sh in &proj.paths {
+        if sh.fill.is_none() {
+            continue;
+        }
+        if sh.token == "protein.helix.front" || sh.token == "protein.helix.back" {
+            if sh.z_depth > 0.8 {
+                front_tot += 1;
+                if sh.token == "protein.helix.front" {
+                    front_ok += 1;
+                } else {
+                    bad_front.push((sh.residue_seq, sh.z_depth));
+                }
+            } else if sh.z_depth < -0.8 {
+                back_tot += 1;
+                if sh.token == "protein.helix.back" {
+                    back_ok += 1;
+                } else {
+                    bad_back.push((sh.residue_seq, sh.z_depth));
+                }
+            }
+        }
+    }
+    assert!(front_tot >= 15 && back_tot >= 15, "expected ample front ({front_tot}) and back ({back_tot}) helix quads");
+    assert_eq!(
+        front_ok, front_tot,
+        "alpha-helix front turns mislabeled: {front_ok}/{front_tot}, bad={bad_front:?}"
+    );
+    assert_eq!(
+        back_ok, back_tot,
+        "alpha-helix back turns mislabeled: {back_ok}/{back_tot}, bad={bad_back:?}"
+    );
+}
+
+#[test]
+fn fatal03_no_railroad_tie_cross_seams_or_concave_quads() {
+    let fold = build_crambin_46_fold();
+    let pdb = format_pdb_crambin(&fold, true);
+    let spec = ProteinSpec::new(pdb)
+        .with_style(ProteinRenderStyle::CartoonRibbon)
+        .with_camera(CameraProjection::from_euler_xyz(0.5, 0.9, 0.3));
+    let proj = project_protein(&spec, 120.0, 90.0).unwrap();
+
+    let mut fill_count = 0usize;
+    let mut edge_count = 0usize;
+    let mut concave = 0usize;
+    let mut trans_cross = 0usize;
+
+    for sh in &proj.paths {
+        if sh.fill.is_some() {
+            fill_count += 1;
+            assert!(
+                sh.stroke.is_none(),
+                "ribbon fill shape must have stroke=None to prevent railroad-tie cross-seams"
+            );
+            let pts = bezpath_vertices(&sh.path);
+            let (is_conv, has_tcross) = poly_is_convex_and_simple(&pts);
+            if !is_conv {
+                concave += 1;
+            }
+            if has_tcross {
+                trans_cross += 1;
+            }
+        } else {
+            edge_count += 1;
+            assert!(sh.stroke.is_some());
+            assert_eq!(
+                bezpath_vertices(&sh.path).len(),
+                2,
+                "silhouette stroke must be a 2-point outer edge segment"
+            );
+        }
+    }
+    assert!(fill_count > 100 && edge_count > 100);
+    assert_eq!(concave, 0, "detected {concave} concave ribbon polygons");
+    assert_eq!(trans_cross, 0, "detected {trans_cross} transverse-crossing quads");
+}
+
+#[test]
+fn fatal04_hetatm_mse_preserves_helix_continuity_and_anchors() {
+    let raw = build_nerf_chain(&[(-57.0, -47.0); 12]);
+    let mut pdb = String::new();
+    let mut serial = 1usize;
+    for (i, &(n, ca, c, o, cb)) in raw.iter().enumerate() {
+        let seq = (i + 1) as i32;
+        let is_mse = seq == 6;
+        let rec = if is_mse { "HETATM" } else { "ATOM  " };
+        let rname = if is_mse { "MSE" } else { "ALA" };
+        for (aname, p, el) in [
+            (" N  ", n, "N"),
+            (" CA ", ca, "C"),
+            (" C  ", c, "C"),
+            (" O  ", o, "O"),
+            (" CB ", cb, "C"),
+        ] {
+            let _ = writeln!(
+                pdb,
+                "{rec}{:5} {:4} {:3} A{:4}    {:8.3}{:8.3}{:8.3}  1.00 92.00          {:>2}",
+                serial, aname, rname, seq, p[0], p[1], p[2], el
+            );
+            serial += 1;
+        }
+    }
+
+    let s = parse_structure(&pdb, Some(StructureFormat::Pdb)).unwrap();
+    assert_eq!(s.residues.len(), 12, "HETATM MSE must be promoted inline");
+    assert!(s.residues[5].is_modified);
+    assert_eq!(s.residues[5].res_name.as_str(), "MSE");
+
+    let spec = ProteinSpec::new(pdb).with_anchors(["A:6", "A:MSE6"]);
+    let proj = project_protein(&spec, 100.0, 100.0).unwrap();
+    assert!(
+        proj.stats.helix_residues >= 8,
+        "HETATM MSE must not shatter DSSP alpha-helix (got {} helix residues)",
+        proj.stats.helix_residues
+    );
+    assert_eq!(proj.ports.len(), 2, "both A:6 and A:MSE6 anchors must resolve");
+    assert_eq!(proj.ports[0].id, "A:MSE6");
+}
+
+#[test]
+fn fatal05_fatal06_mmcif_helix_class_quoted_tokenizer_missing_auth_and_multiblock() {
+    // 1. Quoted string starting with '_' right before loop_ _atom_site must NOT swallow loop_!
+    // 2. auth_atom_id = ? and auth_comp_id = ? must fall back to label_atom_id/label_comp_id!
+    // 3. _struct_conf.pdbx_PDB_helix_class = 5 -> Helix310, 3 -> PiHelix, 1 -> AlphaHelix!
+    // 4. Second data_ block must NOT merge into first entry!
+    let cif = "\
+data_entry1
+loop_
+_citation.id
+_citation.title
+primary '_broken_tag_value'
+loop_
+_struct_conf.conf_type_id
+_struct_conf.pdbx_PDB_helix_class
+_struct_conf.beg_auth_asym_id
+_struct_conf.beg_auth_seq_id
+_struct_conf.end_auth_seq_id
+HELX_P 5 A 1 3
+HELX_P 3 A 4 6
+loop_
+_atom_site.group_PDB
+_atom_site.label_atom_id
+_atom_site.auth_atom_id
+_atom_site.label_comp_id
+_atom_site.auth_comp_id
+_atom_site.label_asym_id
+_atom_site.auth_asym_id
+_atom_site.label_seq_id
+_atom_site.auth_seq_id
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.type_symbol
+ATOM CA ? ALA ? A A 1 1 0.0 0.0 0.0 C
+ATOM CA ? ALA ? A A 2 2 3.8 0.0 0.0 C
+ATOM CA ? ALA ? A A 3 3 7.6 0.0 0.0 C
+ATOM CA ? ALA ? A A 4 4 11.4 0.0 0.0 C
+ATOM CA ? ALA ? A A 5 5 15.2 0.0 0.0 C
+ATOM CA ? ALA ? A A 6 6 19.0 0.0 0.0 C
+data_entry2
+loop_
+_atom_site.group_PDB
+_atom_site.label_atom_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.label_seq_id
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.type_symbol
+ATOM CA GLY B 1 50.0 0.0 0.0 C
+";
+    let mut s = parse_structure(cif, Some(StructureFormat::MmCif)).unwrap();
+    assert_eq!(s.chains.len(), 1, "second data_ block must not merge");
+    assert_eq!(s.residues.len(), 6);
+    assert_eq!(s.residues[0].res_name.as_str(), "ALA");
+    assert!(s.residues[0].ca.is_some());
+    assert!(s.apply_header_ss());
+    assert_eq!(s.residues[0].ss, SecondaryStructure::Helix310);
+    assert_eq!(s.residues[2].ss, SecondaryStructure::Helix310);
+    assert_eq!(s.residues[3].ss, SecondaryStructure::PiHelix);
+    assert_eq!(s.residues[5].ss, SecondaryStructure::PiHelix);
+}
+
+#[test]
+fn major04_major05_icodes_altloc_occupancy_and_blank_chain_ter() {
+    // 1. Insertion codes in HELIX & anchor resolution + digit-prefixed residue name 5MC-1
+    let pdb_ic = "\
+HELIX    1  H1 ALA A   99  ALA A  100  1                                   2
+ATOM      1  CA  ALA A  99       0.000   0.000   0.000  1.00 80.00           C
+ATOM      2  CA  GLY A 100A      3.800   0.000   0.000  1.00 80.00           C
+ATOM      3  CA  ALA A 100       7.600   0.000   0.000  1.00 80.00           C
+ATOM      4  CA  VAL A 100B     11.400   0.000   0.000  1.00 80.00           C
+ATOM      5  CA  5MC A  -1      15.200   0.000   0.000  1.00 80.00           C
+";
+    let mut s = parse_structure(pdb_ic, Some(StructureFormat::Pdb)).unwrap();
+    assert!(s.apply_header_ss());
+    assert_eq!(s.residues[0].ss, SecondaryStructure::AlphaHelix); // 99
+    assert_eq!(s.residues[1].ss, SecondaryStructure::Coil); // 100A must NOT inherit 99..100
+    assert_eq!(s.residues[2].ss, SecondaryStructure::AlphaHelix); // 100
+    assert_eq!(s.residues[3].ss, SecondaryStructure::Coil); // 100B must NOT inherit
+
+    let proj = project_protein(
+        &ProteinSpec::new(pdb_ic).with_anchors(["A:100", "A:100a", "A:5MC-1"]),
+        100.0,
+        100.0,
+    )
+    .unwrap();
+    assert_eq!(proj.ports.len(), 3);
+    assert_eq!(proj.ports[0].id, "A:ALA100");
+    assert_eq!(proj.ports[1].id, "A:GLY100A");
+    assert_eq!(proj.ports[2].id, "A:5MC-1");
+
+    // 2. AltLoc occupancy: B (0.80) beats A (0.20), B-only SER 2 kept, HETATM altLocs deduped
+    let pdb_alt = "\
+ATOM      1  CA AALA A   1       1.000   0.000   0.000  0.20 80.00           C
+ATOM      2  CA BALA A   1       2.000   0.000   0.000  0.80 80.00           C
+ATOM      3  CA BSER A   2       5.800   0.000   0.000  1.00 80.00           C
+HETATM    4  O  ALIG A 101      10.000   0.000   0.000  0.30 50.00           O
+HETATM    5  O  BLIG A 101      11.000   0.000   0.000  0.70 50.00           O
+";
+    let s_alt = parse_structure(pdb_alt, Some(StructureFormat::Pdb)).unwrap();
+    assert_eq!(s_alt.residues.len(), 2, "B-only SER 2 must be preserved");
+    assert_eq!(s_alt.atoms.len(), 3, "both ATOM and HETATM altLocs must deduplicate");
+    // Residue 1 CA (x=2.0) vs Residue 2 CA (x=5.8) -> dx = 3.8 (if A at x=1.0 won, dx would be 4.8)
+    let dx = (s_alt.residues[1].ca.unwrap()[0] - s_alt.residues[0].ca.unwrap()[0]).abs();
+    assert!((dx - 3.8).abs() < 1e-6, "higher-occupancy B (0.80) must win over A (0.20), dx={dx}");
+
+    // 3. Blank-chain TER separates distinct chains cleanly
+    let pdb_ter = "\
+ATOM      1  N   ALA     1       0.000   0.000   0.000  1.00 80.00           N
+ATOM      2  CA  ALA     1       1.450   0.000   0.000  1.00 80.00           C
+TER
+ATOM      3  CA  GLY     1      50.000   0.000   0.000  1.00 80.00           C
+ATOM      4  C   GLY     1      51.500   0.000   0.000  1.00 80.00           C
+";
+    let s_ter = parse_structure(pdb_ter, Some(StructureFormat::Pdb)).unwrap();
+    assert_eq!(s_ter.chains.len(), 2, "blank-chain TER must split into 2 chains");
+    assert_eq!(s_ter.residues.len(), 2);
+    assert!(s_ter.residues[0].c.is_none(), "no chimeric C from chain 2");
+}
+
+#[test]
+fn major02_dssp_preserves_terminal_and_break_adjacent_antiparallel_bridge() {
+    // 5+5 antiparallel sheet with A:5 removed (simulating missing loop right after A:4)
+    let b1 = build_nerf_chain(&[(-139.0, 135.0); 5]);
+    let u = v3_normalize(v3_sub(b1[4].1, b1[0].1)).unwrap();
+    let co1 = v3_sub(b1[1].3, b1[1].2);
+    let v = v3_normalize(v3_sub(co1, v3_scale(u, v3_dot(co1, u)))).unwrap();
+    let w = v3_cross(u, v);
+    let pivot = b1[2].1;
+    let rot_180_w = |p: [f64; 3]| -> [f64; 3] {
+        let rel = v3_sub(p, pivot);
+        v3_add(
+            pivot,
+            v3_add(
+                v3_scale(u, -v3_dot(rel, u)),
+                v3_add(v3_scale(v, -v3_dot(rel, v)), v3_scale(w, v3_dot(rel, w))),
+            ),
+        )
+    };
+    let shift_v = v3_scale(v, 4.75);
+    let b2: Vec<_> = b1
+        .iter()
+        .map(|r| {
+            (
+                v3_add(rot_180_w(r.0), shift_v),
+                v3_add(rot_180_w(r.1), shift_v),
+                v3_add(rot_180_w(r.2), shift_v),
+                v3_add(rot_180_w(r.3), shift_v),
+                v3_add(rot_180_w(r.4), shift_v),
+            )
+        })
+        .collect();
+
+    let to_built = |slice: &[BackboneTuple]| -> Vec<BuiltResidue> {
+        slice
+            .iter()
+            .enumerate()
+            .map(|(i, &(n, ca, c, o, cb))| BuiltResidue {
+                res_name: "VAL",
+                seq_num: (i + 1) as i32,
+                n,
+                ca,
+                c,
+                o,
+                cb: Some(cb),
+                bfactor: 90.0,
+            })
+            .collect()
+    };
+    // Truncate chain A to 4 residues (removing A:5) while keeping all 5 of chain B
+    let ba = to_built(&b1[..4]);
+    let bb = to_built(&b2);
+    let cif = format_mmcif(&[("A", &ba), ("B", &bb)], false);
+    let mut s = parse_structure(&cif, Some(StructureFormat::MmCif)).unwrap();
+    assign_dssp(&mut s);
+
+    // Terminal residue A:4 (index 3) and partner B:2 (index 5) must stay BetaStrand!
+    assert_eq!(
+        s.residues[3].ss,
+        SecondaryStructure::BetaStrand,
+        "terminal antiparallel bridge residue A:4 must remain BetaStrand"
+    );
+    assert_eq!(
+        s.residues[5].ss,
+        SecondaryStructure::BetaStrand,
+        "partner antiparallel bridge residue B:2 must remain BetaStrand"
+    );
+}
+
+#[test]
+fn real_rcsb_1crn_4oo8_6vxx_structural_biology_invariants() {
+    use std::path::Path;
+
+    let ext_dir = Path::new("/scratch/jameslee/paper-data/figsmith/external/pdb");
+    if !ext_dir.exists() {
+        return;
+    }
+
+    // ---- 1. 1CRN: zero concave/transverse quads, beta-strand anchor pin alignment, SurfaceDots occlusion ----
+    let crn_pdb_path = ext_dir.join("1CRN.pdb");
+    if crn_pdb_path.exists() {
+        let crn_pdb = std::fs::read_to_string(&crn_pdb_path).unwrap();
+        let spec = ProteinSpec::new(crn_pdb.clone())
+            .with_style(ProteinRenderStyle::CartoonRibbon)
+            .with_anchors(["A:THR2", "A:CYS3", "A:ILE34"]);
+        let proj = project_protein(&spec, 80.0, 80.0).unwrap();
+
+        let mut concave = 0usize;
+        let mut trans_cross = 0usize;
+        for sh in &proj.paths {
+            if sh.fill.is_some() {
+                assert!(sh.stroke.is_none(), "1CRN ribbon fill must not stroke cross-seams");
+                let (c, t) = poly_is_convex_and_simple(&bezpath_vertices(&sh.path));
+                if !c {
+                    concave += 1;
+                }
+                if t {
+                    trans_cross += 1;
+                }
+            }
+        }
+        assert_eq!(concave, 0, "1CRN must have 0 concave ribbon polygons");
+        assert_eq!(trans_cross, 0, "1CRN must have 0 transverse-crossing quads");
+
+        // Beta-strand anchor pins must sit flush on the rendered strand ribbon (not 1.3-1.6 mm off!)
+        for port in &proj.ports {
+            let p = Point::new(port.x_mm, port.y_mm);
+            let mut min_dist = f64::INFINITY;
+            for sh in &proj.paths {
+                if sh.fill.is_some() && sh.residue_seq == Some(port.residue_seq) {
+                    let verts = bezpath_vertices(&sh.path);
+                    let cx = verts.iter().map(|v| v.x).sum::<f64>() / verts.len() as f64;
+                    let cy = verts.iter().map(|v| v.y).sum::<f64>() / verts.len() as f64;
+                    min_dist = min_dist.min(p.distance(Point::new(cx, cy)));
+                }
+            }
+            assert!(
+                min_dist < 1.2,
+                "1CRN beta-strand pin {} floated {min_dist:.3} mm off ribbon",
+                port.id
+            );
+        }
+
+        // SurfaceDots must compute real occlusion (matching Goodsell on buried/back anchors)
+        let test_anchors = ["A:1", "A:7", "A:14", "A:20", "A:28", "A:34", "A:42"];
+        let sd = project_protein(
+            &ProteinSpec::new(crn_pdb.clone())
+                .with_style(ProteinRenderStyle::SurfaceDots)
+                .with_anchors(test_anchors),
+            80.0,
+            80.0,
+        )
+        .unwrap();
+        let occ_count = sd.ports.iter().filter(|p| p.occluded).count();
+        assert!(
+            occ_count >= 2,
+            "1CRN SurfaceDots must detect occluded interior/rear anchors (got {occ_count}/7)"
+        );
+    }
+
+    // ---- 2. 4OO8: nucleic acid chains render, PDB==mmCIF 3_10 parity, DSSP 0 invalid 3_10 stubs, Goodsell culling ----
+    let oo8_pdb_path = ext_dir.join("4OO8.pdb");
+    let oo8_cif_path = ext_dir.join("4OO8.cif");
+    if oo8_pdb_path.exists() && oo8_cif_path.exists() {
+        let oo8_pdb = std::fs::read_to_string(&oo8_pdb_path).unwrap();
+        let oo8_cif = std::fs::read_to_string(&oo8_cif_path).unwrap();
+
+        let mut sp = parse_structure(&oo8_pdb, Some(StructureFormat::Pdb)).unwrap();
+        let mut sc = parse_structure(&oo8_cif, Some(StructureFormat::MmCif)).unwrap();
+        assert!(sp.apply_header_ss());
+        assert!(sc.apply_header_ss());
+
+        let na_count = sp
+            .residues
+            .iter()
+            .filter(|r| r.polymer_kind == PolymerKind::NucleicAcid)
+            .count();
+        assert_eq!(na_count, 238, "4OO8 must classify all 238 sgRNA/DNA nucleotides");
+
+        let p_310 = sp
+            .residues
+            .iter()
+            .filter(|r| r.ss == SecondaryStructure::Helix310)
+            .count();
+        let c_310 = sc
+            .residues
+            .iter()
+            .filter(|r| r.ss == SecondaryStructure::Helix310)
+            .count();
+        assert_eq!(p_310, 75);
+        assert_eq!(c_310, 75, "4OO8 mmCIF must match PDB 3_10 helix count (75)");
+
+        // Nucleic-acid ribbons & anchors for chains B, C, E, F
+        let proj = project_protein(
+            &ProteinSpec::new(oo8_pdb.clone())
+                .with_style(ProteinRenderStyle::CartoonRibbon)
+                .with_anchors(["A:ARG1335", "B:10", "C:5"]),
+            160.0,
+            120.0,
+        )
+        .unwrap();
+        assert_eq!(proj.ports.len(), 3, "4OO8 protein + sgRNA + DNA anchors must all resolve");
+        let na_chains_rendered: HashSet<&str> = proj
+            .paths
+            .iter()
+            .filter(|s| s.token == "protein.nucleic.ribbon" && s.fill.is_some())
+            .filter_map(|s| s.chain_id.as_deref())
+            .collect();
+        for ch in ["B", "C", "E", "F"] {
+            assert!(
+                na_chains_rendered.contains(ch),
+                "4OO8 nucleic acid chain {ch} must render (got {na_chains_rendered:?})"
+            );
+        }
+
+        // DSSP on 4OO8: zero biologically invalid < 3-residue Helix310 stubs
+        assign_dssp(&mut sp);
+        let mut run = 0usize;
+        let mut prev_ch = usize::MAX;
+        for r in &sp.residues {
+            if r.ss == SecondaryStructure::Helix310 && r.chain_idx == prev_ch {
+                run += 1;
+            } else {
+                assert!(run == 0 || run >= 3, "4OO8 DSSP produced invalid {run}-res 3_10 stub");
+                run = usize::from(r.ss == SecondaryStructure::Helix310);
+                prev_ch = r.chain_idx;
+            }
+        }
+        assert!(run == 0 || run >= 3);
+
+        // Goodsell buried-disk culling cuts > 60% of dead buried disks on 4OO8
+        let gs = project_protein(
+            &ProteinSpec::new(oo8_pdb).with_style(ProteinRenderStyle::GoodsellSilhouette),
+            160.0,
+            120.0,
+        )
+        .unwrap();
+        let disk_count = gs
+            .paths
+            .iter()
+            .filter(|s| s.token == "protein.goodsell.disk")
+            .count();
+        assert!(
+            disk_count < 9_500,
+            "4OO8 Goodsell buried-disk culling should cut emitted disks sharply (got {disk_count})"
+        );
+    }
+
+    // ---- 3. 6VXX: PDB==mmCIF 3_10 parity, missing RBM loop break (444->447), wide beta-bulge DSSP ----
+    let vxx_pdb_path = ext_dir.join("6VXX.pdb");
+    let vxx_cif_path = ext_dir.join("6VXX.cif");
+    if vxx_pdb_path.exists() && vxx_cif_path.exists() {
+        let vxx_pdb = std::fs::read_to_string(&vxx_pdb_path).unwrap();
+        let vxx_cif = std::fs::read_to_string(&vxx_cif_path).unwrap();
+
+        let mut sp = parse_structure(&vxx_pdb, Some(StructureFormat::Pdb)).unwrap();
+        let mut sc = parse_structure(&vxx_cif, Some(StructureFormat::MmCif)).unwrap();
+        assert!(sp.apply_header_ss());
+        assert!(sc.apply_header_ss());
+
+        let p_310 = sp
+            .residues
+            .iter()
+            .filter(|r| r.ss == SecondaryStructure::Helix310)
+            .count();
+        let c_310 = sc
+            .residues
+            .iter()
+            .filter(|r| r.ss == SecondaryStructure::Helix310)
+            .count();
+        assert_eq!(p_310, 66);
+        assert_eq!(c_310, 66, "6VXX mmCIF must match PDB 3_10 helix count (66)");
+
+        // DSSP wide beta-bulge recovery: must match header beta-strands closely (>= 960/966)
+        let header_strands = sp
+            .residues
+            .iter()
+            .filter(|r| r.ss == SecondaryStructure::BetaStrand)
+            .count();
+        assign_dssp(&mut sp);
+        let dssp_strands = sp
+            .residues
+            .iter()
+            .filter(|r| r.ss == SecondaryStructure::BetaStrand)
+            .count();
+        assert!(
+            dssp_strands >= header_strands.saturating_sub(10),
+            "6VXX DSSP wide beta-bulges should recover >= {} strands (got {dssp_strands}/{header_strands})",
+            header_strands.saturating_sub(10)
+        );
+
+        // Missing RBM loop break (LYS444 -> GLY447 has C-N = 4.11 Å): verify no quad spans 444->447!
+        let proj = project_protein(
+            &ProteinSpec::new(vxx_pdb).with_style(ProteinRenderStyle::CartoonRibbon),
+            160.0,
+            160.0,
+        )
+        .unwrap();
+        // Check chain A: end-cap must exist on residue 444 (segment broke before 447)
+        let cap_on_444 = proj
+            .paths
+            .iter()
+            .any(|s| s.fill.is_none() && s.chain_id.as_deref() == Some("A") && s.residue_seq == Some(444));
+        assert!(cap_on_444, "6VXX chain A must break cleanly at LYS444 before missing VAL445-GLY446 loop");
     }
 }

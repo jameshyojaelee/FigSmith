@@ -45,18 +45,8 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Intracellular_components/Servier/protein-1.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "Cas9",
-        "Cryo-EM",
-        "GO:0003674",
         "Intracellular_components",
-        "MESH:D011506",
-        "Servier",
-        "cytokine",
-        "enzyme",
-        "kinase",
-        "protein",
-        "proteomics",
-        "signaling"
+        "Servier"
       ],
       "title": "protein 1",
       "viewBox": [
@@ -118,30 +108,10 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/651",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
         "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "NHEJ",
-        "PD-1",
-        "PD-L1",
-        "RT-qPCR",
-        "RTK",
-        "SO:0000352",
-        "TCR"
+        "receptor",
+        "signaling"
       ],
       "title": "Receptor Protein",
       "viewBox": [
@@ -203,30 +173,10 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/762",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
         "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "NHEJ",
-        "PD-1",
-        "PD-L1",
-        "RT-qPCR",
-        "RTK",
-        "SO:0000352",
-        "TCR"
+        "receptor",
+        "signaling"
       ],
       "title": "Receptor Protein",
       "viewBox": [
@@ -273,30 +223,8 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/765",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "Cryo-EM",
-        "DNA",
-        "GO:0003674",
-        "GO:0005694",
-        "HDR",
         "Line Art",
-        "MESH:D004247",
-        "MESH:D011506",
-        "NHEJ",
-        "Proteins",
-        "RT-qPCR",
-        "SO:0000352",
-        "Vector",
-        "cytokine",
-        "dsDNA",
-        "enzyme",
-        "kinase",
-        "plasmid",
-        "protein"
+        "proteins"
       ],
       "title": "Signaling Protein",
       "viewBox": [
@@ -343,30 +271,8 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/873",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "Cryo-EM",
-        "DNA",
-        "GO:0003674",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
-        "NHEJ",
         "Proteins",
-        "RT-qPCR",
-        "SO:0000352",
-        "Vector",
-        "cytokine",
-        "dsDNA",
-        "enzyme",
-        "kinase",
-        "plasmid",
-        "protein",
-        "proteomics"
+        "two sided protein"
       ],
       "title": "Linker Protein",
       "viewBox": [
@@ -575,7 +481,7 @@
       },
       "strands": [
         "slot1",
-        "slot2"
+        "slot4"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -604,7 +510,7 @@
     "fb": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 7,
       "id": "fb",
       "locked": false,
       "name": "Label: Negative Feedback",
@@ -618,7 +524,7 @@
         {
           "baseline": "normal",
           "bold": false,
-          "ink": "slot3",
+          "ink": "#B42318",
           "italic": false,
           "text": "Negative Feedback"
         }
@@ -707,7 +613,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "slot3",
+          "ink": "#B42318",
           "italic": false,
           "text": "+P"
         }
@@ -733,7 +639,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "slot3",
+          "ink": "#B42318",
           "italic": false,
           "text": "+P"
         }

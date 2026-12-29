@@ -17,8 +17,8 @@ use crate::svg_emit::PathData;
 
 use super::parser::{Element, Structure};
 use super::ribbon::{
-    apply_depth_fog, circle_bezpath, compute_anchor_ports_simple, residue_base_color,
-    ProjectionOutput, ViewportProjector, INK_DARK_RGB,
+    apply_depth_fog, circle_bezpath, compute_anchor_ports_simple, plddt_color_and_band,
+    residue_base_color, ProjectionOutput, ViewportProjector, INK_DARK_RGB,
 };
 use super::{ProteinColorMode, ProteinError, ProteinSpec, ProteinVectorShape};
 
@@ -31,6 +31,8 @@ struct ProjectedDisk {
     center: Point,
     radius_mm: f64,
     z_cam: f64,
+    /// Front-surface depth `z_cam + vdw_radius` for accurate small-vs-large sphere ordering.
+    z_front: f64,
     base_color: Rgb,
     chain_id: Option<String>,
     residue_seq: Option<i32>,
@@ -131,13 +133,16 @@ fn goodsell_atom_color(
                 Some(res.seq_num),
             )
         } else {
-            // Cofactors / ligands in warm editorial gold
-            let ligand_col = match atom.element {
-                Element::O => Rgb::new(0xE0, 0x7A, 0x6A),
-                Element::N => Rgb::new(0x6D, 0x9C, 0xD1),
-                Element::P | Element::S => Rgb::new(0xE6, 0xB8, 0x5C),
-                Element::Metal => Rgb::new(0x9A, 0x8C, 0xC4),
-                _ => Rgb::new(0xD9, 0xB2, 0x6F),
+            let ligand_col = match mode {
+                ProteinColorMode::Monochrome => Rgb::new(0x5E, 0x71, 0x84),
+                ProteinColorMode::AlphaFoldPlddt => plddt_color_and_band(atom.b_factor).0,
+                _ => match atom.element {
+                    Element::O => Rgb::new(0xE0, 0x7A, 0x6A),
+                    Element::N => Rgb::new(0x6D, 0x9C, 0xD1),
+                    Element::P | Element::S => Rgb::new(0xE6, 0xB8, 0x5C),
+                    Element::Metal => Rgb::new(0x9A, 0x8C, 0xC4),
+                    _ => Rgb::new(0xD9, 0xB2, 0x6F),
+                },
             };
             (ligand_col, None, None)
         };
@@ -188,11 +193,13 @@ pub(crate) fn project_goodsell(
             continue;
         }
         let (center, z_cam, pf) = proj.project(atom.pos);
-        let radius_mm = (atom.element.vdw_radius() * proj.scale_mm * pf).max(0.15);
+        let radius_mm = (atom.vdw_radius * proj.scale_mm * pf).max(0.15);
+        let z_front = z_cam + atom.vdw_radius;
         if !(center.x.is_finite()
             && center.y.is_finite()
             && radius_mm.is_finite()
             && z_cam.is_finite()
+            && z_front.is_finite()
             && center.x.abs() <= 1e7
             && center.y.abs() <= 1e7)
         {
@@ -212,6 +219,7 @@ pub(crate) fn project_goodsell(
             center,
             radius_mm,
             z_cam,
+            z_front,
             base_color,
             chain_id,
             residue_seq,
@@ -223,16 +231,17 @@ pub(crate) fn project_goodsell(
         return Err(ProteinError::NoAtoms);
     }
 
-    // Sort front-to-back first (largest z_cam first) for exact analytical visibility & occlusion
+    // Sort front-to-back by sphere front surface `z_front = z_cam + vdw_radius`
+    // for exact analytical visibility & occlusion without small-over-large radius artifacts.
     disks.sort_by(|a, b| {
-        b.z_cam
-            .total_cmp(&a.z_cam)
+        b.z_front
+            .total_cmp(&a.z_front)
             .then_with(|| a.center.x.total_cmp(&b.center.x))
             .then_with(|| a.center.y.total_cmp(&b.center.y))
     });
 
-    let z_max = disks.first().map(|d| d.z_cam).unwrap_or(0.0);
-    let z_min = disks.last().map(|d| d.z_cam).unwrap_or(0.0);
+    let z_max = disks.first().map(|d| d.z_front).unwrap_or(0.0);
+    let z_min = disks.last().map(|d| d.z_front).unwrap_or(0.0);
     let z_span = (z_max - z_min).max(1e-3);
 
     let max_r = disks
@@ -299,6 +308,7 @@ pub(crate) fn project_goodsell(
         // Start with full circle boundary `[0, TAU)`
         let mut visible_arcs: Vec<(f64, f64)> = vec![(0.0, TAU)];
         let mut fully_occluded = false;
+        let mut front_occluders: Vec<usize> = Vec::with_capacity(12);
 
         // First subtract all disks in FRONT of `i` (`j < i`, since sorted front-to-back)
         for &j in &nbrs {
@@ -316,6 +326,7 @@ pub(crate) fn project_goodsell(
                 fully_occluded = true;
                 break;
             }
+            front_occluders.push(j);
             if d + dj.radius_mm <= di.radius_mm {
                 continue;
             }
@@ -325,8 +336,41 @@ pub(crate) fn project_goodsell(
             let da = cos_da.acos();
             let base = dy.atan2(dx);
             subtract_arc(&mut visible_arcs, base - da, base + da);
-            if visible_arcs.is_empty() {
-                break;
+        }
+
+        // Conservative multi-disk buried-interior cull: when the entire perimeter is hidden
+        // behind foreground disks, test 13 interior sample points; if all 13 are strictly
+        // covered by foreground disks, cull this buried disk to avoid ~75% dead SVG bloat.
+        if !fully_occluded && visible_arcs.is_empty() && !front_occluders.is_empty() {
+            const DIAG: f64 = std::f64::consts::FRAC_1_SQRT_2;
+            const PROBES: [(f64, f64); 13] = [
+                (0.0, 0.0),
+                (0.42, 0.0),
+                (-0.42, 0.0),
+                (0.0, 0.42),
+                (0.0, -0.42),
+                (0.78, 0.0),
+                (-0.78, 0.0),
+                (0.0, 0.78),
+                (0.0, -0.78),
+                (0.78 * DIAG, 0.78 * DIAG),
+                (-0.78 * DIAG, 0.78 * DIAG),
+                (0.78 * DIAG, -0.78 * DIAG),
+                (-0.78 * DIAG, -0.78 * DIAG),
+            ];
+            let all_covered = PROBES.iter().all(|&(ox, oy)| {
+                let px = di.center.x + ox * di.radius_mm;
+                let py = di.center.y + oy * di.radius_mm;
+                front_occluders.iter().any(|&j| {
+                    let dj = &disks[j];
+                    let dx = px - dj.center.x;
+                    let dy = py - dj.center.y;
+                    let r_eff = (dj.radius_mm - 1e-4).max(0.0);
+                    dx * dx + dy * dy <= r_eff * r_eff
+                })
+            });
+            if all_covered {
+                fully_occluded = true;
             }
         }
 
@@ -373,7 +417,7 @@ pub(crate) fn project_goodsell(
         let crease_arcs = subtract_interval_list(&visible_arcs, &silhouette_arcs);
 
         // Oklab depth fogging (smoothly fades deeper atoms toward canvas)
-        let depth_t = ((z_max - di.z_cam) / z_span).clamp(0.0, 1.0);
+        let depth_t = ((z_max - di.z_front) / z_span).clamp(0.0, 1.0);
         let fill_col = apply_depth_fog(di.base_color, depth_t, fog_strength);
         let ink_col = apply_depth_fog(INK_DARK_RGB, depth_t, fog_strength * 0.65);
         let crease_col = apply_depth_fog(
@@ -393,7 +437,7 @@ pub(crate) fn project_goodsell(
             fill_opacity: 1.0,
             stroke: None,
             stroke_width_mm: 0.0,
-            z_depth: di.z_cam,
+            z_depth: di.z_front,
             token: "protein.goodsell.disk".to_string(),
             chain_id: di.chain_id.clone(),
             residue_seq: di.residue_seq,
@@ -415,7 +459,7 @@ pub(crate) fn project_goodsell(
                     fill_opacity: 0.0,
                     stroke: Some(crease_col.to_hex()),
                     stroke_width_mm: crease_w,
-                    z_depth: di.z_cam,
+                    z_depth: di.z_front,
                     token: "protein.goodsell.crease".to_string(),
                     chain_id: di.chain_id.clone(),
                     residue_seq: di.residue_seq,
@@ -441,7 +485,7 @@ pub(crate) fn project_goodsell(
                     fill_opacity: 0.0,
                     stroke: Some(ink_col.to_hex()),
                     stroke_width_mm: silhouette_w,
-                    z_depth: di.z_cam,
+                    z_depth: di.z_front,
                     token: "protein.goodsell.silhouette".to_string(),
                     chain_id: di.chain_id.clone(),
                     residue_seq: di.residue_seq,
@@ -452,7 +496,7 @@ pub(crate) fn project_goodsell(
         };
 
         visible_outputs.push(VisibleDiskOutput {
-            z_cam: di.z_cam,
+            z_cam: di.z_front,
             fill_shape,
             crease_shape,
             silhouette_shape,

@@ -190,8 +190,23 @@ fn write_value(out: &mut String, v: &Value, level: usize) -> Result<(), CanonErr
     Ok(())
 }
 
-/// Format a JSON number canonically: integers verbatim, floats as the shortest fixed
-/// decimal (no exponent, no negative zero, at most six fractional digits).
+/// Format a JSON number canonically: integers verbatim, floats as the exact shortest
+/// IEEE-754 round-trip fixed decimal (no exponent, no negative zero, no redundant trailing
+/// fractional zeros).
+///
+/// Cross-language canonical number contract (matched bit-for-bit by TypeScript
+/// `apps/web/src/scene/canonical.ts::encodeNumber`):
+/// - Non-finite numbers (`NaN`, `±Infinity`) return `Err(CanonError)`.
+/// - Both `+0.0` and `-0.0` format as `"0"`.
+/// - Finite integer `u64`/`i64` values format verbatim as base-10 integers.
+/// - Finite `f64` values format via Rust `Display` (`format!("{f}")`), which implements
+///   exact IEEE-754 shortest round-trip decimal conversion with no scientific exponent
+///   (e.g., `1e-9` -> `"0.000000001"`, `1e-8` -> `"0.00000001"`, `1e-7` -> `"0.0000001"`,
+///   `1e21` -> `"1000000000000000000000"`, `135.0` -> `"135"`).
+/// - Domain-specific 3-dp / 6-dp limits for millimeter/point/unit geometry fields are
+///   enforced at edit/validation boundaries (`schema.rs`, `round_mm`, `round_pt`,
+///   `round_unit`), never by silently truncating scientific floats (such as
+///   `DataBoundPlotNode` concentrations or p-values `< 5e-7`) during serialization.
 pub fn format_number(n: &Number) -> Result<String, CanonError> {
     if let Some(u) = n.as_u64() {
         return Ok(u.to_string());
@@ -203,7 +218,7 @@ pub fn format_number(n: &Number) -> Result<String, CanonError> {
     format_f64(f)
 }
 
-/// Shortest fixed-decimal rendering of a finite f64 (see [`format_number`]).
+/// Shortest lossless fixed-decimal rendering of a finite `f64` (see [`format_number`]).
 pub fn format_f64(f: f64) -> Result<String, CanonError> {
     if !f.is_finite() {
         return Err(err("non-finite number"));
@@ -211,24 +226,11 @@ pub fn format_f64(f: f64) -> Result<String, CanonError> {
     if f == 0.0 {
         return Ok("0".to_owned());
     }
-    // Rust's `Display` for f64 is the shortest round-trip representation without exponent.
-    let mut s = format!("{f}");
-    if let Some(dot) = s.find('.') {
-        if s.len() - dot - 1 > 6 {
-            // Defensive clamp: persisted values never exceed 6 fractional places.
-            s = format!("{:.6}", round_dp(f, 6));
-            while s.ends_with('0') {
-                s.pop();
-            }
-            if s.ends_with('.') {
-                s.pop();
-            }
-            if s == "-0" {
-                s = "0".to_owned();
-            }
-        }
-    }
-    Ok(s)
+    // Rust's `Display` for f64 emits the exact IEEE-754 shortest round-trip fixed-decimal
+    // representation with no scientific exponent, no trailing `.0`, and no trailing
+    // fractional zeros — matching ECMAScript `Number.prototype.toString()` expanded to
+    // fixed decimal in `canonical.ts::encodeNumber`.
+    Ok(format!("{f}"))
 }
 
 /// Round to `dp` decimal places, ties away from zero (§1 edit-boundary rounding).
@@ -325,7 +327,12 @@ mod tests {
             s,
             "{\n  \"a\": 0,\n  \"b\": 135,\n  \"c\": 0.1,\n  \"d\": 1000000000000000000000,\n  \"e\": 12.5,\n  \"s\": \"q\\\"\\\\\\b\\t\\n\\f\\r\\u0001\u{7f}é\"\n}\n"
         );
-        assert_eq!(format_f64(0.1 + 0.2).unwrap(), "0.3");
+        assert_eq!(format_f64(0.1 + 0.2).unwrap(), "0.30000000000000004");
+        assert_eq!(format_f64(round_dp(0.1 + 0.2, 6)).unwrap(), "0.3");
+        assert_eq!(format_f64(1e-9).unwrap(), "0.000000001");
+        assert_eq!(format_f64(1e-8).unwrap(), "0.00000001");
+        assert_eq!(format_f64(1e-7).unwrap(), "0.0000001");
+        assert_eq!(format_f64(-0.0).unwrap(), "0");
         assert!(has_max_dp(12.345, 3));
         assert!(!has_max_dp(12.3456, 3));
         // Exact binary ties round away from zero.

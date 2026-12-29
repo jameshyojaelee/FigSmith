@@ -4,16 +4,19 @@ against `docs/SCENE_SCHEMA_V1.md` §§1-4, V2/V4 optional node extensions, and `
 """
 from __future__ import annotations
 
+import argparse
+import concurrent.futures
 import hashlib
 import io
 import json
 import math
+import os
 import re
 import subprocess
 import sys
 import tarfile
 from pathlib import Path
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from build_templates import (
     JOURNAL_SPECS,
@@ -30,49 +33,98 @@ HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 HEX_RE = re.compile(r"^#[0-9A-F]{6}$")
 TINT_HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 PAINT_RE = re.compile(r"^(#[0-9A-F]{6}|slot[1-6]|stroke)$")
-REL_FILE_RE = re.compile(r"^(?!/)(?!.*(?:^|/)\.{1,2}(?:/|$))(?!.*//)(?!.*/$)[^:\\\x00]+$")
+MOTION_TOKEN_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+APP_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+FONT_FAMILY_RE = re.compile(r"^[A-Za-z0-9 _.\-+]{1,64}$")
+REL_FILE_RE = re.compile(r"^(?:vault://)?(?!/)(?!.*(?:^|/)\.{1,2}(?:/|$))(?!.*//)(?!.*/$)[^:\\\x00]+$")
 
 REQUIRED_DOC_KEYS = frozenset({
     "schemaVersion", "documentId", "title", "journalPreset", "artboard",
     "theme", "layers", "nodes", "attribution", "provenance", "captionPanelRefs",
 })
-OPTIONAL_DOC_KEYS = frozenset({"motion"})
+OPTIONAL_DOC_KEYS = frozenset({"motion", "artboards", "symbols", "motionHooks"})
 BASE_KEYS = frozenset({"id", "name", "visible", "locked", "opacity", "creditIds"})
+BASE_OPT_KEYS = frozenset({"blendMode", "visualRole", "editorialShader"})
 POSE_KEYS = frozenset({"originMm", "rotationDeg", "scale"})
-POSE_OPT_KEYS = frozenset({"flipX", "flipY", "shadow"})
+POSE_OPT_KEYS = frozenset({"flipX", "flipY", "shadow", "scaleX", "scaleY", "skewXDeg", "skewYDeg"})
 
 NODE_SCHEMAS: Dict[str, Set[str]] = {
     "icon": set(BASE_KEYS | POSE_KEYS | {"type", "iconId", "widthMm", "style", "overrides"}),
     "parametric_membrane": set(BASE_KEYS | POSE_KEYS | {"type", "spine", "thicknessMm", "headRadiusMm", "spacingMm", "head", "tail", "docks"}),
     "parametric_dna": set(BASE_KEYS | POSE_KEYS | {"type", "spine", "pitchMm", "amplitudeMm", "phaseDeg", "bpPerTurn", "rungs", "strands"}),
+    "parametric_protein": set(BASE_KEYS | POSE_KEYS | {"type", "widthMm", "heightMm", "pdbOrCif"}),
     "data_plot": set(BASE_KEYS | POSE_KEYS | {"type", "widthMm", "heightMm", "plotKind", "series"}),
     "microplate": set(BASE_KEYS | POSE_KEYS | {"type", "format", "widthMm", "wells", "sourceId"}),
     "labware": set(BASE_KEYS | POSE_KEYS | {"type", "kind", "widthMm", "heightMm", "fraction", "liquid"}),
     "connector": set(BASE_KEYS | {"type", "from", "to", "kind", "route", "stroke", "strokePt"}),
     "text": set(BASE_KEYS | POSE_KEYS | {"type", "runs", "fontPt", "align"}),
     "shape": set(BASE_KEYS | POSE_KEYS | {"type", "kind", "widthMm", "heightMm", "radiusMm", "fill", "stroke", "strokePt"}),
+    "vector_path": set(BASE_KEYS | POSE_KEYS | {"type", "anchors", "closed", "fill", "stroke", "strokePt"}),
     "linked_panel": set(BASE_KEYS | POSE_KEYS | {"type", "sourceId", "widthMm", "heightMm"}),
     "group": set(BASE_KEYS | POSE_KEYS | {"type", "children", "panel"}),
     "scale_bar": set(BASE_KEYS | {"type", "panelId", "lengthUm", "unit", "corner", "insetMm", "ink", "strokePt", "fontPt"}),
 }
 
 OPTIONAL_NODE_KEYS: Dict[str, Set[str]] = {
-    "icon": set(POSE_OPT_KEYS | {"tintHex", "tintAmount"}),
-    "parametric_membrane": set(POSE_OPT_KEYS),
-    "parametric_dna": set(POSE_OPT_KEYS),
-    "data_plot": set(POSE_OPT_KEYS | {
+    "icon": set(BASE_OPT_KEYS | POSE_OPT_KEYS | {"tintHex", "tintAmount"}),
+    "parametric_membrane": set(BASE_OPT_KEYS | POSE_OPT_KEYS),
+    "parametric_dna": set(BASE_OPT_KEYS | POSE_OPT_KEYS),
+    "parametric_protein": set(BASE_OPT_KEYS | POSE_OPT_KEYS | {
+        "format", "renderStyle", "colorMode", "cameraQuat", "zoom", "pinnedResidues",
+    }),
+    "data_plot": set(BASE_OPT_KEYS | POSE_OPT_KEYS | {
         "title", "xLabel", "yLabel", "showIndividuals", "showLegend", "showTrend",
         "xRange", "yRange", "referenceLines", "sourceFile", "sourceSha256", "fontSizePt",
     }),
-    "microplate": set(POSE_OPT_KEYS | {"colorEncoding", "colorRamp", "showColorbar", "units"}),
-    "labware": set(POSE_OPT_KEYS),
-    "connector": {"bendMm", "badge"},
-    "text": set(POSE_OPT_KEYS),
-    "shape": set(POSE_OPT_KEYS | {"strokeDash"}),
-    "linked_panel": set(POSE_OPT_KEYS),
-    "group": set(POSE_OPT_KEYS),
-    "scale_bar": set(),
+    "microplate": set(BASE_OPT_KEYS | POSE_OPT_KEYS | {"colorEncoding", "colorRamp", "showColorbar", "units"}),
+    "labware": set(BASE_OPT_KEYS | POSE_OPT_KEYS),
+    "connector": set(BASE_OPT_KEYS | {"bendMm", "badge"}),
+    "text": set(BASE_OPT_KEYS | POSE_OPT_KEYS | {
+        "fontFamily", "boxWidthMm", "lineHeight", "letterSpacingEm",
+        "pathId", "pathOffset", "haloHex", "haloPt", "outlined",
+        "bioTypeset", "speciesMode",
+    }),
+    "shape": set(BASE_OPT_KEYS | POSE_OPT_KEYS | {
+        "strokeDash", "cornerRadiusMm", "dash", "sides", "innerRadiusRatio",
+        "fillGradient", "fillPattern", "extraStrokes",
+    }),
+    "vector_path": set(BASE_OPT_KEYS | POSE_OPT_KEYS | {
+        "dash", "lineCap", "lineJoin", "markerStart", "markerEnd",
+        "fillGradient", "fillPattern", "extraStrokes", "subpaths",
+        "fillRule", "widthProfile", "nibAngleDeg",
+    }),
+    "linked_panel": set(BASE_OPT_KEYS | POSE_OPT_KEYS | {
+        "cropRect", "clipShape", "clipRadiusMm", "zoomSource",
+    }),
+    "group": set(BASE_OPT_KEYS | POSE_OPT_KEYS | {
+        "clipChildId", "symbolRef", "repeat", "booleanOp",
+    }),
+    "scale_bar": set(BASE_OPT_KEYS),
 }
+
+VALID_BACKGROUNDS = frozenset({"#FFFFFF", "#0F172A", "#0D1017", "transparent"})
+VALID_BLEND_MODES = frozenset({"normal", "multiply", "screen", "overlay", "darken", "lighten"})
+VALID_VISUAL_ROLES = frozenset({"context", "support", "focal", "control"})
+VALID_EDITORIAL_SHADERS = frozenset({"ambient_contact", "rim_bevel", "stipple"})
+VALID_SPECIES_MODES = frozenset({
+    "auto", "human_hgnc", "human", "hgnc", "mouse_mgi", "mouse", "mgi", "bacterial", "prokaryotic",
+})
+VALID_PROTEIN_FORMATS = frozenset({"pdb", "PDB", "mmcif", "cif", "MMCIF", "CIF"})
+VALID_PROTEIN_STYLES = frozenset({
+    "cartoon_ribbon", "goodsell_silhouette", "backbone_tube", "surface_dots",
+})
+VALID_PROTEIN_COLOR_MODES = frozenset({
+    "secondary_structure", "alphafold_plddt", "chain", "hydrophobicity", "monochrome",
+})
+VALID_LINE_CAPS = frozenset({"butt", "round", "square"})
+VALID_LINE_JOINS = frozenset({"miter", "round", "bevel"})
+VALID_STROKE_MARKERS = frozenset({"none", "arrow", "tbar", "circle", "diamond"})
+VALID_FILL_RULES = frozenset({"nonzero", "evenodd"})
+VALID_PATTERN_KINDS = frozenset({"hatch45", "hatch135", "crosshatch", "dots", "horizontal", "vertical"})
+VALID_CLIP_SHAPES = frozenset({"rect", "circle", "rounded_rect"})
+VALID_BOOLEAN_OPS = frozenset({"unite", "subtract", "intersect", "exclude"})
+VALID_SHAPE_KINDS = frozenset({"rect", "ellipse", "line", "polygon", "star", "callout", "bracket"})
+VALID_ROUTES = frozenset({"straight", "orthogonal", "curve", "auto_orthogonal", "auto_organic"})
 
 REQUIRED_CREDIT_KEYS = frozenset({
     "id", "title", "source", "source_url", "author", "spdx", "zero_attribution_eligible",
@@ -80,14 +132,146 @@ REQUIRED_CREDIT_KEYS = frozenset({
     "modifications_history", "tags", "viewBox", "ports", "notice",
 })
 
-ALLOWED_APP_KIND = {
-    ("pstash", "map"): {"svg"},
-    ("flowcyto", "gate"): {"svg"},
-    ("sigcurve", "plot"): {"svg"},
-    ("sigcurve", "plate"): {"plate"},
-    ("pixelogy", "panel"): {"png", "svg"},
-    ("local", "image"): {"png"},
+BUILTIN_APP_KINDS: Dict[str, Set[str]] = {
+    "pstash": {"map", "panel"},
+    "flowcyto": {"gate", "plot", "panel"},
+    "sigcurve": {"plot", "plate", "panel"},
+    "pixelogy": {"panel", "image"},
+    "bondsmith": {"map", "plot", "panel", "image"},
+    "cytocount": {"plot", "plate", "panel", "image"},
+    "lab-skills": {"plot", "plate", "panel", "image"},
+    "local": {"image", "panel", "plot", "map", "gate"},
 }
+
+SELECTOR_KIND_FORMATS: Dict[str, Set[str]] = {
+    "plate": {"plate"},
+    "image": {"png", "svg"},
+    "panel": {"png", "svg"},
+    "map": {"svg"},
+    "gate": {"svg"},
+    "plot": {"svg"},
+}
+
+
+def _cubic_point(p0: List[float], c1: List[float], c2: List[float], p3: List[float], t: float) -> Tuple[float, float]:
+    u = 1.0 - t
+    a = u * u * u
+    b = 3.0 * u * u * t
+    c = 3.0 * u * t * t
+    d = t * t * t
+    return (
+        a * p0[0] + b * c1[0] + c * c2[0] + d * p3[0],
+        a * p0[1] + b * c1[1] + c * c2[1] + d * p3[1],
+    )
+
+
+def _spine_arc_length(spine: Dict[str, Any]) -> float:
+    """Arc length of a cubic Bezier spine (64 chords/segment, matching Rust `schema::spine_arc_length`)."""
+    total = 0.0
+    p0 = spine["start"]
+    for seg in spine["segments"]:
+        prev = (p0[0], p0[1])
+        for i in range(1, 65):
+            q = _cubic_point(p0, seg["c1"], seg["c2"], seg["end"], i / 64.0)
+            total += math.hypot(q[0] - prev[0], q[1] - prev[1])
+            prev = q
+        p0 = seg["end"]
+    return total
+
+
+def _validate_norm_rect(path_name: str, nid: str, field: str, r: Any) -> None:
+    assert isinstance(r, dict) and set(r.keys()) == {"x", "y", "w", "h"}, f"{path_name}: invalid {nid}.{field}"
+    for k in ("x", "y", "w", "h"):
+        assert isinstance(r[k], (int, float)) and math.isfinite(r[k]), f"{path_name}: non-finite {nid}.{field}.{k}"
+    assert 0.0 <= r["x"] <= 1.0 and 0.0 <= r["y"] <= 1.0
+    assert 0.0 < r["w"] <= 1.0 and 0.0 < r["h"] <= 1.0
+    assert r["x"] + r["w"] <= 1.0001 and r["y"] + r["h"] <= 1.0001
+
+
+def _validate_appearance(path_name: str, nid: str, n: Dict[str, Any]) -> None:
+    if "fillGradient" in n:
+        g = n["fillGradient"]
+        assert isinstance(g, dict) and g.get("kind") in ("linear", "radial"), f"{path_name}: invalid {nid}.fillGradient"
+        if g["kind"] == "linear":
+            assert set(g.keys()) == {"kind", "angleDeg", "stops"}, f"{path_name}: invalid linear fillGradient keys on {nid}"
+            assert isinstance(g["angleDeg"], (int, float)) and math.isfinite(g["angleDeg"]) and -180.0 <= g["angleDeg"] <= 360.0
+        else:
+            req = {"kind", "stops"}
+            allow = req | {"cx", "cy", "fx", "fy", "r"}
+            assert req <= set(g.keys()) <= allow, f"{path_name}: invalid radial fillGradient keys on {nid}"
+            for k in ("cx", "cy", "fx", "fy"):
+                if k in g:
+                    assert isinstance(g[k], (int, float)) and math.isfinite(g[k]) and 0.0 <= g[k] <= 1.0
+            if "r" in g:
+                assert isinstance(g["r"], (int, float)) and math.isfinite(g["r"]) and 0.0 < g["r"] <= 1.0
+        stops = g["stops"]
+        assert isinstance(stops, list) and 2 <= len(stops) <= 16, f"{path_name}: {nid}.fillGradient stops must be 2..16"
+        prev_off = -1.0
+        for st in stops:
+            assert isinstance(st, dict) and {"offset", "color"} <= set(st.keys()) <= {"offset", "color", "opacity"}
+            off = st["offset"]
+            assert isinstance(off, (int, float)) and math.isfinite(off) and 0.0 <= off <= 1.0 and off >= prev_off
+            prev_off = off
+            assert isinstance(st["color"], str) and PAINT_RE.match(st["color"])
+            if "opacity" in st:
+                assert isinstance(st["opacity"], (int, float)) and math.isfinite(st["opacity"]) and 0.0 <= st["opacity"] <= 1.0
+    if "fillPattern" in n:
+        fp = n["fillPattern"]
+        assert isinstance(fp, dict)
+        req = {"kind", "color", "spacingMm"}
+        allow = req | {"background", "strokePt"}
+        assert req <= set(fp.keys()) <= allow, f"{path_name}: invalid {nid}.fillPattern keys"
+        assert fp["kind"] in VALID_PATTERN_KINDS
+        assert isinstance(fp["color"], str) and PAINT_RE.match(fp["color"])
+        if "background" in fp and fp["background"] is not None:
+            assert isinstance(fp["background"], str) and PAINT_RE.match(fp["background"])
+        assert isinstance(fp["spacingMm"], (int, float)) and math.isfinite(fp["spacingMm"]) and 0.0 < fp["spacingMm"] <= 20.0
+        if "strokePt" in fp:
+            assert isinstance(fp["strokePt"], (int, float)) and math.isfinite(fp["strokePt"]) and 0.0 < fp["strokePt"] <= 10_000.0
+    if "extraStrokes" in n:
+        es = n["extraStrokes"]
+        assert isinstance(es, list) and len(es) <= 8, f"{path_name}: invalid {nid}.extraStrokes"
+        for e in es:
+            assert isinstance(e, dict)
+            req = {"stroke", "strokePt"}
+            allow = req | {"dash", "opacity", "underFill"}
+            assert req <= set(e.keys()) <= allow
+            assert isinstance(e["stroke"], str) and PAINT_RE.match(e["stroke"])
+            assert isinstance(e["strokePt"], (int, float)) and math.isfinite(e["strokePt"]) and 0.0 < e["strokePt"] <= 10_000.0
+            if "opacity" in e:
+                assert isinstance(e["opacity"], (int, float)) and math.isfinite(e["opacity"]) and 0.0 <= e["opacity"] <= 1.0
+            if "underFill" in e:
+                assert isinstance(e["underFill"], bool)
+            if "dash" in e:
+                assert isinstance(e["dash"], list) and len(e["dash"]) <= 16
+                for d in e["dash"]:
+                    assert isinstance(d, (int, float)) and math.isfinite(d) and 0.001 <= d <= 1000.0
+
+
+def _validate_anchors(path_name: str, nid: str, anchors: Any) -> None:
+    assert isinstance(anchors, list) and 2 <= len(anchors) <= 4096, f"{path_name}: {nid} anchors must have 2..4096 points"
+    for a in anchors:
+        assert isinstance(a, dict)
+        req = {"x", "y"}
+        allow = req | {"inX", "inY", "outX", "outY", "smooth"}
+        assert req <= set(a.keys()) <= allow, f"{path_name}: invalid anchor keys on {nid}"
+        for k in ("x", "y", "inX", "inY", "outX", "outY"):
+            if k in a:
+                v = a[k]
+                assert isinstance(v, (int, float)) and math.isfinite(v) and abs(v) <= 100_000.0
+        if "smooth" in a:
+            assert isinstance(a["smooth"], bool)
+
+
+def _validate_guides(path_name: str, guides: Any) -> None:
+    assert isinstance(guides, list) and len(guides) <= 256, f"{path_name}: invalid guides list"
+    seen_ids: Set[str] = set()
+    for g in guides:
+        assert isinstance(g, dict) and set(g.keys()) == {"id", "axis", "posMm"}
+        assert ID_RE.match(g["id"]) and g["id"] not in seen_ids
+        seen_ids.add(g["id"])
+        assert g["axis"] in ("x", "y")
+        assert isinstance(g["posMm"], (int, float)) and math.isfinite(g["posMm"]) and abs(g["posMm"]) <= 100_000.0
 
 
 def parse_no_duplicate_keys(raw_text: str) -> Any:
@@ -116,18 +300,16 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
     text = raw_bytes.decode("utf-8")
     doc = parse_no_duplicate_keys(text)
 
-    is_showcase_v2 = idx_meta["file"].startswith("showcase_v2/")
-    # Exact canonical byte-for-byte check (§1) on V1 canonical starters, Editorial V2, V3 Figures, & V4 Fusion; SHA-256 integrity on all 95
-    if not is_showcase_v2:
-        re_encoded = to_canonical_bytes(doc)
-        assert raw_bytes == re_encoded, f"{path.name}: not canonical sorted-key UTF-8 JSON"
+    # Exact canonical byte-for-byte check (§1) and SHA-256 integrity across ALL 95 templates (zero exemptions)
+    re_encoded = to_canonical_bytes(doc)
+    assert raw_bytes == re_encoded, f"{path.name}: not canonical sorted-key UTF-8 JSON"
     assert hashlib.sha256(raw_bytes).hexdigest() == idx_meta["sha256"], f"{path.name}: index SHA-256 mismatch"
     if "style" in idx_meta and idx_meta["style"] is not None:
         assert idx_meta["style"] in ("studio", "editorial"), (
             f"{path.name}: invalid index style {idx_meta['style']!r} (must be 'studio' or 'editorial')"
         )
 
-    # Top-level closed keys (optional "motion" allowed by FigSmith Motion Studio V1)
+    # Top-level closed keys (optional V4 keys: motion, artboards, symbols, motionHooks)
     missing_doc_keys = REQUIRED_DOC_KEYS - set(doc.keys())
     unknown_doc_keys = set(doc.keys()) - (REQUIRED_DOC_KEYS | OPTIONAL_DOC_KEYS)
     assert not missing_doc_keys and not unknown_doc_keys, (
@@ -141,12 +323,48 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
 
     # Artboard
     ab = doc["artboard"]
-    assert set(ab.keys()) == {"unit", "widthMm", "heightMm", "bleedMm", "backgroundHex"}
+    ab_req = {"unit", "widthMm", "heightMm", "bleedMm", "backgroundHex"}
+    ab_allow = ab_req | {"guides"}
+    assert ab_req <= set(ab.keys()) <= ab_allow, f"{path.name}: artboard keys mismatch {set(ab.keys())}"
     assert ab["unit"] == "mm"
-    assert abs(ab["widthMm"] - spec["widthMm"]) < 1e-3, f"{path.name}: widthMm {ab['widthMm']} != {spec['widthMm']}"
+    if "widthMinMm" in spec and "widthMaxMm" in spec:
+        assert spec["widthMinMm"] - 1e-3 <= ab["widthMm"] <= spec["widthMaxMm"] + 1e-3, (
+            f"{path.name}: widthMm {ab['widthMm']} outside [{spec['widthMinMm']}, {spec['widthMaxMm']}]"
+        )
+    else:
+        assert abs(ab["widthMm"] - spec["widthMm"]) < 1e-3, f"{path.name}: widthMm {ab['widthMm']} != {spec['widthMm']}"
     assert 0 < ab["heightMm"] <= spec["maxHeightMm"]
     assert ab["bleedMm"] >= 0
-    assert ab["backgroundHex"] in ("#FFFFFF", "#0F172A")
+    assert ab["backgroundHex"] in VALID_BACKGROUNDS, f"{path.name}: invalid backgroundHex {ab['backgroundHex']!r}"
+    if "guides" in ab:
+        _validate_guides(path.name, ab["guides"])
+
+    # Optional V4 artboards
+    if "artboards" in doc:
+        assert isinstance(doc["artboards"], list) and len(doc["artboards"]) <= 64, f"{path.name}: invalid artboards"
+        seen_ab_ids: Set[str] = set()
+        for ab_spec in doc["artboards"]:
+            assert isinstance(ab_spec, dict)
+            req_abs = {"id", "name", "preset", "originMm", "widthMm", "heightMm", "bleedMm", "backgroundHex"}
+            assert req_abs <= set(ab_spec.keys()) <= (req_abs | {"guides"})
+            assert ID_RE.match(ab_spec["id"]) and ab_spec["id"] not in seen_ab_ids
+            seen_ab_ids.add(ab_spec["id"])
+            assert ab_spec["preset"] in JOURNAL_SPECS
+            assert ab_spec["backgroundHex"] in VALID_BACKGROUNDS
+            assert ab_spec["widthMm"] > 0 and ab_spec["heightMm"] > 0 and ab_spec["bleedMm"] >= 0
+            if "guides" in ab_spec:
+                _validate_guides(path.name, ab_spec["guides"])
+
+    # Optional V4 symbols
+    symbol_ids: Set[str] = set()
+    if "symbols" in doc:
+        assert isinstance(doc["symbols"], dict), f"{path.name}: symbols must be object"
+        for sym_id, sym_def in doc["symbols"].items():
+            assert ID_RE.match(sym_id) and isinstance(sym_def, dict)
+            assert set(sym_def.keys()) == {"id", "name", "widthMm", "heightMm", "nodes", "rootIds"}
+            assert sym_def["id"] == sym_id
+            assert sym_def["widthMm"] > 0 and sym_def["heightMm"] > 0
+            symbol_ids.add(sym_id)
 
     # Theme
     th = doc["theme"]
@@ -191,12 +409,31 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
 
     assert set(referenced) == set(nodes.keys()), f"{path.name}: unreferenced nodes {set(nodes.keys()) - set(referenced)}"
     if doc["captionPanelRefs"] is not None:
-        if is_showcase_v2:
-            assert len(doc["captionPanelRefs"]) == len(panel_letters) and set(doc["captionPanelRefs"]) == set(panel_letters), (
-                f"{path.name}: captionPanelRefs {doc['captionPanelRefs']} != set({panel_letters})"
+        assert doc["captionPanelRefs"] == panel_letters, f"{path.name}: captionPanelRefs {doc['captionPanelRefs']} != {panel_letters}"
+
+    # Optional V4 motionHooks
+    if "motionHooks" in doc:
+        hooks = doc["motionHooks"]
+        assert isinstance(hooks, dict), f"{path.name}: motionHooks must be object"
+        seen_hook_keys: Set[str] = set()
+        for hook_nid, hook in hooks.items():
+            assert hook_nid in nodes, f"{path.name}: motionHooks references unknown node {hook_nid}"
+            assert isinstance(hook, dict)
+            assert {"key", "role"} <= set(hook.keys()) <= {"key", "role", "originMm"}, (
+                f"{path.name}: invalid motionHooks[{hook_nid}] keys"
             )
-        else:
-            assert doc["captionPanelRefs"] == panel_letters, f"{path.name}: captionPanelRefs {doc['captionPanelRefs']} != {panel_letters}"
+            assert isinstance(hook["key"], str) and MOTION_TOKEN_RE.match(hook["key"]), (
+                f"{path.name}: invalid motionHooks[{hook_nid}].key"
+            )
+            assert hook["key"] not in seen_hook_keys, f"{path.name}: duplicate motionHooks key {hook['key']}"
+            seen_hook_keys.add(hook["key"])
+            assert isinstance(hook["role"], str) and MOTION_TOKEN_RE.match(hook["role"]), (
+                f"{path.name}: invalid motionHooks[{hook_nid}].role"
+            )
+            if "originMm" in hook:
+                om = hook["originMm"]
+                assert isinstance(om, list) and len(om) == 2
+                assert all(isinstance(v, (int, float)) and math.isfinite(v) and abs(v) <= 100_000.0 for v in om)
 
     # Validate each node variant
     used_credits: Set[str] = set()
@@ -216,12 +453,26 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
         for opt_b in ("flipX", "flipY", "shadow"):
             if opt_b in n:
                 assert isinstance(n[opt_b], bool), f"{path.name}: {nid}.{opt_b} must be bool"
+        if "blendMode" in n:
+            assert n["blendMode"] in VALID_BLEND_MODES, f"{path.name}: invalid blendMode on {nid}"
+        if "visualRole" in n:
+            assert n["visualRole"] in VALID_VISUAL_ROLES, f"{path.name}: invalid visualRole on {nid}"
+        if "editorialShader" in n:
+            assert n["editorialShader"] in VALID_EDITORIAL_SHADERS, f"{path.name}: invalid editorialShader on {nid}"
         assert 0 <= n["opacity"] <= 1
         assert n["creditIds"] == sorted(set(n["creditIds"]))
         used_credits.update(n["creditIds"])
 
         if "scale" in n:
             assert n["scale"] > 0 and -180 <= n["rotationDeg"] < 180
+            for sk in ("scaleX", "scaleY"):
+                if sk in n:
+                    assert isinstance(n[sk], (int, float)) and math.isfinite(n[sk]) and 0.0 < n[sk] <= 1000.0
+            for sk in ("skewXDeg", "skewYDeg"):
+                if sk in n:
+                    assert isinstance(n[sk], (int, float)) and math.isfinite(n[sk]) and -80.0 <= n[sk] <= 80.0
+            if "skewXDeg" in n and "skewYDeg" in n:
+                assert 1.0 - math.tan(math.radians(n["skewXDeg"])) * math.tan(math.radians(n["skewYDeg"])) > 0.05
 
         if t == "icon":
             iid = n["iconId"]
@@ -248,8 +499,8 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
             assert 2 * n["headRadiusMm"] <= n["spacingMm"] + 1e-6
             assert PAINT_RE.match(n["head"]) and PAINT_RE.match(n["tail"])
             assert 1 <= len(n["spine"]["segments"]) <= 256
-            seg0 = n["spine"]["segments"][0]
-            span = ((seg0["end"][0] - n["spine"]["start"][0]) ** 2 + (seg0["end"][1] - n["spine"]["start"][1]) ** 2) ** 0.5
+            span = _spine_arc_length(n["spine"])
+            assert span > 0.0, f"{path.name}: zero-length membrane spine on {nid}"
             docked_ids = set()
             intervals = []
             for dk in n["docks"]:
@@ -257,16 +508,20 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                 ref_nid = dk["iconId"]
                 assert ref_nid not in docked_ids, f"{path.name}: duplicate dock for {ref_nid}"
                 docked_ids.add(ref_nid)
-                assert ref_nid in nodes and nodes[ref_nid]["type"] == "icon", f"{path.name}: dock {ref_nid} not icon node"
+                assert ref_nid in nodes and nodes[ref_nid]["type"] in ("icon", "group", "shape", "vector_path"), (
+                    f"{path.name}: dock {ref_nid} invalid node type"
+                )
                 assert parent_of[ref_nid] == parent_of[nid], f"{path.name}: dock {ref_nid} not sibling of {nid}"
-                hero_ic = hero_catalog[nodes[ref_nid]["iconId"]]
-                if not is_showcase_v2:
+                if nodes[ref_nid]["type"] == "icon":
+                    hero_ic = hero_catalog[nodes[ref_nid]["iconId"]]
                     port_names = {p["name"] for p in hero_ic.get("anchor_ports", [])}
                     assert "membrane_mid" in port_names, f"{path.name}: docked icon {hero_ic['id']} lacks membrane_mid port"
-                assert 0 <= dk["t"] <= 1 and 0.1 <= dk["gapMm"] <= 20 and dk["side"] in ("left", "right")
+                assert 0 <= dk["t"] <= 1 and 0.1 <= dk["gapMm"] <= 60 and dk["side"] in ("left", "right")
                 c = dk["t"] * span
                 a, b_end = c - dk["gapMm"] / 2.0, c + dk["gapMm"] / 2.0
-                assert a >= 0 and b_end <= span, f"{path.name}: dock gap out of range on {nid}"
+                if not n["spine"]["closed"]:
+                    assert a >= 0 and b_end <= span, f"{path.name}: dock gap out of range on {nid}"
+                assert dk["gapMm"] < span, f"{path.name}: dock gap >= spine length on {nid}"
                 intervals.append((a, b_end))
             intervals.sort()
             for (a1, b1), (a2, b2) in zip(intervals, intervals[1:]):
@@ -276,6 +531,31 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
             assert n["phaseDeg"] == 130 and n["bpPerTurn"] == 10.5
             assert 1 <= n["pitchMm"] <= 40 and 0.1 <= n["amplitudeMm"] <= 10
             assert len(n["strands"]) == 2 and all(PAINT_RE.match(s) for s in n["strands"])
+        elif t == "parametric_protein":
+            w_mm, h_mm = n["widthMm"], n["heightMm"]
+            assert isinstance(w_mm, (int, float)) and math.isfinite(w_mm) and 0 < w_mm <= 100_000.0
+            assert isinstance(h_mm, (int, float)) and math.isfinite(h_mm) and 0 < h_mm <= 100_000.0
+            pdb_s = n["pdbOrCif"]
+            assert isinstance(pdb_s, str) and pdb_s.strip() and len(pdb_s.encode("utf-8")) <= 16_000_000
+            assert not any(b < 0x20 and b not in (9, 10, 13) for b in pdb_s.encode("utf-8")), (
+                f"{path.name}: illegal XML control char in {nid}.pdbOrCif"
+            )
+            if "format" in n and n["format"] is not None:
+                assert n["format"] in VALID_PROTEIN_FORMATS, f"{path.name}: invalid protein format on {nid}"
+            if "renderStyle" in n and n["renderStyle"] is not None:
+                assert n["renderStyle"] in VALID_PROTEIN_STYLES, f"{path.name}: invalid protein renderStyle on {nid}"
+            if "colorMode" in n and n["colorMode"] is not None:
+                assert n["colorMode"] in VALID_PROTEIN_COLOR_MODES, f"{path.name}: invalid protein colorMode on {nid}"
+            if "cameraQuat" in n and n["cameraQuat"] is not None:
+                q = n["cameraQuat"]
+                assert isinstance(q, list) and len(q) == 4 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in q)
+                norm_sq = sum(float(v) * float(v) for v in q)
+                assert math.isfinite(norm_sq) and math.sqrt(norm_sq) > 1e-9, f"{path.name}: degenerate cameraQuat on {nid}"
+            if "zoom" in n and n["zoom"] is not None:
+                z = n["zoom"]
+                assert isinstance(z, (int, float)) and math.isfinite(z) and 0.05 <= z <= 20.0
+            if "pinnedResidues" in n and n["pinnedResidues"] is not None:
+                assert isinstance(n["pinnedResidues"], list) and all(isinstance(r, str) and r for r in n["pinnedResidues"])
         elif t == "data_plot":
             assert n["plotKind"] in (
                 "scatter", "volcano", "dot_plot", "violin_box",
@@ -330,7 +610,7 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                 s_req = {"id", "label", "color", "points"}
                 s_allow = s_req | {"shape"}
                 assert s_req <= set(s.keys()) <= s_allow, f"{path.name}: {nid}.series[{si}] keys mismatch"
-                assert isinstance(s["id"], str) and s["id"].strip() and len(s["id"]) <= 128 and not any(ord(c) < 32 or ord(c) == 127 for c in s["id"])
+                assert isinstance(s["id"], str) and ID_RE.match(s["id"]), f"{path.name}: invalid series id on {nid}.series[{si}]"
                 assert isinstance(s["label"], str) and len(s["label"]) <= 256 and not any(ord(c) < 32 or ord(c) == 127 for c in s["label"])
                 assert isinstance(s["color"], str) and TINT_HEX_RE.match(s["color"]), f"{path.name}: invalid color on {nid}.series[{si}]"
                 if "shape" in s and s["shape"] is not None:
@@ -347,7 +627,7 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                     assert isinstance(pt["x"], (int, float)) and math.isfinite(pt["x"])
                     assert isinstance(pt["y"], (int, float)) and math.isfinite(pt["y"])
                     if "size" in pt and pt["size"] is not None:
-                        assert isinstance(pt["size"], (int, float)) and math.isfinite(pt["size"]) and pt["size"] > 0
+                        assert isinstance(pt["size"], (int, float)) and math.isfinite(pt["size"]) and pt["size"] >= 0.0
                     if "highlight" in pt and pt["highlight"] is not None:
                         assert isinstance(pt["highlight"], bool)
                     if "yLow" in pt and pt["yLow"] is not None:
@@ -393,7 +673,10 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                 assert n["colorEncoding"] in ("categorical", "continuous")
             if "colorRamp" in n:
                 cr_ramp = n["colorRamp"]
+                assert isinstance(cr_ramp, dict) and {"low", "high"} <= set(cr_ramp.keys()) <= {"low", "high", "min", "max"}
                 assert HEX_RE.match(cr_ramp["low"]) and HEX_RE.match(cr_ramp["high"])
+                if "min" in cr_ramp and "max" in cr_ramp:
+                    assert cr_ramp["min"] < cr_ramp["max"]
             if "showColorbar" in n:
                 assert isinstance(n["showColorbar"], bool)
             if "units" in n:
@@ -406,7 +689,7 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                 "activation", "inhibition", "catalysis", "transport", "binding", "bidirectional",
                 "stimulation", "modulation", "necessary_stimulation",
             )
-            assert n["route"] in ("straight", "orthogonal", "curve")
+            assert n["route"] in VALID_ROUTES, f"{path.name}: invalid connector route {n['route']!r} on {nid}"
             assert PAINT_RE.match(n["stroke"]) and n["strokePt"] > 0
             if "bendMm" in n:
                 assert -120 <= n["bendMm"] <= 120
@@ -421,6 +704,8 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                 valid_ports = {"north", "south", "east", "west"}
                 if tn["type"] == "icon":
                     valid_ports |= {p["name"] for p in hero_catalog[tn["iconId"]].get("anchor_ports", [])}
+                elif tn["type"] == "parametric_protein":
+                    valid_ports |= set(tn.get("pinnedResidues") or [])
                 assert ep["port"] in valid_ports, f"{path.name}: invalid port {ep['port']} on {ep['nodeId']}"
         elif t == "text":
             assert n["fontPt"] >= spec["minFontPt"], f"{path.name}: {nid} fontPt {n['fontPt']} < {spec['minFontPt']}"
@@ -428,22 +713,135 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
             for r in n["runs"]:
                 assert set(r.keys()) == {"text", "bold", "italic", "baseline", "ink"}
                 assert len(r["text"]) >= 1 and r["baseline"] in ("normal", "sub", "super") and PAINT_RE.match(r["ink"])
+            if "fontFamily" in n:
+                assert isinstance(n["fontFamily"], str) and n["fontFamily"].strip() and FONT_FAMILY_RE.match(n["fontFamily"])
+            if "boxWidthMm" in n:
+                assert isinstance(n["boxWidthMm"], (int, float)) and math.isfinite(n["boxWidthMm"]) and 0.0 < n["boxWidthMm"] <= 100_000.0
+            if "lineHeight" in n:
+                assert isinstance(n["lineHeight"], (int, float)) and math.isfinite(n["lineHeight"]) and 0.8 <= n["lineHeight"] <= 3.0
+            if "letterSpacingEm" in n:
+                assert isinstance(n["letterSpacingEm"], (int, float)) and math.isfinite(n["letterSpacingEm"]) and -0.2 <= n["letterSpacingEm"] <= 1.0
+            if "pathId" in n:
+                assert n["pathId"] in nodes and nodes[n["pathId"]]["type"] in ("shape", "vector_path")
+            if "pathOffset" in n:
+                assert isinstance(n["pathOffset"], (int, float)) and math.isfinite(n["pathOffset"]) and 0.0 <= n["pathOffset"] <= 1.0
+            if "haloHex" in n:
+                assert isinstance(n["haloHex"], str) and HEX_RE.match(n["haloHex"])
+            if "haloPt" in n:
+                assert isinstance(n["haloPt"], (int, float)) and math.isfinite(n["haloPt"]) and 0.0 < n["haloPt"] <= 10_000.0
+            if "outlined" in n:
+                assert isinstance(n["outlined"], bool)
+            if "bioTypeset" in n:
+                assert isinstance(n["bioTypeset"], bool)
+            if "speciesMode" in n:
+                assert isinstance(n["speciesMode"], str) and n["speciesMode"].lower() in VALID_SPECIES_MODES
         elif t == "shape":
-            assert n["kind"] in ("rect", "ellipse", "line")
-            assert n["fill"] is not None or n["stroke"] is not None
-            if n["kind"] != "rect":
+            assert n["kind"] in VALID_SHAPE_KINDS, f"{path.name}: invalid shape kind {n['kind']!r} on {nid}"
+            assert isinstance(n["strokePt"], (int, float)) and math.isfinite(n["strokePt"]) and 0.0 <= n["strokePt"] <= 10_000.0
+            _validate_appearance(path.name, nid, n)
+            visible_stroke = (n["stroke"] is not None and n["strokePt"] > 0) or bool(n.get("extraStrokes"))
+            if n["kind"] == "line":
+                assert visible_stroke, f"{path.name}: line shape {nid} has no visible stroke"
+            else:
+                assert (
+                    n["fill"] is not None
+                    or "fillGradient" in n
+                    or "fillPattern" in n
+                    or visible_stroke
+                ), f"{path.name}: shape {nid} has no visible fill or stroke"
+            if n["kind"] not in ("rect", "callout"):
                 assert n["radiusMm"] == 0
             else:
                 assert n["radiusMm"] <= min(n["widthMm"], n["heightMm"]) / 2.0 + 1e-6
+            if "cornerRadiusMm" in n:
+                assert isinstance(n["cornerRadiusMm"], (int, float)) and n["cornerRadiusMm"] >= 0
+                if n["widthMm"] > 0 and n["heightMm"] > 0:
+                    assert n["cornerRadiusMm"] <= min(n["widthMm"], n["heightMm"]) / 2.0 + 1e-6
             if "strokeDash" in n:
                 assert n["strokeDash"] in ("solid", "dashed", "dotted")
+            if "dash" in n:
+                assert isinstance(n["dash"], list) and 1 <= len(n["dash"]) <= 64 and any(d > 0 for d in n["dash"])
+            if "sides" in n:
+                assert isinstance(n["sides"], int) and 3 <= n["sides"] <= 64
+            if "innerRadiusRatio" in n:
+                assert isinstance(n["innerRadiusRatio"], (int, float)) and 0.0 < n["innerRadiusRatio"] < 1.0
+        elif t == "vector_path":
+            _validate_anchors(path.name, nid, n["anchors"])
+            assert isinstance(n["closed"], bool)
+            if n["fill"] is not None:
+                assert isinstance(n["fill"], str) and PAINT_RE.match(n["fill"])
+            if n["stroke"] is not None:
+                assert isinstance(n["stroke"], str) and PAINT_RE.match(n["stroke"])
+            assert isinstance(n["strokePt"], (int, float)) and math.isfinite(n["strokePt"]) and 0.0 <= n["strokePt"] <= 10_000.0
+            if "dash" in n:
+                assert isinstance(n["dash"], list) and 1 <= len(n["dash"]) <= 64 and any(d > 0 for d in n["dash"])
+            if "lineCap" in n:
+                assert n["lineCap"] in VALID_LINE_CAPS
+            if "lineJoin" in n:
+                assert n["lineJoin"] in VALID_LINE_JOINS
+            if "markerStart" in n:
+                assert n["markerStart"] in VALID_STROKE_MARKERS
+            if "markerEnd" in n:
+                assert n["markerEnd"] in VALID_STROKE_MARKERS
+            if "fillRule" in n:
+                assert n["fillRule"] in VALID_FILL_RULES
+            if "subpaths" in n:
+                assert isinstance(n["subpaths"], list) and len(n["subpaths"]) <= 64
+                for sp in n["subpaths"]:
+                    assert isinstance(sp, dict) and set(sp.keys()) == {"anchors", "closed"}
+                    assert isinstance(sp["closed"], bool)
+                    _validate_anchors(path.name, nid, sp["anchors"])
+            if "widthProfile" in n:
+                wp = n["widthProfile"]
+                assert isinstance(wp, list) and 2 <= len(wp) <= 128
+                prev_t = -1.0
+                for st in wp:
+                    assert isinstance(st, dict) and set(st.keys()) == {"t", "leftMm", "rightMm"}
+                    assert 0.0 <= st["t"] <= 1.0 and st["t"] >= prev_t and st["leftMm"] >= 0.0 and st["rightMm"] >= 0.0
+                    prev_t = st["t"]
+            if "nibAngleDeg" in n:
+                assert isinstance(n["nibAngleDeg"], (int, float)) and math.isfinite(n["nibAngleDeg"]) and -180.0 <= n["nibAngleDeg"] <= 180.0
+            _validate_appearance(path.name, nid, n)
+            visible_stroke = (n["stroke"] is not None and n["strokePt"] > 0) or bool(n.get("extraStrokes"))
+            assert (
+                n["fill"] is not None
+                or "fillGradient" in n
+                or "fillPattern" in n
+                or visible_stroke
+            ), f"{path.name}: vector_path {nid} has no visible fill or stroke"
         elif t == "linked_panel":
             used_sources.add(n["sourceId"])
             assert n["widthMm"] > 0 and n["heightMm"] > 0, f"{path.name}: non-positive linked_panel dimensions on {nid}"
-            if "tintHex" in n:
-                assert TINT_HEX_RE.match(n["tintHex"]), f"{path.name}: invalid tintHex on {nid}"
-            if "tintAmount" in n:
-                assert 0 <= n["tintAmount"] <= 0.25, f"{path.name}: invalid tintAmount on {nid}"
+            if "cropRect" in n:
+                _validate_norm_rect(path.name, nid, "cropRect", n["cropRect"])
+            if "clipShape" in n:
+                assert n["clipShape"] in VALID_CLIP_SHAPES
+            if "clipRadiusMm" in n:
+                assert isinstance(n["clipRadiusMm"], (int, float)) and math.isfinite(n["clipRadiusMm"]) and 0.0 <= n["clipRadiusMm"] <= 100_000.0
+            if "zoomSource" in n:
+                zs = n["zoomSource"]
+                assert isinstance(zs, dict) and {"panelId", "rectNorm"} <= set(zs.keys()) <= {"panelId", "rectNorm", "showCalloutLines", "stroke", "strokePt"}
+                assert zs["panelId"] in nodes and nodes[zs["panelId"]]["type"] == "linked_panel"
+                _validate_norm_rect(path.name, nid, "zoomSource.rectNorm", zs["rectNorm"])
+                if "strokePt" in zs:
+                    assert isinstance(zs["strokePt"], (int, float)) and zs["strokePt"] > 0
+        elif t == "group":
+            if "clipChildId" in n:
+                cc = n["clipChildId"]
+                assert cc in n["children"] and nodes[cc]["type"] in ("shape", "vector_path")
+            if "symbolRef" in n:
+                assert n["symbolRef"] in symbol_ids, f"{path.name}: unknown symbolRef {n['symbolRef']} on {nid}"
+            if "booleanOp" in n:
+                assert n["booleanOp"] in VALID_BOOLEAN_OPS
+            if "repeat" in n:
+                rep = n["repeat"]
+                assert isinstance(rep, dict) and rep.get("kind") in ("radial", "grid", "path")
+                if rep["kind"] == "radial":
+                    assert 2 <= rep["count"] <= 64 and rep["radiusMm"] >= 0
+                elif rep["kind"] == "grid":
+                    assert 1 <= rep["rows"] <= 32 and 1 <= rep["cols"] <= 32 and rep["rows"] * rep["cols"] <= 256
+                else:
+                    assert rep["pathId"] in nodes and nodes[rep["pathId"]]["type"] in ("shape", "vector_path") and 2 <= rep["count"] <= 64
         elif t == "scale_bar":
             pid = n["panelId"]
             assert pid in nodes and nodes[pid]["type"] == "linked_panel"
@@ -482,10 +880,13 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
         assert set(src.keys()) == {"selector", "render", "history"}
         sel = src["selector"]
         ren = src["render"]
-        assert set(sel.keys()) == {"app", "file", "kind", "key"}
+        assert {"app", "file", "kind", "key"} <= set(sel.keys()) <= {"app", "file", "kind", "key", "artifactId"}
         assert set(ren.keys()) == {"preset", "widthMm", "heightMm", "dpi", "format"}
-        assert (sel["app"], sel["kind"]) in ALLOWED_APP_KIND
-        assert ren["format"] in ALLOWED_APP_KIND[(sel["app"], sel["kind"])]
+        assert isinstance(sel["app"], str) and APP_SLUG_RE.match(sel["app"]), f"{path.name}: invalid app slug {sel['app']!r}"
+        assert sel["kind"] in SELECTOR_KIND_FORMATS, f"{path.name}: invalid selector kind {sel['kind']!r}"
+        if sel["app"] in BUILTIN_APP_KINDS:
+            assert sel["kind"] in BUILTIN_APP_KINDS[sel["app"]], f"{path.name}: disallowed ({sel['app']}, {sel['kind']})"
+        assert ren["format"] in SELECTOR_KIND_FORMATS[sel["kind"]], f"{path.name}: disallowed format {ren['format']} for {sel['kind']}"
         assert REL_FILE_RE.match(sel["file"]), f"{path.name}: unsafe selector.file {sel['file']}"
         assert len(src["history"]) >= 1
         for ev in src["history"]:
@@ -494,13 +895,20 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
                 "appVersion", "modality", "audit", "media",
             }
             assert HASH_RE.match(ev["sourceSha256"])
+            if ev["audit"] is not None:
+                assert isinstance(ev["audit"], list)
+                for uf in ev["audit"]:
+                    assert isinstance(uf, dict) and set(uf.keys()) == {"code", "severity"}
+                    assert ID_RE.match(uf["code"]) and uf["severity"] in ("error", "warning")
             m = ev["media"]
             assert set(m.keys()) == {"mime", "sha256", "bytes", "nativePx", "umPerPx", "embeddedBarVerified"}
             assert HASH_RE.match(m["sha256"])
             if ren["format"] == "png":
                 assert m["mime"] == "image/png" and isinstance(m["nativePx"], list) and len(m["nativePx"]) == 2
+            elif ren["format"] == "svg":
+                assert m["mime"] == "image/svg+xml"
             else:
-                assert m["nativePx"] is None and m["umPerPx"] is None
+                assert m["mime"] == "application/json" and m["nativePx"] is None and m["umPerPx"] is None
 
     return {
         "file": idx_meta["file"],
@@ -512,7 +920,36 @@ def validate_one(path: Path, hero_catalog: Dict[str, Dict[str, Any]], idx_meta: 
     }
 
 
-def main() -> int:
+def audit_one_cli(audit_bin: str, repo_root: Path, rel_file: str) -> Tuple[str, Dict[str, Any]]:
+    abs_path = TEMPLATES_DIR / rel_file
+    proc = subprocess.run(
+        [audit_bin, "audit", str(abs_path), "--json"],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode not in (0, 4):
+        raise RuntimeError(
+            f"figsmith audit crashed for {rel_file} (rc={proc.returncode}): {proc.stderr.strip()}"
+        )
+    return rel_file, json.loads(proc.stdout)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Validate all 95 curated .figsmith templates")
+    parser.add_argument(
+        "--audit-bin",
+        default=None,
+        help="Optional path to `figsmith` CLI binary; when supplied, runs strict `figsmith audit --json` across all 95 templates and requires 0 errors, 0 warnings, and non-null pass status.",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=min(8, os.cpu_count() or 4),
+        help="Parallel workers for --audit-bin runs.",
+    )
+    args = parser.parse_args(argv)
+
     hero_catalog = load_hero_manifest()
     index_path = TEMPLATES_DIR / "index.json"
     idx = parse_no_duplicate_keys(index_path.read_text(encoding="utf-8"))
@@ -539,10 +976,33 @@ def main() -> int:
     assert idx.get("zeroAttributionTemplateCount") == za_count, (
         f"index.json zeroAttributionTemplateCount {idx.get('zeroAttributionTemplateCount')} != {za_count}"
     )
+
+    audit_summary = ""
+    if args.audit_bin:
+        repo_root = TEMPLATES_DIR.parents[1]
+        failures: List[str] = []
+        rel_files = [entry["file"] for entry in idx["templates"]]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
+            for rel_file, report in ex.map(lambda rf: audit_one_cli(args.audit_bin, repo_root, rf), rel_files):
+                status = report.get("status")
+                score = report.get("score")
+                n_err = len(report.get("errors", []))
+                n_warn = len(report.get("warnings", []))
+                if status != "pass" or score is None or n_err > 0 or n_warn > 0:
+                    failures.append(
+                        f"{rel_file}: status={status} score={score} errors={n_err} warnings={n_warn}"
+                    )
+        if failures:
+            print("STRICT FIGSMITH AUDIT FAILED:", file=sys.stderr)
+            for line in failures:
+                print(f"  - {line}", file=sys.stderr)
+            return 1
+        audit_summary = f" | strict_audit={len(rel_files)}/{expected_total} PASS (0E/0W)"
+
     print(
         f"VALIDATED {len(results)}/{expected_total} templates PASS | "
         f"total_nodes={total_nodes} | total_icon_placements={total_icons} | "
-        f"zero_attribution_templates={za_count} | 0 schema/icon/license errors!"
+        f"zero_attribution_templates={za_count} | 0 schema/icon/license errors!{audit_summary}"
     )
     return 0
 

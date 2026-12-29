@@ -1,3 +1,5 @@
+# RELEASE TEMPLATE — Populated by release.yml / release stamping before submitting to conda-forge.
+# Do not build from git HEAD without stamping the tagged source tarball SHA-256 below.
 {% set name = "figsmith" %}
 {% set version = "0.4.0" %}
 
@@ -7,8 +9,9 @@ package:
 
 source:
   url: https://github.com/jameshyojaelee/FigSmith/archive/refs/tags/v{{ version }}.tar.gz
-  # Compute from the tagged GitHub source archive (note: release `SHA256SUMS.txt` covers prebuilt
-  # binaries/DMGs; verify the tag archive via `curl -sL <url> | shasum -a 256`).
+  # Populated by release.yml / release stamping from the tagged GitHub source archive
+  # (release `SHA256SUMS.txt` covers prebuilt binaries/DMGs; verify the tag archive via
+  # `curl -sL <url> | shasum -a 256`).
   sha256: REPLACE_WITH_RELEASE_TARBALL_SHA256
 
 build:

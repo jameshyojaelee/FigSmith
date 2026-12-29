@@ -4,17 +4,19 @@
 //! dependencies. Discovers system `ffmpeg` directly via hardened directory search without any
 //! shell invocation, streams raw RGBA frames over Tauri v2 binary `tauri::ipc::Request` into
 //! a bounded `sync_channel(4)` (~33 MiB max RAM cap for 1080p), encodes BT.709 H.264 High
-//! `+faststart` MP4 / `libwebp_anim` WebP / adaptive palettegen+paletteuse GIF / VP9 WebM to an
-//! atomic `0600` sibling temp file, writes optional companion `.ATTRIBUTION.md` atomically, and
-//! cleans up reliably via RAII `Drop` and active-cancel polling on cancel, error, or exit.
+//! `+faststart` MP4 / `libwebp_anim` WebP / bounded two-pass palettegen->paletteuse GIF
+//! (`< 50 MiB` RAM, zero single-pass `split` RAM blowup) / BT.709 VP9 WebM to an atomic `0600`
+//! sibling temp file, writes optional companion `.ATTRIBUTION.md` atomically, and cleans up
+//! reliably via RAII `Drop` and active-cancel polling on cancel, error, or exit.
 
 use crate::copilot::{default_cli_search_dirs, resolve_binary_in_dirs};
 use crate::error::DesktopError;
 use crate::LastExportDir;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
+use std::ffi::OsString;
 use std::fs::{self, File, OpenOptions};
-use std::io::{Read, Write};
+use std::io::{BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -165,9 +167,21 @@ pub fn atomic_write_companion_attribution(
     Ok(attr_path)
 }
 
+struct GifTwoPassContext {
+    ffmpeg_bin: PathBuf,
+    raw_spool_path: PathBuf,
+    palette_path: PathBuf,
+    width: u32,
+    height: u32,
+    fps: u32,
+    quality: MotionExportQuality,
+    loop_mode: bool,
+}
+
 struct ActiveExportSession {
     target_path: PathBuf,
     tmp_path: PathBuf,
+    gif_two_pass: Option<GifTwoPassContext>,
     expected_frame_bytes: usize,
     total_frames: u32,
     pushed_frames: AtomicU32,
@@ -182,6 +196,13 @@ struct ActiveExportSession {
 }
 
 impl ActiveExportSession {
+    fn cleanup_gif_intermediates(&self) {
+        if let Some(ref gif) = self.gif_two_pass {
+            let _ = fs::remove_file(&gif.palette_path);
+            let _ = fs::remove_file(&gif.raw_spool_path);
+        }
+    }
+
     fn request_cancel(&self) {
         self.cancelled.store(true, Ordering::Release);
         if let Ok(mut tx) = self.tx.lock() {
@@ -207,6 +228,7 @@ impl ActiveExportSession {
                 let _ = handle.join();
             }
         }
+        self.cleanup_gif_intermediates();
         if !self.committed.load(Ordering::Acquire) {
             let _ = fs::remove_file(&self.tmp_path);
         }
@@ -239,6 +261,7 @@ impl ActiveExportSession {
             .and_then(|mut h| h.take())
             .and_then(|h| h.join().ok())
             .unwrap_or_default();
+        self.cleanup_gif_intermediates();
         if !self.committed.load(Ordering::Acquire) {
             let _ = fs::remove_file(&self.tmp_path);
         }
@@ -252,6 +275,96 @@ impl ActiveExportSession {
         } else {
             DesktopError::ToolError("FFmpeg frame writer closed unexpectedly".to_string())
         }
+    }
+
+    fn run_ffmpeg_offline_pass(
+        &self,
+        ffmpeg_bin: &Path,
+        args: &[OsString],
+        pass_label: &str,
+    ) -> Result<(), DesktopError> {
+        if self.cancelled.load(Ordering::Acquire) {
+            return Err(DesktopError::BadRequest(
+                "Export cancelled during finalization".to_string(),
+            ));
+        }
+
+        let mut spawned = Command::new(ffmpeg_bin)
+            .args(args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| {
+                DesktopError::ToolError(format!("Failed to spawn ffmpeg ({pass_label}): {e}"))
+            })?;
+
+        let stderr_handle = spawned
+            .stderr
+            .take()
+            .map(|err_pipe| thread::spawn(move || read_bounded_stderr(err_pipe, MAX_STDERR_BYTES)));
+
+        if let Ok(mut slot) = self.child.lock() {
+            *slot = Some(spawned);
+        } else {
+            let _ = spawned.kill();
+            let _ = spawned.wait();
+            return Err(DesktopError::ToolError(
+                "Export child lock poisoned".to_string(),
+            ));
+        }
+
+        let status = loop {
+            if self.cancelled.load(Ordering::Acquire) {
+                if let Ok(mut ch) = self.child.lock() {
+                    if let Some(mut c) = ch.take() {
+                        let _ = c.kill();
+                        let _ = c.wait();
+                    }
+                }
+                if let Some(h) = stderr_handle {
+                    let _ = h.join();
+                }
+                return Err(DesktopError::BadRequest(
+                    "Export cancelled during finalization".to_string(),
+                ));
+            }
+            let wait_res = {
+                let mut ch = self.child.lock().map_err(|_| {
+                    DesktopError::ToolError("Export child lock poisoned".to_string())
+                })?;
+                let Some(ref mut c) = *ch else {
+                    return Err(DesktopError::BadRequest(
+                        "Export cancelled during finalization".to_string(),
+                    ));
+                };
+                match c.try_wait()? {
+                    Some(st) => {
+                        let _ = ch.take();
+                        Some(st)
+                    }
+                    None => None,
+                }
+            };
+            match wait_res {
+                Some(st) => break st,
+                None => thread::sleep(Duration::from_millis(25)),
+            }
+        };
+
+        let stderr_text = stderr_handle
+            .and_then(|h| h.join().ok())
+            .unwrap_or_default();
+
+        if !status.success() {
+            let detail = stderr_text.trim();
+            return Err(DesktopError::ToolError(if detail.is_empty() {
+                format!("FFmpeg ({pass_label}) exited with status {status}")
+            } else {
+                format!("FFmpeg ({pass_label}) exited with status {status}: {detail}")
+            }));
+        }
+        Ok(())
     }
 
     fn push_frame_bytes(&self, frame_index: u32, bytes: Vec<u8>) -> Result<(), DesktopError> {
@@ -273,12 +386,15 @@ impl ActiveExportSession {
                 self.expected_frame_bytes
             )));
         }
-        let prev = self.pushed_frames.fetch_add(1, Ordering::AcqRel);
-        if prev >= self.total_frames {
-            self.pushed_frames.fetch_sub(1, Ordering::AcqRel);
+        // C4 MAJOR-10: enforce strict sequential frame ordering (`0, 1, ..., total_frames - 1`).
+        if let Err(expected) = self.pushed_frames.compare_exchange(
+            frame_index,
+            frame_index.saturating_add(1),
+            Ordering::AcqRel,
+            Ordering::Acquire,
+        ) {
             return Err(DesktopError::BadRequest(format!(
-                "Exceeded totalFrames limit ({})",
-                self.total_frames
+                "Out-of-order frameIndex {frame_index}: expected sequential frame {expected}"
             )));
         }
         let sender = {
@@ -303,7 +419,17 @@ impl ActiveExportSession {
         &self,
         attribution_markdown: Option<&str>,
     ) -> Result<MotionExportFinishResponse, DesktopError> {
-        // Close sender so writer thread flushes and closes ffmpeg stdin.
+        // C4 MAJOR-10: reject truncated exports instead of committing partial videos.
+        let pushed = self.pushed_frames.load(Ordering::Acquire);
+        if pushed != self.total_frames {
+            self.abort();
+            return Err(DesktopError::BadRequest(format!(
+                "Incomplete export: received {pushed} of {} frames",
+                self.total_frames
+            )));
+        }
+
+        // Close sender so writer thread flushes and closes ffmpeg stdin (or raw GIF spool file).
         if let Ok(mut tx) = self.tx.lock() {
             let _ = tx.take();
         }
@@ -322,75 +448,121 @@ impl ActiveExportSession {
         // Re-check cancellation right after writer thread exits so cancel during join() returns
         // cancelled instead of "child already terminated" (`#48 #6`).
         if self.cancelled.load(Ordering::Acquire) {
+            self.cleanup_gif_intermediates();
             let _ = fs::remove_file(&self.tmp_path);
             return Err(DesktopError::BadRequest(
                 "Export cancelled during finalization".to_string(),
             ));
         }
 
-        // Poll `try_wait()` so `motion_export_cancel` or app exit can kill ffmpeg during
-        // finalization (e.g., GIF palettegen/paletteuse or +faststart moov relocation, `H3`).
-        let status = {
-            let mut ch = self
-                .child
-                .lock()
-                .map_err(|_| DesktopError::ToolError("Export child lock poisoned".to_string()))?;
-            let Some(mut child) = ch.take() else {
+        if let Some(ref gif) = self.gif_two_pass {
+            if let Err(write_err) = writer_res {
+                self.cleanup_gif_intermediates();
                 let _ = fs::remove_file(&self.tmp_path);
-                if self.cancelled.load(Ordering::Acquire) {
-                    return Err(DesktopError::BadRequest(
-                        "Export cancelled during finalization".to_string(),
-                    ));
-                }
-                return Err(DesktopError::ToolError(
-                    "Export child process already terminated".to_string(),
-                ));
-            };
-            drop(ch);
-            loop {
-                if self.cancelled.load(Ordering::Acquire) {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    let _ = fs::remove_file(&self.tmp_path);
-                    return Err(DesktopError::BadRequest(
-                        "Export cancelled during finalization".to_string(),
-                    ));
-                }
-                match child.try_wait()? {
-                    Some(st) => break st,
-                    None => thread::sleep(Duration::from_millis(25)),
-                }
+                return Err(DesktopError::ToolError(format!(
+                    "GIF frame spool write failed: {write_err}"
+                )));
             }
-        };
 
-        let stderr_text = if let Ok(mut h) = self.stderr_thread.lock() {
-            h.take()
-                .and_then(|handle| handle.join().ok())
-                .unwrap_or_default()
+            // C4 MAJOR-04: Bounded two-pass GIF palettegen -> temp PNG -> paletteuse (< 50 MiB RAM).
+            let pass1_args = build_ffmpeg_gif_pass1_os_args(
+                gif.width,
+                gif.height,
+                gif.fps,
+                gif.quality,
+                &gif.raw_spool_path,
+                &gif.palette_path,
+            );
+            let pass1_res =
+                self.run_ffmpeg_offline_pass(&gif.ffmpeg_bin, &pass1_args, "gif-pass1-palettegen");
+            if let Err(e) = pass1_res {
+                self.cleanup_gif_intermediates();
+                let _ = fs::remove_file(&self.tmp_path);
+                return Err(e);
+            }
+
+            let pass2_args = build_ffmpeg_gif_pass2_os_args(
+                gif.width,
+                gif.height,
+                gif.fps,
+                gif.quality,
+                gif.loop_mode,
+                &gif.raw_spool_path,
+                &gif.palette_path,
+                &self.tmp_path,
+            );
+            let pass2_res =
+                self.run_ffmpeg_offline_pass(&gif.ffmpeg_bin, &pass2_args, "gif-pass2-paletteuse");
+            // Delete temp palette PNG and raw spool immediately after pass 2 regardless of outcome.
+            self.cleanup_gif_intermediates();
+            if let Err(e) = pass2_res {
+                let _ = fs::remove_file(&self.tmp_path);
+                return Err(e);
+            }
         } else {
-            String::new()
-        };
-
-        if let Err(write_err) = writer_res {
-            let _ = fs::remove_file(&self.tmp_path);
-            let detail = if stderr_text.trim().is_empty() {
-                write_err
-            } else {
-                format!("{write_err}: {}", stderr_text.trim())
+            // Poll `try_wait()` so `motion_export_cancel` or app exit can kill ffmpeg during
+            // finalization (e.g., +faststart moov relocation, `H3`).
+            let status = {
+                let mut ch = self.child.lock().map_err(|_| {
+                    DesktopError::ToolError("Export child lock poisoned".to_string())
+                })?;
+                let Some(mut child) = ch.take() else {
+                    let _ = fs::remove_file(&self.tmp_path);
+                    if self.cancelled.load(Ordering::Acquire) {
+                        return Err(DesktopError::BadRequest(
+                            "Export cancelled during finalization".to_string(),
+                        ));
+                    }
+                    return Err(DesktopError::ToolError(
+                        "Export child process already terminated".to_string(),
+                    ));
+                };
+                drop(ch);
+                loop {
+                    if self.cancelled.load(Ordering::Acquire) {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        let _ = fs::remove_file(&self.tmp_path);
+                        return Err(DesktopError::BadRequest(
+                            "Export cancelled during finalization".to_string(),
+                        ));
+                    }
+                    match child.try_wait()? {
+                        Some(st) => break st,
+                        None => thread::sleep(Duration::from_millis(25)),
+                    }
+                }
             };
-            return Err(DesktopError::ToolError(format!(
-                "FFmpeg frame write failed: {detail}"
-            )));
-        }
 
-        if !status.success() {
-            let _ = fs::remove_file(&self.tmp_path);
-            let detail = stderr_text.trim();
-            return Err(DesktopError::ToolError(if detail.is_empty() {
-                format!("FFmpeg exited with status {status}")
+            let stderr_text = if let Ok(mut h) = self.stderr_thread.lock() {
+                h.take()
+                    .and_then(|handle| handle.join().ok())
+                    .unwrap_or_default()
             } else {
-                format!("FFmpeg exited with status {status}: {detail}")
-            }));
+                String::new()
+            };
+
+            if let Err(write_err) = writer_res {
+                let _ = fs::remove_file(&self.tmp_path);
+                let detail = if stderr_text.trim().is_empty() {
+                    write_err
+                } else {
+                    format!("{write_err}: {}", stderr_text.trim())
+                };
+                return Err(DesktopError::ToolError(format!(
+                    "FFmpeg frame write failed: {detail}"
+                )));
+            }
+
+            if !status.success() {
+                let _ = fs::remove_file(&self.tmp_path);
+                let detail = stderr_text.trim();
+                return Err(DesktopError::ToolError(if detail.is_empty() {
+                    format!("FFmpeg exited with status {status}")
+                } else {
+                    format!("FFmpeg exited with status {status}: {detail}")
+                }));
+            }
         }
 
         // Re-check cancellation before committing output to prevent TOCTOU rename after abort (`#48 #3`).
@@ -734,7 +906,134 @@ pub fn validate_export_params(
     Ok(expected)
 }
 
-/// Build deterministic FFmpeg argv for raw RGBA piped input without any shell invocation (`M1`).
+/// Build Pass-1 FFmpeg argv for bounded two-pass GIF palette generation (`palettegen` -> tiny
+/// 16x16 temp PNG). Keeps memory strictly `< 50 MiB` instead of buffering every raw frame in RAM
+/// via single-pass `split[s0][s1]` (`C4 MAJOR-04`).
+pub fn build_ffmpeg_gif_pass1_args(
+    width: u32,
+    height: u32,
+    fps: u32,
+    quality: MotionExportQuality,
+    raw_spool: &Path,
+    palette_out: &Path,
+) -> Vec<String> {
+    build_ffmpeg_gif_pass1_os_args(width, height, fps, quality, raw_spool, palette_out)
+        .into_iter()
+        .map(|s| s.to_string_lossy().into_owned())
+        .collect()
+}
+
+fn build_ffmpeg_gif_pass1_os_args(
+    width: u32,
+    height: u32,
+    fps: u32,
+    quality: MotionExportQuality,
+    raw_spool: &Path,
+    palette_out: &Path,
+) -> Vec<OsString> {
+    let max_colors = match quality {
+        MotionExportQuality::Draft => "128",
+        MotionExportQuality::Publication | MotionExportQuality::Master => "256",
+    };
+    vec![
+        OsString::from("-hide_banner"),
+        OsString::from("-loglevel"),
+        OsString::from("error"),
+        OsString::from("-y"),
+        OsString::from("-f"),
+        OsString::from("rawvideo"),
+        OsString::from("-video_size"),
+        OsString::from(format!("{width}x{height}")),
+        OsString::from("-pixel_format"),
+        OsString::from("rgba"),
+        OsString::from("-framerate"),
+        OsString::from(fps.to_string()),
+        OsString::from("-i"),
+        raw_spool.as_os_str().to_os_string(),
+        OsString::from("-an"),
+        OsString::from("-vf"),
+        OsString::from(format!("palettegen=max_colors={max_colors}:stats_mode=diff")),
+        OsString::from("-frames:v"),
+        OsString::from("1"),
+        palette_out.as_os_str().to_os_string(),
+    ]
+}
+
+/// Build Pass-2 FFmpeg argv for bounded two-pass GIF encoding (`paletteuse` reading the tiny
+/// temp palette PNG generated by Pass 1, `C4 MAJOR-04`).
+#[allow(clippy::too_many_arguments)]
+pub fn build_ffmpeg_gif_pass2_args(
+    width: u32,
+    height: u32,
+    fps: u32,
+    quality: MotionExportQuality,
+    loop_mode: bool,
+    raw_spool: &Path,
+    palette_in: &Path,
+    gif_out: &Path,
+) -> Vec<String> {
+    build_ffmpeg_gif_pass2_os_args(
+        width,
+        height,
+        fps,
+        quality,
+        loop_mode,
+        raw_spool,
+        palette_in,
+        gif_out,
+    )
+    .into_iter()
+    .map(|s| s.to_string_lossy().into_owned())
+    .collect()
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_ffmpeg_gif_pass2_os_args(
+    width: u32,
+    height: u32,
+    fps: u32,
+    quality: MotionExportQuality,
+    loop_mode: bool,
+    raw_spool: &Path,
+    palette_in: &Path,
+    gif_out: &Path,
+) -> Vec<OsString> {
+    let dither_spec = match quality {
+        MotionExportQuality::Draft => "bayer:bayer_scale=4",
+        MotionExportQuality::Publication => "bayer:bayer_scale=3",
+        MotionExportQuality::Master => "sierra2_4a",
+    };
+    vec![
+        OsString::from("-hide_banner"),
+        OsString::from("-loglevel"),
+        OsString::from("error"),
+        OsString::from("-y"),
+        OsString::from("-f"),
+        OsString::from("rawvideo"),
+        OsString::from("-video_size"),
+        OsString::from(format!("{width}x{height}")),
+        OsString::from("-pixel_format"),
+        OsString::from("rgba"),
+        OsString::from("-framerate"),
+        OsString::from(fps.to_string()),
+        OsString::from("-i"),
+        raw_spool.as_os_str().to_os_string(),
+        OsString::from("-i"),
+        palette_in.as_os_str().to_os_string(),
+        OsString::from("-an"),
+        OsString::from("-lavfi"),
+        OsString::from(format!(
+            "[0:v][1:v]paletteuse=dither={dither_spec}:diff_mode=rectangle"
+        )),
+        OsString::from("-loop"),
+        OsString::from(if loop_mode { "0" } else { "-1" }),
+        gif_out.as_os_str().to_os_string(),
+    ]
+}
+
+/// Build deterministic FFmpeg argv for piped single-pass formats (`Mp4`, `Webp`, `Webm`) without
+/// any shell invocation (`M1`). `Gif` intentionally returns `Err` here because GIF uses bounded
+/// two-pass `build_ffmpeg_gif_pass1_args` + `build_ffmpeg_gif_pass2_args` (`C4 MAJOR-04`).
 #[allow(clippy::too_many_arguments)]
 pub fn build_ffmpeg_args(
     format: MotionExportFormat,
@@ -748,6 +1047,42 @@ pub fn build_ffmpeg_args(
     has_h264_metadata_bsf: bool,
     tmp_out: &Path,
 ) -> Result<Vec<String>, DesktopError> {
+    Ok(build_ffmpeg_os_args(
+        format,
+        width,
+        height,
+        fps,
+        quality,
+        loop_mode,
+        has_libx264,
+        has_videotoolbox,
+        has_h264_metadata_bsf,
+        tmp_out,
+    )?
+    .into_iter()
+    .map(|s| s.to_string_lossy().into_owned())
+    .collect())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_ffmpeg_os_args(
+    format: MotionExportFormat,
+    width: u32,
+    height: u32,
+    fps: u32,
+    quality: MotionExportQuality,
+    loop_mode: bool,
+    has_libx264: bool,
+    has_videotoolbox: bool,
+    has_h264_metadata_bsf: bool,
+    tmp_out: &Path,
+) -> Result<Vec<OsString>, DesktopError> {
+    if format == MotionExportFormat::Gif {
+        return Err(DesktopError::BadRequest(
+            "GIF export uses bounded two-pass palettegen/paletteuse (build_ffmpeg_gif_pass1_args + build_ffmpeg_gif_pass2_args)"
+                .to_string(),
+        ));
+    }
     let mut args = vec![
         "-hide_banner".to_string(),
         "-loglevel".to_string(),
@@ -849,13 +1184,18 @@ pub fn build_ffmpeg_args(
             }
         }
         MotionExportFormat::Webp => {
+            let webp_quality = match quality {
+                MotionExportQuality::Draft => "75",
+                MotionExportQuality::Publication => "88",
+                MotionExportQuality::Master => "96",
+            };
             args.extend([
                 "-c:v".to_string(),
                 "libwebp_anim".to_string(),
                 "-lossless".to_string(),
                 "0".to_string(),
                 "-quality".to_string(),
-                "84".to_string(),
+                webp_quality.to_string(),
                 "-compression_level".to_string(),
                 "4".to_string(),
                 "-preset".to_string(),
@@ -864,33 +1204,39 @@ pub fn build_ffmpeg_args(
                 if loop_mode { "0" } else { "1" }.to_string(),
             ]);
         }
-        MotionExportFormat::Gif => {
+        MotionExportFormat::Gif => unreachable!("handled above"),
+        MotionExportFormat::Webm => {
+            // C4 MAJOR-04 & MAJOR-11: explicit BT.709 color matrix + quality-scaled VP9 CRF.
+            let crf = match quality {
+                MotionExportQuality::Draft => "30",
+                MotionExportQuality::Publication => "22",
+                MotionExportQuality::Master => "15",
+            };
             args.extend([
                 "-vf".to_string(),
-                "split[s0][s1];[s0]palettegen=max_colors=256:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle"
+                "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p"
                     .to_string(),
-                "-loop".to_string(),
-                if loop_mode { "0" } else { "-1" }.to_string(),
-            ]);
-        }
-        MotionExportFormat::Webm => {
-            args.extend([
                 "-c:v".to_string(),
                 "libvpx-vp9".to_string(),
                 "-crf".to_string(),
-                "24".to_string(),
+                crf.to_string(),
                 "-b:v".to_string(),
                 "0".to_string(),
-                "-pix_fmt".to_string(),
-                "yuv420p".to_string(),
+                "-colorspace".to_string(),
+                "bt709".to_string(),
+                "-color_primaries".to_string(),
+                "bt709".to_string(),
+                "-color_trc".to_string(),
+                "bt709".to_string(),
                 "-row-mt".to_string(),
                 "1".to_string(),
             ]);
         }
     }
 
-    args.push(tmp_out.to_string_lossy().to_string());
-    Ok(args)
+    let mut os_args: Vec<OsString> = args.into_iter().map(OsString::from).collect();
+    os_args.push(tmp_out.as_os_str().to_os_string());
+    Ok(os_args)
 }
 
 fn random_session_nonce() -> String {
@@ -940,7 +1286,7 @@ fn spawn_export_session(
     ));
 
     // Pre-create `tmp_path` exclusively with `0600` mode to defeat symlink races (`SEC-10`).
-    {
+    let create_private_tmp = |path: &Path| -> Result<File, DesktopError> {
         let mut opts = OpenOptions::new();
         opts.write(true).create_new(true);
         #[cfg(unix)]
@@ -948,10 +1294,82 @@ fn spawn_export_session(
             use std::os::unix::fs::OpenOptionsExt;
             opts.mode(0o600);
         }
-        let _ = opts.open(&tmp_path)?;
+        Ok(opts.open(path)?)
+    };
+    let _ = create_private_tmp(&tmp_path)?;
+
+    if format == MotionExportFormat::Gif {
+        // C4 MAJOR-04: Bounded two-pass GIF export — spool incoming RGBA frames to a `0600`
+        // temp file via bounded `sync_channel(4)` so RAM stays < 50 MiB, then run Pass 1
+        // (`palettegen` -> temp PNG) and Pass 2 (`paletteuse` -> final GIF) in `finish()`.
+        let raw_spool_path = parent.join(format!(
+            ".figsmith-vid.raw.{}.{nonce}.rgba",
+            std::process::id()
+        ));
+        let palette_path = parent.join(format!(
+            ".figsmith-vid.pal.{}.{nonce}.png",
+            std::process::id()
+        ));
+
+        let spool_file = match create_private_tmp(&raw_spool_path) {
+            Ok(f) => f,
+            Err(e) => {
+                let _ = fs::remove_file(&tmp_path);
+                return Err(e);
+            }
+        };
+        if let Err(e) = create_private_tmp(&palette_path) {
+            drop(spool_file);
+            let _ = fs::remove_file(&raw_spool_path);
+            let _ = fs::remove_file(&tmp_path);
+            return Err(e);
+        }
+
+        let (tx, rx) = mpsc::sync_channel::<Vec<u8>>(FRAME_CHANNEL_BOUND);
+        let writer_thread = thread::spawn(move || -> Result<(), String> {
+            let mut writer = BufWriter::with_capacity(256 * 1024, spool_file);
+            while let Ok(frame) = rx.recv() {
+                writer
+                    .write_all(&frame)
+                    .map_err(|e| format!("write to GIF raw spool: {e}"))?;
+            }
+            writer
+                .flush()
+                .map_err(|e| format!("flush GIF raw spool: {e}"))?;
+            Ok(())
+        });
+
+        let now = Instant::now();
+        let session = Arc::new(ActiveExportSession {
+            target_path,
+            tmp_path,
+            gif_two_pass: Some(GifTwoPassContext {
+                ffmpeg_bin: ffmpeg_bin.to_path_buf(),
+                raw_spool_path,
+                palette_path,
+                width,
+                height,
+                fps,
+                quality,
+                loop_mode,
+            }),
+            expected_frame_bytes,
+            total_frames,
+            pushed_frames: AtomicU32::new(0),
+            started_at: now,
+            last_activity: Mutex::new(now),
+            tx: Mutex::new(Some(tx)),
+            child: Mutex::new(None),
+            writer_thread: Mutex::new(Some(writer_thread)),
+            stderr_thread: Mutex::new(None),
+            cancelled: AtomicBool::new(false),
+            committed: AtomicBool::new(false),
+        });
+
+        return Ok((session_id, session));
     }
 
-    let args = match build_ffmpeg_args(
+    let args = match build_ffmpeg_os_args(
         format,
         width,
         height,
@@ -1014,6 +1432,7 @@ fn spawn_export_session(
     let session = Arc::new(ActiveExportSession {
         target_path,
         tmp_path,
+        gif_two_pass: None,
         expected_frame_bytes,
         total_frames,
         pushed_frames: AtomicU32::new(0),
@@ -1504,7 +1923,8 @@ mod tests {
         assert!(webp.contains(&"libwebp_anim".to_string()));
         assert!(webp.windows(2).any(|w| w == ["-loop", "0"]));
 
-        let gif = build_ffmpeg_args(
+        // Single-pass GIF is intentionally disallowed (`C4 MAJOR-04` 29.9 GiB RAM bomb).
+        assert!(build_ffmpeg_args(
             MotionExportFormat::Gif,
             640,
             640,
@@ -1516,9 +1936,35 @@ mod tests {
             false,
             Path::new("/tmp/out.gif"),
         )
-        .unwrap();
-        assert!(gif.iter().any(|a| a.contains("palettegen=max_colors=256")));
-        assert!(gif.windows(2).any(|w| w == ["-loop", "-1"]));
+        .is_err());
+
+        // Bounded two-pass GIF args: Pass 1 palettegen -> temp PNG, Pass 2 paletteuse -> GIF (zero split!)
+        let gif_p1 = build_ffmpeg_gif_pass1_args(
+            640,
+            640,
+            15,
+            MotionExportQuality::Publication,
+            Path::new("/tmp/spool.rgba"),
+            Path::new("/tmp/pal.png"),
+        );
+        assert!(gif_p1.iter().any(|a| a.contains("palettegen=max_colors=256")));
+        assert!(!gif_p1.iter().any(|a| a.contains("split[s0][s1]")));
+        assert_eq!(gif_p1.last().map(String::as_str), Some("/tmp/pal.png"));
+
+        let gif_p2 = build_ffmpeg_gif_pass2_args(
+            640,
+            640,
+            15,
+            MotionExportQuality::Publication,
+            false,
+            Path::new("/tmp/spool.rgba"),
+            Path::new("/tmp/pal.png"),
+            Path::new("/tmp/out.gif"),
+        );
+        assert!(gif_p2.iter().any(|a| a.contains("paletteuse=")));
+        assert!(!gif_p2.iter().any(|a| a.contains("split[s0][s1]")));
+        assert!(gif_p2.windows(2).any(|w| w == ["-loop", "-1"]));
+        assert_eq!(gif_p2.last().map(String::as_str), Some("/tmp/out.gif"));
 
         let webm = build_ffmpeg_args(
             MotionExportFormat::Webm,
@@ -1534,6 +1980,9 @@ mod tests {
         )
         .unwrap();
         assert!(webm.contains(&"libvpx-vp9".to_string()));
+        assert!(webm.iter().any(|a| a.contains("out_color_matrix=bt709")));
+        assert!(webm.windows(2).any(|w| w == ["-colorspace", "bt709"]));
+        assert!(webm.windows(2).any(|w| w == ["-crf", "22"]));
     }
 
     #[test]
@@ -1622,6 +2071,81 @@ mod tests {
             };
             assert!(!tmp_path.exists(), "tmp file must be removed on Drop");
             assert!(!cancel_target.exists());
+
+            // 3. C4 MAJOR-04: Bounded two-pass GIF export runs Pass 1 (palettegen) + Pass 2 (paletteuse)
+            //    and deletes BOTH temp palette PNG and raw spool file afterward!
+            let log_file = dir.path().join("gif_invocations.log");
+            let mock_gif_ffmpeg = make_mock_exec(
+                dir.path(),
+                "ffmpeg-gif",
+                &format!(
+                    "#!/bin/sh\necho \"$*\" >> \"{}\"\nout=\"\"\nfor a in \"$@\"; do out=\"$a\"; done\nprintf 'GIF89a-mock-payload' > \"$out\"\n",
+                    log_file.display()
+                ),
+            );
+            let gif_target = dir.path().join("demo.gif");
+            let (_gif_sid, gif_sess) = spawn_export_session(
+                &mock_gif_ffmpeg,
+                false,
+                false,
+                false,
+                gif_target.clone(),
+                MotionExportFormat::Gif,
+                64,
+                64,
+                15,
+                2,
+                MotionExportQuality::Publication,
+                true,
+            )
+            .unwrap();
+            let (raw_spool_path, palette_path) = {
+                let g = gif_sess.gif_two_pass.as_ref().unwrap();
+                (g.raw_spool_path.clone(), g.palette_path.clone())
+            };
+            // Out-of-order frame rejected (`C4 MAJOR-10`)
+            assert_eq!(
+                gif_sess.push_frame_bytes(1, vec![1u8; 64 * 64 * 4]).unwrap_err().code(),
+                "INVALID"
+            );
+            gif_sess.push_frame_bytes(0, vec![1u8; 64 * 64 * 4]).unwrap();
+            gif_sess.push_frame_bytes(1, vec![2u8; 64 * 64 * 4]).unwrap();
+            let gif_done = gif_sess.finish(None).unwrap();
+            assert!(gif_target.is_file());
+            assert!(gif_done.byte_len > 0);
+            assert!(!palette_path.exists(), "temp palette PNG must be deleted after pass 2");
+            assert!(!raw_spool_path.exists(), "temp raw spool must be deleted after pass 2");
+
+            let inv_log = fs::read_to_string(&log_file).unwrap();
+            let lines: Vec<&str> = inv_log.lines().collect();
+            assert_eq!(lines.len(), 2, "GIF export must invoke ffmpeg in 2 separate passes");
+            assert!(lines[0].contains("palettegen=max_colors=256"));
+            assert!(!lines[0].contains("split[s0][s1]"));
+            assert!(lines[1].contains("paletteuse="));
+            assert!(!lines[1].contains("split[s0][s1]"));
+
+            // 4. C4 MAJOR-10: Truncated finish() before all frames pushed fails & cleans up
+            let trunc_target = dir.path().join("truncated.mp4");
+            let (_tsid, tsess) = spawn_export_session(
+                &mock,
+                true,
+                false,
+                true,
+                trunc_target.clone(),
+                MotionExportFormat::Mp4,
+                64,
+                64,
+                30,
+                3,
+                MotionExportQuality::Draft,
+                false,
+            )
+            .unwrap();
+            tsess.push_frame_bytes(0, vec![9u8; 64 * 64 * 4]).unwrap();
+            let trunc_err = tsess.finish(None).unwrap_err();
+            assert_eq!(trunc_err.code(), "INVALID");
+            assert!(trunc_err.to_string().contains("Incomplete export"));
+            assert!(!trunc_target.exists());
         }
     }
 }

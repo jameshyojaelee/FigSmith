@@ -1504,7 +1504,7 @@
       "radiusMm": 0,
       "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#634C7C",
+      "stroke": "#C88A1E",
       "strokePt": 0.9,
       "type": "shape",
       "visible": true,
@@ -1648,7 +1648,7 @@
       "radiusMm": 2.1,
       "rotationDeg": 0,
       "scale": 1,
-      "stroke": "#634C7C",
+      "stroke": "#C88A1E",
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
@@ -1775,6 +1775,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 8.4
     },
     "b_nuc_inner": {
@@ -1951,7 +1952,7 @@
     "c_footnote": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 8.6,
       "id": "c_footnote",
       "locked": false,
       "name": "Panel c threshold footnote",
@@ -2424,7 +2425,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         131.38,
         90.53
@@ -2446,7 +2447,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         130.02,
         88.77
@@ -2468,7 +2469,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 11",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         129.425,
         85.73
@@ -2490,7 +2491,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         128.83,
         89.85
@@ -2512,7 +2513,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         127.47,
         86.93
@@ -2534,7 +2535,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         126.025,
         85.33
@@ -2556,7 +2557,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 6",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         124.58,
         87.73
@@ -2578,7 +2579,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 7",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         123.73,
         83.45
@@ -2600,7 +2601,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 8",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         120.67,
         84.37
@@ -2622,7 +2623,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 9",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         118.97,
         78.37
@@ -2644,7 +2645,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Depleted hit 10",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         115.23,
         77.57
@@ -2666,7 +2667,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 1",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         152.29,
         90.77
@@ -2688,7 +2689,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 2",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         153.48,
         89.33
@@ -2710,7 +2711,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 3",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         155.01,
         90.13
@@ -2732,7 +2733,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 4",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         156.37,
         88.13
@@ -2754,7 +2755,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 5",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         158.24,
         87.17
@@ -2776,7 +2777,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 6",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         160.62,
         87.97
@@ -2798,7 +2799,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 7",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         162.32,
         82.65
@@ -2820,7 +2821,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 8",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         165.38,
         80.53
@@ -2842,7 +2843,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 9",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         167.08,
         75.45
@@ -2864,7 +2865,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Enriched hit 10",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         153.99,
         87.57
@@ -2886,7 +2887,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 1",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         129.79,
         96.36
@@ -2908,7 +2909,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 2",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         130.98,
         95.04
@@ -2930,7 +2931,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 11",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         136.08,
         93.84
@@ -2952,7 +2953,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 12",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         136.42,
         90.08
@@ -2974,7 +2975,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 13",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         136.93,
         96.24
@@ -2996,7 +2997,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 14",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         137.27,
         94.88
@@ -3018,7 +3019,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 15",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         137.61,
         92.64
@@ -3040,7 +3041,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 16",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         137.95,
         88.96
@@ -3062,7 +3063,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 17",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         138.29,
         95.44
@@ -3084,7 +3085,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 18",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         138.63,
         93.56
@@ -3106,7 +3107,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 19",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         138.97,
         91.16
@@ -3128,7 +3129,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 20",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         139.31,
         96.56
@@ -3150,7 +3151,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 3",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         131.83,
         93.68
@@ -3172,7 +3173,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 21",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         139.65,
         94.48
@@ -3194,7 +3195,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 22",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         139.99,
         92.08
@@ -3216,7 +3217,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 23",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         140.33,
         95.96
@@ -3238,7 +3239,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 24",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         140.67,
         94
@@ -3260,7 +3261,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 25",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         141.01,
         90.48
@@ -3282,7 +3283,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 26",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         141.35,
         95.28
@@ -3304,7 +3305,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 27",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         141.69,
         93.04
@@ -3326,7 +3327,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 28",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         142.2,
         96.32
@@ -3348,7 +3349,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 29",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         142.54,
         94.64
@@ -3370,7 +3371,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 30",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         142.88,
         91.6
@@ -3392,7 +3393,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 4",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         132.68,
         95.84
@@ -3414,7 +3415,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 31",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         143.22,
         95.76
@@ -3436,7 +3437,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 32",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         143.56,
         93.68
@@ -3458,7 +3459,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 33",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         143.9,
         89.76
@@ -3480,7 +3481,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 34",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         144.24,
         96.4
@@ -3502,7 +3503,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 35",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         144.58,
         94.32
@@ -3524,7 +3525,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 36",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         144.92,
         92.4
@@ -3546,7 +3547,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 37",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         145.26,
         95.36
@@ -3568,7 +3569,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 38",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         145.6,
         93.28
@@ -3590,7 +3591,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 39",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         145.94,
         90.88
@@ -3612,7 +3613,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 40",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         146.28,
         96.08
@@ -3634,7 +3635,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 5",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         132.34,
         92.96
@@ -3656,7 +3657,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 41",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         146.62,
         94.16
@@ -3678,7 +3679,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 42",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         147.13,
         91.84
@@ -3700,7 +3701,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 43",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         147.47,
         95.52
@@ -3722,7 +3723,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 44",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         147.98,
         93.52
@@ -3744,7 +3745,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 45",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         148.32,
         90.24
@@ -3766,7 +3767,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 46",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         148.83,
         96.24
@@ -3788,7 +3789,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 47",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         149.17,
         94.4
@@ -3810,7 +3811,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 48",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         149.51,
         92.72
@@ -3832,7 +3833,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 49",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         149.85,
         95.2
@@ -3854,7 +3855,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 50",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         151.21,
         95.68
@@ -3876,7 +3877,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 6",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         134.04,
         96.48
@@ -3898,7 +3899,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 51",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         151.89,
         93.84
@@ -3920,7 +3921,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 52",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         152.74,
         96
@@ -3942,7 +3943,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 53",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         153.59,
         94.72
@@ -3964,7 +3965,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 54",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         154.78,
         96.16
@@ -3986,7 +3987,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 7",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         134.38,
         94.76
@@ -4008,7 +4009,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 8",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         134.72,
         93.16
@@ -4030,7 +4031,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 9",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         135.23,
         91.44
@@ -4052,7 +4053,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Neutral sgRNA 10",
-      "opacity": 0.68,
+      "opacity": 1,
       "originMm": [
         135.57,
         95.68
@@ -4212,7 +4213,7 @@
     "c_xlabel": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "c_xlabel",
       "locked": false,
       "name": "Panel c X label",
@@ -4514,7 +4515,7 @@
     "c_ylabel": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "c_ylabel",
       "locked": false,
       "name": "Panel c Y label",
@@ -5006,7 +5007,7 @@
       "name": "KRAB recruits H3K9me3",
       "opacity": 1,
       "route": "straight",
-      "stroke": "#634C7C",
+      "stroke": "#C88A1E",
       "strokePt": 0.85,
       "to": {
         "nodeId": "grp_b_h3k9",
@@ -5027,7 +5028,7 @@
       "name": "Lentivirus transduction transport",
       "opacity": 1,
       "route": "straight",
-      "stroke": "#3F648C",
+      "stroke": "#2B4663",
       "strokePt": 0.8,
       "to": {
         "nodeId": "grp_transduced",
@@ -5048,7 +5049,7 @@
       "name": "PCR barcodes to NGS flow cell",
       "opacity": 1,
       "route": "straight",
-      "stroke": "#634C7C",
+      "stroke": "#C88A1E",
       "strokePt": 0.8,
       "to": {
         "nodeId": "grp_ngs",

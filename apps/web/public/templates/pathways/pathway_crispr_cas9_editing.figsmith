@@ -45,23 +45,13 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Nucleic_acids/Servier/plasmid.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
         "DNA",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
-        "NHEJ",
+        "MESH:D010957",
         "Nucleic_acids",
-        "RT-qPCR",
-        "SO:0000352",
+        "SO:0000155",
         "Servier",
-        "dsDNA",
-        "plasmid",
-        "qPCR"
+        "circular DNA",
+        "plasmid"
       ],
       "title": "plasmid",
       "viewBox": [
@@ -108,30 +98,12 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/763",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ASO",
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
         "GO:0003723",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
         "MESH:D012313",
-        "NHEJ",
         "RNA",
-        "RNA-seq",
-        "RT-qPCR",
-        "SO:0000352",
         "SO:0000356",
-        "dsDNA",
         "genome",
-        "mRNA",
-        "mRNA-LNP",
-        "plasmid",
-        "qPCR"
+        "nucleic acid"
       ],
       "title": "rna",
       "viewBox": [
@@ -178,30 +150,8 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/765",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "Cryo-EM",
-        "DNA",
-        "GO:0003674",
-        "GO:0005694",
-        "HDR",
         "Line Art",
-        "MESH:D004247",
-        "MESH:D011506",
-        "NHEJ",
-        "Proteins",
-        "RT-qPCR",
-        "SO:0000352",
-        "Vector",
-        "cytokine",
-        "dsDNA",
-        "enzyme",
-        "kinase",
-        "plasmid",
-        "protein"
+        "proteins"
       ],
       "title": "Signaling Protein",
       "viewBox": [
@@ -407,7 +357,7 @@
       },
       "strands": [
         "slot1",
-        "slot5"
+        "slot2"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -549,7 +499,7 @@
         {
           "baseline": "normal",
           "bold": true,
-          "ink": "slot3",
+          "ink": "#0F766E",
           "italic": false,
           "text": "NHEJ -> Indels / Gene KO"
         }

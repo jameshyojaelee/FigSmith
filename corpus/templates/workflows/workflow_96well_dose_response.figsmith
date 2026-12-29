@@ -45,30 +45,11 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/408",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CHEBI:23888",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
         "EFO:0000001",
-        "GO:0005694",
-        "HDR",
-        "IP",
-        "MESH:D004247",
-        "MESH:D004364",
         "MESH:D013594",
-        "NHEJ",
-        "RT-qPCR",
-        "SO:0000352",
-        "compound",
-        "dosing",
-        "drug",
-        "dsDNA",
-        "injection",
         "liquid handling",
-        "micropipette"
+        "micropipette",
+        "pipette"
       ],
       "title": "Pipette",
       "viewBox": [
@@ -166,21 +147,246 @@
     },
     "curve": {
       "creditIds": [],
-      "heightMm": 44,
+      "fontSizePt": 7.5,
+      "heightMm": 52,
       "id": "curve",
       "locked": false,
-      "name": "SigCurve 4PL Curve",
+      "name": "4PL Dose-Response Curve",
       "opacity": 1,
       "originMm": [
-        130,
-        22
+        128,
+        20
       ],
+      "plotKind": "dose_response",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "curve",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "treated",
+          "label": "Compound (IC50 120 nM)",
+          "points": [
+            {
+              "x": -8.34,
+              "y": 5.93
+            },
+            {
+              "x": -8.34,
+              "y": 4.77
+            },
+            {
+              "x": -8.34,
+              "y": 0.5
+            },
+            {
+              "x": -7.863,
+              "y": 10.98
+            },
+            {
+              "x": -7.863,
+              "y": 12.45
+            },
+            {
+              "x": -7.863,
+              "y": 8.9
+            },
+            {
+              "x": -7.386,
+              "y": 21.78
+            },
+            {
+              "x": -7.386,
+              "y": 22.91
+            },
+            {
+              "x": -7.386,
+              "y": 22.35
+            },
+            {
+              "x": -6.908,
+              "y": 48.88
+            },
+            {
+              "x": -6.908,
+              "y": 48.89
+            },
+            {
+              "x": -6.908,
+              "y": 48.74
+            },
+            {
+              "x": -6.431,
+              "y": 78.5
+            },
+            {
+              "x": -6.431,
+              "y": 76.02
+            },
+            {
+              "x": -6.431,
+              "y": 79.27
+            },
+            {
+              "x": -5.954,
+              "y": 90.93
+            },
+            {
+              "x": -5.954,
+              "y": 89.34
+            },
+            {
+              "x": -5.954,
+              "y": 90.61
+            },
+            {
+              "x": -5.477,
+              "y": 92.91
+            },
+            {
+              "x": -5.477,
+              "y": 94.11
+            },
+            {
+              "x": -5.477,
+              "y": 94.82
+            },
+            {
+              "x": -5,
+              "y": 97.55
+            },
+            {
+              "x": -5,
+              "y": 96.27
+            },
+            {
+              "x": -5,
+              "y": 94.5
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "control",
+          "label": "DMSO Vehicle",
+          "points": [
+            {
+              "x": -8.34,
+              "y": 1.49
+            },
+            {
+              "x": -8.34,
+              "y": 2.51
+            },
+            {
+              "x": -8.34,
+              "y": 1.73
+            },
+            {
+              "x": -7.863,
+              "y": 0.63
+            },
+            {
+              "x": -7.863,
+              "y": 3.24
+            },
+            {
+              "x": -7.863,
+              "y": 2.01
+            },
+            {
+              "x": -7.386,
+              "y": 2.53
+            },
+            {
+              "x": -7.386,
+              "y": 0.5
+            },
+            {
+              "x": -7.386,
+              "y": 1.99
+            },
+            {
+              "x": -6.908,
+              "y": 4.15
+            },
+            {
+              "x": -6.908,
+              "y": 2.77
+            },
+            {
+              "x": -6.908,
+              "y": 1.72
+            },
+            {
+              "x": -6.431,
+              "y": 2.95
+            },
+            {
+              "x": -6.431,
+              "y": 3.42
+            },
+            {
+              "x": -6.431,
+              "y": 3.35
+            },
+            {
+              "x": -5.954,
+              "y": 3.04
+            },
+            {
+              "x": -5.954,
+              "y": 0.5
+            },
+            {
+              "x": -5.954,
+              "y": 1.63
+            },
+            {
+              "x": -5.477,
+              "y": 1.7
+            },
+            {
+              "x": -5.477,
+              "y": 1.41
+            },
+            {
+              "x": -5.477,
+              "y": 2.45
+            },
+            {
+              "x": -5,
+              "y": 0.87
+            },
+            {
+              "x": -5,
+              "y": 2.05
+            },
+            {
+              "x": -5,
+              "y": 1.89
+            }
+          ],
+          "shape": "square"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "4PL IC50 Fit (Synthetic)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 46
+      "widthMm": 50,
+      "xLabel": "log10 [Drug] (M)",
+      "xRange": [
+        -8.8,
+        -4.6
+      ],
+      "yLabel": "Inhibition (%)",
+      "yRange": [
+        0,
+        110
+      ]
     },
     "note": {
       "align": "left",
@@ -192,7 +398,7 @@
       "opacity": 1,
       "originMm": [
         10,
-        78
+        82
       ],
       "rotationDeg": 0,
       "runs": [
@@ -201,7 +407,7 @@
           "bold": false,
           "ink": "stroke",
           "italic": false,
-          "text": "8-point 3-fold serial dilution (n = 3 technical replicates)"
+          "text": "8-point 3-fold serial dilution (4.6 nM – 10 µM, n = 3 technical replicates, synthetic)"
         }
       ],
       "scale": 1,
@@ -230,6 +436,13 @@
       "widthMm": 20
     },
     "plate96": {
+      "colorEncoding": "continuous",
+      "colorRamp": {
+        "high": "#12486F",
+        "low": "#EDF6FA",
+        "max": 100,
+        "min": 0
+      },
       "creditIds": [],
       "format": 96,
       "id": "plate96",
@@ -242,484 +455,486 @@
       ],
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "plate96",
+      "showColorbar": true,
+      "sourceId": null,
       "type": "microplate",
+      "units": "Inhibition (%)",
       "visible": true,
       "wells": [
         {
-          "fill": "slot5",
+          "fill": "#EBF4F8",
           "status": "ok",
-          "value": 0.0082
+          "value": 1.06
         },
         {
-          "fill": "slot5",
+          "fill": "#E7F1F6",
           "status": "ok",
-          "value": 0.018
+          "value": 2.45
         },
         {
-          "fill": "slot5",
+          "fill": "#E0ECF2",
           "status": "ok",
-          "value": 0.0392
+          "value": 5.55
         },
         {
-          "fill": "slot5",
+          "fill": "#D1E0E9",
           "status": "ok",
-          "value": 0.0832
+          "value": 12.08
         },
         {
-          "fill": "slot5",
+          "fill": "#B6C9D7",
           "status": "ok",
-          "value": 0.168
+          "value": 24.32
         },
         {
-          "fill": "slot5",
+          "fill": "#8DA8BD",
           "status": "ok",
-          "value": 0.31
+          "value": 42.92
         },
         {
-          "fill": "slot2",
+          "fill": "#6184A0",
           "status": "ok",
-          "value": 0.5
+          "value": 63.76
         },
         {
-          "fill": "slot1",
+          "fill": "#3F688A",
           "status": "ok",
-          "value": 0.69
+          "value": 80.46
         },
         {
-          "fill": "slot1",
+          "fill": "#29577C",
           "status": "ok",
-          "value": 0.832
+          "value": 90.59
         },
         {
-          "fill": "slot1",
+          "fill": "#1D4F75",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.75
         },
         {
-          "fill": "slot1",
+          "fill": "#174B72",
           "status": "ok",
-          "value": 0.9608
+          "value": 98.14
         },
         {
-          "fill": "slot3",
+          "fill": null,
           "status": "overflow",
           "value": null
         },
         {
-          "fill": "slot5",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 1.02
         },
         {
-          "fill": "slot5",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.35
         },
         {
-          "fill": "slot5",
+          "fill": "#E1ECF2",
           "status": "ok",
-          "value": 0.0392
+          "value": 5.34
         },
         {
-          "fill": "slot5",
+          "fill": "#D2E0E9",
           "status": "ok",
-          "value": 0.0832
+          "value": 11.66
         },
         {
-          "fill": "slot5",
+          "fill": "#B8CBD8",
           "status": "ok",
-          "value": 0.168
+          "value": 23.6
         },
         {
-          "fill": "slot5",
+          "fill": "#90AABF",
           "status": "ok",
-          "value": 0.31
+          "value": 41.95
         },
         {
-          "fill": "slot2",
+          "fill": "#6386A2",
           "status": "ok",
-          "value": 0.5
+          "value": 62.83
         },
         {
-          "fill": "slot1",
+          "fill": "#40698A",
           "status": "ok",
-          "value": 0.69
+          "value": 79.82
         },
         {
-          "fill": "slot1",
+          "fill": "#2A587C",
           "status": "ok",
-          "value": 0.832
+          "value": 90.25
         },
         {
-          "fill": "slot1",
+          "fill": "#1E4F75",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.58
         },
         {
-          "fill": "slot1",
+          "fill": "#174B72",
           "status": "ok",
-          "value": 0.9608
+          "value": 98.06
         },
         {
-          "fill": "slot1",
+          "fill": "#144970",
           "status": "ok",
-          "value": 0.982
+          "value": 99.16
         },
         {
-          "fill": "slot5",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.98
         },
         {
-          "fill": "slot5",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.26
         },
         {
-          "fill": "slot5",
+          "fill": "#E1ECF3",
           "status": "ok",
-          "value": 0.0392
+          "value": 5.14
         },
         {
-          "fill": "slot5",
+          "fill": "#D3E1EA",
           "status": "ok",
-          "value": 0.0832
+          "value": 11.25
         },
         {
-          "fill": "slot5",
+          "fill": "#B9CCD9",
           "status": "ok",
-          "value": 0.168
+          "value": 22.88
         },
         {
-          "fill": "slot5",
+          "fill": "#92ACC0",
           "status": "ok",
-          "value": 0.31
+          "value": 40.97
         },
         {
-          "fill": "slot2",
+          "fill": "#6587A3",
           "status": "ok",
-          "value": 0.5
+          "value": 61.89
         },
         {
-          "fill": "slot1",
+          "fill": "#416A8B",
           "status": "ok",
-          "value": 0.69
+          "value": 79.17
         },
         {
-          "fill": "slot1",
+          "fill": "#2B587D",
           "status": "ok",
-          "value": 0.832
+          "value": 89.89
         },
         {
-          "fill": "slot1",
+          "fill": "#1E4F75",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.41
         },
         {
-          "fill": "slot1",
+          "fill": "#184B72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.99
         },
         {
-          "fill": "slot1",
+          "fill": "#144970",
           "status": "ok",
-          "value": 0.982
+          "value": 99.13
         },
         {
-          "fill": "slot5",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.94
         },
         {
-          "fill": "slot5",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.18
         },
         {
-          "fill": "slot5",
+          "fill": "#E2EDF3",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.95
         },
         {
-          "fill": "slot5",
+          "fill": "#D4E2EA",
           "status": "ok",
-          "value": 0.0832
+          "value": 10.86
         },
         {
-          "fill": "slot5",
+          "fill": "#BBCDDA",
           "status": "ok",
-          "value": 0.168
+          "value": 22.18
         },
         {
-          "fill": "slot5",
+          "fill": "#94ADC1",
           "status": "ok",
-          "value": 0.31
+          "value": 40.01
         },
         {
-          "fill": "slot2",
+          "fill": "#6789A4",
           "status": "ok",
-          "value": 0.5
+          "value": 60.94
         },
         {
-          "fill": "slot1",
+          "fill": "#436B8C",
           "status": "ok",
-          "value": 0.69
+          "value": 78.5
         },
         {
-          "fill": "slot1",
+          "fill": "#2B597D",
           "status": "ok",
-          "value": 0.832
+          "value": 89.52
         },
         {
-          "fill": "slot1",
+          "fill": "#1E5075",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.23
         },
         {
-          "fill": "slot1",
+          "fill": "#184B72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.91
         },
         {
-          "fill": "slot1",
+          "fill": "#154970",
           "status": "ok",
-          "value": 0.982
+          "value": 99.09
         },
         {
-          "fill": "slot5",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.91
         },
         {
-          "fill": "slot5",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.09
         },
         {
-          "fill": "slot5",
+          "fill": "#E2EDF3",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.77
         },
         {
-          "fill": "slot5",
+          "fill": "#D5E3EB",
           "status": "ok",
-          "value": 0.0832
+          "value": 10.48
         },
         {
-          "fill": "slot5",
+          "fill": "#BCCEDB",
           "status": "ok",
-          "value": 0.168
+          "value": 21.5
         },
         {
-          "fill": "slot5",
+          "fill": "#96AFC3",
           "status": "ok",
-          "value": 0.31
+          "value": 39.06
         },
         {
-          "fill": "slot2",
+          "fill": "#698AA6",
           "status": "ok",
-          "value": 0.5
+          "value": 59.99
         },
         {
-          "fill": "slot1",
+          "fill": "#446C8D",
           "status": "ok",
-          "value": 0.69
+          "value": 77.82
         },
         {
-          "fill": "slot1",
+          "fill": "#2C5A7E",
           "status": "ok",
-          "value": 0.832
+          "value": 89.14
         },
         {
-          "fill": "slot1",
+          "fill": "#1F5076",
           "status": "ok",
-          "value": 0.9168
+          "value": 95.05
         },
         {
-          "fill": "slot1",
+          "fill": "#184C72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.82
         },
         {
-          "fill": "slot1",
+          "fill": "#154A70",
           "status": "ok",
-          "value": 0.982
+          "value": 99.06
         },
         {
-          "fill": "slot5",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.87
         },
         {
-          "fill": "slot5",
+          "fill": "#E8F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 2.01
         },
         {
-          "fill": "slot5",
+          "fill": "#E2EDF3",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.59
         },
         {
-          "fill": "slot5",
+          "fill": "#D6E3EC",
           "status": "ok",
-          "value": 0.0832
+          "value": 10.11
         },
         {
-          "fill": "slot5",
+          "fill": "#BED0DC",
           "status": "ok",
-          "value": 0.168
+          "value": 20.83
         },
         {
-          "fill": "slot5",
+          "fill": "#98B1C4",
           "status": "ok",
-          "value": 0.31
+          "value": 38.11
         },
         {
-          "fill": "slot2",
+          "fill": "#6B8CA7",
           "status": "ok",
-          "value": 0.5
+          "value": 59.03
         },
         {
-          "fill": "slot1",
+          "fill": "#466D8E",
           "status": "ok",
-          "value": 0.69
+          "value": 77.12
         },
         {
-          "fill": "slot1",
+          "fill": "#2D5A7E",
           "status": "ok",
-          "value": 0.832
+          "value": 88.75
         },
         {
-          "fill": "slot1",
+          "fill": "#1F5076",
           "status": "ok",
-          "value": 0.9168
+          "value": 94.86
         },
         {
-          "fill": "slot1",
+          "fill": "#184C72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.74
         },
         {
-          "fill": "slot1",
+          "fill": "#154A70",
           "status": "ok",
-          "value": 0.982
+          "value": 99.02
         },
         {
-          "fill": "slot5",
+          "fill": "#EBF4F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.84
         },
         {
-          "fill": "slot5",
+          "fill": "#E9F2F7",
           "status": "ok",
-          "value": 0.018
+          "value": 1.94
         },
         {
-          "fill": "slot5",
+          "fill": "#E3EEF4",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.42
         },
         {
-          "fill": "slot5",
+          "fill": "#D7E4EC",
           "status": "ok",
-          "value": 0.0832
+          "value": 9.75
         },
         {
-          "fill": "slot5",
+          "fill": "#BFD1DD",
           "status": "ok",
-          "value": 0.168
+          "value": 20.18
         },
         {
-          "fill": "slot5",
+          "fill": "#9AB2C5",
           "status": "ok",
-          "value": 0.31
+          "value": 37.17
         },
         {
-          "fill": "slot2",
+          "fill": "#6D8EA8",
           "status": "ok",
-          "value": 0.5
+          "value": 58.05
         },
         {
-          "fill": "slot1",
+          "fill": "#476F8F",
           "status": "ok",
-          "value": 0.69
+          "value": 76.4
         },
         {
-          "fill": "slot1",
+          "fill": "#2E5B7F",
           "status": "ok",
-          "value": 0.832
+          "value": 88.34
         },
         {
-          "fill": "slot1",
+          "fill": "#205176",
           "status": "ok",
-          "value": 0.9168
+          "value": 94.66
         },
         {
-          "fill": "slot1",
+          "fill": "#184C72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.65
         },
         {
-          "fill": "slot1",
+          "fill": "#154A70",
           "status": "ok",
-          "value": 0.982
+          "value": 98.98
         },
         {
-          "fill": "slot5",
+          "fill": "#EBF5F9",
           "status": "ok",
-          "value": 0.0082
+          "value": 0.8
         },
         {
-          "fill": "slot5",
+          "fill": "#E9F3F7",
           "status": "ok",
-          "value": 0.018
+          "value": 1.86
         },
         {
-          "fill": "slot5",
+          "fill": "#E3EEF4",
           "status": "ok",
-          "value": 0.0392
+          "value": 4.25
         },
         {
-          "fill": "slot5",
+          "fill": "#D7E5ED",
           "status": "ok",
-          "value": 0.0832
+          "value": 9.41
         },
         {
-          "fill": "slot5",
+          "fill": "#C1D2DE",
           "status": "ok",
-          "value": 0.168
+          "value": 19.54
         },
         {
-          "fill": "slot5",
+          "fill": "#9CB4C7",
           "status": "ok",
-          "value": 0.31
+          "value": 36.24
         },
         {
-          "fill": "slot2",
+          "fill": "#6F8FAA",
           "status": "ok",
-          "value": 0.5
+          "value": 57.08
         },
         {
-          "fill": "slot1",
+          "fill": "#497090",
           "status": "ok",
-          "value": 0.69
+          "value": 75.68
         },
         {
-          "fill": "slot1",
+          "fill": "#2F5C7F",
           "status": "ok",
-          "value": 0.832
+          "value": 87.92
         },
         {
-          "fill": "slot1",
+          "fill": "#205177",
           "status": "ok",
-          "value": 0.9168
+          "value": 94.45
         },
         {
-          "fill": "slot1",
+          "fill": "#194C72",
           "status": "ok",
-          "value": 0.9608
+          "value": 97.55
         },
         {
           "fill": null,
@@ -776,78 +991,7 @@
       "visible": true
     }
   },
-  "provenance": {
-    "curve": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "7ad091074c32402d7d0016fe3bdb9c76370e8502894f66bab6aeaf000182ee20",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "ff6ee7a788e63b1635c3982754d725d6babd2ed61b45f6ba24bebe08903fd6ef"
-          ],
-          "reproScriptSha256": "769b033922e564cd29e74dceabe1ec9b994c5c89c73165d0382702b19ba32fd0",
-          "sourceSha256": "23ce81d85f17736cc3fadc9d90c41b25988a75deae58b242ba401546546af9ec"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
-        "heightMm": 44,
-        "preset": "nature-2col",
-        "widthMm": 46
-      },
-      "selector": {
-        "app": "sigcurve",
-        "file": "data/assays/dose_4pl.csv",
-        "key": "ic50_fit",
-        "kind": "plot"
-      }
-    },
-    "plate96": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "application/json",
-            "nativePx": null,
-            "sha256": "b079625c495aae623a76fa2b0848c234a743958003baed5b383cba5868eb9265",
-            "umPerPx": null
-          },
-          "modality": "plate",
-          "rawInputSha256s": [
-            "f6212a273df402ef46a1f5a6059c716523739b79cce15ed18301042a3585b6e6"
-          ],
-          "reproScriptSha256": "34b843af2a39064d09b9d7f6f89cda27e624c3e5866dfb95de9c8aac1db18aa8",
-          "sourceSha256": "1687fb4052cded0d895c54a5f3ca3485360a8eb77591300b002f491cfe53f1e0"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "plate",
-        "heightMm": 36,
-        "preset": "nature-2col",
-        "widthMm": 54
-      },
-      "selector": {
-        "app": "sigcurve",
-        "file": "data/assays/dose_96w.json",
-        "key": "plate_ic50",
-        "kind": "plate"
-      }
-    }
-  },
+  "provenance": {},
   "schemaVersion": "figsmith-v1.0.0",
   "theme": {
     "paletteId": "okabe-ito",

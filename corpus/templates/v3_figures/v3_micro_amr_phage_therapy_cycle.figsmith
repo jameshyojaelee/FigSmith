@@ -1159,6 +1159,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 82
     },
     "a_pbp": {
@@ -1437,7 +1438,7 @@
       "name": "Pathway Connector",
       "opacity": 1,
       "route": "straight",
-      "stroke": "slot4",
+      "stroke": "#9E1B52",
       "strokePt": 0.85,
       "to": {
         "nodeId": "b_dna",
@@ -1582,6 +1583,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 82
     },
     "b_lbl_c1": {
@@ -2013,6 +2015,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 82
     },
     "c_k1": {
@@ -2459,6 +2462,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 82
     },
     "d_k1": {
@@ -2854,7 +2858,7 @@
           "bold": false,
           "ink": "#334155",
           "italic": true,
-          "text": "Nature Reviews Microbiology 2-col: canonical AMR, HGT DNA transfer, phage cocktails & resensitization"
+          "text": "Canonical AMR, HGT DNA transfer, phage cocktails & resensitization"
         }
       ],
       "scale": 1,

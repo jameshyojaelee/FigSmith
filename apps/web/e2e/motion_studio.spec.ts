@@ -163,6 +163,7 @@ for (const chrome of ["dark", "light"] as const) {
     const titleInput = page.getByTestId("motion-beat-title-input");
     const captionInput = page.getByTestId("motion-beat-caption-input");
     await expect(titleInput).toBeVisible();
+    await expect(titleInput).not.toHaveValue("");
     const origTitle = await titleInput.inputValue();
     await titleInput.fill("Receptor Docking");
     await titleInput.press("Enter");

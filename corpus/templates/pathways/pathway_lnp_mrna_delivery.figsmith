@@ -46,21 +46,11 @@
       "spdx": "CC-BY-3.0",
       "tags": [
         "Cell_membrane",
-        "ER",
-        "EV",
-        "GO:0005764",
-        "GO:0005783",
-        "GO:0005794",
-        "GO:0005840",
-        "Golgi",
-        "MESH:D015388",
+        "GO:0005773",
+        "MESH:D014617",
         "Servier",
-        "autophagy",
-        "endosome",
-        "exosome",
-        "lysosome",
         "organelle",
-        "ribosome"
+        "vacuole"
       ],
       "title": "emptycell vacuole pink 1",
       "viewBox": [
@@ -155,18 +145,8 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Intracellular_components/Servier/protein-1.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "Cas9",
-        "Cryo-EM",
-        "GO:0003674",
         "Intracellular_components",
-        "MESH:D011506",
-        "Servier",
-        "cytokine",
-        "enzyme",
-        "kinase",
-        "protein",
-        "proteomics",
-        "signaling"
+        "Servier"
       ],
       "title": "protein 1",
       "viewBox": [
@@ -174,91 +154,6 @@
         256
       ],
       "zero_attribution_eligible": false
-    },
-    "niaid_700": {
-      "author": "Ryan Kissinger",
-      "id": "niaid_700",
-      "modifications_history": [
-        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
-        "FigSmith v1.0: stripped 228B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Toll-like Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 13.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 97.5
-        },
-        {
-          "name": "west",
-          "x": 55.5,
-          "y": 62.5
-        },
-        {
-          "name": "east",
-          "x": 72.5,
-          "y": 62.5
-        },
-        {
-          "name": "extracellular",
-          "x": 54.5,
-          "y": 6.5
-        },
-        {
-          "name": "membrane_mid",
-          "x": 63.5,
-          "y": 62.5
-        },
-        {
-          "name": "intracellular",
-          "x": 60.5,
-          "y": 119.5
-        }
-      ],
-      "sha256_norm": "c442df5d397fa3f1c09fb8478ba7bbc855bcc17a5685d3146b99fe98827892f2",
-      "sha256_raw": "c772a98cbcd24eb0c6e5ed4fd2e1c3b7af789ddd4d33b743cc024cc15f7a1b8a",
-      "sha256_verbatim": "c442df5d397fa3f1c09fb8478ba7bbc855bcc17a5685d3146b99fe98827892f2",
-      "source": "niaid_bioart",
-      "source_url": "https://bioart.niaid.nih.gov/bioart/700",
-      "spdx": "US-Gov-PD",
-      "tags": [
-        "APC",
-        "CL:0000451",
-        "DC",
-        "GO:0004888",
-        "GO:0005215",
-        "GPCR",
-        "Immunity",
-        "MESH:D003713",
-        "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "PD-1",
-        "PD-L1",
-        "RTK",
-        "TCR",
-        "TRL",
-        "antigen presenting cell",
-        "cDC1",
-        "cDC2",
-        "dendritic cell",
-        "dendritic cells",
-        "ion channel",
-        "macrophages",
-        "pDC"
-      ],
-      "title": "Toll-like Receptor",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": true
     },
     "niaid_763": {
       "author": "Ryan Kissinger",
@@ -298,30 +193,12 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/763",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ASO",
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
         "GO:0003723",
-        "GO:0005694",
-        "HDR",
-        "MESH:D004247",
         "MESH:D012313",
-        "NHEJ",
         "RNA",
-        "RNA-seq",
-        "RT-qPCR",
-        "SO:0000352",
         "SO:0000356",
-        "dsDNA",
         "genome",
-        "mRNA",
-        "mRNA-LNP",
-        "plasmid",
-        "qPCR"
+        "nucleic acid"
       ],
       "title": "rna",
       "viewBox": [
@@ -383,32 +260,83 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/891",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CAR-T",
-        "CD4 T cell",
-        "CD8 CTL",
-        "CL:0000084",
-        "CL:0000815",
-        "CL:0000910",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
-        "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
-        "MESH:D011956",
-        "MESH:D013601",
-        "NHEJ",
-        "RT-qPCR"
+        "GO:0042101",
+        "GO:0042611",
+        "HLA",
+        "MESH:D008285",
+        "MESH:D011948",
+        "MHC",
+        "T cell receptor",
+        "TCR",
+        "antigen presentation",
+        "receptor"
       ],
       "title": "MHC TCR",
+      "viewBox": [
+        128,
+        128
+      ],
+      "zero_attribution_eligible": true
+    },
+    "niaid_945": {
+      "author": "Ryan Kissinger",
+      "id": "niaid_945",
+      "modifications_history": [
+        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
+        "FigSmith v1.0: stripped 114B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "HarmonizeFull",
+      "notice": "Surface Receptor by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 63.5,
+          "y": 30.5
+        },
+        {
+          "name": "south",
+          "x": 63.5,
+          "y": 122.5
+        },
+        {
+          "name": "west",
+          "x": 26.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 101.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 38.5,
+          "y": 5.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 63.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 63.5,
+          "y": 122.5
+        }
+      ],
+      "sha256_norm": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "sha256_raw": "b057589114d0af3510d2f64e9a4a06d1953236001bdf6c47eeaf0cf17d97cc00",
+      "sha256_verbatim": "85ce398b783d6861da445a73fbbd2639d55047007fb0b197a27a5886a5cc2e26",
+      "source": "niaid_bioart",
+      "source_url": "https://bioart.niaid.nih.gov/bioart/945",
+      "spdx": "US-Gov-PD",
+      "tags": [
+        "GO:0004888",
+        "MESH:D011956",
+        "receptor",
+        "signaling"
+      ],
+      "title": "Surface Receptor",
       "viewBox": [
         128,
         128
@@ -601,7 +529,7 @@
       "opacity": 1,
       "originMm": [
         76,
-        86
+        94
       ],
       "rotationDeg": 0,
       "runs": [
@@ -619,9 +547,9 @@
     },
     "ldlr": {
       "creditIds": [
-        "niaid_700"
+        "niaid_945"
       ],
-      "iconId": "niaid_700",
+      "iconId": "niaid_945",
       "id": "ldlr",
       "locked": false,
       "name": "Endocytic Receptor",

@@ -889,7 +889,7 @@
       "kind": "ellipse",
       "locked": false,
       "name": "Degraded mAb fragment",
-      "opacity": 0.85,
+      "opacity": 1,
       "originMm": [
         51.8,
         27.6
@@ -2531,7 +2531,7 @@
     "c_ec50_lbl": {
       "align": "left",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "c_ec50_lbl",
       "locked": false,
       "name": "EC50 annotation",

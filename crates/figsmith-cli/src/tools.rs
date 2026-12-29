@@ -1,4 +1,5 @@
-//! The 35 grounded V1 MCP tools (29 static + 6 Motion Studio, Scene §7) over one native document owner.
+//! The 38 grounded MCP tools (29 V1 static + 6 Motion Studio + 3 V4 scientific authoring)
+//! over one native document owner.
 //!
 //! Every call: closed-schema validation against the published registry → typed decode →
 //! privacy barrier (R-18) → real core/bio/export work → canonical `Success` or `ToolError`.
@@ -22,12 +23,14 @@ use figsmith_core::motion::{
 };
 use figsmith_core::pack::Hit;
 use figsmith_core::schema::{
-    id, journal_registry, App, BoxMm, ConnectorKind, ConnectorNode, Corner, Dock, Endpoint,
-    Evidence, FigSmithDocV1, GroupNode, IconNode, IconStyle, Id, LabwareKind, LabwareNode,
-    LinkedPanelNode, Media, MicroplateNode, Mime, Modality, Paint, PaletteId, Panel,
-    ParametricDnaNode, ParametricMembraneNode, ParentRef, Preset, RenderFormat, RenderSpec, Route,
-    Run, ScaleBarNode, ScaleUnit, SceneNode, SceneTree, Segment, Selector, SelectorKind, ShapeKind,
-    ShapeNode, Side, Source, Spine, TextAlign, TextNode, Well, MM_PER_PT,
+    id, journal_registry, App, BoxMm, ConnectorKind, ConnectorNode, Corner, DataBoundPlotNode,
+    DataPlotKind, DataPlotRefLine, DataPlotSeries, Dock, Endpoint, Evidence, FigSmithDocV1,
+    GroupNode, IconNode, IconStyle, Id, LabwareKind, LabwareNode, LinkedPanelNode, Media,
+    MicroplateNode, Mime, Modality, Paint, PaletteId, Panel, ParametricDnaNode,
+    ParametricMembraneNode, ParametricProteinNode, ParentRef, PathAnchor, PathLineCap,
+    PathLineJoin, Preset, RenderFormat, RenderSpec, Route, Run, ScaleBarNode, ScaleUnit,
+    SceneNode, SceneTree, Segment, Selector, SelectorKind, ShapeKind, ShapeNode, Side, Source,
+    Spine, StrokeMarker, TextAlign, TextNode, VectorPathNode, Well, WidthStopSpec, MM_PER_PT,
 };
 use figsmith_core::spatial::{node_ports, SceneGeometry};
 use figsmith_core::{Failure, FailureCode};
@@ -128,6 +131,11 @@ fn r6(v: f64) -> f64 {
     round_dp(v, 6)
 }
 
+/// Maximum number of concurrently cached documents in one MCP session (`R14-m6` LRU cap).
+pub const MAX_OPEN_DOCS: usize = 32;
+/// Maximum metadata activity log entries retained per session (`R14-m6`).
+const MAX_ACTIVITY_ENTRIES: usize = 2048;
+
 /// Shared harness state: one granted workspace, verified catalog, privacy policy, documents.
 pub struct Harness {
     pub ws: Workspace,
@@ -135,6 +143,8 @@ pub struct Harness {
     pub policy: PrivacyPolicy,
     pub session_zero_only: bool,
     pub docs: BTreeMap<Id, Branch>,
+    /// Least-recently-used ordering of open documents (most recent at the back).
+    pub doc_lru: Vec<Id>,
     pub current: Option<Id>,
     pub latest_report: Option<Report>,
     /// Home directory for BioSuite peer discovery.
@@ -152,12 +162,38 @@ impl Harness {
             policy,
             session_zero_only: false,
             docs: BTreeMap::new(),
+            doc_lru: Vec::new(),
             current: None,
             latest_report: None,
             home: crate::catalog::home_dir(),
             proposal_seq: 0,
             activity: Vec::new(),
         }
+    }
+
+    /// Record `did` as most-recently-used and evict the oldest entry past `MAX_OPEN_DOCS` (`R14-m6`).
+    pub fn touch_doc(&mut self, did: &Id) {
+        self.doc_lru.retain(|x| x != did);
+        self.doc_lru.push(did.clone());
+        while self.docs.len() > MAX_OPEN_DOCS {
+            // Prefer evicting the oldest document that is not `did` and not `current`.
+            let victim_idx = self
+                .doc_lru
+                .iter()
+                .position(|k| k != did && self.current.as_ref() != Some(k))
+                .or_else(|| self.doc_lru.iter().position(|k| k != did));
+            if let Some(idx) = victim_idx {
+                let victim = self.doc_lru.remove(idx);
+                self.docs.remove(&victim);
+            } else {
+                break;
+            }
+        }
+    }
+
+    pub fn insert_doc(&mut self, did: Id, branch: Branch) {
+        self.docs.insert(did.clone(), branch);
+        self.touch_doc(&did);
     }
 
     pub fn branch(&self, doc_id: &str) -> Result<&Branch, Failure> {
@@ -187,10 +223,16 @@ impl Harness {
             Ok(_) => "ok".to_owned(),
             Err(e) => e.failure.code.as_str().to_owned(),
         };
+        if self.activity.len() >= MAX_ACTIVITY_ENTRIES {
+            let drain_n = MAX_ACTIVITY_ENTRIES / 2;
+            self.activity.drain(0..drain_n);
+        }
         self.activity.push((name.to_owned(), code));
         if let Some(d) = args.get("documentId").and_then(Value::as_str) {
             if self.docs.contains_key(d) {
-                self.current = Some(id(d));
+                let did = id(d);
+                self.current = Some(did.clone());
+                self.touch_doc(&did);
             }
         }
         Ok(res)
@@ -243,6 +285,9 @@ impl Harness {
             "clear_motion" => self.clear_motion(a),
             "validate_motion" => self.validate_motion_tool(a),
             "preflight_report" => self.preflight_report(a),
+            "add_data_plot" => self.add_data_plot(a),
+            "add_protein" => self.add_protein(a),
+            "add_vector_path" => self.add_vector_path(a),
             _ => Err(Failure::invalid("").into()),
         }
     }
@@ -514,7 +559,7 @@ impl Harness {
             a["gapMm"].as_f64().ok_or_else(|| Failure::invalid("/gapMm"))?,
             None,
         )?;
-        self.docs.insert(id(doc_id), Branch::open(doc)?);
+        self.insert_doc(id(doc_id), Branch::open(doc)?);
         let s = self.summary(doc_id)?;
         let b = self.branch(doc_id)?;
         Ok(success(Some(&b.doc), Some(b.rev), s))
@@ -523,7 +568,9 @@ impl Harness {
     /// Open a document file (used by `open_document` and the CLI).
     pub fn open_file(&mut self, file: &str) -> Result<Id, Failure> {
         if let Some((k, _)) = self.docs.iter().find(|(_, b)| b.file.as_deref() == Some(file)) {
-            return Ok(k.clone());
+            let found = k.clone();
+            self.touch_doc(&found);
+            return Ok(found);
         }
         // Single-handle container magic-byte sniff + bounded read (zero TOCTOU, `#53 #10`).
         let bytes = self.ws.read_sniffed(file, "/file", 4, |prefix| {
@@ -547,7 +594,7 @@ impl Harness {
         let mut b = Branch::open(doc)?;
         b.file = Some(file.to_owned());
         b.portable = portable;
-        self.docs.insert(did.clone(), b);
+        self.insert_doc(did.clone(), b);
         Ok(did)
     }
 
@@ -603,7 +650,7 @@ impl Harness {
         }
         let mut assets = BTreeMap::new();
         for h in asset_digests {
-            match self.ws.cache_get(&h) {
+            match self.ws.media_get(doc, &h) {
                 CacheRead::Ok(b) => {
                     assets.insert(h, b);
                 }
@@ -1082,7 +1129,7 @@ impl Harness {
             scale: 1.0,
             flip_x: false,
             flip_y: false,
-            shadow: false,
+            shadow: a.get("shadow").and_then(Value::as_bool).unwrap_or(false),
             kind: de::<ShapeKind>(&a["kind"])?,
             width_mm: a["widthMm"].as_f64().unwrap_or_default(),
             height_mm: a["heightMm"].as_f64().unwrap_or_default(),
@@ -1115,7 +1162,10 @@ impl Harness {
             fill_pattern: None,
             extra_strokes: None,
             visual_role: None,
-            editorial_shader: None,
+            editorial_shader: a
+                .get("editorialShader")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
         });
         self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
     }
@@ -1144,17 +1194,22 @@ impl Harness {
             scale_y: None,
             skew_x_deg: None,
             skew_y_deg: None,
-            font_family: None,
-            box_width_mm: None,
+            font_family: a.get("fontFamily").and_then(Value::as_str).map(str::to_owned),
+            box_width_mm: a.get("boxWidthMm").and_then(Value::as_f64),
             line_height: None,
             letter_spacing_em: None,
             path_id: None,
             path_offset: None,
-            halo_hex: None,
-            halo_pt: None,
+            halo_hex: a
+                .get("haloHex")
+                .and_then(Value::as_str)
+                .map(|s| figsmith_core::schema::HexColor::new(s.to_ascii_uppercase()))
+                .transpose()
+                .map_err(|_| Failure::invalid("/haloHex"))?,
+            halo_pt: a.get("haloPt").and_then(Value::as_f64),
             outlined: None,
-            bio_typeset: None,
-            species_mode: None,
+            bio_typeset: a.get("bioTypeset").and_then(Value::as_bool),
+            species_mode: a.get("speciesMode").and_then(Value::as_str).map(str::to_owned),
             visual_role: None,
             editorial_shader: None,
         });
@@ -1208,8 +1263,8 @@ impl Harness {
             route: de::<Route>(&a["route"])?,
             stroke: de(&a["stroke"])?,
             stroke_pt: a["strokePt"].as_f64().unwrap_or(0.5),
-            bend_mm: None,
-            badge: None,
+            bend_mm: a.get("bendMm").and_then(Value::as_f64),
+            badge: a.get("badge").and_then(Value::as_str).map(str::to_owned),
             blend_mode: None,
             visual_role: None,
             editorial_shader: None,
@@ -1447,6 +1502,147 @@ impl Harness {
                 SceneNode::ScaleBar(s) => s.font_pt = val.as_f64().ok_or_else(bad)?,
                 _ => return Err(bad().into()),
             },
+            "flipX" => {
+                let flag = val.as_bool().ok_or_else(bad)?;
+                match &mut node {
+                    SceneNode::Group(x) => x.flip_x = flag,
+                    SceneNode::Icon(x) => x.flip_x = flag,
+                    SceneNode::Membrane(x) => x.flip_x = flag,
+                    SceneNode::Dna(x) => x.flip_x = flag,
+                    SceneNode::ParametricProtein(x) => x.flip_x = flag,
+                    SceneNode::DataPlot(x) => x.flip_x = flag,
+                    SceneNode::Microplate(x) => x.flip_x = flag,
+                    SceneNode::Labware(x) => x.flip_x = flag,
+                    SceneNode::Text(x) => x.flip_x = flag,
+                    SceneNode::Shape(x) => x.flip_x = flag,
+                    SceneNode::VectorPath(x) => x.flip_x = flag,
+                    SceneNode::LinkedPanel(x) => x.flip_x = flag,
+                    _ => return Err(bad().into()),
+                }
+            }
+            "flipY" => {
+                let flag = val.as_bool().ok_or_else(bad)?;
+                match &mut node {
+                    SceneNode::Group(x) => x.flip_y = flag,
+                    SceneNode::Icon(x) => x.flip_y = flag,
+                    SceneNode::Membrane(x) => x.flip_y = flag,
+                    SceneNode::Dna(x) => x.flip_y = flag,
+                    SceneNode::ParametricProtein(x) => x.flip_y = flag,
+                    SceneNode::DataPlot(x) => x.flip_y = flag,
+                    SceneNode::Microplate(x) => x.flip_y = flag,
+                    SceneNode::Labware(x) => x.flip_y = flag,
+                    SceneNode::Text(x) => x.flip_y = flag,
+                    SceneNode::Shape(x) => x.flip_y = flag,
+                    SceneNode::VectorPath(x) => x.flip_y = flag,
+                    SceneNode::LinkedPanel(x) => x.flip_y = flag,
+                    _ => return Err(bad().into()),
+                }
+            }
+            "shadow" => {
+                let flag = val.as_bool().ok_or_else(bad)?;
+                match &mut node {
+                    SceneNode::Group(x) => x.shadow = flag,
+                    SceneNode::Icon(x) => x.shadow = flag,
+                    SceneNode::Membrane(x) => x.shadow = flag,
+                    SceneNode::Dna(x) => x.shadow = flag,
+                    SceneNode::ParametricProtein(x) => x.shadow = flag,
+                    SceneNode::DataPlot(x) => x.shadow = flag,
+                    SceneNode::Microplate(x) => x.shadow = flag,
+                    SceneNode::Labware(x) => x.shadow = flag,
+                    SceneNode::Text(x) => x.shadow = flag,
+                    SceneNode::Shape(x) => x.shadow = flag,
+                    SceneNode::VectorPath(x) => x.shadow = flag,
+                    SceneNode::LinkedPanel(x) => x.shadow = flag,
+                    _ => return Err(bad().into()),
+                }
+            }
+            "editorialShader" => {
+                let shader = if val.is_null() {
+                    None
+                } else {
+                    Some(val.as_str().ok_or_else(bad)?.to_owned())
+                };
+                match &mut node {
+                    SceneNode::Group(x) => x.editorial_shader = shader,
+                    SceneNode::Icon(x) => x.editorial_shader = shader,
+                    SceneNode::Membrane(x) => x.editorial_shader = shader,
+                    SceneNode::Dna(x) => x.editorial_shader = shader,
+                    SceneNode::ParametricProtein(x) => x.editorial_shader = shader,
+                    SceneNode::DataPlot(x) => x.editorial_shader = shader,
+                    SceneNode::Microplate(x) => x.editorial_shader = shader,
+                    SceneNode::Labware(x) => x.editorial_shader = shader,
+                    SceneNode::Text(x) => x.editorial_shader = shader,
+                    SceneNode::Shape(x) => x.editorial_shader = shader,
+                    SceneNode::VectorPath(x) => x.editorial_shader = shader,
+                    SceneNode::LinkedPanel(x) => x.editorial_shader = shader,
+                    SceneNode::Connector(x) => x.editorial_shader = shader,
+                    SceneNode::ScaleBar(x) => x.editorial_shader = shader,
+                }
+            }
+            "bioTypeset" => match &mut node {
+                SceneNode::Text(t) => t.bio_typeset = Some(val.as_bool().ok_or_else(bad)?),
+                _ => return Err(bad().into()),
+            },
+            "speciesMode" => match &mut node {
+                SceneNode::Text(t) => t.species_mode = Some(val.as_str().ok_or_else(bad)?.to_owned()),
+                _ => return Err(bad().into()),
+            },
+            "badge" => match &mut node {
+                SceneNode::Connector(c) => {
+                    c.badge = if val.is_null() {
+                        None
+                    } else {
+                        Some(val.as_str().ok_or_else(bad)?.to_owned())
+                    };
+                }
+                _ => return Err(bad().into()),
+            },
+            "title" => match &mut node {
+                SceneNode::DataPlot(dp) => {
+                    dp.title = if val.is_null() {
+                        None
+                    } else {
+                        Some(val.as_str().ok_or_else(bad)?.to_owned())
+                    };
+                }
+                _ => return Err(bad().into()),
+            },
+            "xLabel" => match &mut node {
+                SceneNode::DataPlot(dp) => {
+                    dp.x_label = if val.is_null() {
+                        None
+                    } else {
+                        Some(val.as_str().ok_or_else(bad)?.to_owned())
+                    };
+                }
+                _ => return Err(bad().into()),
+            },
+            "yLabel" => match &mut node {
+                SceneNode::DataPlot(dp) => {
+                    dp.y_label = if val.is_null() {
+                        None
+                    } else {
+                        Some(val.as_str().ok_or_else(bad)?.to_owned())
+                    };
+                }
+                _ => return Err(bad().into()),
+            },
+            "fontSizePt" => match &mut node {
+                SceneNode::DataPlot(dp) => dp.font_size_pt = Some(val.as_f64().ok_or_else(bad)?),
+                _ => return Err(bad().into()),
+            },
+            "renderStyle" => match &mut node {
+                SceneNode::ParametricProtein(pp) => {
+                    pp.render_style = Some(val.as_str().ok_or_else(bad)?.to_owned());
+                }
+                _ => return Err(bad().into()),
+            },
+            "colorMode" => match &mut node {
+                SceneNode::ParametricProtein(pp) => {
+                    pp.color_mode = Some(val.as_str().ok_or_else(bad)?.to_owned());
+                }
+                _ => return Err(bad().into()),
+            },
             _ => return Err(bad().into()),
         }
         let edits = vec![Edit::Put { node }];
@@ -1597,6 +1793,7 @@ impl Harness {
         let (d, rev) = Self::doc_rev(a)?;
         let target = Self::target_of(a)?;
         let allow = a["allowWarnings"].as_bool().unwrap_or(false);
+        let overwrite = a.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
         let file = a["file"].as_str().unwrap_or_default().to_owned();
         let b = self.branch(&d)?;
         b.check_rev(rev)?;
@@ -1613,6 +1810,12 @@ impl Harness {
             return Err(Failure::invalid("/file").into());
         }
         let path = self.ws.resolve(&file, "/file")?;
+        let credits = generate_credits(&doc);
+        let sidecar = std::path::PathBuf::from(format!("{}.ATTRIBUTION.md", path.display()));
+        // Never overwrite pre-existing workspace files unless caller explicitly opts in (`R14-M1`).
+        if !overwrite && (path.exists() || (!credits.text.is_empty() && sidecar.exists())) {
+            return Err(Failure::new(FailureCode::Forbidden, "/file").into());
+        }
         let low = render::lower(&doc, &self.render_inputs(Overlay::None, None))?;
         if !low.quarantined.is_empty() {
             return Err(Failure::new(FailureCode::HashMismatch, "").into());
@@ -1633,8 +1836,6 @@ impl Harness {
                 did_you_mean: Vec::new(),
             });
         }
-        let credits = generate_credits(&doc);
-        let sidecar = std::path::PathBuf::from(format!("{}.ATTRIBUTION.md", path.display()));
         if !credits.text.is_empty() {
             let md = attribution_markdown(&doc, &credits);
             atomic_write(&sidecar, md.as_bytes()).map_err(|_| Failure::new(FailureCode::Io, "/file"))?;
@@ -2051,6 +2252,21 @@ impl Harness {
             None | Some(Value::Null) => None,
             Some(v) => Some(v.as_str().ok_or_else(|| Failure::invalid("/outFile"))?),
         };
+        let overwrite = a.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
+        // Validate non-overwrite upfront before running report/render (`R14-M1`).
+        let out_path = if let Some(rel_out) = out_file {
+            if !rel_out.to_ascii_lowercase().ends_with(".json") {
+                return Err(Failure::invalid("/outFile").into());
+            }
+            self.deny_sensitive_output(&doc)?;
+            let path = self.ws.resolve(rel_out, "/outFile")?;
+            if !overwrite && path.exists() {
+                return Err(Failure::new(FailureCode::Forbidden, "/outFile").into());
+            }
+            Some((rel_out, path))
+        } else {
+            None
+        };
 
         let encoded = self
             .measure_for_preset(&doc, target, &preset_spec)
@@ -2072,12 +2288,7 @@ impl Harness {
         )?;
 
         let mut payload = serde_json::to_value(&report).unwrap_or_default();
-        if let Some(rel_out) = out_file {
-            if !rel_out.to_ascii_lowercase().ends_with(".json") {
-                return Err(Failure::invalid("/outFile").into());
-            }
-            self.deny_sensitive_output(&doc)?;
-            let path = self.ws.resolve(rel_out, "/outFile")?;
+        if let Some((rel_out, path)) = out_path {
             let pretty = serde_json::to_vec_pretty(&report)
                 .map_err(|_| Failure::new(FailureCode::Io, "/outFile"))?;
             atomic_write(&path, &pretty)
@@ -2095,6 +2306,186 @@ impl Harness {
         }
         let b = self.branch(&d)?;
         Ok(success(Some(&b.doc), Some(b.rev), payload))
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // 36–38 V4 Scientific Authoring Tools (`R14-M3`, `C4-FATAL-08`)
+    // -----------------------------------------------------------------------------------------
+
+    fn add_data_plot(&mut self, a: &Value) -> ToolResult {
+        let (d, rev) = Self::doc_rev(a)?;
+        let (nid, name) = Self::base_node_fields(a["nodeId"].as_str().unwrap_or_default());
+        let node = SceneNode::DataPlot(DataBoundPlotNode {
+            id: nid,
+            name,
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: de(&a["originMm"])?,
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: a
+                .get("editorialShader")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
+            width_mm: a["widthMm"].as_f64().unwrap_or_default(),
+            height_mm: a["heightMm"].as_f64().unwrap_or_default(),
+            plot_kind: de::<DataPlotKind>(&a["plotKind"])?,
+            title: a.get("title").and_then(Value::as_str).map(str::to_owned),
+            x_label: a.get("xLabel").and_then(Value::as_str).map(str::to_owned),
+            y_label: a.get("yLabel").and_then(Value::as_str).map(str::to_owned),
+            show_individuals: a.get("showIndividuals").and_then(Value::as_bool),
+            show_legend: a.get("showLegend").and_then(Value::as_bool),
+            show_trend: a.get("showTrend").and_then(Value::as_bool),
+            x_range: a
+                .get("xRange")
+                .filter(|v| !v.is_null())
+                .map(de)
+                .transpose()?,
+            y_range: a
+                .get("yRange")
+                .filter(|v| !v.is_null())
+                .map(de)
+                .transpose()?,
+            series: de::<Vec<DataPlotSeries>>(&a["series"])?,
+            reference_lines: a
+                .get("referenceLines")
+                .filter(|v| !v.is_null())
+                .map(de::<Vec<DataPlotRefLine>>)
+                .transpose()?,
+            source_file: None,
+            source_sha256: None,
+            font_size_pt: a.get("fontSizePt").and_then(Value::as_f64),
+        });
+        self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
+    }
+
+    fn add_protein(&mut self, a: &Value) -> ToolResult {
+        let (d, rev) = Self::doc_rev(a)?;
+        let (nid, name) = Self::base_node_fields(a["nodeId"].as_str().unwrap_or_default());
+        let node = SceneNode::ParametricProtein(ParametricProteinNode {
+            id: nid,
+            name,
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: de(&a["originMm"])?,
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: a
+                .get("editorialShader")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
+            width_mm: a["widthMm"].as_f64().unwrap_or_default(),
+            height_mm: a["heightMm"].as_f64().unwrap_or_default(),
+            pdb_or_cif: a["pdbOrCif"].as_str().unwrap_or_default().to_owned(),
+            format: a.get("format").and_then(Value::as_str).map(str::to_owned),
+            render_style: a.get("renderStyle").and_then(Value::as_str).map(str::to_owned),
+            color_mode: a.get("colorMode").and_then(Value::as_str).map(str::to_owned),
+            camera_quat: a
+                .get("cameraQuat")
+                .filter(|v| !v.is_null())
+                .map(de)
+                .transpose()?,
+            zoom: a.get("zoom").and_then(Value::as_f64),
+            pinned_residues: a
+                .get("pinnedResidues")
+                .filter(|v| !v.is_null())
+                .map(de)
+                .transpose()?,
+        });
+        self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
+    }
+
+    fn add_vector_path(&mut self, a: &Value) -> ToolResult {
+        let (d, rev) = Self::doc_rev(a)?;
+        let (nid, name) = Self::base_node_fields(a["nodeId"].as_str().unwrap_or_default());
+        let node = SceneNode::VectorPath(VectorPathNode {
+            id: nid,
+            name,
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            credit_ids: vec![],
+            origin_mm: de(&a["originMm"])?,
+            rotation_deg: 0.0,
+            scale: 1.0,
+            flip_x: false,
+            flip_y: false,
+            shadow: false,
+            blend_mode: None,
+            scale_x: None,
+            scale_y: None,
+            skew_x_deg: None,
+            skew_y_deg: None,
+            visual_role: None,
+            editorial_shader: a
+                .get("editorialShader")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
+            anchors: de::<Vec<PathAnchor>>(&a["anchors"])?,
+            closed: a["closed"].as_bool().unwrap_or(false),
+            fill: de(&a["fill"])?,
+            stroke: de(&a["stroke"])?,
+            stroke_pt: a["strokePt"].as_f64().unwrap_or_default(),
+            dash: a
+                .get("dash")
+                .filter(|v| !v.is_null())
+                .map(de)
+                .transpose()?,
+            line_cap: a
+                .get("lineCap")
+                .filter(|v| !v.is_null())
+                .map(de::<PathLineCap>)
+                .transpose()?,
+            line_join: a
+                .get("lineJoin")
+                .filter(|v| !v.is_null())
+                .map(de::<PathLineJoin>)
+                .transpose()?,
+            marker_start: a
+                .get("markerStart")
+                .filter(|v| !v.is_null())
+                .map(de::<StrokeMarker>)
+                .transpose()?,
+            marker_end: a
+                .get("markerEnd")
+                .filter(|v| !v.is_null())
+                .map(de::<StrokeMarker>)
+                .transpose()?,
+            fill_gradient: None,
+            fill_pattern: None,
+            extra_strokes: None,
+            subpaths: None,
+            fill_rule: None,
+            width_profile: a
+                .get("widthProfile")
+                .filter(|v| !v.is_null())
+                .map(de::<Vec<WidthStopSpec>>)
+                .transpose()?,
+            nib_angle_deg: a.get("nibAngleDeg").and_then(Value::as_f64),
+        });
+        self.insert(&d, rev, a["layerId"].as_str().unwrap_or_default(), node, None, vec![], None)
     }
 }
 

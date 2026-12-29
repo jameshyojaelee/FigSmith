@@ -74,12 +74,41 @@ impl Default for NormalizeOptions {
     }
 }
 
+/// Distinguishes actively restyled outputs from identity fallbacks so downstream metrics
+/// never conflate `1.0` verbatim identity fallbacks with actively restyled SVGs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum NormalizationMode {
+    /// Actively restyled (HarmonizeFull / HarmonizePreserveShading / CompositeMultiSlot) and passed QA.
+    #[default]
+    Restyled,
+    /// Classified up-front as `PreserveVerbatimSanitized` (identity pass; no restyling attempted).
+    VerbatimIdentity,
+    /// Attempted restyling failed raster QA and fell back to sanitized verbatim identity.
+    KillSwitchFallback,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QaMetrics {
     pub path_count: usize,
     pub gradient_count: usize,
     pub distinct_hue_clusters: usize,
+    /// Final emitted SVG silhouette IoU against the sanitized verbatim canonical SVG.
     pub silhouette_iou: f32,
+    /// Pre-fallback silhouette IoU of the attempted restyle (`None` if up-front `VerbatimIdentity`).
+    #[serde(default)]
+    pub attempted_silhouette_iou: Option<f32>,
+    /// Foreground pixel recall of the final emitted SVG (`intersection / original_foreground_area`).
+    #[serde(default)]
+    pub before_recall: f32,
+    /// Pre-fallback foreground recall of the attempted restyle (`None` if up-front `VerbatimIdentity`).
+    #[serde(default)]
+    pub attempted_before_recall: Option<f32>,
+    /// True whenever the final emitted SVG is an identity fallback rather than an actively restyled SVG.
+    #[serde(default)]
+    pub fallback_used: bool,
+    /// Explicit normalization outcome separating active restyling from identity fallbacks.
+    #[serde(default)]
+    pub normalization_mode: NormalizationMode,
     pub light_ink_fraction: f32,
     pub dark_ink_fraction: f32,
     pub stroke_min_before_px: Option<f32>,
@@ -467,12 +496,152 @@ struct SvgInventory {
     min_stroke_scaled: Option<f32>,
 }
 
-fn inspect_svg_inventory(svg_xml: &str, scale: f32) -> Result<SvgInventory, NormalizeError> {
+/// 2x2 linear part of an SVG Current Transformation Matrix (CTM), tracking cumulative ancestor
+/// `<g transform="...">` and element `transform="..."` scales so stroke widths are normalized
+/// using true rendered pixels (`effective_scale = ancestor_ctm_scale * outer_scale`, `FATAL-4`).
+#[derive(Debug, Clone, Copy)]
+struct Ctm2x2 {
+    a: f64,
+    b: f64,
+    c: f64,
+    d: f64,
+}
+
+impl Ctm2x2 {
+    const IDENTITY: Self = Self {
+        a: 1.0,
+        b: 0.0,
+        c: 0.0,
+        d: 1.0,
+    };
+
+    fn mul(self, rhs: Self) -> Self {
+        Self {
+            a: self.a * rhs.a + self.c * rhs.b,
+            b: self.b * rhs.a + self.d * rhs.b,
+            c: self.a * rhs.c + self.c * rhs.d,
+            d: self.b * rhs.c + self.d * rhs.d,
+        }
+    }
+
+    fn concat_transform_attr(self, attr: &str) -> Self {
+        let mut cur = self;
+        let mut rest = attr;
+        while let Some(open) = rest.find('(') {
+            let fname = rest[..open]
+                .trim()
+                .trim_start_matches(',')
+                .trim()
+                .to_ascii_lowercase();
+            let after = &rest[open + 1..];
+            let Some(close) = after.find(')') else {
+                break;
+            };
+            let nums: Vec<f64> = after[..close]
+                .split(|ch: char| ch == ',' || ch.is_ascii_whitespace())
+                .filter(|s| !s.is_empty())
+                .filter_map(|s| s.parse::<f64>().ok())
+                .collect();
+            match fname.as_str() {
+                "scale" => {
+                    if let Some(&sx) = nums.first() {
+                        let sy = nums.get(1).copied().unwrap_or(sx);
+                        cur = cur.mul(Self {
+                            a: sx,
+                            b: 0.0,
+                            c: 0.0,
+                            d: sy,
+                        });
+                    }
+                }
+                "matrix" if nums.len() >= 4 => {
+                    cur = cur.mul(Self {
+                        a: nums[0],
+                        b: nums[1],
+                        c: nums[2],
+                        d: nums[3],
+                    });
+                }
+                "rotate" => {
+                    if let Some(&deg) = nums.first() {
+                        let (s, co) = deg.to_radians().sin_cos();
+                        cur = cur.mul(Self {
+                            a: co,
+                            b: s,
+                            c: -s,
+                            d: co,
+                        });
+                    }
+                }
+                "skewx" => {
+                    if let Some(&deg) = nums.first() {
+                        cur = cur.mul(Self {
+                            a: 1.0,
+                            b: 0.0,
+                            c: deg.to_radians().tan(),
+                            d: 1.0,
+                        });
+                    }
+                }
+                "skewy" => {
+                    if let Some(&deg) = nums.first() {
+                        cur = cur.mul(Self {
+                            a: 1.0,
+                            b: deg.to_radians().tan(),
+                            c: 0.0,
+                            d: 1.0,
+                        });
+                    }
+                }
+                _ => {}
+            }
+            rest = &after[close + 1..];
+        }
+        cur
+    }
+
+    fn effective_scale(self) -> f32 {
+        let sx = self.a.hypot(self.b);
+        let sy = self.c.hypot(self.d);
+        let s = (sx * sy).sqrt();
+        if s.is_finite() && s > 1e-9 {
+            s as f32
+        } else {
+            1.0
+        }
+    }
+}
+
+fn node_stroke_scale(node: roxmltree::Node<'_, '_>, node_ctm: Ctm2x2, outer_scale: f32) -> f32 {
+    if node
+        .attribute("vector-effect")
+        .is_some_and(|v| v.trim().eq_ignore_ascii_case("non-scaling-stroke"))
+    {
+        return 1.0;
+    }
+    let s = node_ctm.effective_scale() * outer_scale;
+    if s.is_finite() && s > 1e-9 {
+        s
+    } else {
+        outer_scale
+    }
+}
+
+fn inspect_svg_inventory(svg_xml: &str, outer_scale: f32) -> Result<SvgInventory, NormalizeError> {
     let doc =
         roxmltree::Document::parse(svg_xml).map_err(|e| NormalizeError::Rewrite(e.to_string()))?;
     let mut inv = SvgInventory::default();
 
-    for node in doc.descendants().filter(|n| n.is_element()) {
+    fn walk(
+        node: roxmltree::Node<'_, '_>,
+        parent_ctm: Ctm2x2,
+        outer_scale: f32,
+        inv: &mut SvgInventory,
+    ) {
+        let node_ctm = match node.attribute("transform") {
+            Some(t) => parent_ctm.concat_transform_attr(t),
+            None => parent_ctm,
+        };
         let tag = node.tag_name().name();
         match tag {
             "path" | "rect" | "circle" | "ellipse" | "polygon" | "polyline" | "line" => {
@@ -506,8 +675,9 @@ fn inspect_svg_inventory(svg_xml: &str, scale: f32) -> Result<SvgInventory, Norm
                             .attribute("stroke-width")
                             .and_then(|v| v.trim_end_matches("px").parse::<f32>().ok())
                             .unwrap_or(1.0);
-                        let eff = sw * scale;
-                        if eff > 0.0 {
+                        let effective_scale = node_stroke_scale(node, node_ctm, outer_scale);
+                        let eff = sw * effective_scale;
+                        if eff > 0.0 && eff.is_finite() {
                             inv.min_stroke_scaled = Some(match inv.min_stroke_scaled {
                                 Some(prev) => prev.min(eff),
                                 None => eff,
@@ -528,7 +698,13 @@ fn inspect_svg_inventory(svg_xml: &str, scale: f32) -> Result<SvgInventory, Norm
             }
             _ => {}
         }
+
+        for child in node.children().filter(|c| c.is_element()) {
+            walk(child, node_ctm, outer_scale, inv);
+        }
     }
+
+    walk(doc.root_element(), Ctm2x2::IDENTITY, outer_scale, &mut inv);
     Ok(inv)
 }
 
@@ -558,34 +734,95 @@ fn classify_tier(
     NormalizationTier::HarmonizeFull
 }
 
-/// Power-law stroke compression into unified editorial optical band (1.05–2.0 px on 128-grid).
-fn normalize_stroke_width_in_source_units(raw_sw: f32, scale: f32, tier: NormalizationTier) -> f32 {
-    let eff = raw_sw * scale;
-    if eff <= 0.0 || !eff.is_finite() {
+/// Idempotent power-law stroke normalization in source units using the full cumulative CTM scale
+/// (`effective_scale = ancestor_ctm_scale * outer_scale`, `FATAL-4`).
+///
+/// - Strokes already inside the target editorial band (`[1.15, 2.05]` px for `HarmonizeFull`,
+///   `[0.90, 2.40]` px for shaded/composite tiers) stay unchanged so re-normalization is idempotent.
+/// - Thick structural fill-less strokes (`!has_fill`, e.g. `niaid_720` stroked bars) are preserved
+///   rather than crushed down to thin outlines.
+fn normalize_stroke_width_in_source_units(
+    raw_sw: f32,
+    effective_scale: f32,
+    tier: NormalizationTier,
+    has_fill: bool,
+) -> f32 {
+    let eff = raw_sw * effective_scale;
+    if eff <= 0.0 || !eff.is_finite() || effective_scale <= 0.0 || !effective_scale.is_finite() {
         return raw_sw;
     }
     let target_eff = match tier {
         NormalizationTier::PreserveVerbatimSanitized => eff,
         NormalizationTier::HarmonizeFull => {
-            // Pull hairlines up & tame heavy 4px outlines smoothly via γ = 0.45 around 1.55 px
-            (1.55 * (eff / 1.55).powf(0.45)).clamp(1.15, 2.05)
+            if (1.15..=2.05).contains(&eff) || (!has_fill && eff > 2.05) {
+                eff
+            } else {
+                // Pull hairlines up & tame heavy filled-shape outlines smoothly into [1.15, 2.05] px
+                (1.55 * (eff / 1.55).powf(0.45)).clamp(1.15, 2.05)
+            }
         }
         NormalizationTier::HarmonizePreserveShading | NormalizationTier::CompositeMultiSlot => {
-            // Fix Servier 0.116 px hairline collapse while keeping delicate anatomical line hierarchy
             if eff < 0.90 {
                 (0.95 + eff * 0.25).clamp(0.95, 1.35)
-            } else if eff > 2.40 {
+            } else if eff > 2.40 && has_fill {
                 (1.65 * (eff / 1.65).powf(0.45)).clamp(1.50, 2.25)
             } else {
                 eff
             }
         }
     };
-    target_eff / scale
+    target_eff / effective_scale
+}
+
+fn theme_slug(theme: StudioTheme) -> &'static str {
+    match theme {
+        StudioTheme::FigSmithEditorial => "figsmith-editorial",
+        StudioTheme::OkabeItoCvd => "okabe-ito-cvd",
+        StudioTheme::NaturePastel => "nature-pastel",
+        StudioTheme::MonochromeSlate => "monochrome-slate",
+        StudioTheme::DarkPresentation => "dark-presentation",
+        StudioTheme::OriginalArtist => "original-artist",
+    }
+}
+
+fn tier_slug(tier: NormalizationTier) -> &'static str {
+    match tier {
+        NormalizationTier::HarmonizeFull => "harmonize-full",
+        NormalizationTier::HarmonizePreserveShading => "harmonize-preserve-shading",
+        NormalizationTier::CompositeMultiSlot => "composite-multi-slot",
+        NormalizationTier::PreserveVerbatimSanitized => "preserve-verbatim-sanitized",
+    }
+}
+
+fn parse_tier_slug(s: &str) -> Option<NormalizationTier> {
+    match s {
+        "harmonize-full" => Some(NormalizationTier::HarmonizeFull),
+        "harmonize-preserve-shading" => Some(NormalizationTier::HarmonizePreserveShading),
+        "composite-multi-slot" => Some(NormalizationTier::CompositeMultiSlot),
+        "preserve-verbatim-sanitized" => Some(NormalizationTier::PreserveVerbatimSanitized),
+        _ => None,
+    }
+}
+
+fn canvas_spec(opts: &NormalizeOptions) -> String {
+    format!(
+        "{:.0}:{:.0}:{:.0}",
+        opts.canonical_size, opts.padding, opts.max_major_axis
+    )
+}
+
+struct NormalizationStamp {
+    theme: &'static str,
+    tier: &'static str,
+    canvas: String,
+    contour: bool,
+    semantic: bool,
+    natural_hue: bool,
 }
 
 /// Rewrite canonical `usvg`-flattened SVG into normalized `viewBox`, applying tier-specific
-/// stroke unification, optional clean contour keyline on flat unstroked silhouettes, and Oklab theme mapping.
+/// CTM-aware stroke unification, optional clean contour keyline on flat unstroked silhouettes,
+/// and Oklab theme mapping.
 #[allow(clippy::too_many_arguments)]
 fn rewrite_canonical_svg(
     usvg_xml: &str,
@@ -597,6 +834,7 @@ fn rewrite_canonical_svg(
     tier: NormalizationTier,
     harmonizer: &PaletteHarmonizer,
     add_silhouette_contour: bool,
+    stamp: Option<&NormalizationStamp>,
 ) -> Result<(String, Option<f32>), NormalizeError> {
     let doc =
         roxmltree::Document::parse(usvg_xml).map_err(|e| NormalizeError::Rewrite(e.to_string()))?;
@@ -620,6 +858,7 @@ fn rewrite_canonical_svg(
         if child.tag_name().name() == "defs" {
             emit_rewritten_node(
                 child,
+                Ctm2x2::IDENTITY,
                 scale,
                 tier,
                 harmonizer,
@@ -638,11 +877,30 @@ fn rewrite_canonical_svg(
         "transform",
         &format!("translate({tx:.4},{ty:.4}) scale({scale:.6})"),
     );
+    if let Some(st) = stamp {
+        w.write_attribute("data-figsmith-normalized", "v1");
+        w.write_attribute("data-figsmith-theme", st.theme);
+        w.write_attribute("data-figsmith-tier", st.tier);
+        w.write_attribute("data-figsmith-canvas", &st.canvas);
+        w.write_attribute(
+            "data-figsmith-contour",
+            if st.contour { "1" } else { "0" },
+        );
+        w.write_attribute(
+            "data-figsmith-semantic",
+            if st.semantic { "1" } else { "0" },
+        );
+        w.write_attribute(
+            "data-figsmith-natural-hue",
+            if st.natural_hue { "1" } else { "0" },
+        );
+    }
 
     for child in root.children().filter(|c| c.is_element()) {
         if child.tag_name().name() != "defs" {
             emit_rewritten_node(
                 child,
+                Ctm2x2::IDENTITY,
                 scale,
                 tier,
                 harmonizer,
@@ -662,7 +920,8 @@ fn rewrite_canonical_svg(
 #[allow(clippy::too_many_arguments)]
 fn emit_rewritten_node(
     node: roxmltree::Node<'_, '_>,
-    scale: f32,
+    parent_ctm: Ctm2x2,
+    outer_scale: f32,
     tier: NormalizationTier,
     harmonizer: &PaletteHarmonizer,
     add_silhouette_contour: bool,
@@ -670,6 +929,11 @@ fn emit_rewritten_node(
     min_stroke_after: &mut Option<f32>,
     w: &mut xmlwriter::XmlWriter,
 ) {
+    let node_ctm = match node.attribute("transform") {
+        Some(t) => parent_ctm.concat_transform_attr(t),
+        None => parent_ctm,
+    };
+    let effective_scale = node_stroke_scale(node, node_ctm, outer_scale);
     let tag = node.tag_name().name();
     // On DarkPresentation, even high-path monochrome silhouettes invert cleanly (#233044 -> #E2E8F0)
     let monochrome_dark_invert = harmonizer.theme == StudioTheme::DarkPresentation
@@ -706,6 +970,10 @@ fn emit_rewritten_node(
         .map(|s| !s.eq_ignore_ascii_case("none"))
         .unwrap_or(false);
     let has_explicit_fill = node.attribute("fill").is_some();
+    let has_visible_fill = node
+        .attribute("fill")
+        .map(|f| !f.eq_ignore_ascii_case("none") && !f.eq_ignore_ascii_case("transparent"))
+        .unwrap_or(true);
     let has_solid_fill = node.attribute("fill").and_then(parse_css_rgb).is_some();
     let opacity_ok = node
         .attribute("opacity")
@@ -723,7 +991,7 @@ fn emit_rewritten_node(
     for attr in node.attributes() {
         let name = attr.name();
         let val = attr.value();
-        if name == "xmlns" || name.starts_with("xmlns:") {
+        if name == "xmlns" || name.starts_with("xmlns:") || name.starts_with("data-figsmith-") {
             continue;
         }
         if will_add_contour
@@ -767,8 +1035,13 @@ fn emit_rewritten_node(
             }
             "stroke-width" if is_shape => {
                 if let Ok(raw_sw) = val.trim_end_matches("px").parse::<f32>() {
-                    let norm_sw = normalize_stroke_width_in_source_units(raw_sw, scale, tier);
-                    let eff_after = norm_sw * scale;
+                    let norm_sw = normalize_stroke_width_in_source_units(
+                        raw_sw,
+                        effective_scale,
+                        tier,
+                        has_visible_fill,
+                    );
+                    let eff_after = norm_sw * effective_scale;
                     *min_stroke_after = Some(match *min_stroke_after {
                         Some(prev) => prev.min(eff_after),
                         None => eff_after,
@@ -800,8 +1073,9 @@ fn emit_rewritten_node(
 
     // If stroked shape omitted explicit stroke-width (SVG default = 1.0 in source units), normalize it!
     if is_shape && has_explicit_stroke && !wrote_stroke_width {
-        let norm_sw = normalize_stroke_width_in_source_units(1.0, scale, tier);
-        let eff_after = norm_sw * scale;
+        let norm_sw =
+            normalize_stroke_width_in_source_units(1.0, effective_scale, tier, has_visible_fill);
+        let eff_after = norm_sw * effective_scale;
         *min_stroke_after = Some(match *min_stroke_after {
             Some(prev) => prev.min(eff_after),
             None => eff_after,
@@ -811,7 +1085,7 @@ fn emit_rewritten_node(
 
     // Add subtle crisp studio ink keyline ONLY on eligible opaque flat unstroked silhouettes (R-16!)
     if will_add_contour {
-        let contour_sw = 1.20_f32 / scale;
+        let contour_sw = 1.20_f32 / effective_scale;
         w.write_attribute("stroke", &harmonizer.stroke_color.to_hex());
         w.write_attribute("stroke-width", &format!("{contour_sw:.4}"));
         w.write_attribute("stroke-linejoin", "round");
@@ -830,7 +1104,8 @@ fn emit_rewritten_node(
         if child.is_element() {
             emit_rewritten_node(
                 child,
-                scale,
+                node_ctm,
+                outer_scale,
                 tier,
                 harmonizer,
                 add_silhouette_contour,
@@ -1226,6 +1501,126 @@ pub fn process_icon(
     // 2. Untrusted SVG Security Firewall (R-16: DTD, <script>, <use> bomb, embedded rasters)
     let prepass = sanitize_and_validate(raw_svg, &opts.firewall)?;
 
+    // 2b. Idempotency guard (`FATAL-4`): if the sanitized SVG is already a canonical v1 output
+    // for the exact same (theme, canvas, semantic-preservation, natural-hue) parameters, return
+    // it unchanged so `process_icon(process_icon(x))` preserves `sha256_norm`, rendered stroke
+    // widths, and silhouette IoU = 1.0 with zero drift or double-wrapping.
+    let expected_canvas = canvas_spec(opts);
+    let expected_theme = theme_slug(opts.theme);
+    if let Ok(pre_doc) = roxmltree::Document::parse(&prepass.clean_xml) {
+        let pre_root = pre_doc.root_element();
+        if let Some(g_root) = pre_root
+            .children()
+            .find(|c| c.is_element() && c.tag_name().name() == "g" && c.attribute("id") == Some("figsmith-root"))
+        {
+            if g_root.attribute("data-figsmith-normalized") == Some("v1")
+                && g_root.attribute("data-figsmith-theme") == Some(expected_theme)
+                && g_root.attribute("data-figsmith-canvas") == Some(expected_canvas.as_str())
+                && g_root.attribute("data-figsmith-semantic")
+                    == Some(if meta.preserve_semantic_colors { "1" } else { "0" })
+            {
+                let stamped_natural = g_root.attribute("data-figsmith-natural-hue") == Some("1");
+                let natural_matches = match meta.preserve_natural_hue {
+                    Some(v) => v == stamped_natural,
+                    None => true,
+                };
+                if natural_matches {
+                    if let (Some(stamped_tier), Some(vb_attr)) = (
+                        g_root.attribute("data-figsmith-tier").and_then(parse_tier_slug),
+                        pre_root.attribute("viewBox"),
+                    ) {
+                        let vb_nums: Vec<f32> = vb_attr
+                            .split(|c: char| c == ',' || c.is_ascii_whitespace())
+                            .filter(|s| !s.is_empty())
+                            .filter_map(|s| s.parse::<f32>().ok())
+                            .collect();
+                        if vb_nums.len() == 4 && vb_nums[2] > 0.0 && vb_nums[3] > 0.0 {
+                            let usvg_opts = sandboxed_usvg_options();
+                            let resolvers = sandboxed_usvg_resolvers();
+                            let tree = usvg::Tree::from_str(&prepass.clean_xml, &usvg_opts, &resolvers)
+                                .map_err(|e| NormalizeError::UsvgParse(e.to_string()))?;
+                            if compute_tight_tree_bounds(&tree).is_some() {
+                                let vb_w = vb_nums[2];
+                                let vb_h = vb_nums[3];
+                                let inv = inspect_svg_inventory(&prepass.clean_xml, 1.0)?;
+                                let probe_harm = PaletteHarmonizer::fit(&inv.colors, 6, opts.theme);
+                                let distinct_hues = probe_harm.clusters.len();
+                                let include_transmembrane = is_transmembrane_icon(meta);
+                                let (iou, before_recall, light_ink, dark_ink, ports) =
+                                    evaluate_raster_qa(
+                                        &prepass.clean_xml,
+                                        &prepass.clean_xml,
+                                        vb_w,
+                                        vb_h,
+                                        include_transmembrane,
+                                    )?;
+                                let used_contour =
+                                    g_root.attribute("data-figsmith-contour") == Some("1");
+                                let normalization_mode =
+                                    if stamped_tier == NormalizationTier::PreserveVerbatimSanitized
+                                    {
+                                        NormalizationMode::VerbatimIdentity
+                                    } else {
+                                        NormalizationMode::Restyled
+                                    };
+                                let restyled = normalization_mode == NormalizationMode::Restyled;
+                                let normalized_svg = prepass.clean_xml.clone();
+                                let sha256_norm = sha256_hex(normalized_svg.as_bytes());
+                                let mut modifications_history = meta.prior_modifications.clone();
+                                modifications_history.push(format!(
+                                    "FigSmith v1.0: idempotent canonical pass ({}x{} viewBox, tier={:?}, theme={:?}, preserve_natural_hue={})",
+                                    vb_w, vb_h, stamped_tier, opts.theme, stamped_natural
+                                ));
+                                return Ok(NormalizedIcon {
+                                    id: meta.id.clone(),
+                                    title: meta.title.clone(),
+                                    source: meta.source.clone(),
+                                    source_url: meta.source_url.clone(),
+                                    author: meta.author.clone(),
+                                    spdx,
+                                    zero_attribution_eligible: spdx.zero_attribution_eligible(),
+                                    cc_by_3_strict_warning: spdx
+                                        .requires_strict_cc_by_3_warning(),
+                                    category: meta.category.clone(),
+                                    preserve_natural_hue: stamped_natural,
+                                    viewbox_width: vb_w,
+                                    viewbox_height: vb_h,
+                                    tier: stamped_tier,
+                                    sha256_raw,
+                                    sha256_norm,
+                                    modifications_history,
+                                    anchor_ports: ports,
+                                    qa: QaMetrics {
+                                        path_count: inv.path_count,
+                                        gradient_count: inv.gradient_count,
+                                        distinct_hue_clusters: distinct_hues,
+                                        silhouette_iou: iou,
+                                        attempted_silhouette_iou: restyled.then_some(iou),
+                                        before_recall,
+                                        attempted_before_recall: restyled.then_some(before_recall),
+                                        fallback_used: !restyled,
+                                        normalization_mode,
+                                        light_ink_fraction: light_ink,
+                                        dark_ink_fraction: dark_ink,
+                                        stroke_min_before_px: inv.min_stroke_scaled,
+                                        stroke_min_after_px: inv.min_stroke_scaled,
+                                        added_contour_keyline: used_contour,
+                                        kill_switch_triggered: false,
+                                        kill_switch_reason: None,
+                                        raw_bytes: raw_svg.len(),
+                                        normalized_bytes: normalized_svg.len(),
+                                    },
+                                    verbatim_svg: prepass.clean_xml,
+                                    normalized_svg,
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // 3. Sandboxed `usvg 0.51.0` parse & exact tight path bounding box (never trust upstream viewBox!)
     let usvg_opts = sandboxed_usvg_options();
     let resolvers = sandboxed_usvg_resolvers();
@@ -1277,6 +1672,7 @@ pub fn process_icon(
         NormalizationTier::PreserveVerbatimSanitized,
         &noop_harm,
         false,
+        None,
     )?;
 
     // Eligibility gate for crisp studio contour keyline (R-16: ONLY opaque, flat, unstroked, low-path icons!)
@@ -1288,6 +1684,14 @@ pub fn process_icon(
         && inv.path_count <= 24
         && !(opts.theme == StudioTheme::DarkPresentation && distinct_hues == 0);
 
+    let norm_stamp = NormalizationStamp {
+        theme: expected_theme,
+        tier: tier_slug(tier),
+        canvas: expected_canvas.clone(),
+        contour: add_contour,
+        semantic: meta.preserve_semantic_colors,
+        natural_hue: preserve_natural_hue,
+    };
     let (mut normalized_svg, mut stroke_min_after) = rewrite_canonical_svg(
         &flattened_svg,
         vb_w,
@@ -1298,16 +1702,22 @@ pub fn process_icon(
         tier,
         &harmonizer,
         add_contour,
+        Some(&norm_stamp),
     )?;
 
+    let initial_tier = tier;
+    let restyling_attempted = initial_tier != NormalizationTier::PreserveVerbatimSanitized;
+
     // 5. Automated Before-vs-After Raster QA & Kill Switch (R-16)
-    let (mut iou, before_recall, mut light_ink, mut dark_ink, mut ports) = evaluate_raster_qa(
+    let (mut iou, mut before_recall, mut light_ink, mut dark_ink, mut ports) = evaluate_raster_qa(
         &verbatim_svg,
         &normalized_svg,
         vb_w,
         vb_h,
         include_transmembrane,
     )?;
+    let attempted_silhouette_iou = restyling_attempted.then_some(iou);
+    let attempted_before_recall = restyling_attempted.then_some(before_recall);
 
     let mut kill_switch_triggered = false;
     let mut kill_switch_reason = None;
@@ -1328,7 +1738,27 @@ pub fn process_icon(
             "before_recall={before_recall:.3} iou={iou:.3} light_ink={light_ink:.3} dark_ink={dark_ink:.3} -> fallback PreserveVerbatimSanitized"
         ));
         tier = NormalizationTier::PreserveVerbatimSanitized;
-        normalized_svg = verbatim_svg.clone();
+        let fallback_stamp = NormalizationStamp {
+            theme: expected_theme,
+            tier: tier_slug(tier),
+            canvas: expected_canvas,
+            contour: false,
+            semantic: meta.preserve_semantic_colors,
+            natural_hue: preserve_natural_hue,
+        };
+        let (fallback_svg, _) = rewrite_canonical_svg(
+            &flattened_svg,
+            vb_w,
+            vb_h,
+            scale,
+            tx,
+            ty,
+            NormalizationTier::PreserveVerbatimSanitized,
+            &noop_harm,
+            false,
+            Some(&fallback_stamp),
+        )?;
+        normalized_svg = fallback_svg;
         stroke_min_after = inv.min_stroke_scaled;
         used_contour = false;
         let qa2 = evaluate_raster_qa(
@@ -1339,10 +1769,20 @@ pub fn process_icon(
             include_transmembrane,
         )?;
         iou = qa2.0;
+        before_recall = qa2.1;
         light_ink = qa2.2;
         dark_ink = qa2.3;
         ports = qa2.4;
     }
+
+    let normalization_mode = if kill_switch_triggered {
+        NormalizationMode::KillSwitchFallback
+    } else if !restyling_attempted {
+        NormalizationMode::VerbatimIdentity
+    } else {
+        NormalizationMode::Restyled
+    };
+    let fallback_used = normalization_mode != NormalizationMode::Restyled;
 
     let sha256_norm = sha256_hex(normalized_svg.as_bytes());
     let mut modifications_history = meta.prior_modifications.clone();
@@ -1374,6 +1814,11 @@ pub fn process_icon(
             gradient_count: inv.gradient_count,
             distinct_hue_clusters: distinct_hues,
             silhouette_iou: iou,
+            attempted_silhouette_iou,
+            before_recall,
+            attempted_before_recall,
+            fallback_used,
+            normalization_mode,
             light_ink_fraction: light_ink,
             dark_ink_fraction: dark_ink,
             stroke_min_before_px: inv.min_stroke_scaled,
@@ -1387,4 +1832,89 @@ pub fn process_icon(
         verbatim_svg,
         normalized_svg,
     })
+}
+
+#[cfg(test)]
+mod p1a_normalizer_tests {
+    use super::*;
+
+    fn mk_meta(id: &str, preserve_semantic: bool) -> IconInputMeta {
+        IconInputMeta {
+            id: id.into(),
+            title: "Cell".into(),
+            source: "bioicons".into(),
+            source_url: "https://example.org/cell.svg".into(),
+            author: "Test Author".into(),
+            raw_license: "CC0-1.0".into(),
+            collection: None,
+            category: "cell_biology".into(),
+            prior_modifications: vec!["Ingested verbatim".into()],
+            preserve_semantic_colors: preserve_semantic,
+            preserve_natural_hue: Some(false),
+        }
+    }
+
+    #[test]
+    fn separates_attempted_restyling_iou_from_identity_fallbacks() {
+        let flat_svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <rect x="10" y="10" width="80" height="80" rx="8" fill="#E63946"/>
+        </svg>"##;
+
+        // 1. Active restyling -> Restyled mode, fallback_used=false, attempted IoU recorded.
+        let out_restyle =
+            process_icon(flat_svg, &mk_meta("restyle_cell", false), &NormalizeOptions::default())
+                .unwrap();
+        assert_eq!(out_restyle.qa.normalization_mode, NormalizationMode::Restyled);
+        assert!(!out_restyle.qa.fallback_used);
+        assert!(!out_restyle.qa.kill_switch_triggered);
+        assert_eq!(
+            out_restyle.qa.attempted_silhouette_iou,
+            Some(out_restyle.qa.silhouette_iou)
+        );
+        assert!(out_restyle.qa.before_recall >= 0.96);
+
+        // 2. Up-front PreserveVerbatimSanitized -> VerbatimIdentity mode, fallback_used=true,
+        //    attempted_silhouette_iou=None (never mixed with active restyle stats).
+        let out_verbatim =
+            process_icon(flat_svg, &mk_meta("semantic_cpk", true), &NormalizeOptions::default())
+                .unwrap();
+        assert_eq!(
+            out_verbatim.qa.normalization_mode,
+            NormalizationMode::VerbatimIdentity
+        );
+        assert!(out_verbatim.qa.fallback_used);
+        assert!(!out_verbatim.qa.kill_switch_triggered);
+        assert_eq!(out_verbatim.qa.attempted_silhouette_iou, None);
+        assert_eq!(out_verbatim.qa.attempted_before_recall, None);
+        assert!((out_verbatim.qa.silhouette_iou - 1.0).abs() < 1e-6);
+
+        // 3. Kill-switch fallback -> KillSwitchFallback mode, fallback_used=true,
+        //    final silhouette_iou=1.0 (verbatim), while attempted_silhouette_iou retains pre-fallback IoU!
+        //    A stroked shape (no contour keyline, stroke_lifted=false since stroke >= 0.95 px)
+        //    with min_silhouette_iou > 1.0 forces the kill switch deterministically.
+        let stroked_svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <rect x="10" y="10" width="80" height="80" fill="#E63946" stroke="#1D3557" stroke-width="4"/>
+        </svg>"##;
+        let strict_opts = NormalizeOptions {
+            min_silhouette_iou: 1.01,
+            ..NormalizeOptions::default()
+        };
+        let out_ks =
+            process_icon(stroked_svg, &mk_meta("ks_cell", false), &strict_opts).unwrap();
+        assert!(out_ks.qa.kill_switch_triggered);
+        assert_eq!(
+            out_ks.qa.normalization_mode,
+            NormalizationMode::KillSwitchFallback
+        );
+        assert!(out_ks.qa.fallback_used);
+        assert!((out_ks.qa.silhouette_iou - 1.0).abs() < 1e-6);
+        let attempted = out_ks
+            .qa
+            .attempted_silhouette_iou
+            .expect("attempted IoU must be preserved on kill-switch fallback");
+        assert!(
+            attempted <= 1.0 && attempted > 0.0,
+            "unexpected attempted IoU: {attempted}"
+        );
+    }
 }

@@ -40,14 +40,22 @@ pub fn peer_for(app: &App) -> Option<Peer> {
 
 /// Verify that a discovered peer PID is actually alive before transmitting any bearer token
 /// (`P0-FS-4`: prevents sending credentials to a stale-port squatter).
+/// On Unix, `EPERM` from `kill(pid, 0)` means the process exists (`R14-m5`), while `pid == 0`
+/// or `pid > i32::MAX` (which would cast to negative `pid_t` / process-group kill) is rejected.
 pub fn is_pid_alive(pid: u32) -> bool {
     if pid == 0 {
         return false;
     }
     #[cfg(unix)]
     {
-        // SAFETY: `kill(pid, 0)` performs an existence/permission check only and delivers no signal.
-        let rc = unsafe { libc::kill(pid as libc::pid_t, 0) };
+        let Ok(pid_t) = libc::pid_t::try_from(pid) else {
+            return false;
+        };
+        if pid_t <= 0 {
+            return false;
+        }
+        // SAFETY: `kill(pid_t, 0)` with positive `pid_t` performs an existence check only and delivers no signal.
+        let rc = unsafe { libc::kill(pid_t, 0) };
         if rc == 0 {
             return true;
         }
@@ -388,7 +396,7 @@ pub fn ingest_osi_handoff_v2_with_options(
         });
         let bytes = serde_json::to_vec_pretty(&receipt)
             .map_err(|_| Failure::new(FailureCode::Io, "/receipts/figsmith.json"))?;
-        crate::workspace::atomic_write(&receipt_path, &bytes)
+        crate::workspace::atomic_write_private(&receipt_path, &bytes)
             .map_err(|_| Failure::new(FailureCode::Forbidden, "/receipts/figsmith.json"))?;
     }
 

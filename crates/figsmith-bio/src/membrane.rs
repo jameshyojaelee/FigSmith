@@ -432,6 +432,17 @@ pub fn build_bilayer(
     let mut guard_removed = 0usize;
     let cell = 2.0 * r;
     let mut grid: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    // Precompute physical receptor bounding boxes `(center, tangent, normal, half_width)`
+    // so concave-leaflet heads cannot penetrate docked transmembrane receptors on tight curves.
+    let receptor_boxes: Vec<(Point, Vec2, Vec2, f64)> = receptors
+        .iter()
+        .map(|rt| {
+            let t = Vec2::new(rt.angle_rad.cos(), rt.angle_rad.sin());
+            let n = Vec2::new(-t.y, t.x);
+            let half_w = (0.5 * (rt.exclusion_end - rt.exclusion_start) - r).max(0.0);
+            (Point::new(rt.x, rt.y), t, n, half_w)
+        })
+        .collect();
     for (li, (leaflet, table)) in tables.iter().enumerate() {
         let total = *table.cum.last().unwrap();
         let n = (total / p0).floor() as usize;
@@ -452,6 +463,16 @@ pub fn build_bilayer(
             }
             let outward = f.normal * sigma;
             let center = f.pos + outward * he;
+            // Geometric receptor-box clearance guard (prevents concave-leaflet penetration)
+            let hits_receptor = receptor_boxes.iter().any(|&(rc, rt, rn, half_w)| {
+                let d = center - rc;
+                let along = d.dot(rt).abs();
+                let across = d.dot(rn).abs();
+                along < half_w + r - 1e-6 && across < h + 2.0 * r
+            });
+            if hits_receptor {
+                continue;
+            }
             // Euclidean collision guard (deterministic: lookup only, insertion order fixed)
             let gx = (center.x / cell).floor() as i64;
             let gy = (center.y / cell).floor() as i64;
@@ -559,7 +580,8 @@ pub fn build_bilayer(
         }
     }
 
-    // 7. lumen of closed loops (inside the interior heads' inner edge)
+    // 7. lumen of closed loops (inside the interior heads' inner edge),
+    //    guarded against curvature inversion on tight vesicles where R <= h + r.
     let (interior, lumen) = if spine.is_closed() {
         let leaf = if spine.signed_area() > 0.0 {
             Leaflet::Left
@@ -568,10 +590,39 @@ pub fn build_bilayer(
         };
         let lum = if params.lumen_fill {
             let n = ((length / 3.0).ceil() as usize).max(24);
-            let pts: Vec<Point> = (0..n)
-                .map(|i| offset_pt(length * i as f64 / n as f64, leaf.sign(), r))
-                .collect();
-            Some(PathData::catmull_rom(&pts, true))
+            let sigma = leaf.sign();
+            let mut has_positive_clearance = false;
+            let mut pts: Vec<Point> = Vec::with_capacity(n);
+            for i in 0..n {
+                let s = length * i as f64 / n as f64;
+                let f = spine.frame_at(s);
+                let k = sigma * f.curvature;
+                let he = h_eff(h, sigma, f.curvature);
+                let raw_off = he + r;
+                if k <= 1e-12 || raw_off < 1.0 / k - 1e-6 {
+                    has_positive_clearance = true;
+                }
+                // Clamp strictly below 1/k so the lumen contour never crosses the center of curvature
+                let clamped_off = if k > 1e-12 {
+                    raw_off.min(0.92 / k)
+                } else {
+                    raw_off
+                };
+                pts.push(f.pos + f.normal * (sigma * clamped_off));
+            }
+            // Also verify the lumen polygon did not invert orientation relative to the spine
+            let mut lum_area = 0.0;
+            for i in 0..pts.len() {
+                let a = pts[i];
+                let b = pts[(i + 1) % pts.len()];
+                lum_area += a.x * b.y - b.x * a.y;
+            }
+            let same_winding = lum_area * spine.signed_area() > 1e-4;
+            if has_positive_clearance && same_winding {
+                Some(PathData::catmull_rom(&pts, true))
+            } else {
+                None
+            }
         } else {
             None
         };
@@ -716,14 +767,23 @@ impl BioPrimitive for MembraneSpec {
                 ));
             }
         }
+        let receptor_outer = if self.spine.is_closed() {
+            if self.spine.signed_area() > 0.0 {
+                -1.0
+            } else {
+                1.0
+            }
+        } else {
+            1.0
+        };
         for (i, d) in self.docks.iter().enumerate() {
             let t = receptor_transform(&self.spine, d, self.params.head_radius);
             ports.push(AnchorPort::new(
                 format!("receptor-{i}"),
                 t.x,
                 t.y,
-                -t.angle_rad.sin(),
-                t.angle_rad.cos(),
+                -t.angle_rad.sin() * receptor_outer,
+                t.angle_rad.cos() * receptor_outer,
             ));
         }
         Ok(ports)

@@ -4,15 +4,7 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - 'LICENSE'
   pull_request:
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - 'LICENSE'
 
 permissions:
   contents: read
@@ -64,6 +56,7 @@ jobs:
           TREE=$(cargo tree \
             -p figsmith-svg \
             -p figsmith-bio \
+            -p figsmith-geom \
             -p figsmith-core \
             -p figsmith-pdf \
             -p figsmith-export \
@@ -87,7 +80,7 @@ jobs:
               exit 1
             fi
           done
-          echo "Verified zero forbidden crates across all 7 runtime/WASM crates."
+          echo "Verified zero forbidden crates across all 8 runtime/WASM crates."
 
       - name: Run Clippy across workspace with warnings denied
         run: cargo clippy --workspace --all-targets -- -D warnings
@@ -97,6 +90,7 @@ jobs:
           cargo clippy --target wasm32-unknown-unknown --lib \
             -p figsmith-svg \
             -p figsmith-bio \
+            -p figsmith-geom \
             -p figsmith-core \
             -p figsmith-pdf \
             -p figsmith-export \
@@ -111,12 +105,16 @@ jobs:
       - name: Test @figsmith/cli npm wrapper & <15 KB size gate (R-07)
         run: node --test packages/cli/test/*.test.mjs
 
-      - name: Validate all 52 curated .figsmith templates against schema & core pack
+      - name: Validate coding-agent skills, CLI flags & relative links
+        run: node scripts/validate_skills.mjs
+
+      - name: Validate and strictly audit all 95 curated .figsmith templates
         shell: bash
         run: |
           set -euo pipefail
           command -v zstd >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y zstd)
-          python3 scripts/validate_templates.py
+          cargo build -p figsmith-cli --bin figsmith
+          python3 scripts/validate_templates.py --audit-bin target/debug/figsmith
 
   verify-desktop:
     name: Tauri v2 Desktop Shell (License, Clippy & Tests)

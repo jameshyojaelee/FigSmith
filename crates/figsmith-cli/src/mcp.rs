@@ -2,7 +2,7 @@
 //! Streamable HTTP (`127.0.0.1:47862` fallback / `:47861` desktop priority, Ruling R-06).
 //!
 //! Exposes:
-//! - All 35 grounded V1.0 tools (`registry::TOOLS`: 29 static + 6 Motion Studio) with closed JSON Schema 2020-12 inputs.
+//! - All 38 grounded MCP tools (`registry::TOOLS`: 29 V1 static + 6 Motion Studio + 3 V4 scientific authoring) with closed JSON Schema 2020-12 inputs.
 //! - All 7 bundled MCP prompts (`AI_FIGURE_HARNESS.md §3` + `animate_figure`).
 //! - 8 read-only MCP resources respecting the 3-Tier Air-Gapped Privacy Shield (Ruling R-18).
 //! - Pre-auth loopback `Host`/`Origin` HTTP 403 guard + constant-time `Authorization: Bearer` 401.
@@ -83,7 +83,7 @@ pub const RESOURCES: [(&str, &str, &str, &str); 8] = [
     (
         "figsmith://schema/mcp-inputs-v1",
         "mcp-inputs-v1",
-        "Closed JSON Schema 2020-12 input registry for all 35 grounded V1.0 MCP tools.",
+        "Closed JSON Schema 2020-12 input registry for all 38 grounded MCP tools.",
         "application/json",
     ),
     (
@@ -95,7 +95,7 @@ pub const RESOURCES: [(&str, &str, &str, &str); 8] = [
     (
         "figsmith://presets/journals",
         "journal-presets",
-        "All 16 immutable V1.0 JournalSpec presets in canonical byte order.",
+        "All 18 immutable JournalSpec presets (including card-16x10 and card-4x5) in canonical byte order.",
         "application/json",
     ),
     (
@@ -149,14 +149,17 @@ pub fn validate_strict_jsonrpc_single_object(
     let has_id = obj.contains_key("id");
     let safe_id = match obj.get("id") {
         None => Value::Null,
-        Some(v) if v.is_string() || v.is_number() || v.is_null() => v.clone(),
+        Some(v) if v.is_string() => v.clone(),
+        Some(Value::Number(num)) if num.is_i64() || num.is_u64() => Value::Number(num.clone()),
+        // Reject `id: null`, fractional numeric IDs (e.g. `1.5`), and non-scalar IDs with a
+        // JSON-RPC 2.0-compliant `-32600` carrying `"id": null` (`R14-M8`).
         Some(_) => {
             return Err(Some(json!({
                 "jsonrpc": "2.0",
                 "id": Value::Null,
                 "error": {
                     "code": -32600,
-                    "message": "Invalid Request: id must be a string, number, or null",
+                    "message": "Invalid Request: id must be a string or integer",
                     "data": { "executed": false },
                 },
             })));
@@ -431,42 +434,20 @@ pub fn validate_strict_jsonrpc_frame(raw_bytes: &[u8]) -> Result<Value, (bool, O
         Value::Object(obj) => validate_strict_jsonrpc_single_object(obj)
             .map(|()| val)
             .map_err(|opt| (false, opt)),
-        Value::Array(items) => {
-            if items.is_empty() {
-                return Err((
-                    false,
-                    Some(json!({
-                        "jsonrpc": "2.0",
-                        "id": Value::Null,
-                        "error": {
-                            "code": -32600,
-                            "message": "Invalid Request: empty JSON-RPC batch",
-                            "data": { "executed": false },
-                        },
-                    })),
-                ));
-            }
-            for item in items {
-                let Some(obj) = item.as_object() else {
-                    return Err((
-                        false,
-                        Some(json!({
-                            "jsonrpc": "2.0",
-                            "id": Value::Null,
-                            "error": {
-                                "code": -32600,
-                                "message": "Invalid Request: expected JSON-RPC 2.0 object in batch",
-                                "data": { "executed": false },
-                            },
-                        })),
-                    ));
-                };
-                if let Err(opt) = validate_strict_jsonrpc_single_object(obj) {
-                    return Err((false, opt));
-                }
-            }
-            Ok(val)
-        }
+        // MCP STDIO / rmcp 3.16.0 rejects JSON-RPC batch arrays without an `"id"` field and
+        // desynchronizes `pending_ingress`; reject batch arrays upfront with compliant `"id": null` (`R14-M8`).
+        Value::Array(_) => Err((
+            false,
+            Some(json!({
+                "jsonrpc": "2.0",
+                "id": Value::Null,
+                "error": {
+                    "code": -32600,
+                    "message": "Invalid Request: JSON-RPC batch arrays are not supported",
+                    "data": { "executed": false },
+                },
+            })),
+        )),
         _ => Err((
             false,
             Some(json!({
@@ -487,7 +468,7 @@ impl FigSmithMcpServer {
         Self { harness }
     }
 
-    /// Build the exact list of 35 `rmcp::model::Tool` descriptors.
+    /// Build the exact list of 38 `rmcp::model::Tool` descriptors.
     pub fn tools_list() -> Vec<Tool> {
         registry::TOOLS
             .iter()
@@ -741,7 +722,7 @@ impl FigSmithMcpServer {
     /// Returns `(http_status_code, Option<json_body>)`:
     /// - Notifications (no `id` field, e.g. `notifications/initialized`) return `(202, None)`.
     /// - Standard MCP methods (`initialize`, `ping`, `tools/*`, `prompts/*`, `resources/*`)
-    ///   execute directly against the real 34-tool `Harness` and return `(200, Some(response))`.
+    ///   execute directly against the real 38-tool `Harness` and return `(200, Some(response))`.
     pub fn handle_jsonrpc_value(&self, req: &Value) -> (u16, Option<Value>) {
         let invalid_req = |id: Value, msg: &str| -> (u16, Option<Value>) {
             (
@@ -835,7 +816,7 @@ impl FigSmithMcpServer {
                         "prompts": {},
                         "resources": {},
                     },
-                    "instructions": "FigSmith V1.0 Vetted-Vector MCP Server: 35 grounded tools, 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures."
+                    "instructions": "FigSmith Vetted-Vector MCP Server: 38 grounded tools (29 V1 static + 6 Motion Studio + 3 V4 scientific authoring), 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures."
                 }))
             }
             "ping" => ok(json!({})),
@@ -955,7 +936,10 @@ impl FigSmithMcpServer {
             .lock()
             .map_err(|_| McpError::internal_error("harness lock poisoned", None))?;
         match h.call(name, args) {
-            Err(UnknownTool) => Err(McpError::method_not_found::<CallToolRequestMethod>()),
+            Err(UnknownTool) => Err(McpError::invalid_params(
+                format!("unknown tool: {name}"),
+                None,
+            )),
             Ok(Ok(ok)) => {
                 let mut contents = vec![ContentBlock::text(canonical_text(&ok.json))];
                 if let Some(png) = ok.image_png {
@@ -986,7 +970,7 @@ impl ServerHandler for FigSmithMcpServer {
         ServerConfig::new(caps)
             .with_server_info(Implementation::new("figsmith", crate::CLI_VERSION))
             .with_instructions(
-                "FigSmith V1.0 Vetted-Vector MCP Server: 35 grounded tools, 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures.",
+                "FigSmith Vetted-Vector MCP Server: 38 grounded tools (29 V1 static + 6 Motion Studio + 3 V4 scientific authoring), 7 workflow prompts, 8 resources. Never inject raw SVG or hallucinate raster figures.",
             )
     }
 
@@ -1007,8 +991,12 @@ impl ServerHandler for FigSmithMcpServer {
         request: CallToolRequestParams,
         _context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, McpError> {
+        let srv = self.clone();
+        let name = request.name.into_owned();
         let args = Value::Object(request.arguments.unwrap_or_default());
-        self.execute_tool_call(request.name.as_ref(), &args)
+        tokio::task::spawn_blocking(move || srv.execute_tool_call(&name, &args))
+            .await
+            .map_err(|_| McpError::internal_error("tool task panicked", None))?
             .map(Into::into)
     }
 
@@ -1025,7 +1013,12 @@ impl ServerHandler for FigSmithMcpServer {
         request: GetPromptRequestParams,
         _context: RequestContext<RoleServer>,
     ) -> Result<GetPromptResponse, McpError> {
-        self.render_prompt(&request.name, request.arguments.as_ref())
+        let srv = self.clone();
+        let name = request.name;
+        let arguments = request.arguments;
+        tokio::task::spawn_blocking(move || srv.render_prompt(&name, arguments.as_ref()))
+            .await
+            .map_err(|_| McpError::internal_error("prompt task panicked", None))?
             .map(Into::into)
     }
 
@@ -1042,7 +1035,12 @@ impl ServerHandler for FigSmithMcpServer {
         request: ReadResourceRequestParams,
         _context: RequestContext<RoleServer>,
     ) -> Result<ReadResourceResponse, McpError> {
-        self.read_resource_body(&request.uri).map(Into::into)
+        let srv = self.clone();
+        let uri = request.uri;
+        tokio::task::spawn_blocking(move || srv.read_resource_body(&uri))
+            .await
+            .map_err(|_| McpError::internal_error("resource task panicked", None))?
+            .map(Into::into)
     }
 }
 
@@ -1485,11 +1483,25 @@ pub async fn run_http(
                                 ));
                             }
                         };
-                        let outcome = crate::biosuite_push::process_verified_panel_push(
-                            &collected,
-                            &replays_ref,
-                            &h_ref,
-                        );
+                        let replays_blocking = Arc::clone(&replays_ref);
+                        let h_blocking = Arc::clone(&h_ref);
+                        let outcome = match tokio::task::spawn_blocking(move || {
+                            crate::biosuite_push::process_verified_panel_push(
+                                &collected,
+                                &replays_blocking,
+                                &h_blocking,
+                            )
+                        })
+                        .await
+                        {
+                            Ok(o) => o,
+                            Err(_) => {
+                                return Ok(plain_response(
+                                    StatusCode::INTERNAL_SERVER_ERROR,
+                                    json!({"error": {"code": "INTERNAL"}}),
+                                ));
+                            }
+                        };
                         let code = StatusCode::from_u16(outcome.status_code)
                             .unwrap_or(StatusCode::UNPROCESSABLE_ENTITY);
                         let parsed = serde_json::from_str::<Value>(&outcome.json_body)
@@ -1577,11 +1589,13 @@ pub async fn run_http(
                 }
             });
 
-            let _ = tokio::time::timeout(
-                std::time::Duration::from_secs(60),
-                hyper::server::conn::http1::Builder::new().serve_connection(io, service),
-            )
-            .await;
+            // Use a header-read timeout instead of a 60 s total connection lifetime timeout so
+            // slowloris attacks still close while long-lived Streamable HTTP SSE sessions survive (`R14-M2`).
+            let _ = hyper::server::conn::http1::Builder::new()
+                .timer(hyper_util::rt::TokioTimer::new())
+                .header_read_timeout(std::time::Duration::from_secs(30))
+                .serve_connection(io, service)
+                .await;
         });
     }
 }

@@ -1,0 +1,4569 @@
+{
+  "schema_version": "figsmith.paper_catalog_83k_audit.v2",
+  "generated_utc": "2026-12-29T02:03:12Z",
+  "total_runtime_s": 54.59,
+  "git_provenance": {
+    "commit_sha": "ce2e299",
+    "commit_sha_full": "ce2e29981912098cb39c2c28dfe3b4413d51ebca",
+    "git_dirty": true
+  },
+  "figsmith_binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+  "figsmith_binary_sha256": "a208167e4e01f07baa7574c9c92ac0de715bda56125973190fbe41e0a2badddf",
+  "catalog_reconciliation": {
+    "reconciliation_counts": {
+      "all_8_packs_total_entries": 83341,
+      "cross_pack_duplicate_id_extra_entries": 3461,
+      "multi_pack_unique_ids_count": 2879,
+      "multi_pack_hash_divergence_count": 0,
+      "multi_pack_combinations": {
+        "pack-bioicons-community+pack-core-hero": 1114,
+        "pack-core-hero+pack-niaid-bioart+pack-zero-attribution-cc0": 582,
+        "pack-health-clinical-cc0+pack-zero-attribution-cc0": 482,
+        "pack-bioicons-community+pack-zero-attribution-cc0": 399,
+        "pack-niaid-bioart+pack-zero-attribution-cc0": 228,
+        "pack-scidraw-models+pack-zero-attribution-cc0": 70,
+        "pack-core-hero+pack-niaid-bioart": 4
+      },
+      "all_8_packs_unique_ids": 79880,
+      "all_8_packs_unique_sha256_norm": 79880,
+      "web_2_packs_total_entries": 76934,
+      "web_2_packs_unique_ids": 76934,
+      "web_2_packs_unique_sha256_norm": 76934,
+      "web_2_packs_shared_hash_extra_entries": 0,
+      "web_2_packs_collision_groups": 0,
+      "v4_search_index_total_icons": 76934,
+      "v4_search_index_items_len": 76934,
+      "v4_search_index_exact_id_match_with_web_2_packs": true,
+      "specialty_only_unique_ids_not_in_web_2_packs": 2946,
+      "specialty_only_by_pack": {
+        "pack-reactome-molecular": 647,
+        "pack-bioicons-community": 1150,
+        "pack-scidraw-models": 435,
+        "pack-niaid-bioart": 232,
+        "pack-health-clinical-cc0": 482
+      },
+      "chemistry_fs_ed_chm_icons_in_core_hero": 40000,
+      "non_chemistry_icons_in_web_2_packs": 36934
+    },
+    "web_pack_sha256_parity": {
+      "pack-core-hero.fspack": {
+        "corpus_sha256": "43d716017c758206e1b00ac7b49ee907a1fc91f4bc2d18102827c80da060f26e",
+        "web_sha256": "43d716017c758206e1b00ac7b49ee907a1fc91f4bc2d18102827c80da060f26e",
+        "exact_match": true
+      },
+      "pack-editorial-v3.fspack": {
+        "corpus_sha256": "6db44c1ce2cf92338a80e6959c3d6782675faf4c23e61123268f2a01b188f414",
+        "web_sha256": "6db44c1ce2cf92338a80e6959c3d6782675faf4c23e61123268f2a01b188f414",
+        "exact_match": true
+      }
+    },
+    "packs": [
+      {
+        "pack_id": "pack-bioicons-community",
+        "filename": "pack-bioicons-community.fspack",
+        "compressed_bytes": 51168953,
+        "uncompressed_tar_bytes": 202977280,
+        "sha256": "228fc5bdf011c78b0c80e0f47ce6ae05fe9da52955aa4a75171a9b0d42c7ff6b",
+        "packs_index_sha256_match": true,
+        "web_manifest_sha256_match": null,
+        "icon_count": 2264,
+        "chemistry_fs_ed_chm_count": 0,
+        "sha256_norm_mismatches": 0,
+        "xml_or_firewall_failures": 0,
+        "license_counts": {
+          "CC-BY-3.0": 1357,
+          "CC-BY-4.0": 500,
+          "CC0-1.0": 399,
+          "MIT": 8
+        },
+        "zero_attribution_count": 399,
+        "source_counts": {
+          "bioicons_community": 909,
+          "bioicons_servier": 1355
+        },
+        "category_counts": {
+          "animals-anatomy": 730,
+          "cells-immune": 217,
+          "clinical-medical": 35,
+          "dna-rna-crispr": 136,
+          "labware-assays": 293,
+          "organelles": 70,
+          "proteins-molecules": 250,
+          "receptors-membranes": 167,
+          "signaling-arrows": 244,
+          "viruses-microbes": 122
+        },
+        "tier_counts": {
+          "CompositeMultiSlot": 703,
+          "HarmonizeFull": 1046,
+          "HarmonizePreserveShading": 85,
+          "PreserveVerbatimSanitized": 430
+        }
+      },
+      {
+        "pack_id": "pack-core-hero",
+        "filename": "pack-core-hero.fspack",
+        "compressed_bytes": 46328508,
+        "uncompressed_tar_bytes": 415027200,
+        "sha256": "43d716017c758206e1b00ac7b49ee907a1fc91f4bc2d18102827c80da060f26e",
+        "packs_index_sha256_match": true,
+        "web_manifest_sha256_match": true,
+        "icon_count": 56934,
+        "chemistry_fs_ed_chm_count": 40000,
+        "sha256_norm_mismatches": 0,
+        "xml_or_firewall_failures": 0,
+        "license_counts": {
+          "CC-BY-3.0": 1114,
+          "CC-BY-4.0": 4,
+          "CC0-1.0": 55234,
+          "US-Gov-PD": 582
+        },
+        "zero_attribution_count": 55816,
+        "source_counts": {
+          "bioicons_servier": 1114,
+          "figsmith_editorial": 55042,
+          "figsmith_studio": 192,
+          "niaid_bioart": 586
+        },
+        "category_counts": {
+          "animals-anatomy": 2245,
+          "cells-immune": 1919,
+          "clinical-medical": 5743,
+          "dna-rna-crispr": 4250,
+          "labware-assays": 6303,
+          "organelles": 589,
+          "proteins-molecules": 29892,
+          "receptors-membranes": 3458,
+          "signaling-arrows": 1711,
+          "viruses-microbes": 824
+        },
+        "tier_counts": {
+          "CompositeMultiSlot": 558,
+          "HarmonizeFull": 965,
+          "HarmonizePreserveShading": 24,
+          "PreserveVerbatimSanitized": 55387
+        }
+      },
+      {
+        "pack_id": "pack-editorial-v3",
+        "filename": "pack-editorial-v3.fspack",
+        "compressed_bytes": 10108918,
+        "uncompressed_tar_bytes": 121896960,
+        "sha256": "6db44c1ce2cf92338a80e6959c3d6782675faf4c23e61123268f2a01b188f414",
+        "packs_index_sha256_match": true,
+        "web_manifest_sha256_match": true,
+        "icon_count": 20000,
+        "chemistry_fs_ed_chm_count": 0,
+        "sha256_norm_mismatches": 0,
+        "xml_or_firewall_failures": 0,
+        "license_counts": {
+          "CC0-1.0": 20000
+        },
+        "zero_attribution_count": 20000,
+        "source_counts": {
+          "figsmith_editorial": 20000
+        },
+        "category_counts": {
+          "animals-anatomy": 1416,
+          "cells-immune": 1283,
+          "clinical-medical": 2225,
+          "dna-rna-crispr": 2992,
+          "labware-assays": 3399,
+          "organelles": 1034,
+          "proteins-molecules": 2226,
+          "receptors-membranes": 1501,
+          "signaling-arrows": 3241,
+          "viruses-microbes": 683
+        },
+        "tier_counts": {
+          "PreserveVerbatimSanitized": 20000
+        }
+      },
+      {
+        "pack_id": "pack-health-clinical-cc0",
+        "filename": "pack-health-clinical-cc0.fspack",
+        "compressed_bytes": 472037,
+        "uncompressed_tar_bytes": 2734080,
+        "sha256": "25a52cd4cb45dd7b325601a012a78de45c25d13eaf386d8b488c64520959398b",
+        "packs_index_sha256_match": true,
+        "web_manifest_sha256_match": null,
+        "icon_count": 482,
+        "chemistry_fs_ed_chm_count": 0,
+        "sha256_norm_mismatches": 0,
+        "xml_or_firewall_failures": 0,
+        "license_counts": {
+          "CC0-1.0": 482
+        },
+        "zero_attribution_count": 482,
+        "source_counts": {
+          "healthicons": 482
+        },
+        "category_counts": {
+          "animals-anatomy": 64,
+          "cells-immune": 1,
+          "clinical-medical": 329,
+          "dna-rna-crispr": 1,
+          "labware-assays": 6,
+          "proteins-molecules": 1,
+          "receptors-membranes": 1,
+          "signaling-arrows": 72,
+          "viruses-microbes": 7
+        },
+        "tier_counts": {
+          "HarmonizeFull": 481,
+          "PreserveVerbatimSanitized": 1
+        }
+      },
+      {
+        "pack_id": "pack-niaid-bioart",
+        "filename": "pack-niaid-bioart.fspack",
+        "compressed_bytes": 24869533,
+        "uncompressed_tar_bytes": 87961600,
+        "sha256": "32fc4a5342df1ddd4edab9d9039062d5a288f2d25a8b638cd112c94be1449b4b",
+        "packs_index_sha256_match": true,
+        "web_manifest_sha256_match": null,
+        "icon_count": 818,
+        "chemistry_fs_ed_chm_count": 0,
+        "sha256_norm_mismatches": 0,
+        "xml_or_firewall_failures": 0,
+        "license_counts": {
+          "CC-BY-4.0": 8,
+          "US-Gov-PD": 810
+        },
+        "zero_attribution_count": 810,
+        "source_counts": {
+          "niaid_bioart": 818
+        },
+        "category_counts": {
+          "animals-anatomy": 190,
+          "cells-immune": 116,
+          "clinical-medical": 51,
+          "dna-rna-crispr": 97,
+          "labware-assays": 85,
+          "organelles": 8,
+          "proteins-molecules": 47,
+          "receptors-membranes": 69,
+          "signaling-arrows": 66,
+          "viruses-microbes": 89
+        },
+        "tier_counts": {
+          "CompositeMultiSlot": 188,
+          "HarmonizeFull": 487,
+          "HarmonizePreserveShading": 25,
+          "PreserveVerbatimSanitized": 118
+        }
+      },
+      {
+        "pack_id": "pack-reactome-molecular",
+        "filename": "pack-reactome-molecular.fspack",
+        "compressed_bytes": 4485794,
+        "uncompressed_tar_bytes": 19548160,
+        "sha256": "54d1e6098b3927d0bc854ccafa2fd2f88b0a8751845c096bf9a84db342725b1b",
+        "packs_index_sha256_match": true,
+        "web_manifest_sha256_match": null,
+        "icon_count": 647,
+        "chemistry_fs_ed_chm_count": 0,
+        "sha256_norm_mismatches": 0,
+        "xml_or_firewall_failures": 0,
+        "license_counts": {
+          "CC-BY-4.0": 647
+        },
+        "zero_attribution_count": 0,
+        "source_counts": {
+          "reactome": 647
+        },
+        "category_counts": {
+          "animals-anatomy": 68,
+          "cells-immune": 84,
+          "dna-rna-crispr": 43,
+          "organelles": 36,
+          "proteins-molecules": 216,
+          "receptors-membranes": 148,
+          "signaling-arrows": 52
+        },
+        "tier_counts": {
+          "CompositeMultiSlot": 223,
+          "HarmonizeFull": 28,
+          "HarmonizePreserveShading": 251,
+          "PreserveVerbatimSanitized": 145
+        }
+      },
+      {
+        "pack_id": "pack-scidraw-models",
+        "filename": "pack-scidraw-models.fspack",
+        "compressed_bytes": 7739292,
+        "uncompressed_tar_bytes": 25169920,
+        "sha256": "f56a912e024045b4f34ccce59a0046a77fb32e91b8df95d873f34bf814878aba",
+        "packs_index_sha256_match": true,
+        "web_manifest_sha256_match": null,
+        "icon_count": 435,
+        "chemistry_fs_ed_chm_count": 0,
+        "sha256_norm_mismatches": 0,
+        "xml_or_firewall_failures": 0,
+        "license_counts": {
+          "CC-BY-4.0": 365,
+          "CC0-1.0": 70
+        },
+        "zero_attribution_count": 70,
+        "source_counts": {
+          "scidraw": 435
+        },
+        "category_counts": {
+          "animals-anatomy": 258,
+          "cells-immune": 58,
+          "clinical-medical": 1,
+          "dna-rna-crispr": 3,
+          "labware-assays": 83,
+          "proteins-molecules": 2,
+          "receptors-membranes": 8,
+          "signaling-arrows": 9,
+          "viruses-microbes": 13
+        },
+        "tier_counts": {
+          "CompositeMultiSlot": 91,
+          "HarmonizeFull": 234,
+          "HarmonizePreserveShading": 49,
+          "PreserveVerbatimSanitized": 61
+        }
+      },
+      {
+        "pack_id": "pack-zero-attribution-cc0",
+        "filename": "pack-zero-attribution-cc0.fspack",
+        "compressed_bytes": 28319208,
+        "uncompressed_tar_bytes": 108646400,
+        "sha256": "91e735c68d8a4b8a608da69fc2956d6e36b8d5fe9d27f2dea9a8bfe9ce687146",
+        "packs_index_sha256_match": true,
+        "web_manifest_sha256_match": null,
+        "icon_count": 1761,
+        "chemistry_fs_ed_chm_count": 0,
+        "sha256_norm_mismatches": 0,
+        "xml_or_firewall_failures": 0,
+        "license_counts": {
+          "CC0-1.0": 951,
+          "US-Gov-PD": 810
+        },
+        "zero_attribution_count": 1761,
+        "source_counts": {
+          "bioicons_community": 399,
+          "healthicons": 482,
+          "niaid_bioart": 810,
+          "scidraw": 70
+        },
+        "category_counts": {
+          "animals-anatomy": 300,
+          "cells-immune": 157,
+          "clinical-medical": 390,
+          "dna-rna-crispr": 138,
+          "labware-assays": 200,
+          "organelles": 11,
+          "proteins-molecules": 165,
+          "receptors-membranes": 74,
+          "signaling-arrows": 205,
+          "viruses-microbes": 121
+        },
+        "tier_counts": {
+          "CompositeMultiSlot": 267,
+          "HarmonizeFull": 1179,
+          "HarmonizePreserveShading": 74,
+          "PreserveVerbatimSanitized": 241
+        }
+      }
+    ],
+    "license_audit": {
+      "all_8_packs_total_entries": {
+        "total": 83341,
+        "by_spdx": {
+          "CC-BY-3.0": 2471,
+          "CC-BY-4.0": 1524,
+          "CC0-1.0": 77136,
+          "MIT": 8,
+          "US-Gov-PD": 2202
+        },
+        "zero_attribution_count": 79338,
+        "zero_attribution_share": 0.951968,
+        "cc_by_3_count": 2471
+      },
+      "all_8_packs_unique_ids": {
+        "total": 79880,
+        "by_spdx": {
+          "CC-BY-3.0": 1357,
+          "CC-BY-4.0": 1520,
+          "CC0-1.0": 76185,
+          "MIT": 8,
+          "US-Gov-PD": 810
+        },
+        "zero_attribution_count": 76995,
+        "zero_attribution_share": 0.963883,
+        "cc_by_3_count": 1357
+      },
+      "web_2_packs_unique_ids": {
+        "total": 76934,
+        "by_spdx": {
+          "CC-BY-3.0": 1114,
+          "CC-BY-4.0": 4,
+          "CC0-1.0": 75234,
+          "US-Gov-PD": 582
+        },
+        "zero_attribution_count": 75816,
+        "zero_attribution_share": 0.985468,
+        "cc_by_3_count": 1114
+      },
+      "disallowed_spdx_count": 0,
+      "disallowed_spdx_examples": []
+    },
+    "trademark_firewall_audit": {
+      "total_entries_checked": 83341,
+      "fields_checked": [
+        "id",
+        "title",
+        "author",
+        "semantics.synonyms"
+      ],
+      "brand_leak_count": 0,
+      "brand_leaks": []
+    },
+    "xml_and_integrity_audit": {
+      "total_entries_verified": 83341,
+      "unique_svgs_xml_parsed": 79880,
+      "missing_svg_files": 0,
+      "sha256_norm_mismatches": 0,
+      "xml_wellformed_and_firewall_pass_unique": 79880,
+      "xml_or_firewall_failures_unique": 0,
+      "xml_failure_examples": []
+    },
+    "shared_normalized_hashes_analysis": {
+      "note": "Web 2-pack catalog has 0 shared-hash groups (0 extra entries); all-8-pack unique-ID catalog has 0 groups (0 extra entries).",
+      "web_and_all8_collision_groups_identical": true,
+      "summary": {
+        "total_entries": 76934,
+        "unique_sha256_norm": 76934,
+        "collision_group_count": 0,
+        "total_entries_in_collision_groups": 0,
+        "shared_hash_extra_entries": 0,
+        "group_size_distribution": {},
+        "classification_groups": {},
+        "classification_total_entries": {},
+        "classification_extra_entries": {},
+        "submodule_pattern_counts": {}
+      },
+      "all_collision_groups": []
+    }
+  },
+  "normalization_iou_separation": {
+    "methodology_separation_note": "Raw upstream SVG normalization fidelity (`raw_to_norm_fidelity`) is strictly separated from second-pass re-normalization idempotency (`renormalization_idempotency_norm_of_norm`, running `norm(norm(x))` on already-normalized `.fspack` SVGs) so idempotency scores are never conflated with raw->normalized restyling accuracy.",
+    "normalizer_fallback_mechanism": {
+      "source_file": "crates/figsmith-svg/src/normalizer.rs",
+      "pre_classified_verbatim_rule": "preserve_semantic_colors || category contains 'amino-acid'/'chemistry' || title contains 'artery'/'vein' || path_count > 450",
+      "kill_switch_trigger_rule": "before_recall < 0.96 || iou < effective_iou_floor (0.55 if stroke_lifted or add_contour else 0.90) || (light_ink < 0.01 && dark_ink < 0.01)",
+      "kill_switch_action": "Downgrades tier to PreserveVerbatimSanitized, sets normalized_svg = verbatim_svg.clone(), and re-evaluates silhouette_iou (which trivially becomes 1.000)."
+    },
+    "raw_to_norm_fidelity": {
+      "ingest_report_1206_raw_to_norm": {
+        "total_icons": 1206,
+        "reported_overall_median_iou_including_identity_fallbacks": 0.9940055,
+        "actively_restyled": {
+          "count": 1032,
+          "share": 0.8557,
+          "silhouette_iou": {
+            "n": 1032,
+            "mean": 0.95805,
+            "median": 0.983003,
+            "p10": 0.892455,
+            "p25": 0.928816,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.579945,
+            "max": 1.0
+          },
+          "with_contour_keyline": {
+            "n": 334,
+            "mean": 0.915614,
+            "median": 0.92367,
+            "p10": 0.868472,
+            "p25": 0.89828,
+            "p75": 0.944345,
+            "p90": 0.96234,
+            "min": 0.579945,
+            "max": 0.996055
+          },
+          "without_contour_keyline": {
+            "n": 698,
+            "mean": 0.978356,
+            "median": 1.0,
+            "p10": 0.931952,
+            "p25": 0.981528,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.580096,
+            "max": 1.0
+          },
+          "by_tier": {
+            "CompositeMultiSlot": {
+              "n": 300,
+              "mean": 0.985498,
+              "median": 1.0,
+              "p10": 0.949777,
+              "p25": 0.991989,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.735242,
+              "max": 1.0
+            },
+            "HarmonizeFull": {
+              "n": 590,
+              "mean": 0.937376,
+              "median": 0.945207,
+              "p10": 0.873562,
+              "p25": 0.909181,
+              "p75": 0.983432,
+              "p90": 1.0,
+              "min": 0.579945,
+              "max": 1.0
+            },
+            "HarmonizePreserveShading": {
+              "n": 142,
+              "mean": 0.985959,
+              "median": 1.0,
+              "p10": 0.968796,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.686028,
+              "max": 1.0
+            }
+          }
+        },
+        "kill_switch_identity_fallback": {
+          "count": 100,
+          "share": 0.0829,
+          "post_fallback_reported_iou": {
+            "n": 100,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "note": "In normalizer.rs, kill-switch sets normalized_svg = verbatim_svg, forcing post-fallback IoU = 1.000."
+        },
+        "pre_classified_verbatim_identity": {
+          "count": 74,
+          "share": 0.0614,
+          "reported_iou": {
+            "n": 74,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        }
+      },
+      "live_unseen_public_raw_30": {
+        "total_tested": 30,
+        "passed_firewall_and_parse": 30,
+        "rejected_or_error_count": 0,
+        "error_breakdown": {},
+        "overall_pooled_including_identity_fallbacks": {
+          "count": 30,
+          "true_foreground_recall": {
+            "n": 30,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "silhouette_iou": {
+            "n": 30,
+            "mean": 0.949118,
+            "median": 0.953916,
+            "p10": 0.853539,
+            "p25": 0.935319,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.790302,
+            "max": 1.0
+          },
+          "foreground_precision": {
+            "n": 30,
+            "mean": 0.949118,
+            "median": 0.953916,
+            "p10": 0.853539,
+            "p25": 0.935319,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.790302,
+            "max": 1.0
+          },
+          "verbatim_equals_normalized_count": 0
+        },
+        "actively_restyled": {
+          "count": 30,
+          "true_foreground_recall": {
+            "n": 30,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "silhouette_iou": {
+            "n": 30,
+            "mean": 0.949118,
+            "median": 0.953916,
+            "p10": 0.853539,
+            "p25": 0.935319,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.790302,
+            "max": 1.0
+          },
+          "foreground_precision": {
+            "n": 30,
+            "mean": 0.949118,
+            "median": 0.953916,
+            "p10": 0.853539,
+            "p25": 0.935319,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.790302,
+            "max": 1.0
+          },
+          "verbatim_equals_normalized_count": 0,
+          "with_contour_keyline": {
+            "count": 18,
+            "true_foreground_recall": {
+              "n": 18,
+              "mean": 1.0,
+              "median": 1.0,
+              "p10": 1.0,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "silhouette_iou": {
+              "n": 18,
+              "mean": 0.915197,
+              "median": 0.93934,
+              "p10": 0.816471,
+              "p25": 0.912227,
+              "p75": 0.949517,
+              "p90": 0.955869,
+              "min": 0.790302,
+              "max": 0.957057
+            },
+            "foreground_precision": {
+              "n": 18,
+              "mean": 0.915197,
+              "median": 0.93934,
+              "p10": 0.816471,
+              "p25": 0.912227,
+              "p75": 0.949517,
+              "p90": 0.955869,
+              "min": 0.790302,
+              "max": 0.957057
+            },
+            "verbatim_equals_normalized_count": 0
+          },
+          "without_contour_keyline": {
+            "count": 12,
+            "true_foreground_recall": {
+              "n": 12,
+              "mean": 1.0,
+              "median": 1.0,
+              "p10": 1.0,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "silhouette_iou": {
+              "n": 12,
+              "mean": 1.0,
+              "median": 1.0,
+              "p10": 1.0,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "foreground_precision": {
+              "n": 12,
+              "mean": 1.0,
+              "median": 1.0,
+              "p10": 1.0,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "verbatim_equals_normalized_count": 0
+          },
+          "by_tier": {
+            "CompositeMultiSlot": {
+              "count": 5,
+              "true_foreground_recall": {
+                "n": 5,
+                "mean": 1.0,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 1.0,
+                "max": 1.0
+              },
+              "silhouette_iou": {
+                "n": 5,
+                "mean": 1.0,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 1.0,
+                "max": 1.0
+              },
+              "foreground_precision": {
+                "n": 5,
+                "mean": 1.0,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 1.0,
+                "max": 1.0
+              },
+              "verbatim_equals_normalized_count": 0
+            },
+            "HarmonizeFull": {
+              "count": 19,
+              "true_foreground_recall": {
+                "n": 19,
+                "mean": 1.0,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 1.0,
+                "max": 1.0
+              },
+              "silhouette_iou": {
+                "n": 19,
+                "mean": 0.919661,
+                "median": 0.942056,
+                "p10": 0.816471,
+                "p25": 0.91803,
+                "p75": 0.951011,
+                "p90": 0.956535,
+                "min": 0.790302,
+                "max": 1.0
+              },
+              "foreground_precision": {
+                "n": 19,
+                "mean": 0.919661,
+                "median": 0.942056,
+                "p10": 0.816471,
+                "p25": 0.91803,
+                "p75": 0.951011,
+                "p90": 0.956535,
+                "min": 0.790302,
+                "max": 1.0
+              },
+              "verbatim_equals_normalized_count": 0
+            },
+            "HarmonizePreserveShading": {
+              "count": 6,
+              "true_foreground_recall": {
+                "n": 6,
+                "mean": 1.0,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 1.0,
+                "max": 1.0
+              },
+              "silhouette_iou": {
+                "n": 6,
+                "mean": 1.0,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 1.0,
+                "max": 1.0
+              },
+              "foreground_precision": {
+                "n": 6,
+                "mean": 1.0,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 1.0,
+                "max": 1.0
+              },
+              "verbatim_equals_normalized_count": 0
+            }
+          }
+        },
+        "kill_switch_identity_fallback": {
+          "count": 0,
+          "true_foreground_recall": {
+            "n": 0
+          },
+          "silhouette_iou": {
+            "n": 0
+          },
+          "foreground_precision": {
+            "n": 0
+          },
+          "verbatim_equals_normalized_count": 0,
+          "pre_fallback_foreground_recall": {
+            "n": 0
+          },
+          "pre_fallback_silhouette_iou": {
+            "n": 0
+          }
+        },
+        "pre_classified_verbatim_identity": {
+          "count": 0,
+          "true_foreground_recall": {
+            "n": 0
+          },
+          "silhouette_iou": {
+            "n": 0
+          },
+          "foreground_precision": {
+            "n": 0
+          },
+          "verbatim_equals_normalized_count": 0
+        }
+      }
+    },
+    "renormalization_idempotency_norm_of_norm": {
+      "description": "Second-pass idempotency check `process_icon(norm(x))` across 500 stratified already-normalized `.fspack` SVGs.",
+      "kill_switch_drift_count": 17,
+      "kill_switch_drift_rate": 0.034,
+      "live_corpus_stratified_500": {
+        "total_tested": 500,
+        "passed_firewall_and_parse": 500,
+        "rejected_or_error_count": 0,
+        "error_breakdown": {},
+        "overall_pooled_including_identity_fallbacks": {
+          "count": 500,
+          "true_foreground_recall": {
+            "n": 500,
+            "mean": 0.999174,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.960176,
+            "max": 1.0
+          },
+          "silhouette_iou": {
+            "n": 500,
+            "mean": 0.99715,
+            "median": 1.0,
+            "p10": 0.99383,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.872758,
+            "max": 1.0
+          },
+          "foreground_precision": {
+            "n": 500,
+            "mean": 0.997976,
+            "median": 1.0,
+            "p10": 0.99819,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.873131,
+            "max": 1.0
+          },
+          "verbatim_equals_normalized_count": 0
+        },
+        "actively_restyled": {
+          "count": 429,
+          "true_foreground_recall": {
+            "n": 429,
+            "mean": 0.999037,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.960176,
+            "max": 1.0
+          },
+          "silhouette_iou": {
+            "n": 429,
+            "mean": 0.996678,
+            "median": 1.0,
+            "p10": 0.992166,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.872758,
+            "max": 1.0
+          },
+          "foreground_precision": {
+            "n": 429,
+            "mean": 0.997641,
+            "median": 1.0,
+            "p10": 0.996056,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 0.873131,
+            "max": 1.0
+          },
+          "verbatim_equals_normalized_count": 0,
+          "with_contour_keyline": {
+            "count": 0,
+            "true_foreground_recall": {
+              "n": 0
+            },
+            "silhouette_iou": {
+              "n": 0
+            },
+            "foreground_precision": {
+              "n": 0
+            },
+            "verbatim_equals_normalized_count": 0
+          },
+          "without_contour_keyline": {
+            "count": 429,
+            "true_foreground_recall": {
+              "n": 429,
+              "mean": 0.999037,
+              "median": 1.0,
+              "p10": 1.0,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.960176,
+              "max": 1.0
+            },
+            "silhouette_iou": {
+              "n": 429,
+              "mean": 0.996678,
+              "median": 1.0,
+              "p10": 0.992166,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.872758,
+              "max": 1.0
+            },
+            "foreground_precision": {
+              "n": 429,
+              "mean": 0.997641,
+              "median": 1.0,
+              "p10": 0.996056,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.873131,
+              "max": 1.0
+            },
+            "verbatim_equals_normalized_count": 0
+          },
+          "by_tier": {
+            "CompositeMultiSlot": {
+              "count": 148,
+              "true_foreground_recall": {
+                "n": 148,
+                "mean": 0.998787,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 0.960176,
+                "max": 1.0
+              },
+              "silhouette_iou": {
+                "n": 148,
+                "mean": 0.998494,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 0.959877,
+                "max": 1.0
+              },
+              "foreground_precision": {
+                "n": 148,
+                "mean": 0.999707,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 0.959877,
+                "max": 1.0
+              },
+              "verbatim_equals_normalized_count": 0
+            },
+            "HarmonizeFull": {
+              "count": 235,
+              "true_foreground_recall": {
+                "n": 235,
+                "mean": 0.999267,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 0.960499,
+                "max": 1.0
+              },
+              "silhouette_iou": {
+                "n": 235,
+                "mean": 0.995829,
+                "median": 1.0,
+                "p10": 0.988424,
+                "p25": 0.999691,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 0.872758,
+                "max": 1.0
+              },
+              "foreground_precision": {
+                "n": 235,
+                "mean": 0.996561,
+                "median": 1.0,
+                "p10": 0.991852,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 0.873131,
+                "max": 1.0
+              },
+              "verbatim_equals_normalized_count": 0
+            },
+            "HarmonizePreserveShading": {
+              "count": 46,
+              "true_foreground_recall": {
+                "n": 46,
+                "mean": 0.998665,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 0.965463,
+                "max": 1.0
+              },
+              "silhouette_iou": {
+                "n": 46,
+                "mean": 0.995176,
+                "median": 1.0,
+                "p10": 0.993991,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 0.911894,
+                "max": 1.0
+              },
+              "foreground_precision": {
+                "n": 46,
+                "mean": 0.996511,
+                "median": 1.0,
+                "p10": 1.0,
+                "p25": 1.0,
+                "p75": 1.0,
+                "p90": 1.0,
+                "min": 0.911894,
+                "max": 1.0
+              },
+              "verbatim_equals_normalized_count": 0
+            }
+          }
+        },
+        "kill_switch_identity_fallback": {
+          "count": 17,
+          "true_foreground_recall": {
+            "n": 17,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "silhouette_iou": {
+            "n": 17,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "foreground_precision": {
+            "n": 17,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "verbatim_equals_normalized_count": 0,
+          "pre_fallback_foreground_recall": {
+            "n": 17,
+            "mean": 0.881529,
+            "median": 0.902,
+            "p10": 0.8,
+            "p25": 0.812,
+            "p75": 0.935,
+            "p90": 0.951,
+            "min": 0.768,
+            "max": 0.958
+          },
+          "pre_fallback_silhouette_iou": {
+            "n": 17,
+            "mean": 0.881412,
+            "median": 0.9,
+            "p10": 0.8,
+            "p25": 0.812,
+            "p75": 0.935,
+            "p90": 0.951,
+            "min": 0.768,
+            "max": 0.958
+          }
+        },
+        "pre_classified_verbatim_identity": {
+          "count": 54,
+          "true_foreground_recall": {
+            "n": 54,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "silhouette_iou": {
+            "n": 54,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "foreground_precision": {
+            "n": 54,
+            "mean": 1.0,
+            "median": 1.0,
+            "p10": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "p90": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "verbatim_equals_normalized_count": 0
+        }
+      }
+    },
+    "live_norm_bench_binary": "/scratch/jameslee/paper-data/figsmith/external/norm_target/release/norm_bench",
+    "live_norm_bench_elapsed_s": 2.276
+  },
+  "ontology_search_benchmark": {
+    "query_set": {
+      "source": "scripts/validate_public_data.py::build_track_7_queries + 6 reagent/sequencer trademark probes",
+      "total_queries": 293,
+      "gold_labeled_queries": 50,
+      "extra_cl_go_mesh_wetlab_queries": 233,
+      "hidden_trademark_probes": 10,
+      "scoring_rule": "token_boundary_anchored (short <=3-char tokens require whole-word match; eliminates 'er' matching 'servier')"
+    },
+    "metric_definitions": {
+      "true_p_at_1": "Fraction of 50 gold queries where rank-1 returned icon matches ground-truth biomedical keywords on token boundaries.",
+      "true_p_at_5": "Mean over 50 gold queries of (count of relevant icons in top 5) / 5.0.",
+      "hit_at_5": "Fraction of 50 gold queries with at least 1 relevant icon in top 5.",
+      "mrr_at_5": "Mean Reciprocal Rank over top-5 results across 50 gold queries."
+    },
+    "arms": {
+      "web_2_packs_bio_only_36934": {
+        "arm": "web_2_packs_bio_only_36934",
+        "pack_dir": "/scratch/jameslee/tmp/fix_w4d_cat83k/bio_only_web_2_packs",
+        "startup_load_s": 2.168,
+        "queries_total": 293,
+        "hits_nonzero": 288,
+        "hit_rate": 0.9829,
+        "gold_queries": 50,
+        "true_p_at_1": 0.98,
+        "true_p_at_5": 0.976,
+        "hit_at_5": 0.98,
+        "mrr_at_5": 0.98,
+        "gold_top5_chem_slots": 0,
+        "gold_top5_total_slots": 250,
+        "gold_top5_chem_dilution_rate": 0.0,
+        "all_queries_top5_chem_slots": 0,
+        "all_queries_top5_total_slots": 1415,
+        "all_queries_top5_chem_dilution_rate": 0.0,
+        "trademark_leak_count": 0,
+        "trademark_leaks": [],
+        "latency_ms_p50": 0.172,
+        "latency_ms_p95": 1.221,
+        "latency_ms_p99": 9.57,
+        "latency_ms_mean": 0.465,
+        "gold_query_details": [
+          {
+            "query": "treg",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_sc3_cnh_treg_suppression_cluster",
+              "fs_ed_imm2_tls_treg_infiltrated_suppressed",
+              "fs_ed_imm2_treg_camp_gap_junction_transfer",
+              "fs_ed_imm2_treg_cd39_cd73_adenosine_axis",
+              "fs_ed_oc3_tme_suppressed_treg_mdsc_ring"
+            ]
+          },
+          {
+            "query": "cas9",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_cas9_rnp",
+              "fs_ed_mat2_crispr_rnp_direct_lnp",
+              "fs_ed_bph2_smfret_crispr_cas9_docking",
+              "fs_ed_ge3_hdr_cas9_ctip_resection_fuse",
+              "fs_ed_ge3_hdr_cas9_rad51_recruitment"
+            ]
+          },
+          {
+            "query": "lnp",
+            "p_at_1": false,
+            "relevant_in_top_5": 0,
+            "true_p_at_5": 0.0,
+            "hit_at_5": false,
+            "rr": 0.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ge3_lnp_intracellular_trafficking",
+              "fs_ed_ge3_lnp_pe_mrna_epegrna_vehicle",
+              "fs_ed_ge3_lnp_preassembled_cas9_rnp",
+              "fs_ed_ge3_lnp_pe_rnp_ssdna_codelivery",
+              "fs_ed_vr3_mrna_lnp_circular_rna_circ"
+            ]
+          },
+          {
+            "query": "aav",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_aav_capsid",
+              "fs_ed_imm2_vvec_aav_serotype_vectored_ab",
+              "fs_ed_msk2_sarcomere_microdystrophin_therapy",
+              "fs_ed_syn_aav_full_empty_separation",
+              "fs_ed_ai3_bo_gp_aav_package"
+            ]
+          },
+          {
+            "query": "96-well",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_plate_96well",
+              "fs_studio_96_well_microplate",
+              "niaid_7",
+              "fs_ed_str_hts_96_well_dose_plate",
+              "niaid_595"
+            ]
+          },
+          {
+            "query": "mitochondria",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_352",
+              "niaid_353",
+              "fs_studio_mitochondrion_cutaway",
+              "fs_ed_org_mito_lamellar_cutaway",
+              "fs_ed_org_mito_tubular_cristae"
+            ]
+          },
+          {
+            "query": "antibody",
+            "p_at_1": true,
+            "relevant_in_top_5": 4,
+            "true_p_at_5": 0.8,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_17",
+              "niaid_18",
+              "bioicons_servier_servier_antibodies",
+              "bioicons_servier_servier_antibody_1",
+              "bioicons_servier_servier_antibody_10"
+            ]
+          },
+          {
+            "query": "dna",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_124",
+              "niaid_125",
+              "niaid_126",
+              "bioicons_servier_servier_dna_1",
+              "bioicons_servier_servier_dna_2"
+            ]
+          },
+          {
+            "query": "rna",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_rna",
+              "niaid_452",
+              "niaid_763",
+              "niaid_685",
+              "niaid_686"
+            ]
+          },
+          {
+            "query": "neuron",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_pyramidal_neuron",
+              "fs_studio_pyramidal_neuron",
+              "niaid_424",
+              "fs_ed_sc3_cnh_synaptic_glia_tripartite",
+              "fs_ed_dt3_split_violin_electrophys_firing"
+            ]
+          },
+          {
+            "query": "macrophage",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_macrophage",
+              "fs_ed_macrophage_cell",
+              "niaid_307",
+              "niaid_308",
+              "niaid_309"
+            ]
+          },
+          {
+            "query": "dendritic cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_dendritic_cell",
+              "niaid_112",
+              "niaid_113",
+              "bioicons_servier_servier_dendritic_cell_1",
+              "bioicons_servier_servier_dendritic_cell_2"
+            ]
+          },
+          {
+            "query": "b cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_617",
+              "fs_ed_ai3_motif_scaf_bcell_epi",
+              "fs_ed_omx_b_cell_maturation_gate",
+              "fs_ed_rn3_aoc_immune_cd20_cpg",
+              "fs_ed_ai3_axial_msa_antibody_clon"
+            ]
+          },
+          {
+            "query": "t cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_509",
+              "niaid_513",
+              "fs_ed_cd4_treg_cell",
+              "fs_ed_cd8_t_cell",
+              "fs_studio_exhausted_t_cell"
+            ]
+          },
+          {
+            "query": "mouse",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_mouse_chunky",
+              "bioicons_servier_servier_mouse_cyan",
+              "bioicons_servier_servier_mouse_darkgray",
+              "bioicons_servier_servier_mouse_embryoearly",
+              "bioicons_servier_servier_mouse_embryolate"
+            ]
+          },
+          {
+            "query": "zebrafish",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_studio_zebrafish_larva",
+              "fs_ed_syn_zebrafish_heart_regeneration",
+              "fs_studio_adult_zebrafish",
+              "fs_ed_an3_zebrafish_neuromast_rosettes",
+              "fs_ed_dev2_embryonic_shield_zebrafish"
+            ]
+          },
+          {
+            "query": "drosophila",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_an3_dros_egg_cellular_blastoderm",
+              "fs_ed_an3_dros_lifecycle_egg_to_adult",
+              "fs_ed_dev2_drosophila_neuroblast_asymmetric",
+              "fs_ed_syn_drosophila_adult_fly",
+              "fs_ed_syn_drosophila_imaginal_disc"
+            ]
+          },
+          {
+            "query": "e coli",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_mb3_ecoli_bl21_de3_protein_chassis",
+              "fs_ed_mb3_ecoli_k12_mg1655_metabolic_chassis",
+              "fs_ed_rn3_txtl_ecoli_s30_extract",
+              "fs_ed_vr3_phage_k1f_capsular_podo",
+              "fs_ed_gas2_crc_pks_colibactin_signature"
+            ]
+          },
+          {
+            "query": "plasmid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_plasmid",
+              "niaid_410",
+              "niaid_411",
+              "niaid_412",
+              "niaid_413"
+            ]
+          },
+          {
+            "query": "microscope",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_microscope",
+              "fs_studio_confocal_microscope",
+              "niaid_86",
+              "fs_studio_cryogenic_electron_microscope",
+              "niaid_514"
+            ]
+          },
+          {
+            "query": "syringe",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_syringe",
+              "niaid_505",
+              "fs_ed_syringe_iv",
+              "fs_ed_np3_silp_hd_biocompat_mesh",
+              "fs_ed_clin_infusion_control_syringe_pump"
+            ]
+          },
+          {
+            "query": "pipette",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_408",
+              "bioicons_servier_servier_pipette_box",
+              "bioicons_servier_servier_pipette_bulb",
+              "bioicons_servier_servier_pipette_glass",
+              "bioicons_servier_servier_pipette_pistol"
+            ]
+          },
+          {
+            "query": "centrifuge",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_centrifuge",
+              "bioicons_servier_servier_conical_tube_15ml_empty",
+              "bioicons_servier_servier_conical_tube_15ml_pink",
+              "bioicons_servier_servier_conical_tube_50ml_empty",
+              "bioicons_servier_servier_conical_tube_50ml_pink"
+            ]
+          },
+          {
+            "query": "flask",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_flask_4",
+              "bioicons_servier_servier_flask_empty",
+              "bioicons_servier_servier_flask_gray",
+              "bioicons_servier_servier_flask_green",
+              "bioicons_servier_servier_flask_orange"
+            ]
+          },
+          {
+            "query": "test tube",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_516",
+              "fs_ed_mic2_candida_germ_tube_positive",
+              "bioicons_servier_servier_conical_tube_15ml_empty",
+              "bioicons_servier_servier_conical_tube_15ml_pink",
+              "bioicons_servier_servier_conical_tube_50ml_empty"
+            ]
+          },
+          {
+            "query": "petri dish",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_404",
+              "bioicons_servier_servier_petri_dish_blue",
+              "bioicons_servier_servier_petri_dish_brown",
+              "bioicons_servier_servier_petri_dish_green",
+              "bioicons_servier_servier_petri_dish_red"
+            ]
+          },
+          {
+            "query": "ribosome",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_448",
+              "niaid_449",
+              "bioicons_servier_servier_ribosome_translation",
+              "niaid_450",
+              "niaid_451"
+            ]
+          },
+          {
+            "query": "golgi",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_golgi_apparatus",
+              "fs_studio_golgi_apparatus",
+              "bioicons_servier_servier_golgi_2d_1",
+              "bioicons_servier_servier_golgi_2d_2",
+              "bioicons_servier_servier_golgi_3d_1"
+            ]
+          },
+          {
+            "query": "endoplasmic reticulum",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_rough_er",
+              "fs_studio_rough_endoplasmic_reticulum",
+              "fs_ed_bph2_sim_er_tubule_dynamics",
+              "fs_ed_org_er_rough_cisternae",
+              "fs_ed_org_er_smooth_tubular_mesh"
+            ]
+          },
+          {
+            "query": "lysosome",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_lysosome",
+              "fs_studio_lysosome",
+              "fs_ed_org_endo_lysosome_acidic",
+              "fs_ed_org_endo_melanolysosome",
+              "fs_ed_org_pld_mcs_lyso_perox"
+            ]
+          },
+          {
+            "query": "receptor",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_429",
+              "niaid_430",
+              "niaid_431",
+              "niaid_433",
+              "niaid_434"
+            ]
+          },
+          {
+            "query": "ion channel",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ion_channel",
+              "fs_studio_gated_ion_channel",
+              "fs_ed_ai3_binder_ion_channel_blk",
+              "fs_ed_ai3_md_ens_ion_gate_open",
+              "fs_ed_bph2_smfret_ion_channel_gating"
+            ]
+          },
+          {
+            "query": "virus",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_967",
+              "niaid_543",
+              "bioicons_servier_servier_hepatits_virus",
+              "fs_ed_enveloped_virus",
+              "niaid_139"
+            ]
+          },
+          {
+            "query": "bacteria",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_790",
+              "bioicons_servier_servier_bacterium",
+              "bioicons_servier_servier_bacterium_interior",
+              "niaid_789",
+              "niaid_41"
+            ]
+          },
+          {
+            "query": "yeast",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_yeast_budding",
+              "fs_studio_budding_yeast",
+              "fs_ed_mb3_sbol3_yeast_cyc1_adh1_terminator",
+              "fs_ed_syn_yeast_fermentation_tank",
+              "fs_ed_syn_yeast_mating_shmoo"
+            ]
+          },
+          {
+            "query": "blood cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_442",
+              "niaid_443",
+              "niaid_444",
+              "niaid_445",
+              "niaid_446"
+            ]
+          },
+          {
+            "query": "erythrocyte",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_erythrocyte",
+              "bioicons_servier_servier_erythrocyte_1",
+              "bioicons_servier_servier_erythrocyte_2",
+              "bioicons_servier_servier_erythrocyte_3",
+              "bioicons_servier_servier_erythrocyte_4"
+            ]
+          },
+          {
+            "query": "platelet",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_415",
+              "niaid_929",
+              "niaid_930",
+              "fs_ed_org_spec_platelet_alpha",
+              "niaid_846"
+            ]
+          },
+          {
+            "query": "brain",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_brain_1",
+              "bioicons_servier_servier_brain_2",
+              "fs_ed_brain_organoid",
+              "fs_ed_brain_sagittal",
+              "fs_ed_clin_ct_brain"
+            ]
+          },
+          {
+            "query": "heart",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_heart",
+              "bioicons_servier_servier_heart_back",
+              "bioicons_servier_servier_heart_front",
+              "bioicons_servier_servier_heart_valves",
+              "bioicons_servier_servier_heart_vascularization"
+            ]
+          },
+          {
+            "query": "liver",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_liver",
+              "fs_ed_liver_organ",
+              "bioicons_servier_servier_liver_2",
+              "bioicons_servier_servier_liver_3d",
+              "bioicons_servier_servier_liver_fluke_adult"
+            ]
+          },
+          {
+            "query": "lung",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_lung",
+              "bioicons_servier_servier_lung_cancer",
+              "bioicons_servier_servier_lung_lobe_1",
+              "bioicons_servier_servier_lung_lobe_2",
+              "fs_ed_lungs_airways"
+            ]
+          },
+          {
+            "query": "kidney",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_kidney_1",
+              "bioicons_servier_servier_kidney_2",
+              "fs_ed_kidney_nephron",
+              "fs_ed_clin_ct_kidney",
+              "fs_ed_dev2_kidney_ureteric_bud_arborization"
+            ]
+          },
+          {
+            "query": "tumor",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_tumor",
+              "fs_ed_tumor_cell",
+              "fs_ed_tumor_spheroid",
+              "fs_studio_tumor_biopsy_punch",
+              "fs_studio_tumor_caliper_measurement"
+            ]
+          },
+          {
+            "query": "histone",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_str_histone_methyltransferase",
+              "fs_ed_epi_histone_eraser_enzyme",
+              "fs_ed_epi_histone_variant_macroh2a",
+              "fs_ed_epi_histone_writer_enzyme",
+              "fs_ed_org_nuc_histone_locus_body"
+            ]
+          },
+          {
+            "query": "phospholipid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ai3_eqff_lipid_bilayer",
+              "fs_ed_lab2_tlc_phospholipid_profile",
+              "fs_ed_org_mem_bilayer_asymmetry",
+              "fs_ed_org_pld_er_whorl_lipid",
+              "fs_ed_sb3_ser_lipid_synthesis_hub"
+            ]
+          },
+          {
+            "query": "flow cytometer",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_flow_cytometer",
+              "niaid_160",
+              "fs_studio_flow_cytometer_sorter",
+              "fs_ed_omx_laser_interrogation_point",
+              "niaid_673"
+            ]
+          },
+          {
+            "query": "thermometer",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_rn3_rnatherm_cyanobac_melt",
+              "fs_ed_rn3_rnatherm_hysteresis_fold",
+              "fs_ed_rn3_rnatherm_syn_37c_off",
+              "fs_ed_rn3_rnatherm_cold_activated",
+              "fs_ed_rn3_rnatherm_melted_hot_on"
+            ]
+          },
+          {
+            "query": "vaccine",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_535",
+              "niaid_536",
+              "fs_ed_clin_vaccine_container_adjuvant_emulsion",
+              "fs_ed_clin_vaccine_container_multidose_vial",
+              "fs_ed_clin_vaccine_container_particulate_antigen"
+            ]
+          },
+          {
+            "query": "organoid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_661",
+              "niaid_662",
+              "niaid_663",
+              "niaid_664",
+              "niaid_665"
+            ]
+          }
+        ]
+      },
+      "web_2_packs_76934": {
+        "arm": "web_2_packs_76934",
+        "pack_dir": "/scratch/jameslee/tmp/fix_w4d_cat83k/web_2_packs",
+        "startup_load_s": 4.038,
+        "queries_total": 293,
+        "hits_nonzero": 288,
+        "hit_rate": 0.9829,
+        "gold_queries": 50,
+        "true_p_at_1": 0.98,
+        "true_p_at_5": 0.976,
+        "hit_at_5": 0.98,
+        "mrr_at_5": 0.98,
+        "gold_top5_chem_slots": 0,
+        "gold_top5_total_slots": 250,
+        "gold_top5_chem_dilution_rate": 0.0,
+        "all_queries_top5_chem_slots": 5,
+        "all_queries_top5_total_slots": 1415,
+        "all_queries_top5_chem_dilution_rate": 0.0035,
+        "trademark_leak_count": 0,
+        "trademark_leaks": [],
+        "latency_ms_p50": 0.213,
+        "latency_ms_p95": 2.396,
+        "latency_ms_p99": 9.676,
+        "latency_ms_mean": 0.679,
+        "gold_query_details": [
+          {
+            "query": "treg",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_sc3_cnh_treg_suppression_cluster",
+              "fs_ed_imm2_tls_treg_infiltrated_suppressed",
+              "fs_ed_imm2_treg_camp_gap_junction_transfer",
+              "fs_ed_imm2_treg_cd39_cd73_adenosine_axis",
+              "fs_ed_oc3_tme_suppressed_treg_mdsc_ring"
+            ]
+          },
+          {
+            "query": "cas9",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_cas9_rnp",
+              "fs_ed_mat2_crispr_rnp_direct_lnp",
+              "fs_ed_bph2_smfret_crispr_cas9_docking",
+              "fs_ed_ge3_hdr_cas9_ctip_resection_fuse",
+              "fs_ed_ge3_hdr_cas9_rad51_recruitment"
+            ]
+          },
+          {
+            "query": "lnp",
+            "p_at_1": false,
+            "relevant_in_top_5": 0,
+            "true_p_at_5": 0.0,
+            "hit_at_5": false,
+            "rr": 0.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ge3_lnp_intracellular_trafficking",
+              "fs_ed_ge3_lnp_pe_mrna_epegrna_vehicle",
+              "fs_ed_ge3_lnp_preassembled_cas9_rnp",
+              "fs_ed_ge3_lnp_pe_rnp_ssdna_codelivery",
+              "fs_ed_vr3_mrna_lnp_circular_rna_circ"
+            ]
+          },
+          {
+            "query": "aav",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_aav_capsid",
+              "fs_ed_imm2_vvec_aav_serotype_vectored_ab",
+              "fs_ed_msk2_sarcomere_microdystrophin_therapy",
+              "fs_ed_syn_aav_full_empty_separation",
+              "fs_ed_ai3_bo_gp_aav_package"
+            ]
+          },
+          {
+            "query": "96-well",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_plate_96well",
+              "fs_studio_96_well_microplate",
+              "niaid_7",
+              "fs_ed_str_hts_96_well_dose_plate",
+              "niaid_595"
+            ]
+          },
+          {
+            "query": "mitochondria",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_352",
+              "niaid_353",
+              "fs_studio_mitochondrion_cutaway",
+              "fs_ed_org_mito_lamellar_cutaway",
+              "fs_ed_org_mito_tubular_cristae"
+            ]
+          },
+          {
+            "query": "antibody",
+            "p_at_1": true,
+            "relevant_in_top_5": 4,
+            "true_p_at_5": 0.8,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_17",
+              "niaid_18",
+              "bioicons_servier_servier_antibodies",
+              "bioicons_servier_servier_antibody_1",
+              "bioicons_servier_servier_antibody_10"
+            ]
+          },
+          {
+            "query": "dna",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_124",
+              "niaid_125",
+              "niaid_126",
+              "bioicons_servier_servier_dna_1",
+              "bioicons_servier_servier_dna_2"
+            ]
+          },
+          {
+            "query": "rna",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_rna",
+              "niaid_452",
+              "niaid_763",
+              "niaid_685",
+              "niaid_686"
+            ]
+          },
+          {
+            "query": "neuron",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_pyramidal_neuron",
+              "fs_studio_pyramidal_neuron",
+              "niaid_424",
+              "fs_ed_sc3_cnh_synaptic_glia_tripartite",
+              "fs_ed_dt3_split_violin_electrophys_firing"
+            ]
+          },
+          {
+            "query": "macrophage",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_macrophage",
+              "fs_ed_macrophage_cell",
+              "niaid_307",
+              "niaid_308",
+              "niaid_309"
+            ]
+          },
+          {
+            "query": "dendritic cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_dendritic_cell",
+              "niaid_112",
+              "niaid_113",
+              "bioicons_servier_servier_dendritic_cell_1",
+              "bioicons_servier_servier_dendritic_cell_2"
+            ]
+          },
+          {
+            "query": "b cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_617",
+              "fs_ed_ai3_motif_scaf_bcell_epi",
+              "fs_ed_omx_b_cell_maturation_gate",
+              "fs_ed_rn3_aoc_immune_cd20_cpg",
+              "fs_ed_ai3_axial_msa_antibody_clon"
+            ]
+          },
+          {
+            "query": "t cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_509",
+              "niaid_513",
+              "fs_ed_cd4_treg_cell",
+              "fs_ed_cd8_t_cell",
+              "fs_studio_exhausted_t_cell"
+            ]
+          },
+          {
+            "query": "mouse",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_mouse_chunky",
+              "bioicons_servier_servier_mouse_cyan",
+              "bioicons_servier_servier_mouse_darkgray",
+              "bioicons_servier_servier_mouse_embryoearly",
+              "bioicons_servier_servier_mouse_embryolate"
+            ]
+          },
+          {
+            "query": "zebrafish",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_studio_zebrafish_larva",
+              "fs_ed_syn_zebrafish_heart_regeneration",
+              "fs_studio_adult_zebrafish",
+              "fs_ed_an3_zebrafish_neuromast_rosettes",
+              "fs_ed_dev2_embryonic_shield_zebrafish"
+            ]
+          },
+          {
+            "query": "drosophila",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_an3_dros_egg_cellular_blastoderm",
+              "fs_ed_an3_dros_lifecycle_egg_to_adult",
+              "fs_ed_dev2_drosophila_neuroblast_asymmetric",
+              "fs_ed_syn_drosophila_adult_fly",
+              "fs_ed_syn_drosophila_imaginal_disc"
+            ]
+          },
+          {
+            "query": "e coli",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_mb3_ecoli_bl21_de3_protein_chassis",
+              "fs_ed_mb3_ecoli_k12_mg1655_metabolic_chassis",
+              "fs_ed_rn3_txtl_ecoli_s30_extract",
+              "fs_ed_vr3_phage_k1f_capsular_podo",
+              "fs_ed_gas2_crc_pks_colibactin_signature"
+            ]
+          },
+          {
+            "query": "plasmid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_plasmid",
+              "niaid_410",
+              "niaid_411",
+              "niaid_412",
+              "niaid_413"
+            ]
+          },
+          {
+            "query": "microscope",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_microscope",
+              "fs_studio_confocal_microscope",
+              "niaid_86",
+              "fs_studio_cryogenic_electron_microscope",
+              "niaid_514"
+            ]
+          },
+          {
+            "query": "syringe",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_syringe",
+              "niaid_505",
+              "fs_ed_syringe_iv",
+              "fs_ed_np3_silp_hd_biocompat_mesh",
+              "fs_ed_clin_infusion_control_syringe_pump"
+            ]
+          },
+          {
+            "query": "pipette",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_408",
+              "bioicons_servier_servier_pipette_box",
+              "bioicons_servier_servier_pipette_bulb",
+              "bioicons_servier_servier_pipette_glass",
+              "bioicons_servier_servier_pipette_pistol"
+            ]
+          },
+          {
+            "query": "centrifuge",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_centrifuge",
+              "bioicons_servier_servier_conical_tube_15ml_empty",
+              "bioicons_servier_servier_conical_tube_15ml_pink",
+              "bioicons_servier_servier_conical_tube_50ml_empty",
+              "bioicons_servier_servier_conical_tube_50ml_pink"
+            ]
+          },
+          {
+            "query": "flask",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_flask_4",
+              "bioicons_servier_servier_flask_empty",
+              "bioicons_servier_servier_flask_gray",
+              "bioicons_servier_servier_flask_green",
+              "bioicons_servier_servier_flask_orange"
+            ]
+          },
+          {
+            "query": "test tube",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_516",
+              "fs_ed_mic2_candida_germ_tube_positive",
+              "bioicons_servier_servier_conical_tube_15ml_empty",
+              "bioicons_servier_servier_conical_tube_15ml_pink",
+              "bioicons_servier_servier_conical_tube_50ml_empty"
+            ]
+          },
+          {
+            "query": "petri dish",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_404",
+              "bioicons_servier_servier_petri_dish_blue",
+              "bioicons_servier_servier_petri_dish_brown",
+              "bioicons_servier_servier_petri_dish_green",
+              "bioicons_servier_servier_petri_dish_red"
+            ]
+          },
+          {
+            "query": "ribosome",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_448",
+              "niaid_449",
+              "bioicons_servier_servier_ribosome_translation",
+              "niaid_450",
+              "niaid_451"
+            ]
+          },
+          {
+            "query": "golgi",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_golgi_apparatus",
+              "fs_studio_golgi_apparatus",
+              "bioicons_servier_servier_golgi_2d_1",
+              "bioicons_servier_servier_golgi_2d_2",
+              "bioicons_servier_servier_golgi_3d_1"
+            ]
+          },
+          {
+            "query": "endoplasmic reticulum",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_rough_er",
+              "fs_studio_rough_endoplasmic_reticulum",
+              "fs_ed_bph2_sim_er_tubule_dynamics",
+              "fs_ed_org_er_rough_cisternae",
+              "fs_ed_org_er_smooth_tubular_mesh"
+            ]
+          },
+          {
+            "query": "lysosome",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_lysosome",
+              "fs_studio_lysosome",
+              "fs_ed_org_endo_lysosome_acidic",
+              "fs_ed_org_endo_melanolysosome",
+              "fs_ed_org_pld_mcs_lyso_perox"
+            ]
+          },
+          {
+            "query": "receptor",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_429",
+              "niaid_430",
+              "niaid_431",
+              "niaid_433",
+              "niaid_434"
+            ]
+          },
+          {
+            "query": "ion channel",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ion_channel",
+              "fs_studio_gated_ion_channel",
+              "fs_ed_ai3_binder_ion_channel_blk",
+              "fs_ed_ai3_md_ens_ion_gate_open",
+              "fs_ed_bph2_smfret_ion_channel_gating"
+            ]
+          },
+          {
+            "query": "virus",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_967",
+              "niaid_543",
+              "bioicons_servier_servier_hepatits_virus",
+              "fs_ed_enveloped_virus",
+              "niaid_139"
+            ]
+          },
+          {
+            "query": "bacteria",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_790",
+              "bioicons_servier_servier_bacterium",
+              "bioicons_servier_servier_bacterium_interior",
+              "niaid_789",
+              "niaid_41"
+            ]
+          },
+          {
+            "query": "yeast",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_yeast_budding",
+              "fs_studio_budding_yeast",
+              "fs_ed_mb3_sbol3_yeast_cyc1_adh1_terminator",
+              "fs_ed_syn_yeast_fermentation_tank",
+              "fs_ed_syn_yeast_mating_shmoo"
+            ]
+          },
+          {
+            "query": "blood cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_442",
+              "niaid_443",
+              "niaid_444",
+              "niaid_445",
+              "niaid_446"
+            ]
+          },
+          {
+            "query": "erythrocyte",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_erythrocyte",
+              "bioicons_servier_servier_erythrocyte_1",
+              "bioicons_servier_servier_erythrocyte_2",
+              "bioicons_servier_servier_erythrocyte_3",
+              "bioicons_servier_servier_erythrocyte_4"
+            ]
+          },
+          {
+            "query": "platelet",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_415",
+              "niaid_929",
+              "niaid_930",
+              "fs_ed_org_spec_platelet_alpha",
+              "niaid_846"
+            ]
+          },
+          {
+            "query": "brain",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_brain_1",
+              "bioicons_servier_servier_brain_2",
+              "fs_ed_brain_organoid",
+              "fs_ed_brain_sagittal",
+              "fs_ed_clin_ct_brain"
+            ]
+          },
+          {
+            "query": "heart",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_heart",
+              "bioicons_servier_servier_heart_back",
+              "bioicons_servier_servier_heart_front",
+              "bioicons_servier_servier_heart_valves",
+              "bioicons_servier_servier_heart_vascularization"
+            ]
+          },
+          {
+            "query": "liver",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_liver",
+              "fs_ed_liver_organ",
+              "bioicons_servier_servier_liver_2",
+              "bioicons_servier_servier_liver_3d",
+              "bioicons_servier_servier_liver_fluke_adult"
+            ]
+          },
+          {
+            "query": "lung",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_lung",
+              "bioicons_servier_servier_lung_cancer",
+              "bioicons_servier_servier_lung_lobe_1",
+              "bioicons_servier_servier_lung_lobe_2",
+              "fs_ed_lungs_airways"
+            ]
+          },
+          {
+            "query": "kidney",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_kidney_1",
+              "bioicons_servier_servier_kidney_2",
+              "fs_ed_kidney_nephron",
+              "fs_ed_clin_ct_kidney",
+              "fs_ed_dev2_kidney_ureteric_bud_arborization"
+            ]
+          },
+          {
+            "query": "tumor",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_tumor",
+              "fs_ed_tumor_cell",
+              "fs_ed_tumor_spheroid",
+              "fs_studio_tumor_biopsy_punch",
+              "fs_studio_tumor_caliper_measurement"
+            ]
+          },
+          {
+            "query": "histone",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_str_histone_methyltransferase",
+              "fs_ed_epi_histone_eraser_enzyme",
+              "fs_ed_epi_histone_variant_macroh2a",
+              "fs_ed_epi_histone_writer_enzyme",
+              "fs_ed_org_nuc_histone_locus_body"
+            ]
+          },
+          {
+            "query": "phospholipid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ai3_eqff_lipid_bilayer",
+              "fs_ed_lab2_tlc_phospholipid_profile",
+              "fs_ed_org_mem_bilayer_asymmetry",
+              "fs_ed_org_pld_er_whorl_lipid",
+              "fs_ed_sb3_ser_lipid_synthesis_hub"
+            ]
+          },
+          {
+            "query": "flow cytometer",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_flow_cytometer",
+              "niaid_160",
+              "fs_studio_flow_cytometer_sorter",
+              "fs_ed_omx_laser_interrogation_point",
+              "niaid_673"
+            ]
+          },
+          {
+            "query": "thermometer",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_rn3_rnatherm_cyanobac_melt",
+              "fs_ed_rn3_rnatherm_hysteresis_fold",
+              "fs_ed_rn3_rnatherm_syn_37c_off",
+              "fs_ed_rn3_rnatherm_cold_activated",
+              "fs_ed_rn3_rnatherm_melted_hot_on"
+            ]
+          },
+          {
+            "query": "vaccine",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_535",
+              "niaid_536",
+              "fs_ed_clin_vaccine_container_adjuvant_emulsion",
+              "fs_ed_clin_vaccine_container_multidose_vial",
+              "fs_ed_clin_vaccine_container_particulate_antigen"
+            ]
+          },
+          {
+            "query": "organoid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_661",
+              "niaid_662",
+              "niaid_663",
+              "niaid_664",
+              "niaid_665"
+            ]
+          }
+        ]
+      },
+      "bio_only_8_packs_43341": {
+        "arm": "bio_only_8_packs_43341",
+        "pack_dir": "/scratch/jameslee/tmp/fix_w4d_cat83k/bio_only_8_packs",
+        "startup_load_s": 4.961,
+        "queries_total": 293,
+        "hits_nonzero": 293,
+        "hit_rate": 1.0,
+        "gold_queries": 50,
+        "true_p_at_1": 0.98,
+        "true_p_at_5": 0.98,
+        "hit_at_5": 0.98,
+        "mrr_at_5": 0.98,
+        "gold_top5_chem_slots": 0,
+        "gold_top5_total_slots": 250,
+        "gold_top5_chem_dilution_rate": 0.0,
+        "all_queries_top5_chem_slots": 0,
+        "all_queries_top5_total_slots": 1442,
+        "all_queries_top5_chem_dilution_rate": 0.0,
+        "trademark_leak_count": 0,
+        "trademark_leaks": [],
+        "latency_ms_p50": 0.595,
+        "latency_ms_p95": 1.817,
+        "latency_ms_p99": 11.875,
+        "latency_ms_mean": 0.871,
+        "gold_query_details": [
+          {
+            "query": "treg",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_sc3_cnh_treg_suppression_cluster",
+              "fs_ed_imm2_tls_treg_infiltrated_suppressed",
+              "fs_ed_imm2_treg_camp_gap_junction_transfer",
+              "fs_ed_imm2_treg_cd39_cd73_adenosine_axis",
+              "fs_ed_oc3_tme_suppressed_treg_mdsc_ring"
+            ]
+          },
+          {
+            "query": "cas9",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_cas9_rnp",
+              "bioicons_community_umasstr_cas9_expression_vector",
+              "bioicons_community_marcel_tisch_crispr_cas9",
+              "fs_ed_mat2_crispr_rnp_direct_lnp",
+              "fs_ed_bph2_smfret_crispr_cas9_docking"
+            ]
+          },
+          {
+            "query": "lnp",
+            "p_at_1": false,
+            "relevant_in_top_5": 0,
+            "true_p_at_5": 0.0,
+            "hit_at_5": false,
+            "rr": 0.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ge3_lnp_intracellular_trafficking",
+              "fs_ed_ge3_lnp_pe_mrna_epegrna_vehicle",
+              "fs_ed_ge3_lnp_preassembled_cas9_rnp",
+              "fs_ed_ge3_lnp_pe_rnp_ssdna_codelivery",
+              "fs_ed_vr3_mrna_lnp_circular_rna_circ"
+            ]
+          },
+          {
+            "query": "aav",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_umasstr_aav_adenovirus",
+              "fs_ed_aav_capsid",
+              "fs_ed_imm2_vvec_aav_serotype_vectored_ab",
+              "fs_ed_msk2_sarcomere_microdystrophin_therapy",
+              "fs_ed_syn_aav_full_empty_separation"
+            ]
+          },
+          {
+            "query": "96-well",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_helicase_11_96_well",
+              "bioicons_community_marcel_tisch_96_well_plate",
+              "fs_ed_plate_96well",
+              "fs_studio_96_well_microplate",
+              "niaid_7"
+            ]
+          },
+          {
+            "query": "mitochondria",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_jaiganesh_mitochondria",
+              "niaid_352",
+              "niaid_353",
+              "fs_studio_mitochondrion_cutaway",
+              "fs_ed_org_mito_lamellar_cutaway"
+            ]
+          },
+          {
+            "query": "antibody",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_antibody",
+              "healthicons_body_antibody",
+              "niaid_17",
+              "niaid_18",
+              "reactome_r_ico_012425"
+            ]
+          },
+          {
+            "query": "dna",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_dna",
+              "niaid_124",
+              "niaid_125",
+              "niaid_126",
+              "reactome_r_ico_012629"
+            ]
+          },
+          {
+            "query": "rna",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_rna",
+              "niaid_452",
+              "niaid_763",
+              "bioicons_community_dbcls_rna_bulge",
+              "niaid_685"
+            ]
+          },
+          {
+            "query": "neuron",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_dbcls_neuron",
+              "reactome_r_ico_013681",
+              "scidraw_30701245_neuron",
+              "scidraw_5a838873_neuron",
+              "scidraw_a926c65c_neuron"
+            ]
+          },
+          {
+            "query": "macrophage",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_macrophage",
+              "fs_ed_macrophage_cell",
+              "niaid_307",
+              "niaid_308",
+              "niaid_309"
+            ]
+          },
+          {
+            "query": "dendritic cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_dendritic_cell",
+              "niaid_112",
+              "niaid_113",
+              "reactome_r_ico_012618",
+              "bioicons_servier_servier_dendritic_cell_1"
+            ]
+          },
+          {
+            "query": "b cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "reactome_r_ico_012460",
+              "niaid_617",
+              "fs_ed_ai3_motif_scaf_bcell_epi",
+              "fs_ed_omx_b_cell_maturation_gate",
+              "fs_ed_rn3_aoc_immune_cd20_cpg"
+            ]
+          },
+          {
+            "query": "t cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_509",
+              "bioicons_community_helicase_11_t_cell_receptor",
+              "niaid_513",
+              "fs_ed_cd4_treg_cell",
+              "fs_ed_cd8_t_cell"
+            ]
+          },
+          {
+            "query": "mouse",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_ben_murrell_mouse",
+              "bioicons_community_dbcls_mouse",
+              "scidraw_2855271a_mouse",
+              "scidraw_9e80cff8_mouse",
+              "scidraw_ea14a88c_mouse"
+            ]
+          },
+          {
+            "query": "zebrafish",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "scidraw_2000f89c_zebrafish",
+              "scidraw_33e57ef4_zebrafish",
+              "bioicons_community_dbcls_zebrafish_detailled",
+              "bioicons_community_dbcls_zebrafish_simplified",
+              "fs_studio_zebrafish_larva"
+            ]
+          },
+          {
+            "query": "drosophila",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_ewa_oz_drosophila",
+              "scidraw_1e200b36_drosophila",
+              "scidraw_a614cd34_drosophila",
+              "scidraw_e01590fe_drosophila",
+              "scidraw_507465a6_drosophila_brain"
+            ]
+          },
+          {
+            "query": "e coli",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_b_gideon_berghei_simple_e_coli",
+              "fs_ed_mb3_ecoli_bl21_de3_protein_chassis",
+              "fs_ed_mb3_ecoli_k12_mg1655_metabolic_chassis",
+              "fs_ed_rn3_txtl_ecoli_s30_extract",
+              "fs_ed_vr3_phage_k1f_capsular_podo"
+            ]
+          },
+          {
+            "query": "plasmid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_plasmid",
+              "niaid_410",
+              "niaid_411",
+              "niaid_412",
+              "niaid_413"
+            ]
+          },
+          {
+            "query": "microscope",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_microscope",
+              "healthicons_devices_microscope",
+              "bioicons_community_derek_croote_microscope_cartoon",
+              "scidraw_df44ab01_microscope_objective",
+              "healthicons_devices_microscope_with_specimen"
+            ]
+          },
+          {
+            "query": "syringe",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_syringe",
+              "healthicons_devices_syringe",
+              "niaid_505",
+              "scidraw_14f503fb_syringe",
+              "scidraw_253d208c_syringe"
+            ]
+          },
+          {
+            "query": "pipette",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_james_lloyd_pipette",
+              "niaid_408",
+              "scidraw_5eb5a7d7_pipette",
+              "scidraw_ea4c5a78_pipette",
+              "bioicons_servier_servier_pipette_box"
+            ]
+          },
+          {
+            "query": "centrifuge",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_andi_wilson_centrifuge",
+              "bioicons_servier_servier_centrifuge",
+              "bioicons_community_dbcls_centrifuge_big",
+              "bioicons_community_dbcls_low_speed_centrifuge",
+              "scidraw_6e209e5c_conical_centrifuge_tube"
+            ]
+          },
+          {
+            "query": "flask",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_dbcls_flask",
+              "bioicons_community_dbcls_flask_2",
+              "bioicons_servier_servier_flask_4",
+              "bioicons_servier_servier_flask_empty",
+              "bioicons_servier_servier_flask_gray"
+            ]
+          },
+          {
+            "query": "test tube",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_devices_clinical_a",
+              "healthicons_devices_test_tubes",
+              "niaid_516",
+              "fs_ed_mic2_candida_germ_tube_positive",
+              "bioicons_community_andi_wilson_conical_tube_conidia_germlings_mycelia"
+            ]
+          },
+          {
+            "query": "petri dish",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_404",
+              "scidraw_26b79ad6_petri_dish",
+              "scidraw_9ff444a3_petri_dish",
+              "scidraw_e4d300b1_petri_dish",
+              "bioicons_servier_servier_petri_dish_blue"
+            ]
+          },
+          {
+            "query": "ribosome",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_jaiganesh_ribosome",
+              "niaid_448",
+              "niaid_449",
+              "bioicons_servier_servier_ribosome_translation",
+              "niaid_450"
+            ]
+          },
+          {
+            "query": "golgi",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_golgi_apparatus",
+              "fs_studio_golgi_apparatus",
+              "reactome_r_ico_012786",
+              "bioicons_servier_servier_golgi_2d_1",
+              "bioicons_servier_servier_golgi_2d_2"
+            ]
+          },
+          {
+            "query": "endoplasmic reticulum",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_jaiganesh_endoplasmic_reticulum",
+              "reactome_r_ico_012673",
+              "reactome_r_ico_013578",
+              "reactome_r_ico_014867",
+              "fs_ed_rough_er"
+            ]
+          },
+          {
+            "query": "lysosome",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_lysosome",
+              "fs_studio_lysosome",
+              "fs_ed_org_endo_lysosome_acidic",
+              "fs_ed_org_endo_melanolysosome",
+              "fs_ed_org_pld_mcs_lyso_perox"
+            ]
+          },
+          {
+            "query": "receptor",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_429",
+              "niaid_430",
+              "niaid_431",
+              "niaid_432",
+              "niaid_433"
+            ]
+          },
+          {
+            "query": "ion channel",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ion_channel",
+              "reactome_r_ico_012907",
+              "scidraw_dbf19e5c_ion_channel",
+              "fs_studio_gated_ion_channel",
+              "fs_ed_ai3_binder_ion_channel_blk"
+            ]
+          },
+          {
+            "query": "virus",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_symbols_virus",
+              "niaid_967",
+              "scidraw_4cc0ae0f_virus",
+              "bioicons_community_marcel_tisch_virus_sketch",
+              "healthicons_symbols_virus_alt"
+            ]
+          },
+          {
+            "query": "bacteria",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_bacteria",
+              "niaid_790",
+              "bioicons_servier_servier_bacterium",
+              "bioicons_community_b_gideon_berghei_bacteria_colonies",
+              "bioicons_community_james_lloyd_bacteria_swimming"
+            ]
+          },
+          {
+            "query": "yeast",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_ewa_oz_yeast",
+              "scidraw_fabdda3e_yeast",
+              "bioicons_community_dbcls_fission_yeast",
+              "bioicons_community_umasstr_budding_yeast",
+              "fs_ed_yeast_budding"
+            ]
+          },
+          {
+            "query": "blood cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_blood_cells",
+              "niaid_442",
+              "niaid_443",
+              "niaid_444",
+              "niaid_445"
+            ]
+          },
+          {
+            "query": "erythrocyte",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_erythrocyte",
+              "reactome_r_ico_012689",
+              "bioicons_servier_servier_erythrocyte_1",
+              "bioicons_servier_servier_erythrocyte_2",
+              "bioicons_servier_servier_erythrocyte_3"
+            ]
+          },
+          {
+            "query": "platelet",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_415",
+              "niaid_929",
+              "niaid_930",
+              "niaid_928",
+              "fs_ed_org_spec_platelet_alpha"
+            ]
+          },
+          {
+            "query": "brain",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_neurology",
+              "reactome_r_ico_012483",
+              "scidraw_b0099859_brain",
+              "bioicons_servier_servier_brain_1",
+              "bioicons_servier_servier_brain_2"
+            ]
+          },
+          {
+            "query": "heart",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_heart",
+              "healthicons_body_heart_organ",
+              "healthicons_symbols_heart",
+              "reactome_r_ico_014671",
+              "bioicons_servier_servier_heart_back"
+            ]
+          },
+          {
+            "query": "liver",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_liver",
+              "fs_ed_liver_organ",
+              "healthicons_body_liver",
+              "reactome_r_ico_012959",
+              "bioicons_servier_servier_liver_2"
+            ]
+          },
+          {
+            "query": "lung",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_lung",
+              "healthicons_body_lungs",
+              "reactome_r_ico_013964",
+              "bioicons_servier_servier_lung_cancer",
+              "bioicons_servier_servier_lung_lobe_1"
+            ]
+          },
+          {
+            "query": "kidney",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_kidneys",
+              "bioicons_servier_servier_kidney_1",
+              "bioicons_servier_servier_kidney_2",
+              "bioicons_servier_servier_kidney_beans",
+              "niaid_869"
+            ]
+          },
+          {
+            "query": "tumor",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_tumor",
+              "healthicons_body_tumour",
+              "fs_ed_tumor_cell",
+              "fs_ed_tumor_spheroid",
+              "fs_studio_tumor_biopsy_punch"
+            ]
+          },
+          {
+            "query": "histone",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_dbcls_histone",
+              "bioicons_community_ase_histone_complex",
+              "bioicons_community_ase_histone_complex_acetylated",
+              "fs_ed_str_histone_methyltransferase",
+              "bioicons_community_pauline_franz_chromatin_histones"
+            ]
+          },
+          {
+            "query": "phospholipid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_cl_ber_gomes_phospholipid",
+              "scidraw_371bac72_phospholipids_lipisome_m",
+              "fs_ed_ai3_eqff_lipid_bilayer",
+              "fs_ed_lab2_tlc_phospholipid_profile",
+              "fs_ed_org_mem_bilayer_asymmetry"
+            ]
+          },
+          {
+            "query": "flow cytometer",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_flow_cytometer",
+              "niaid_160",
+              "fs_studio_flow_cytometer_sorter",
+              "bioicons_community_derek_croote_flow_cytometer_cell_sorter",
+              "fs_ed_omx_laser_interrogation_point"
+            ]
+          },
+          {
+            "query": "thermometer",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_kehan_thermometer",
+              "healthicons_devices_thermometer_digital",
+              "fs_ed_rn3_rnatherm_cyanobac_melt",
+              "fs_ed_rn3_rnatherm_hysteresis_fold",
+              "fs_ed_rn3_rnatherm_syn_37c_off"
+            ]
+          },
+          {
+            "query": "vaccine",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_dbcls_vaccine_bottle",
+              "niaid_535",
+              "niaid_536",
+              "healthicons_devices_syringe_vaccine",
+              "fs_ed_clin_vaccine_container_adjuvant_emulsion"
+            ]
+          },
+          {
+            "query": "organoid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_marcel_tisch_organoid",
+              "niaid_399",
+              "niaid_661",
+              "niaid_662",
+              "niaid_663"
+            ]
+          }
+        ]
+      },
+      "full_8_packs_83341": {
+        "arm": "full_8_packs_83341",
+        "pack_dir": "/scratch/jameslee/projects/FigSmith/corpus/packs",
+        "startup_load_s": 9.785,
+        "queries_total": 293,
+        "hits_nonzero": 293,
+        "hit_rate": 1.0,
+        "gold_queries": 50,
+        "true_p_at_1": 0.98,
+        "true_p_at_5": 0.98,
+        "hit_at_5": 0.98,
+        "mrr_at_5": 0.98,
+        "gold_top5_chem_slots": 0,
+        "gold_top5_total_slots": 250,
+        "gold_top5_chem_dilution_rate": 0.0,
+        "all_queries_top5_chem_slots": 2,
+        "all_queries_top5_total_slots": 1442,
+        "all_queries_top5_chem_dilution_rate": 0.0014,
+        "trademark_leak_count": 0,
+        "trademark_leaks": [],
+        "latency_ms_p50": 0.821,
+        "latency_ms_p95": 4.033,
+        "latency_ms_p99": 16.038,
+        "latency_ms_mean": 1.434,
+        "gold_query_details": [
+          {
+            "query": "treg",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_sc3_cnh_treg_suppression_cluster",
+              "fs_ed_imm2_tls_treg_infiltrated_suppressed",
+              "fs_ed_imm2_treg_camp_gap_junction_transfer",
+              "fs_ed_imm2_treg_cd39_cd73_adenosine_axis",
+              "fs_ed_oc3_tme_suppressed_treg_mdsc_ring"
+            ]
+          },
+          {
+            "query": "cas9",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_cas9_rnp",
+              "bioicons_community_umasstr_cas9_expression_vector",
+              "bioicons_community_marcel_tisch_crispr_cas9",
+              "fs_ed_mat2_crispr_rnp_direct_lnp",
+              "fs_ed_bph2_smfret_crispr_cas9_docking"
+            ]
+          },
+          {
+            "query": "lnp",
+            "p_at_1": false,
+            "relevant_in_top_5": 0,
+            "true_p_at_5": 0.0,
+            "hit_at_5": false,
+            "rr": 0.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ge3_lnp_intracellular_trafficking",
+              "fs_ed_ge3_lnp_pe_mrna_epegrna_vehicle",
+              "fs_ed_ge3_lnp_preassembled_cas9_rnp",
+              "fs_ed_ge3_lnp_pe_rnp_ssdna_codelivery",
+              "fs_ed_vr3_mrna_lnp_circular_rna_circ"
+            ]
+          },
+          {
+            "query": "aav",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_umasstr_aav_adenovirus",
+              "fs_ed_aav_capsid",
+              "fs_ed_imm2_vvec_aav_serotype_vectored_ab",
+              "fs_ed_msk2_sarcomere_microdystrophin_therapy",
+              "fs_ed_syn_aav_full_empty_separation"
+            ]
+          },
+          {
+            "query": "96-well",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_helicase_11_96_well",
+              "bioicons_community_marcel_tisch_96_well_plate",
+              "fs_ed_plate_96well",
+              "fs_studio_96_well_microplate",
+              "niaid_7"
+            ]
+          },
+          {
+            "query": "mitochondria",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_jaiganesh_mitochondria",
+              "niaid_352",
+              "niaid_353",
+              "fs_studio_mitochondrion_cutaway",
+              "fs_ed_org_mito_lamellar_cutaway"
+            ]
+          },
+          {
+            "query": "antibody",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_antibody",
+              "healthicons_body_antibody",
+              "niaid_17",
+              "niaid_18",
+              "reactome_r_ico_012425"
+            ]
+          },
+          {
+            "query": "dna",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_dna",
+              "niaid_124",
+              "niaid_125",
+              "niaid_126",
+              "reactome_r_ico_012629"
+            ]
+          },
+          {
+            "query": "rna",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_rna",
+              "niaid_452",
+              "niaid_763",
+              "bioicons_community_dbcls_rna_bulge",
+              "niaid_685"
+            ]
+          },
+          {
+            "query": "neuron",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_dbcls_neuron",
+              "reactome_r_ico_013681",
+              "scidraw_30701245_neuron",
+              "scidraw_5a838873_neuron",
+              "scidraw_a926c65c_neuron"
+            ]
+          },
+          {
+            "query": "macrophage",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_macrophage",
+              "fs_ed_macrophage_cell",
+              "niaid_307",
+              "niaid_308",
+              "niaid_309"
+            ]
+          },
+          {
+            "query": "dendritic cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_dendritic_cell",
+              "niaid_112",
+              "niaid_113",
+              "reactome_r_ico_012618",
+              "bioicons_servier_servier_dendritic_cell_1"
+            ]
+          },
+          {
+            "query": "b cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "reactome_r_ico_012460",
+              "niaid_617",
+              "fs_ed_ai3_motif_scaf_bcell_epi",
+              "fs_ed_omx_b_cell_maturation_gate",
+              "fs_ed_rn3_aoc_immune_cd20_cpg"
+            ]
+          },
+          {
+            "query": "t cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_509",
+              "bioicons_community_helicase_11_t_cell_receptor",
+              "niaid_513",
+              "fs_ed_cd4_treg_cell",
+              "fs_ed_cd8_t_cell"
+            ]
+          },
+          {
+            "query": "mouse",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_ben_murrell_mouse",
+              "bioicons_community_dbcls_mouse",
+              "scidraw_2855271a_mouse",
+              "scidraw_9e80cff8_mouse",
+              "scidraw_ea14a88c_mouse"
+            ]
+          },
+          {
+            "query": "zebrafish",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "scidraw_2000f89c_zebrafish",
+              "scidraw_33e57ef4_zebrafish",
+              "bioicons_community_dbcls_zebrafish_detailled",
+              "bioicons_community_dbcls_zebrafish_simplified",
+              "fs_studio_zebrafish_larva"
+            ]
+          },
+          {
+            "query": "drosophila",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_ewa_oz_drosophila",
+              "scidraw_1e200b36_drosophila",
+              "scidraw_a614cd34_drosophila",
+              "scidraw_e01590fe_drosophila",
+              "scidraw_507465a6_drosophila_brain"
+            ]
+          },
+          {
+            "query": "e coli",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_b_gideon_berghei_simple_e_coli",
+              "fs_ed_mb3_ecoli_bl21_de3_protein_chassis",
+              "fs_ed_mb3_ecoli_k12_mg1655_metabolic_chassis",
+              "fs_ed_rn3_txtl_ecoli_s30_extract",
+              "fs_ed_vr3_phage_k1f_capsular_podo"
+            ]
+          },
+          {
+            "query": "plasmid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_plasmid",
+              "niaid_410",
+              "niaid_411",
+              "niaid_412",
+              "niaid_413"
+            ]
+          },
+          {
+            "query": "microscope",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_microscope",
+              "healthicons_devices_microscope",
+              "bioicons_community_derek_croote_microscope_cartoon",
+              "scidraw_df44ab01_microscope_objective",
+              "healthicons_devices_microscope_with_specimen"
+            ]
+          },
+          {
+            "query": "syringe",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_syringe",
+              "healthicons_devices_syringe",
+              "niaid_505",
+              "scidraw_14f503fb_syringe",
+              "scidraw_253d208c_syringe"
+            ]
+          },
+          {
+            "query": "pipette",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_james_lloyd_pipette",
+              "niaid_408",
+              "scidraw_5eb5a7d7_pipette",
+              "scidraw_ea4c5a78_pipette",
+              "bioicons_servier_servier_pipette_box"
+            ]
+          },
+          {
+            "query": "centrifuge",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_andi_wilson_centrifuge",
+              "bioicons_servier_servier_centrifuge",
+              "bioicons_community_dbcls_centrifuge_big",
+              "bioicons_community_dbcls_low_speed_centrifuge",
+              "scidraw_6e209e5c_conical_centrifuge_tube"
+            ]
+          },
+          {
+            "query": "flask",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_dbcls_flask",
+              "bioicons_community_dbcls_flask_2",
+              "bioicons_servier_servier_flask_4",
+              "bioicons_servier_servier_flask_empty",
+              "bioicons_servier_servier_flask_gray"
+            ]
+          },
+          {
+            "query": "test tube",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_devices_clinical_a",
+              "healthicons_devices_test_tubes",
+              "niaid_516",
+              "fs_ed_mic2_candida_germ_tube_positive",
+              "bioicons_community_andi_wilson_conical_tube_conidia_germlings_mycelia"
+            ]
+          },
+          {
+            "query": "petri dish",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_404",
+              "scidraw_26b79ad6_petri_dish",
+              "scidraw_9ff444a3_petri_dish",
+              "scidraw_e4d300b1_petri_dish",
+              "bioicons_servier_servier_petri_dish_blue"
+            ]
+          },
+          {
+            "query": "ribosome",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_jaiganesh_ribosome",
+              "niaid_448",
+              "niaid_449",
+              "bioicons_servier_servier_ribosome_translation",
+              "niaid_450"
+            ]
+          },
+          {
+            "query": "golgi",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_golgi_apparatus",
+              "fs_studio_golgi_apparatus",
+              "reactome_r_ico_012786",
+              "bioicons_servier_servier_golgi_2d_1",
+              "bioicons_servier_servier_golgi_2d_2"
+            ]
+          },
+          {
+            "query": "endoplasmic reticulum",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_jaiganesh_endoplasmic_reticulum",
+              "reactome_r_ico_012673",
+              "reactome_r_ico_013578",
+              "reactome_r_ico_014867",
+              "fs_ed_rough_er"
+            ]
+          },
+          {
+            "query": "lysosome",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_lysosome",
+              "fs_studio_lysosome",
+              "fs_ed_org_endo_lysosome_acidic",
+              "fs_ed_org_endo_melanolysosome",
+              "fs_ed_org_pld_mcs_lyso_perox"
+            ]
+          },
+          {
+            "query": "receptor",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_429",
+              "niaid_430",
+              "niaid_431",
+              "niaid_432",
+              "niaid_433"
+            ]
+          },
+          {
+            "query": "ion channel",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_ion_channel",
+              "reactome_r_ico_012907",
+              "scidraw_dbf19e5c_ion_channel",
+              "fs_studio_gated_ion_channel",
+              "fs_ed_ai3_binder_ion_channel_blk"
+            ]
+          },
+          {
+            "query": "virus",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_symbols_virus",
+              "niaid_967",
+              "scidraw_4cc0ae0f_virus",
+              "bioicons_community_marcel_tisch_virus_sketch",
+              "healthicons_symbols_virus_alt"
+            ]
+          },
+          {
+            "query": "bacteria",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_bacteria",
+              "niaid_790",
+              "bioicons_servier_servier_bacterium",
+              "bioicons_community_b_gideon_berghei_bacteria_colonies",
+              "bioicons_community_james_lloyd_bacteria_swimming"
+            ]
+          },
+          {
+            "query": "yeast",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_ewa_oz_yeast",
+              "scidraw_fabdda3e_yeast",
+              "bioicons_community_dbcls_fission_yeast",
+              "bioicons_community_umasstr_budding_yeast",
+              "fs_ed_yeast_budding"
+            ]
+          },
+          {
+            "query": "blood cell",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_blood_cells",
+              "niaid_442",
+              "niaid_443",
+              "niaid_444",
+              "niaid_445"
+            ]
+          },
+          {
+            "query": "erythrocyte",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_erythrocyte",
+              "reactome_r_ico_012689",
+              "bioicons_servier_servier_erythrocyte_1",
+              "bioicons_servier_servier_erythrocyte_2",
+              "bioicons_servier_servier_erythrocyte_3"
+            ]
+          },
+          {
+            "query": "platelet",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "niaid_415",
+              "niaid_929",
+              "niaid_930",
+              "niaid_928",
+              "fs_ed_org_spec_platelet_alpha"
+            ]
+          },
+          {
+            "query": "brain",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_neurology",
+              "reactome_r_ico_012483",
+              "scidraw_b0099859_brain",
+              "bioicons_servier_servier_brain_1",
+              "bioicons_servier_servier_brain_2"
+            ]
+          },
+          {
+            "query": "heart",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_heart",
+              "healthicons_body_heart_organ",
+              "healthicons_symbols_heart",
+              "reactome_r_ico_014671",
+              "bioicons_servier_servier_heart_back"
+            ]
+          },
+          {
+            "query": "liver",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_liver",
+              "fs_ed_liver_organ",
+              "healthicons_body_liver",
+              "reactome_r_ico_012959",
+              "bioicons_servier_servier_liver_2"
+            ]
+          },
+          {
+            "query": "lung",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_lung",
+              "healthicons_body_lungs",
+              "reactome_r_ico_013964",
+              "bioicons_servier_servier_lung_cancer",
+              "bioicons_servier_servier_lung_lobe_1"
+            ]
+          },
+          {
+            "query": "kidney",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "healthicons_body_kidneys",
+              "bioicons_servier_servier_kidney_1",
+              "bioicons_servier_servier_kidney_2",
+              "bioicons_servier_servier_kidney_beans",
+              "niaid_869"
+            ]
+          },
+          {
+            "query": "tumor",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_servier_servier_tumor",
+              "healthicons_body_tumour",
+              "fs_ed_tumor_cell",
+              "fs_ed_tumor_spheroid",
+              "fs_studio_tumor_biopsy_punch"
+            ]
+          },
+          {
+            "query": "histone",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_dbcls_histone",
+              "bioicons_community_ase_histone_complex",
+              "bioicons_community_ase_histone_complex_acetylated",
+              "fs_ed_str_histone_methyltransferase",
+              "bioicons_community_pauline_franz_chromatin_histones"
+            ]
+          },
+          {
+            "query": "phospholipid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_cl_ber_gomes_phospholipid",
+              "scidraw_371bac72_phospholipids_lipisome_m",
+              "fs_ed_ai3_eqff_lipid_bilayer",
+              "fs_ed_lab2_tlc_phospholipid_profile",
+              "fs_ed_org_mem_bilayer_asymmetry"
+            ]
+          },
+          {
+            "query": "flow cytometer",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "fs_ed_flow_cytometer",
+              "niaid_160",
+              "fs_studio_flow_cytometer_sorter",
+              "bioicons_community_derek_croote_flow_cytometer_cell_sorter",
+              "fs_ed_omx_laser_interrogation_point"
+            ]
+          },
+          {
+            "query": "thermometer",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_kehan_thermometer",
+              "healthicons_devices_thermometer_digital",
+              "fs_ed_rn3_rnatherm_cyanobac_melt",
+              "fs_ed_rn3_rnatherm_hysteresis_fold",
+              "fs_ed_rn3_rnatherm_syn_37c_off"
+            ]
+          },
+          {
+            "query": "vaccine",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_dbcls_vaccine_bottle",
+              "niaid_535",
+              "niaid_536",
+              "healthicons_devices_syringe_vaccine",
+              "fs_ed_clin_vaccine_container_adjuvant_emulsion"
+            ]
+          },
+          {
+            "query": "organoid",
+            "p_at_1": true,
+            "relevant_in_top_5": 5,
+            "true_p_at_5": 1.0,
+            "hit_at_5": true,
+            "rr": 1.0,
+            "chem_in_top_5": 0,
+            "top_ids": [
+              "bioicons_community_marcel_tisch_organoid",
+              "niaid_399",
+              "niaid_661",
+              "niaid_662",
+              "niaid_663"
+            ]
+          }
+        ]
+      }
+    },
+    "chemistry_dilution_comparison": {
+      "all_8_packs_full_vs_bio_only": {
+        "full_arm": "full_8_packs_83341",
+        "bio_only_arm": "bio_only_8_packs_43341",
+        "delta_true_p_at_1": 0.0,
+        "delta_true_p_at_5": 0.0,
+        "delta_hit_at_5": 0.0,
+        "delta_mrr_at_5": 0.0,
+        "latency_p50_ratio_full_over_bio": 1.38,
+        "latency_p95_ratio_full_over_bio": 2.22,
+        "gold_queries_changed_in_top5": 0,
+        "gold_queries_degraded_in_p1": [],
+        "gold_queries_improved_in_p1": []
+      },
+      "web_2_packs_full_vs_bio_only": {
+        "full_arm": "web_2_packs_76934",
+        "bio_only_arm": "web_2_packs_bio_only_36934",
+        "delta_true_p_at_1": 0.0,
+        "delta_true_p_at_5": 0.0,
+        "delta_hit_at_5": 0.0,
+        "delta_mrr_at_5": 0.0,
+        "latency_p50_ratio_full_over_bio": 1.238,
+        "latency_p95_ratio_full_over_bio": 1.962,
+        "gold_queries_changed_in_top5": 0,
+        "gold_queries_degraded_in_p1": [],
+        "gold_queries_improved_in_p1": []
+      }
+    }
+  }
+}

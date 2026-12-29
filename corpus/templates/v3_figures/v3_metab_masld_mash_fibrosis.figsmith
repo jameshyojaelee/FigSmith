@@ -1428,6 +1428,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 25
     },
     "a_z1_txt": {
@@ -1476,6 +1477,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 25
     },
     "a_z2_txt": {
@@ -1524,6 +1526,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 25
     },
     "a_z3_txt": {
@@ -1845,6 +1848,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 77
     },
     "b_foot_txt": {
@@ -2389,6 +2393,7 @@
       "strokePt": 0.55,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 24.5
     },
     "c_cyto_txt": {
@@ -2741,6 +2746,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 47
     },
     "d_fgf_ic": {
@@ -2836,6 +2842,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 47
     },
     "d_inc_ic": {
@@ -2931,6 +2938,7 @@
       "strokePt": 0.85,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 22.5
     },
     "d_out_ic": {
@@ -3026,6 +3034,7 @@
       "strokePt": 0.65,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 47
     },
     "d_thr_ic": {

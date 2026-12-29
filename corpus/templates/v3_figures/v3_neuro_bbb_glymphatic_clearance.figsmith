@@ -793,7 +793,7 @@
     "a_e_h2o": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 8.6,
       "id": "a_e_h2o",
       "locked": false,
       "name": "Label: H2O",

@@ -10,7 +10,7 @@ Keep the source editable. Work on a private proposal. The scientist owns every b
 ## 1. Plan
 
 - Identify the claim, evidence, intended reading order, journal preset, final height, output format and permitted destination. Ask only for missing decisions that change the figure.
-- Inspect available tools and adapter capabilities. Use `list_journal_presets` and, for existing work, `open_document` under a read grant or `get_scene_summary`. Use the returned documentId and latest rev on every revisioned call.
+- Inspect available tools and adapter capabilities (38 MCP tools: 29 V1 static + 6 Motion Studio + 3 V4 authoring `add_data_plot`, `add_protein`, `add_vector_path`). Use `list_journal_presets` (18 presets including `card-16x10` and `card-4x5`) and, for existing work, `open_document` under a read grant or `get_scene_summary`. Use the returned documentId and latest rev on every revisioned call.
 - Confirm the approved host, workspace, privacy tier and zeroOnly setting before sharing data. A local MCP connection can feed a cloud model. Never read tokens, alter policy or transmit sensitive labels to obtain help.
 - Set one target. SVG/PDF require null dpi. PNG/TIFF require an allowed integer dpi. Use exact pixel dimensions at 300 dpi for graphical abstracts. PLOS requires white lossless TIFF under its preset.
 - Use the registry's print dimensions. Nature single/double = 89/183 mm. Science single/compact = 57/55 mm. Cell single/double = 85/174 mm. Presets do not certify journal acceptance.
@@ -86,6 +86,6 @@ Animate existing open figures non-destructively via the top-level `motion` timel
 1. Inspect the open figure with `get_scene_summary` and inspect output presets with `list_motion_presets` (`tweet-16x9`, `social-square-1x1`, `reel-9x16`, `journal-abstract-16x9`, `talk-slide-16x9`).
 2. Call `configure_motion` with `documentId`, latest `rev`, `preset`, `durationS` (`1..120`), `seamlessLoop`, `backdrop` (`paper` | `obsidian` | `warm-desk`), and `citation` (`{title, doi}` or `null`).
 3. Upsert ordered, non-overlapping narrative beats with `add_motion_beat` (`id`, `title`, `caption`, `startS`, `endS`, optional `camera: [cx, cy, zoom]`, optional `spotlight: {nodeIds, dimOpacity}`).
-4. Batch declarative per-node actions with `animate_nodes` (`reveal`, `fade_in`, `fade_out`, `draw_connector`, `scale_pop`, `slide_in`, `pulse_highlight`, `focus_spotlight`, `style_toggle`, `caption_type`, `camera_move`). Only reference existing node IDs; keep scale bars rigidly attached to their panels.
+4. Batch declarative per-node actions with `animate_nodes` (`reveal`, `fade_in`, `fade_out`, `draw_connector`, `scale_pop`, `slide_in`, `move_to`, `clip_reveal`, `pulse_highlight`, `focus_spotlight`, `style_toggle`, `caption_type`, `camera_move`). Only reference existing node IDs; keep scale bars rigidly attached to their panels.
 5. Use `clear_motion` (`scope: "all" | "tracks"`) to reset the timeline or selected tracks cleanly.
 6. Always finish with `validate_motion` and repair any blocking errors (at most twice) before handing back to Studio for playback and video export.

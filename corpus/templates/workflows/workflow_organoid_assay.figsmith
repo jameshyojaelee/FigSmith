@@ -45,8 +45,13 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Lab_apparatus/Servier/microscope.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
+        "EFO:0002770",
         "Lab_apparatus",
-        "Servier"
+        "MESH:D008853",
+        "Servier",
+        "imaging",
+        "microscope",
+        "microscopy"
       ],
       "title": "microscope",
       "viewBox": [
@@ -93,16 +98,11 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Microbiology/Servier/petri-dish-with-colony-red.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "96-well",
         "EFO:0000001",
         "MESH:D002478",
-        "Microbiology",
         "Servier",
         "agar plate",
-        "beaker",
         "cell culture",
-        "flask",
-        "organoid",
         "petri dish"
       ],
       "title": "petri dish with colony red",
@@ -150,19 +150,15 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/665",
       "spdx": "US-Gov-PD",
       "tags": [
+        "3D culture",
         "CL:0000034",
         "Cells and Organelles",
         "Cellular Processes",
-        "ESC",
-        "HSC",
-        "MESH:D013234",
+        "MESH:D000077274",
         "Organoid; technique;",
         "Techniques",
-        "differentiation",
-        "iPSC",
         "organoid",
-        "pluripotent",
-        "stem cell"
+        "spheroid"
       ],
       "title": "Organoid",
       "viewBox": [
@@ -266,7 +262,7 @@
       "iconId": "bioicons_servier_servier_petri_dish_with_colony_red",
       "id": "dish",
       "locked": false,
-      "name": "Matrigel Seeding",
+      "name": "Basement Matrix Seeding",
       "opacity": 1,
       "originMm": [
         10,
@@ -302,6 +298,13 @@
       "widthMm": 20
     },
     "plate24": {
+      "colorEncoding": "continuous",
+      "colorRamp": {
+        "high": "#12486F",
+        "low": "#EDF6FA",
+        "max": 100,
+        "min": 0
+      },
       "creditIds": [],
       "format": 24,
       "id": "plate24",
@@ -314,124 +317,126 @@
       ],
       "rotationDeg": 0,
       "scale": 1,
+      "showColorbar": true,
       "sourceId": null,
       "type": "microplate",
+      "units": "Viability (%)",
       "visible": true,
       "wells": [
         {
-          "fill": "slot5",
+          "fill": "#D3E1EA",
           "status": "ok",
-          "value": 0.0832
+          "value": 11.25
         },
         {
-          "fill": "slot5",
+          "fill": "#B9CCD9",
           "status": "ok",
-          "value": 0.168
+          "value": 22.88
         },
         {
-          "fill": "slot5",
+          "fill": "#92ACC0",
           "status": "ok",
-          "value": 0.31
+          "value": 40.97
         },
         {
-          "fill": "slot2",
+          "fill": "#6587A3",
           "status": "ok",
-          "value": 0.5
+          "value": 61.89
         },
         {
-          "fill": "slot1",
+          "fill": "#416A8B",
           "status": "ok",
-          "value": 0.69
+          "value": 79.17
         },
         {
-          "fill": "slot3",
+          "fill": null,
           "status": "overflow",
           "value": null
         },
         {
-          "fill": "slot5",
+          "fill": "#D4E2EA",
           "status": "ok",
-          "value": 0.0832
+          "value": 10.86
         },
         {
-          "fill": "slot5",
+          "fill": "#BBCDDA",
           "status": "ok",
-          "value": 0.168
+          "value": 22.18
         },
         {
-          "fill": "slot5",
+          "fill": "#94ADC1",
           "status": "ok",
-          "value": 0.31
+          "value": 40.01
         },
         {
-          "fill": "slot2",
+          "fill": "#6789A4",
           "status": "ok",
-          "value": 0.5
+          "value": 60.94
         },
         {
-          "fill": "slot1",
+          "fill": "#436B8C",
           "status": "ok",
-          "value": 0.69
+          "value": 78.5
         },
         {
-          "fill": "slot1",
+          "fill": "#2B597D",
           "status": "ok",
-          "value": 0.832
+          "value": 89.52
         },
         {
-          "fill": "slot5",
+          "fill": "#D5E3EB",
           "status": "ok",
-          "value": 0.0832
+          "value": 10.48
         },
         {
-          "fill": "slot5",
+          "fill": "#BCCEDB",
           "status": "ok",
-          "value": 0.168
+          "value": 21.5
         },
         {
-          "fill": "slot5",
+          "fill": "#96AFC3",
           "status": "ok",
-          "value": 0.31
+          "value": 39.06
         },
         {
-          "fill": "slot2",
+          "fill": "#698AA6",
           "status": "ok",
-          "value": 0.5
+          "value": 59.99
         },
         {
-          "fill": "slot1",
+          "fill": "#446C8D",
           "status": "ok",
-          "value": 0.69
+          "value": 77.82
         },
         {
-          "fill": "slot1",
+          "fill": "#2C5A7E",
           "status": "ok",
-          "value": 0.832
+          "value": 89.14
         },
         {
-          "fill": "slot5",
+          "fill": "#D6E3EC",
           "status": "ok",
-          "value": 0.0832
+          "value": 10.11
         },
         {
-          "fill": "slot5",
+          "fill": "#BED0DC",
           "status": "ok",
-          "value": 0.168
+          "value": 20.83
         },
         {
-          "fill": "slot5",
+          "fill": "#98B1C4",
           "status": "ok",
-          "value": 0.31
+          "value": 38.11
         },
         {
-          "fill": "slot2",
+          "fill": "#6B8CA7",
           "status": "ok",
-          "value": 0.5
+          "value": 59.03
         },
         {
-          "fill": "slot1",
+          "fill": "#466D8E",
           "status": "ok",
-          "value": 0.69
+          "value": 77.12
         },
         {
           "fill": null,

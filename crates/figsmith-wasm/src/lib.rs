@@ -19,7 +19,7 @@ pub mod svg_out;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use figsmith_core::appearance::{bezpath_to_segs, segs_to_bezpath};
+use figsmith_core::appearance::{bezpath_to_segs, rich_fill, segs_to_bezpath};
 use figsmith_core::auditor::{
     audit, AuditInputs, EncodedOutput, LinkedArt, LinkedArtInspector, SourceResolver, Target,
     TargetFormat,
@@ -31,6 +31,7 @@ use figsmith_core::biosuite::{MediaObservation, SourceObservation};
 use figsmith_core::canon::parse_strict;
 use figsmith_core::commands::{Edit, Session};
 use figsmith_core::error::{Failure, FailureCode};
+use figsmith_core::figsmith_svg::color_oklab::{rgb_to_oklab, Rgb8};
 use figsmith_core::figsmith_svg::firewall::{sanitize_and_validate, FirewallConfig};
 use figsmith_core::io::{
     encode_plain, load_any, png_dimensions, required_digests, write_portable, Loaded,
@@ -40,7 +41,9 @@ use figsmith_core::outline::svg_d;
 use figsmith_core::pack::{FsPack, Hit, DEFAULT_MAX_TAR_BYTES};
 use figsmith_core::salience::{FocalSalienceSolver, SalienceElement, VisualRole, INVARIANT_CONTROL_HEX};
 use figsmith_core::schema::{
-    FigSmithDocV1, HashHex, Id, License, Mime, SceneNode, SceneTree, Selector,
+    validate, BoxMm, FigSmithDocV1, FillGradient, FillPattern, HashHex, HexColor, Id, License,
+    MicroplateColorEncoding, Mime, Paint, PaintSlot, SceneNode, SceneTree, Selector, WellStatus,
+    MM_PER_PT,
 };
 use figsmith_core::sha256_hex;
 use figsmith_core::spatial::{HeuristicTextMetrics, SceneGeometry, SpatialIndex};
@@ -54,9 +57,7 @@ use crate::rpc::{
     ExportParams, FrameParams, HitParams, LinkParams, Method, OpenParams, RequestV1, SaveParams,
     SearchParams,
 };
-use crate::svg_out::{prepare_svg, AssetSource};
-#[cfg(any(feature = "export", test))]
-use crate::svg_out::to_svg;
+use crate::svg_out::{prepare_svg, to_svg, AssetSource};
 
 #[cfg(feature = "export")]
 use crate::frame::Outliner;
@@ -425,14 +426,18 @@ pub fn route_connectors_json(req_json: &str) -> Result<String, JsValue> {
     route_connectors_json_inner(req_json).map_err(|e| JsValue::from_str(&e))
 }
 
-/// Typeset biological nomenclature text (HGNC/MGI/bacterial genes, proteins, SI thin spaces,
-/// true minus/times, chemical sub/superscripts) into styled `Run`s.
+/// Typeset biological nomenclature text (HGNC/MGI/ZFIN/FlyBase/WormBase/SGD/bacterial genes,
+/// proteins, SI thin spaces, true minus/times, chemical sub/superscripts) into styled `Run`s.
 #[wasm_bindgen]
 pub fn bio_typeset_json(text: &str, species: &str, context: &str) -> String {
     let sp = match species.to_ascii_lowercase().as_str() {
         "human_hgnc" | "human" | "hgnc" => SpeciesMode::HumanHgnc,
         "mouse_mgi" | "mouse" | "mgi" => SpeciesMode::MouseMgi,
         "bacterial" | "prokaryotic" => SpeciesMode::Bacterial,
+        "zebrafish_zfin" | "zebrafish" | "zfin" => SpeciesMode::ZebrafishZfin,
+        "drosophila_flybase" | "drosophila" | "flybase" => SpeciesMode::DrosophilaFlybase,
+        "wormbase_celegans" | "wormbase" | "celegans" => SpeciesMode::WormbaseCelegans,
+        "yeast_sgd" | "yeast" | "sgd" => SpeciesMode::YeastSgd,
         _ => SpeciesMode::Auto,
     };
     let ctx = match context.to_ascii_lowercase().as_str() {
@@ -446,12 +451,131 @@ pub fn bio_typeset_json(text: &str, species: &str, context: &str) -> String {
     serde_json::to_string(&resp).unwrap_or_else(|_| "{\"runs\":[],\"unicodeText\":\"\"}".to_owned())
 }
 
+/// Pure-Rust implementation of [`canonical_json`]: strictly parses, validates, and returns the
+/// canonical byte-exact `.figsmith` JSON serialization for cross-engine parity.
+pub fn canonical_json_inner(doc_json: &str) -> Result<String, String> {
+    let val = parse_strict(doc_json.as_bytes())
+        .map_err(|e| format!("invalid JSON: {}", e.message))?;
+    let doc: FigSmithDocV1 =
+        serde_json::from_value(val).map_err(|e| format!("invalid FigSmithDocV1 JSON: {e}"))?;
+    validate(&doc).map_err(|f| format!("{:?}: {}", f.code, f.pointer))?;
+    let bytes = encode_plain(&doc).map_err(|f| format!("{:?}: {}", f.code, f.pointer))?;
+    String::from_utf8(bytes).map_err(|e| format!("UTF-8 encoding error: {e}"))
+}
+
+/// Strictly parse, validate, and serialize a `FigSmithDocV1` document to canonical JSON.
+#[wasm_bindgen]
+pub fn canonical_json(doc_json: &str) -> Result<String, JsValue> {
+    canonical_json_inner(doc_json).map_err(|e| JsValue::from_str(&e))
+}
+
+/// Pure-Rust implementation of [`validate_doc_json`].
+pub fn validate_doc_json_inner(doc_json: &str) -> String {
+    let val = match parse_strict(doc_json.as_bytes()) {
+        Ok(v) => v,
+        Err(e) => {
+            return json!({
+                "ok": false,
+                "error": { "code": "INVALID_INPUT", "pointer": "", "message": e.message }
+            })
+            .to_string();
+        }
+    };
+    let doc: FigSmithDocV1 = match serde_json::from_value(val) {
+        Ok(d) => d,
+        Err(e) => {
+            return json!({
+                "ok": false,
+                "error": { "code": "INVALID_INPUT", "pointer": "", "message": e.to_string() }
+            })
+            .to_string();
+        }
+    };
+    match validate(&doc) {
+        Ok(_) => json!({ "ok": true }).to_string(),
+        Err(f) => json!({ "ok": false, "error": f }).to_string(),
+    }
+}
+
+/// Validate a `FigSmithDocV1` JSON string against the authoritative Rust schema validator.
+#[wasm_bindgen]
+pub fn validate_doc_json(doc_json: &str) -> String {
+    validate_doc_json_inner(doc_json)
+}
+
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct SpotlightRequestWrapper {
     doc: FigSmithDocV1,
     #[serde(default)]
     hero_ids: Vec<String>,
+}
+
+fn hex_chroma(hex: &HexColor) -> f64 {
+    let s = hex.as_str().trim_start_matches('#');
+    if s.len() != 6 {
+        return 0.0;
+    }
+    let (Ok(r), Ok(g), Ok(b)) = (
+        u8::from_str_radix(&s[0..2], 16),
+        u8::from_str_radix(&s[2..4], 16),
+        u8::from_str_radix(&s[4..6], 16),
+    ) else {
+        return 0.0;
+    };
+    let lab = rgb_to_oklab(Rgb8 { r, g, b });
+    lab.a.hypot(lab.b)
+}
+
+fn pick_highest_chroma(candidates: impl IntoIterator<Item = HexColor>) -> Option<HexColor> {
+    candidates.into_iter().max_by(|a, b| {
+        hex_chroma(a)
+            .partial_cmp(&hex_chroma(b))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    })
+}
+
+fn resolve_fill_for_salience(
+    doc: &FigSmithDocV1,
+    flat: &Option<Paint>,
+    gradient: &Option<FillGradient>,
+    pattern: &Option<FillPattern>,
+    bounds: &BoxMm,
+) -> Option<HexColor> {
+    if let Some(grad) = gradient {
+        let stop_colors: Vec<HexColor> = grad
+            .stops()
+            .iter()
+            .map(|st| doc.theme.resolve(&st.color))
+            .collect();
+        if let Some(best) = pick_highest_chroma(stop_colors) {
+            return Some(best);
+        }
+    }
+    if let Some(r) = rich_fill(&doc.theme, gradient.as_ref(), pattern.as_ref(), bounds) {
+        if let Ok(h) = HexColor::new(r.flat_hex().to_ascii_uppercase()) {
+            return Some(h);
+        }
+    }
+    if let Some(pat) = pattern {
+        let mut cands = vec![doc.theme.resolve(&pat.color)];
+        if let Some(Some(bg)) = &pat.background {
+            cands.push(doc.theme.resolve(bg));
+        }
+        if let Some(best) = pick_highest_chroma(cands) {
+            return Some(best);
+        }
+    }
+    flat.as_ref().map(|p| doc.theme.resolve(p))
+}
+
+fn parse_any_hex(raw: &str) -> Option<HexColor> {
+    let t = raw.trim();
+    if t.len() == 7 && t.starts_with('#') {
+        HexColor::new(t.to_ascii_uppercase()).ok()
+    } else {
+        None
+    }
 }
 
 /// Pure-Rust implementation of [`spotlight_salience_json`].
@@ -480,23 +604,42 @@ pub fn spotlight_salience_json_inner(doc_json: &str) -> Result<String, String> {
         let Some(node) = doc.nodes.get(nid) else {
             continue;
         };
-        let Some(bounds) = geom.bounds.get(nid).copied() else {
+        let Some(mut bounds) = geom.bounds.get(nid).copied() else {
             continue;
         };
-        if bounds.area() <= 0.0 {
-            continue;
-        }
         let (fill_opt, stroke_opt, stroke_pt) = match node {
-            SceneNode::Shape(s) => (
-                s.fill.as_ref().map(|p| doc.theme.resolve(p)),
-                s.stroke.as_ref().map(|p| doc.theme.resolve(p)),
-                s.stroke_pt,
-            ),
-            SceneNode::VectorPath(vp) => (
-                vp.fill.as_ref().map(|p| doc.theme.resolve(p)),
-                vp.stroke.as_ref().map(|p| doc.theme.resolve(p)),
-                vp.stroke_pt,
-            ),
+            SceneNode::Shape(s) => {
+                let st = if s.stroke_pt > 0.0 {
+                    s.stroke.as_ref().map(|p| doc.theme.resolve(p))
+                } else {
+                    None
+                };
+                let fl = resolve_fill_for_salience(
+                    &doc,
+                    &s.fill,
+                    &s.fill_gradient,
+                    &s.fill_pattern,
+                    &bounds,
+                )
+                .or_else(|| st.clone());
+                (fl, st, s.stroke_pt)
+            }
+            SceneNode::VectorPath(vp) => {
+                let st = if vp.stroke_pt > 0.0 {
+                    vp.stroke.as_ref().map(|p| doc.theme.resolve(p))
+                } else {
+                    None
+                };
+                let fl = resolve_fill_for_salience(
+                    &doc,
+                    &vp.fill,
+                    &vp.fill_gradient,
+                    &vp.fill_pattern,
+                    &bounds,
+                )
+                .or_else(|| st.clone());
+                (fl, st, vp.stroke_pt)
+            }
             SceneNode::Labware(l) => (
                 Some(doc.theme.resolve(&l.liquid)),
                 Some(doc.theme.stroke.clone()),
@@ -512,18 +655,126 @@ pub fn spotlight_salience_json_inner(doc_json: &str) -> Result<String, String> {
                 Some(doc.theme.resolve(&d.strands[1])),
                 0.75,
             ),
-            SceneNode::Icon(_) => (Some(doc.theme.slots[0].clone()), Some(doc.theme.stroke.clone()), 0.75),
-            SceneNode::ParametricProtein(_) => (Some(doc.theme.slots[0].clone()), Some(doc.theme.stroke.clone()), 0.5),
-            SceneNode::DataPlot(dp) => {
-                let first_fill = dp
-                    .series
-                    .first()
-                    .and_then(|s| figsmith_core::schema::HexColor::new(s.color.to_ascii_uppercase()).ok())
+            SceneNode::Icon(ic) => {
+                let tint = ic
+                    .tint_hex
+                    .as_deref()
+                    .filter(|_| ic.tint_amount.unwrap_or(1.0) > 0.0)
+                    .and_then(parse_any_hex);
+                let fill = tint
+                    .or_else(|| ic.overrides.get(&PaintSlot::Slot1).cloned())
+                    .or_else(|| {
+                        pick_highest_chroma(
+                            ic.overrides
+                                .iter()
+                                .filter(|(slot, _)| **slot != PaintSlot::Stroke)
+                                .map(|(_, h)| h.clone()),
+                        )
+                    })
                     .unwrap_or_else(|| doc.theme.slots[0].clone());
-                (Some(first_fill), Some(doc.theme.stroke.clone()), 0.5)
+                let stroke = ic
+                    .overrides
+                    .get(&PaintSlot::Stroke)
+                    .cloned()
+                    .unwrap_or_else(|| doc.theme.stroke.clone());
+                (Some(fill), Some(stroke), 0.75)
+            }
+            SceneNode::ParametricProtein(prot) => {
+                let mut fills = Vec::new();
+                let mut strokes = Vec::new();
+                if let Ok(spec) = prot.to_protein_spec() {
+                    if let Ok(proj) = figsmith_bio::protein::project_protein(
+                        &spec,
+                        prot.width_mm,
+                        prot.height_mm,
+                    ) {
+                        for sh in &proj.paths {
+                            if let Some(h) = sh.fill.as_deref().and_then(parse_any_hex) {
+                                fills.push(h);
+                            }
+                            if let Some(h) = sh.stroke.as_deref().and_then(parse_any_hex) {
+                                strokes.push(h);
+                            }
+                        }
+                    }
+                }
+                let fallback_fill = match prot.color_mode.as_deref() {
+                    Some("monochrome") => doc.theme.stroke.clone(),
+                    Some("alphafold_plddt") => HexColor::new("#0053D6".to_owned()).unwrap(),
+                    Some("hydrophobicity") => HexColor::new("#D55E00".to_owned()).unwrap(),
+                    Some("chain") => HexColor::new("#0072B2".to_owned()).unwrap(),
+                    _ => doc.theme.slots[0].clone(),
+                };
+                let fill = pick_highest_chroma(fills).unwrap_or(fallback_fill);
+                let stroke = strokes
+                    .into_iter()
+                    .next()
+                    .unwrap_or_else(|| doc.theme.stroke.clone());
+                (Some(fill), Some(stroke), 0.5)
+            }
+            SceneNode::DataPlot(dp) => {
+                let series_colors = dp
+                    .series
+                    .iter()
+                    .filter_map(|s| parse_any_hex(&s.color));
+                let best_fill = pick_highest_chroma(series_colors)
+                    .unwrap_or_else(|| doc.theme.slots[0].clone());
+                (Some(best_fill), Some(doc.theme.stroke.clone()), 0.5)
+            }
+            SceneNode::Connector(c) => {
+                let ink = doc.theme.resolve(&c.stroke);
+                (Some(ink.clone()), Some(ink), c.stroke_pt)
+            }
+            SceneNode::Microplate(mp) => {
+                let is_cont = mp.color_encoding == Some(MicroplateColorEncoding::Continuous)
+                    || mp.color_ramp.is_some();
+                let fill = if is_cont {
+                    if let Some(ramp) = &mp.color_ramp {
+                        pick_highest_chroma([ramp.low.clone(), ramp.high.clone()])
+                            .unwrap_or_else(|| ramp.high.clone())
+                    } else {
+                        // Viridis continuous peak representative accent
+                        HexColor::new("#21918C".to_owned()).unwrap()
+                    }
+                } else {
+                    let well_colors = mp
+                        .wells
+                        .iter()
+                        .filter(|w| w.status == WellStatus::Ok)
+                        .filter_map(|w| w.fill.as_ref().map(|p| doc.theme.resolve(p)));
+                    pick_highest_chroma(well_colors)
+                        .unwrap_or_else(|| doc.theme.slots[0].clone())
+                };
+                (Some(fill), Some(doc.theme.stroke.clone()), 0.5)
+            }
+            SceneNode::Text(t) => {
+                let run_inks = t
+                    .effective_runs()
+                    .into_iter()
+                    .filter(|r| !r.text.trim().is_empty())
+                    .map(|r| doc.theme.resolve(&r.ink));
+                let fill = pick_highest_chroma(run_inks);
+                (fill, t.halo_hex.clone(), t.halo_pt.unwrap_or(0.0))
+            }
+            SceneNode::ScaleBar(sb) => {
+                let ink = doc.theme.resolve(&sb.ink);
+                (Some(ink.clone()), Some(ink), sb.stroke_pt)
             }
             _ => continue,
         };
+        // Thin horizontal/vertical strokes & connectors can have zero bbox width or height;
+        // expand by effective stroke width so they are never silently dropped.
+        let sw_mm = (stroke_pt * MM_PER_PT).max(0.25);
+        if bounds.w <= 0.0 && bounds.h > 0.0 {
+            bounds.x -= sw_mm * 0.5;
+            bounds.w = sw_mm;
+        } else if bounds.h <= 0.0 && bounds.w > 0.0 {
+            bounds.y -= sw_mm * 0.5;
+            bounds.h = sw_mm;
+        }
+        if bounds.area() <= 0.0 {
+            continue;
+        }
         let Some(fill) = fill_opt else {
             continue;
         };
@@ -666,7 +917,13 @@ impl LinkedArtInspector for SessionLinkedArt<'_> {
     fn inspect(&self, media_hash: &HashHex) -> Option<LinkedArt> {
         let bytes = self.media.get(media_hash)?;
         let text = std::str::from_utf8(bytes).ok()?;
-        figsmith_core::svg_inspect::inspect_linked_svg_with_glyphs(text, |plain| {
+        let cfg = FirewallConfig {
+            allow_embedded_raster: true,
+            max_raw_bytes: 48 * 1024 * 1024,
+            ..FirewallConfig::default()
+        };
+        let clean = sanitize_and_validate(text, &cfg).ok()?.clean_xml;
+        figsmith_core::svg_inspect::inspect_linked_svg_with_glyphs(&clean, |plain| {
             #[cfg(feature = "export")]
             {
                 if let Some(fonts) = self.fonts {
@@ -848,9 +1105,143 @@ impl WasmSession {
         self.get_icon_credits_json_inner(ids_json)
             .map_err(|e| JsValue::from_str(&e))
     }
+
+    /// Global cross-pack scored search over all mounted `.fspack` archives using
+    /// `FsPack::search_scored`, merged and sorted by `(stage ASC, score DESC, iconId ASC)`.
+    /// Returns a JSON array of `{ stage, score, iconId, title, spdx, viewBox, ports, tier }`.
+    #[wasm_bindgen]
+    pub fn search_icons_scored(&self, query: &str, zero_only: bool, limit: u32) -> String {
+        let cap = (limit as usize).min(4000);
+        let merged = self.search_scored_merged(query, zero_only, cap);
+        let arr: Vec<Value> = merged
+            .into_iter()
+            .map(|(stage, score, hit)| {
+                json!({
+                    "stage": stage,
+                    "score": score,
+                    "iconId": hit.icon_id,
+                    "title": hit.title,
+                    "spdx": hit.spdx,
+                    "viewBox": hit.view_box,
+                    "ports": hit.ports,
+                    "tier": hit.tier,
+                })
+            })
+            .collect();
+        serde_json::to_string(&arr).unwrap_or_else(|_| "[]".to_owned())
+    }
+
+    /// Export the currently open document as a standalone physical-mm SVG string with preserved
+    /// `motionHooks` (`data-motion-*` attributes and `pathLength="1"` for flow/reveal roles).
+    #[wasm_bindgen]
+    pub fn export_svg(&self) -> Result<String, JsValue> {
+        self.export_svg_inner()
+            .map_err(|f| JsValue::from_str(&format!("{:?}: {}", f.code, f.pointer)))
+    }
+
+    /// Export the currently open document as standards-compliant pure-Rust EPSF-3.0 Level 2 bytes
+    /// (`cmyk = false` for DeviceRGB, `cmyk = true` for press-ready DeviceCMYK).
+    #[wasm_bindgen]
+    pub fn export_eps_bytes(&self, cmyk: bool) -> Result<Vec<u8>, JsValue> {
+        self.export_eps_bytes_inner(cmyk)
+            .map_err(|f| JsValue::from_str(&format!("{:?}: {}", f.code, f.pointer)))
+    }
 }
 
 impl WasmSession {
+    /// Merge `FsPack::search_scored` results globally across all mounted packs so exact matches
+    /// in later packs always outrank fuzzy matches in earlier packs.
+    pub fn search_scored_merged(
+        &self,
+        query: &str,
+        zero_only: bool,
+        limit: usize,
+    ) -> Vec<(u8, f64, Hit)> {
+        if limit == 0 || self.packs.is_empty() {
+            return Vec::new();
+        }
+        let mut best: BTreeMap<Id, (u8, f64, Hit)> = BTreeMap::new();
+        for pack in &self.packs {
+            for (stage, score, hit) in pack.search_scored(query, zero_only, limit) {
+                match best.get_mut(&hit.icon_id) {
+                    Some(entry) => {
+                        if stage < entry.0 || (stage == entry.0 && score > entry.1) {
+                            *entry = (stage, score, hit);
+                        }
+                    }
+                    None => {
+                        best.insert(hit.icon_id.clone(), (stage, score, hit));
+                    }
+                }
+            }
+        }
+        let mut out: Vec<(u8, f64, Hit)> = best.into_values().collect();
+        out.sort_by(|a, b| {
+            a.0.cmp(&b.0)
+                .then_with(|| b.1.total_cmp(&a.1))
+                .then_with(|| a.2.icon_id.cmp(&b.2.icon_id))
+        });
+        out.truncate(limit);
+        out
+    }
+
+    /// Pure-Rust implementation of [`WasmSession::export_svg`].
+    pub fn export_svg_inner(&self) -> Result<String, Failure> {
+        let sess = self
+            .session
+            .as_ref()
+            .ok_or_else(|| Failure::new(FailureCode::NotFound, ""))?;
+        let doc = sess.document();
+        let spatial = self
+            .spatial
+            .as_ref()
+            .ok_or_else(|| Failure::new(FailureCode::NotFound, ""))?;
+        let dl = lower::lower(doc, &spatial.geometry);
+        let lowered_svg = to_svg(&dl, &self.assets());
+        #[cfg(feature = "export")]
+        if let Some(fonts) = &self.fonts {
+            let encoded = crate::export::encode(
+                doc,
+                &lowered_svg,
+                Target {
+                    format: TargetFormat::Svg,
+                    dpi: None,
+                },
+                fonts,
+            )?;
+            return String::from_utf8(encoded.bytes)
+                .map_err(|_| Failure::new(FailureCode::Io, ""));
+        }
+        Ok(lowered_svg)
+    }
+
+    /// Pure-Rust implementation of [`WasmSession::export_eps_bytes`].
+    pub fn export_eps_bytes_inner(&self, cmyk: bool) -> Result<Vec<u8>, Failure> {
+        #[cfg(not(feature = "export"))]
+        {
+            let _ = cmyk;
+            Err(Failure::new(FailureCode::Unavailable, "/params/target"))
+        }
+        #[cfg(feature = "export")]
+        {
+            let fonts = self
+                .fonts
+                .as_ref()
+                .ok_or_else(|| Failure::new(FailureCode::Unavailable, "/fonts"))?;
+            let sess = self
+                .session
+                .as_ref()
+                .ok_or_else(|| Failure::new(FailureCode::NotFound, ""))?;
+            let doc = sess.document();
+            let spatial = self
+                .spatial
+                .as_ref()
+                .ok_or_else(|| Failure::new(FailureCode::NotFound, ""))?;
+            let dl = lower::lower(doc, &spatial.geometry);
+            let svg = to_svg(&dl, &self.assets());
+            crate::export::encode_eps(doc, &svg, cmyk, fonts)
+        }
+    }
     /// Pure-Rust implementation of [`WasmSession::get_icon_credits_json`].
     pub fn get_icon_credits_json_inner(&self, ids_json: &str) -> Result<String, String> {
         let ids: Vec<String> = serde_json::from_str(ids_json)
@@ -1371,21 +1762,11 @@ impl WasmSession {
         let params: SearchParams =
             serde_json::from_value(req.params.clone()).map_err(|_| Failure::invalid("/params"))?;
         let limit = (params.limit as usize).min(4000);
-        let mut seen: BTreeSet<Id> = BTreeSet::new();
-        let mut items: Vec<Hit> = Vec::new();
-        for pack in &self.packs {
-            for hit in pack.search(&params.query, params.zero_only, limit) {
-                if seen.insert(hit.icon_id.clone()) {
-                    items.push(hit);
-                    if items.len() >= limit {
-                        break;
-                    }
-                }
-            }
-            if items.len() >= limit {
-                break;
-            }
-        }
+        let items: Vec<Hit> = self
+            .search_scored_merged(&params.query, params.zero_only, limit)
+            .into_iter()
+            .map(|(_, _, hit)| hit)
+            .collect();
         Ok((json!({ "items": items }), Vec::new()))
     }
 
@@ -1406,6 +1787,12 @@ impl WasmSession {
             fonts: self.fonts.as_ref(),
         };
 
+        let sources: Option<&dyn SourceResolver> = if doc.provenance.is_empty() {
+            None
+        } else {
+            Some(&resolver)
+        };
+
         #[cfg(feature = "export")]
         let report = if let Some(fonts) = &self.fonts {
             let metrics = ShapedMetrics { fonts };
@@ -1415,7 +1802,7 @@ impl WasmSession {
                 text_metrics: Some(&metrics),
                 glyphs: Some(&coverage),
                 linked_art: Some(&linked),
-                sources: Some(&resolver),
+                sources,
                 scanner: None,
                 encoded,
                 portable_snapshot: self.portable_snapshot,
@@ -1428,7 +1815,7 @@ impl WasmSession {
                 text_metrics: Some(&metrics),
                 glyphs: None,
                 linked_art: Some(&linked),
-                sources: Some(&resolver),
+                sources,
                 scanner: None,
                 encoded,
                 portable_snapshot: self.portable_snapshot,
@@ -1444,7 +1831,7 @@ impl WasmSession {
                 text_metrics: Some(&metrics),
                 glyphs: None,
                 linked_art: Some(&linked),
-                sources: Some(&resolver),
+                sources,
                 scanner: None,
                 encoded,
                 portable_snapshot: self.portable_snapshot,
@@ -1968,7 +2355,7 @@ mod tests {
                     "originMm": [12, 42],
                     "scale": 1,
                     "rotationDeg": 0,
-                    "fontPt": 7,
+                    "fontPt": 8,
                     "align": "left",
                     "runs": [
                         { "text": "IC", "bold": false, "italic": false, "baseline": "normal", "ink": "stroke" },
@@ -2447,7 +2834,11 @@ mod tests {
             let c = checks.iter().find(|c| c["rule"] == rule).unwrap();
             assert_eq!(c["status"], "complete", "{rule} should be complete with bundled fonts");
         }
-        assert!(av["result"]["errors"].as_array().unwrap().is_empty());
+        assert!(
+            av["result"]["errors"].as_array().unwrap().is_empty(),
+            "unexpected audit errors: {}",
+            av["result"]["errors"]
+        );
     }
 
     #[cfg(feature = "export")]
@@ -2503,7 +2894,7 @@ mod tests {
         plos_val["journalPreset"] = json!("plos-pace");
         plos_val["artboard"]["widthMm"] = json!(132.1);
         plos_val["artboard"]["heightMm"] = json!(120);
-        plos_val["nodes"]["txt1"]["fontPt"] = json!(9);
+        plos_val["nodes"]["txt1"]["fontPt"] = json!(12);
         let plos_doc: figsmith_core::schema::FigSmithDocV1 =
             serde_json::from_value(plos_val).unwrap();
         let plos_bytes =
@@ -4061,5 +4452,764 @@ mod tests {
         assert!(svg.contains("-log10(FDR)"));
         assert!(!svg.contains("NaN"));
         assert!(sanitize_and_validate(&svg, &FirewallConfig::default()).is_ok());
+    }
+
+    #[test]
+    fn w3c_svg_out_nest_svg_isotropic_quoted_gt_and_sub_sup_dy() {
+        // C2-MINOR-2: preserveAspectRatio="xMidYMid meet" & quote-aware tag closing
+        let raw = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10" aria-label="a > b"><rect x="0" y="0" width="20" height="10" fill="#0072B2"/></svg>"##;
+        let nested = crate::svg_out::nest_svg(raw, 40.0, 20.0, "p-").expect("nest_svg ok");
+        assert!(
+            nested.contains("preserveAspectRatio=\"xMidYMid meet\""),
+            "expected isotropic preserveAspectRatio, got {nested}"
+        );
+        assert!(
+            !nested.contains("preserveAspectRatio=\"none\""),
+            "preserveAspectRatio=\"none\" must not be emitted: {nested}"
+        );
+        assert!(nested.contains("aria-label=\"a &gt; b\"") || nested.contains("aria-label=\"a > b\""), "{nested}");
+        assert!(nested.contains("<rect x=\"0\" y=\"0\""), "tag split broken on quoted '>': {nested}");
+
+        // R05-F-01: sub_sup_metrics via dy (not baseline-shift) on normal text, never on Normal runs
+        let t = crate::display::TextPrim {
+            lines: vec![vec![
+                crate::display::RunPrim {
+                    text: "IC".into(),
+                    bold: false,
+                    italic: false,
+                    baseline: figsmith_core::schema::Baseline::Normal,
+                    fill: "#111827".into(),
+                },
+                crate::display::RunPrim {
+                    text: "50".into(),
+                    bold: false,
+                    italic: false,
+                    baseline: figsmith_core::schema::Baseline::Sub,
+                    fill: "#111827".into(),
+                },
+                crate::display::RunPrim {
+                    text: " = 10".into(),
+                    bold: false,
+                    italic: false,
+                    baseline: figsmith_core::schema::Baseline::Normal,
+                    fill: "#111827".into(),
+                },
+                crate::display::RunPrim {
+                    text: "-6".into(),
+                    bold: false,
+                    italic: false,
+                    baseline: figsmith_core::schema::Baseline::Super,
+                    fill: "#111827".into(),
+                },
+                crate::display::RunPrim {
+                    text: " M".into(),
+                    bold: false,
+                    italic: false,
+                    baseline: figsmith_core::schema::Baseline::Normal,
+                    fill: "#111827".into(),
+                },
+            ]],
+            size: 10.0 * MM_PER_PT,
+            align: figsmith_core::schema::TextAlign::Left,
+            at: [5.0, 12.0],
+            style: crate::display::TextStyle::default(),
+        };
+        let el = crate::svg_out::text_element(&t, "p0");
+        assert!(!el.contains("baseline-shift="), "non-path text must use dy, not baseline-shift: {el}");
+        let expected_sz = crate::geom::num(0.74 * 10.0 * MM_PER_PT);
+        assert_eq!(el.matches(&format!("font-size=\"{expected_sz}\"")).count(), 2, "{el}");
+        let sub_dy = crate::geom::num(0.18 * 10.0 * MM_PER_PT);
+        let reset_sub_dy = crate::geom::num(-0.18 * 10.0 * MM_PER_PT);
+        let sup_dy = crate::geom::num(-0.31 * 10.0 * MM_PER_PT);
+        let reset_sup_dy = crate::geom::num(0.31 * 10.0 * MM_PER_PT);
+        for want in [
+            format!("dy=\"{sub_dy}\""),
+            format!("dy=\"{reset_sub_dy}\""),
+            format!("dy=\"{sup_dy}\""),
+            format!("dy=\"{reset_sup_dy}\""),
+        ] {
+            assert!(el.contains(&want), "missing {want} in {el}");
+        }
+    }
+
+    #[test]
+    fn w3c_svg_out_motion_hooks_and_depth_tracked_flow_path_length() {
+        use figsmith_core::schema::{id, MotionHook};
+
+        let mut sess = WasmSession::new();
+        #[cfg(feature = "export")]
+        load_bundled_fonts(&mut sess);
+        open_sample(&mut sess);
+
+        // Attach motionHooks via Edit::MotionHooks RPC!
+        let mut hooks = BTreeMap::new();
+        hooks.insert(
+            id("rect1"),
+            MotionHook {
+                key: "hero.box".into(),
+                role: "flow".into(),
+                origin_mm: Some([25.0, 20.0]),
+            },
+        );
+        hooks.insert(
+            id("txt1"),
+            MotionHook {
+                key: "hero.label".into(),
+                role: "subject".into(),
+                origin_mm: None,
+            },
+        );
+        let edit_req = make_req(
+            2,
+            "doc1",
+            0,
+            1,
+            "edit",
+            json!({
+                "edits": [{ "op": "motionHooks", "motionHooks": hooks }],
+                "preview": false
+            }),
+        );
+        let ev: Value = serde_json::from_str(&sess.dispatch_wire(&edit_req, &[]).json).unwrap();
+        assert_eq!(ev["ok"], true, "Edit::MotionHooks failed: {ev}");
+
+        // Direct export_svg must preserve data-motion-key, data-motion-role, data-origin, pathLength="1"
+        let svg = sess.export_svg_inner().expect("export_svg succeeds");
+        assert!(svg.contains("data-motion-key=\"hero.box\""), "{svg}");
+        assert!(svg.contains("data-motion-role=\"flow\""), "{svg}");
+        assert!(svg.contains("data-origin=\"25,20\""), "{svg}");
+        assert!(svg.contains("pathLength=\"1\""), "{svg}");
+        assert!(svg.contains("data-motion-key=\"hero.label\""), "{svg}");
+        assert!(svg.contains("data-motion-role=\"subject\""), "{svg}");
+
+        // Verify depth-tracked inject_motion_hooks skips nested </g> and unstroked fill-only rect!
+        let doc = sess.current_document().unwrap();
+        let nested_svg = r##"<svg xmlns="http://www.w3.org/2000/svg"><g id="rect1"><g id="inner_txt"><text>Title</text></g><g id="bg"><path fill="#0072B2" stroke="none" d="M0 0L10 0L10 10Z"/></g><path fill="none" stroke="#D55E00" stroke-width="1" d="M0 5L20 5"/></g></svg>"##;
+        let injected = crate::svg_out::inject_motion_hooks(nested_svg, doc);
+        assert!(injected.contains("data-motion-key=\"hero.box\""), "{injected}");
+        assert!(
+            injected.contains("<path pathLength=\"1\" fill=\"none\" stroke=\"#D55E00\""),
+            "pathLength=\"1\" must attach to stroked path past nested </g>: {injected}"
+        );
+        assert!(
+            !injected.contains("<path pathLength=\"1\" fill=\"#0072B2\""),
+            "pathLength=\"1\" must NOT attach to unstroked background rect: {injected}"
+        );
+    }
+
+    #[test]
+    fn w3c_lower_microplate_continuous_ramp_colorbar_384_and_labware_connector_parity() {
+        use figsmith_core::schema::{
+            id, ColorRamp, ConnectorKind, ConnectorNode, Endpoint, LabwareKind, LabwareNode,
+            MicroplateColorEncoding, MicroplateNode, Preset, Route, ShapeKind, ShapeNode, Well,
+            WellStatus,
+        };
+
+        let mut doc = FigSmithDocV1::new_empty(id("w3c_bio"), "BioParity", Preset::Nature2Col, 140.0);
+
+        // 1. 384-well continuous microplate with custom colorRamp + colorbar + units
+        let mut wells = Vec::with_capacity(384);
+        for i in 0..384 {
+            let w = match i {
+                0 => Well { value: Some(0.0), status: WellStatus::Ok, fill: None },
+                1 => Well { value: Some(50.0), status: WellStatus::Ok, fill: None },
+                2 => Well { value: Some(100.0), status: WellStatus::Ok, fill: None },
+                3 => Well { value: None, status: WellStatus::Overflow, fill: None },
+                4 => Well { value: None, status: WellStatus::Undetermined, fill: None },
+                _ => Well { value: Some((i as f64 / 383.0) * 100.0), status: WellStatus::Ok, fill: None },
+            };
+            wells.push(w);
+        }
+        doc.nodes.insert(
+            id("plate384"),
+            SceneNode::Microplate(MicroplateNode {
+                id: id("plate384"),
+                name: "HTS384".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [5.0, 5.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                format: 384,
+                width_mm: 90.0,
+                wells,
+                source_id: None,
+                color_encoding: Some(MicroplateColorEncoding::Continuous),
+                color_ramp: Some(ColorRamp {
+                    low: HexColor::new("#F0F9FF").unwrap(),
+                    high: HexColor::new("#9E1B52").unwrap(),
+                    min: Some(0.0),
+                    max: Some(100.0),
+                }),
+                show_colorbar: Some(true),
+                units: Some("RFU".into()),
+            }),
+        );
+
+        // 2. Syringes at fraction 0.9 vs 0.1
+        let mk_syr = |nid: &str, x: f64, frac: f64| {
+            SceneNode::Labware(LabwareNode {
+                id: id(nid),
+                name: nid.into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [x, 80.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                kind: LabwareKind::Syringe,
+                width_mm: 10.0,
+                height_mm: 30.0,
+                fraction: frac,
+                liquid: Paint::new("#0072B2").unwrap(),
+            })
+        };
+        doc.nodes.insert(id("syr_full"), mk_syr("syr_full", 10.0, 0.9));
+        doc.nodes.insert(id("syr_low"), mk_syr("syr_low", 25.0, 0.1));
+
+        // 3. Two boxes + Binding connector with "+P" phospho badge
+        let mk_box = |nid: &str, x: f64| {
+            SceneNode::Shape(ShapeNode {
+                id: id(nid),
+                name: nid.into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [x, 85.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                kind: ShapeKind::Rect,
+                width_mm: 16.0,
+                height_mm: 12.0,
+                radius_mm: 2.0,
+                fill: Some(Paint::new("#E2E8F0").unwrap()),
+                stroke: Some(Paint::new("#1E293B").unwrap()),
+                stroke_pt: 0.75,
+                stroke_dash: None,
+                corner_radius_mm: None,
+                dash: None,
+                sides: None,
+                inner_radius_ratio: None,
+                fill_gradient: None,
+                fill_pattern: None,
+                extra_strokes: None,
+            })
+        };
+        doc.nodes.insert(id("b1"), mk_box("b1", 50.0));
+        doc.nodes.insert(id("b2"), mk_box("b2", 100.0));
+        doc.nodes.insert(
+            id("conn_bind"),
+            SceneNode::Connector(ConnectorNode {
+                id: id("conn_bind"),
+                name: "Binding".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                blend_mode: None,
+                visual_role: None,
+                editorial_shader: None,
+                from: Endpoint { node_id: id("b1"), port: id("east") },
+                to: Endpoint { node_id: id("b2"), port: id("west") },
+                kind: ConnectorKind::Binding,
+                route: Route::Straight,
+                stroke: Paint::new("#1E293B").unwrap(),
+                stroke_pt: 1.0,
+                bend_mm: None,
+                badge: Some("+P".into()),
+            }),
+        );
+        doc.layers[0].roots = vec![
+            id("plate384"),
+            id("syr_full"),
+            id("syr_low"),
+            id("b1"),
+            id("b2"),
+            id("conn_bind"),
+        ];
+
+        let tree = SceneTree::build(&doc).unwrap();
+        let geom = SceneGeometry::build(&doc, &tree, &HeuristicTextMetrics::default());
+        let dl = lower::lower(&doc, &geom);
+        let sess = WasmSession::new();
+        let svg = to_svg(&dl, &sess.assets());
+
+        // Microplate checks: continuous ramp endpoints, colorbar units & ticks, row P & col 24
+        assert!(svg.contains("#F0F9FF"), "low ramp color missing");
+        assert!(svg.contains("#9E1B52"), "high ramp color missing");
+        assert!(svg.contains(">RFU</tspan>"), "colorbar units missing");
+        assert!(svg.contains(">P</tspan>"), "384-well row P label missing");
+        assert!(svg.contains(">24</tspan>"), "384-well col 24 label missing");
+        assert!(svg.contains(">100</tspan>"), "colorbar max tick missing");
+
+        // Syringe fill direction check: 90% full liquid top_y must be MUCH smaller (higher) than 10% full
+        let liquid_min_y = |target: &str| -> f64 {
+            dl.items
+                .iter()
+                .find_map(|it| match it {
+                    crate::display::Item::Path { id: pid, p, .. }
+                        if pid.as_str() == target && p.fill.as_ref().is_some_and(|i| i.hex == "#0072B2") =>
+                    {
+                        crate::geom::bbox(&p.segs).map(|b| b[1])
+                    }
+                    _ => None,
+                })
+                .expect("syringe liquid path")
+        };
+        let y_full = liquid_min_y("syr_full");
+        let y_low = liquid_min_y("syr_low");
+        assert!(
+            y_full < 5.0 && y_low > 20.0,
+            "inverted syringe fill: expected y_full (~2.58) << y_low (~23.22), got y_full={y_full}, y_low={y_low}"
+        );
+
+        // Connector Binding diamond tip + phospho badge checks
+        let conn_paths = dl
+            .items
+            .iter()
+            .filter(|it| matches!(it, crate::display::Item::Path { id: pid, .. } if pid.as_str() == "conn_bind"))
+            .count();
+        // shaft + filled binding diamond + halo capsule + badge pill = 4 paths
+        assert!(conn_paths >= 4, "expected binding diamond tip + badge pills, got {conn_paths}");
+        assert!(svg.contains("#FEF2F2") && svg.contains(">+P</tspan>"), "phospho badge missing");
+    }
+
+    #[test]
+    fn w3c_spotlight_salience_extracts_real_per_node_colors() {
+        use figsmith_core::schema::{
+            id, ColorRamp, ConnectorKind, ConnectorNode, Credit, Endpoint, FillGradient,
+            GradientStop, IconNode, IconStyle, License, MicroplateColorEncoding, MicroplateNode,
+            NormalizationTier, ParametricProteinNode, Preset, Route, Run, ShapeKind, ShapeNode,
+            TextAlign, TextNode, Well, WellStatus,
+        };
+
+        let mut doc = FigSmithDocV1::new_empty(id("sal"), "SalienceColors", Preset::Nature2Col, 120.0);
+        // Set slot1 to a distinct sentinel color so we prove none of the nodes silently fallback to slot1!
+        doc.theme.slots[0] = HexColor::new("#123456").unwrap();
+
+        // 1. Icon with tintHex #D55E00
+        doc.attribution.insert(
+            id("ic_cell"),
+            Credit {
+                id: id("ic_cell"),
+                title: "Cell".into(),
+                source: "Test".into(),
+                author: "Test".into(),
+                spdx: License::Cc0,
+                zero_attribution_eligible: true,
+                source_url: "https://example.org".into(),
+                sha256_raw: HashHex::new("a".repeat(64)).unwrap(),
+                sha256_norm: HashHex::new("a".repeat(64)).unwrap(),
+                sha256_verbatim: HashHex::new("a".repeat(64)).unwrap(),
+                normalization_tier: NormalizationTier::HarmonizeFull,
+                view_box: [100.0, 100.0],
+                ports: vec![],
+                modifications_history: vec![],
+                tags: vec![],
+                notice: String::new(),
+            },
+        );
+        doc.nodes.insert(
+            id("n_icon"),
+            SceneNode::Icon(IconNode {
+                id: id("n_icon"),
+                name: "Icon".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![id("ic_cell")],
+                origin_mm: [5.0, 5.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                icon_id: id("ic_cell"),
+                width_mm: 15.0,
+                style: IconStyle::Studio,
+                overrides: BTreeMap::new(),
+                tint_hex: Some("#D55E00".into()),
+                tint_amount: Some(0.8),
+            }),
+        );
+
+        // 2. Shape with fill=None + fillGradient (#CC79A7 -> #0072B2)
+        doc.nodes.insert(
+            id("n_grad"),
+            SceneNode::Shape(ShapeNode {
+                id: id("n_grad"),
+                name: "GradBox".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [30.0, 5.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                kind: ShapeKind::Rect,
+                width_mm: 20.0,
+                height_mm: 15.0,
+                radius_mm: 1.0,
+                fill: None,
+                stroke: Some(Paint::new("#1E293B").unwrap()),
+                stroke_pt: 0.75,
+                stroke_dash: None,
+                corner_radius_mm: None,
+                dash: None,
+                sides: None,
+                inner_radius_ratio: None,
+                fill_gradient: Some(FillGradient::Linear {
+                    angle_deg: 0.0,
+                    stops: vec![
+                        GradientStop { offset: 0.0, color: Paint::new("#CC79A7").unwrap(), opacity: None },
+                        GradientStop { offset: 1.0, color: Paint::new("#0072B2").unwrap(), opacity: None },
+                    ],
+                }),
+                fill_pattern: None,
+                extra_strokes: None,
+            }),
+        );
+
+        // 3. Connector with #E69F00 stroke
+        doc.nodes.insert(
+            id("n_conn"),
+            SceneNode::Connector(ConnectorNode {
+                id: id("n_conn"),
+                name: "Conn".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                blend_mode: None,
+                visual_role: None,
+                editorial_shader: None,
+                from: Endpoint { node_id: id("n_icon"), port: id("east") },
+                to: Endpoint { node_id: id("n_grad"), port: id("west") },
+                kind: ConnectorKind::Activation,
+                route: Route::Straight,
+                stroke: Paint::new("#E69F00").unwrap(),
+                stroke_pt: 1.0,
+                bend_mm: None,
+                badge: None,
+            }),
+        );
+
+        // 4. Microplate with continuous ramp
+        doc.nodes.insert(
+            id("n_plate"),
+            SceneNode::Microplate(MicroplateNode {
+                id: id("n_plate"),
+                name: "Plate".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [60.0, 5.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                format: 6,
+                width_mm: 24.0,
+                wells: vec![Well { value: Some(1.0), status: WellStatus::Ok, fill: None }; 6],
+                source_id: None,
+                color_encoding: Some(MicroplateColorEncoding::Continuous),
+                color_ramp: Some(ColorRamp {
+                    low: HexColor::new("#F8FAFC").unwrap(),
+                    high: HexColor::new("#9E1B52").unwrap(),
+                    min: Some(0.0),
+                    max: Some(1.0),
+                }),
+                show_colorbar: Some(false),
+                units: None,
+            }),
+        );
+
+        // 5. Text with #009E73 ink
+        doc.nodes.insert(
+            id("n_text"),
+            SceneNode::Text(TextNode {
+                id: id("n_text"),
+                name: "Txt".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [5.0, 40.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                runs: vec![Run {
+                    text: "Active Site".into(),
+                    bold: true,
+                    italic: false,
+                    baseline: figsmith_core::schema::Baseline::Normal,
+                    ink: Paint::new("#009E73").unwrap(),
+                }],
+                font_pt: 8.0,
+                align: TextAlign::Left,
+                font_family: None,
+                box_width_mm: None,
+                line_height: None,
+                letter_spacing_em: None,
+                path_id: None,
+                path_offset: None,
+                halo_hex: None,
+                halo_pt: None,
+                outlined: None,
+                bio_typeset: None,
+                species_mode: None,
+            }),
+        );
+
+        // 6. ParametricProtein with alphafold_plddt color mode
+        let pdb = concat!(
+            "ATOM      1  CA  ALA A   1       0.000   0.000   0.000  1.00 95.00           C\n",
+            "ATOM      2  CA  ALA A   2       3.800   0.000   0.000  1.00 92.00           C\n",
+            "ATOM      3  CA  ALA A   3       7.600   1.000   0.500  1.00 88.00           C\n",
+            "ATOM      4  CA  ALA A   4      11.400   0.000   1.000  1.00 94.00           C\n",
+            "END\n"
+        );
+        doc.nodes.insert(
+            id("n_prot"),
+            SceneNode::ParametricProtein(ParametricProteinNode {
+                id: id("n_prot"),
+                name: "Prot".into(),
+                visible: true,
+                locked: false,
+                opacity: 1.0,
+                credit_ids: vec![],
+                origin_mm: [5.0, 55.0],
+                rotation_deg: 0.0,
+                scale: 1.0,
+                flip_x: false,
+                flip_y: false,
+                shadow: false,
+                blend_mode: None,
+                scale_x: None,
+                scale_y: None,
+                skew_x_deg: None,
+                skew_y_deg: None,
+                visual_role: None,
+                editorial_shader: None,
+                width_mm: 30.0,
+                height_mm: 30.0,
+                pdb_or_cif: pdb.into(),
+                format: Some("pdb".into()),
+                render_style: Some("cartoon_ribbon".into()),
+                color_mode: Some("alphafold_plddt".into()),
+                camera_quat: Some([1.0, 0.0, 0.0, 0.0]),
+                zoom: Some(1.0),
+                pinned_residues: None,
+            }),
+        );
+        doc.layers[0].roots = vec![
+            id("n_icon"),
+            id("n_grad"),
+            id("n_conn"),
+            id("n_plate"),
+            id("n_text"),
+            id("n_prot"),
+        ];
+
+        let plan_json = spotlight_salience_json_inner(&serde_json::to_string(&doc).unwrap())
+            .expect("spotlight_salience_json succeeds");
+        let plan: Value = serde_json::from_str(&plan_json).unwrap();
+        let scored_arr = plan["before"]["element_scores"]
+            .as_array()
+            .or_else(|| plan["before"]["elementScores"].as_array())
+            .expect("element_scores array present");
+        let scored_ids: BTreeSet<String> = scored_arr
+            .iter()
+            .map(|e| e["id"].as_str().unwrap().to_owned())
+            .collect();
+        for expected in ["n_icon", "n_grad", "n_conn", "n_plate", "n_text", "n_prot"] {
+            assert!(scored_ids.contains(expected), "missing {expected} in salience output: {scored_ids:?}");
+        }
+        // None of the nodes should have fallen back to sentinel slot1 #123456
+        let sentinel_chroma = hex_chroma(&HexColor::new("#123456").unwrap());
+        let icon_el = scored_arr
+            .iter()
+            .find(|e| e["id"] == "n_icon")
+            .unwrap();
+        assert!(
+            (icon_el["chroma"].as_f64().unwrap() - sentinel_chroma).abs() > 0.02,
+            "n_icon fell back to sentinel slot1 instead of #D55E00: {icon_el}"
+        );
+    }
+
+    #[test]
+    fn w3c_rpc_edit_symbols_artboards_motion_hooks_and_wave_d_exports() {
+        let mut sess = WasmSession::new();
+        #[cfg(feature = "export")]
+        load_bundled_fonts(&mut sess);
+        open_sample(&mut sess);
+
+        // 1. Edit::Symbols + Edit::Artboards + Edit::MotionHooks commit cleanly via RPC
+        let edit_req = make_req(
+            2,
+            "doc1",
+            0,
+            1,
+            "edit",
+            json!({
+                "edits": [
+                    {
+                        "op": "symbols",
+                        "symbols": {
+                            "sym1": {
+                                "id": "sym1",
+                                "name": "Badge",
+                                "widthMm": 10,
+                                "heightMm": 10,
+                                "nodes": {},
+                                "rootIds": []
+                            }
+                        }
+                    },
+                    {
+                        "op": "artboards",
+                        "artboards": [
+                            {
+                                "id": "ab1",
+                                "name": "Main",
+                                "preset": "nature-1col",
+                                "originMm": [0, 0],
+                                "widthMm": 89,
+                                "heightMm": 60,
+                                "bleedMm": 0,
+                                "backgroundHex": "#FFFFFF"
+                            }
+                        ]
+                    },
+                    {
+                        "op": "motionHooks",
+                        "motionHooks": {
+                            "rect1": { "key": "card.main", "role": "subject" }
+                        }
+                    }
+                ],
+                "preview": false
+            }),
+        );
+        let ev: Value = serde_json::from_str(&sess.dispatch_wire(&edit_req, &[]).json).unwrap();
+        assert_eq!(ev["ok"], true, "Edit::Symbols/Artboards/MotionHooks failed: {ev}");
+        assert_eq!(ev["rev"], 1);
+        let doc = sess.current_document().unwrap();
+        assert!(doc.symbols.as_ref().is_some_and(|m| m.contains_key(&figsmith_core::schema::id("sym1"))));
+        assert_eq!(doc.artboards.as_ref().map(Vec::len), Some(1));
+        assert!(doc.motion_hooks.as_ref().is_some_and(|m| m.contains_key(&figsmith_core::schema::id("rect1"))));
+
+        // 2. Export EPS (RGB + CMYK) via WasmSession::export_eps_bytes_inner
+        #[cfg(feature = "export")]
+        {
+            let eps_rgb = sess.export_eps_bytes_inner(false).expect("RGB EPS export");
+            let eps_rgb_s = std::str::from_utf8(&eps_rgb).unwrap();
+            assert!(eps_rgb_s.starts_with("%!PS-Adobe-3.0 EPSF-3.0"));
+            assert!(eps_rgb_s.contains("setrgbcolor"));
+
+            let eps_cmyk = sess.export_eps_bytes_inner(true).expect("CMYK EPS export");
+            let eps_cmyk_s = std::str::from_utf8(&eps_cmyk).unwrap();
+            assert!(eps_cmyk_s.starts_with("%!PS-Adobe-3.0 EPSF-3.0"));
+            assert!(eps_cmyk_s.contains("setcmykcolor"));
+        }
+
+        // 3. canonical_json + validate_doc_json free helpers
+        let raw_doc = String::from_utf8(sample_doc_json()).unwrap();
+        let val_ok: Value = serde_json::from_str(&validate_doc_json_inner(&raw_doc)).unwrap();
+        assert_eq!(val_ok["ok"], true);
+        let canon = canonical_json_inner(&raw_doc).expect("canonical_json succeeds");
+        assert!(canon.contains("\"schemaVersion\": \"figsmith-v1.0.0\""));
+
+        // 4. bio_typeset_json supports Wave B model-organism species modes
+        let zf: Value =
+            serde_json::from_str(&bio_typeset_json("tp53 gene", "zebrafish_zfin", "gene")).unwrap();
+        assert!(
+            zf["runs"].as_array().unwrap().iter().any(|r| r["text"] == "tp53" && r["italic"] == true),
+            "expected ZFIN italic tp53: {zf}"
+        );
+        let ce: Value =
+            serde_json::from_str(&bio_typeset_json("unc-54 mRNA", "wormbase_celegans", "gene")).unwrap();
+        assert!(
+            ce["runs"].as_array().unwrap().iter().any(|r| r["text"] == "unc-54" && r["italic"] == true),
+            "expected WormBase italic unc-54: {ce}"
+        );
+
+        // 5. search_icons_scored returns global scored hits
+        let pack_bytes = std::fs::read(repo_root().join("corpus/packs/pack-core-hero.fspack")).unwrap();
+        sess.load_pack_bytes(&pack_bytes, None).unwrap();
+        let scored_json = sess.search_icons_scored("mitochondria", false, 5);
+        let scored: Value = serde_json::from_str(&scored_json).unwrap();
+        let arr = scored.as_array().unwrap();
+        assert!(!arr.is_empty());
+        assert!(arr[0]["stage"].is_u64() && arr[0]["score"].is_f64() && arr[0]["iconId"].is_string());
     }
 }

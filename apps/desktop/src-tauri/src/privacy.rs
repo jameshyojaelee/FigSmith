@@ -12,9 +12,13 @@
 use crate::error::DesktopError;
 use serde::{Deserialize, Serialize};
 use std::fs::{self, OpenOptions};
-use std::io::Write;
-use std::path::Path;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+const MAX_PRIVACY_POLICY_BYTES: u64 = 4096;
+const PRIVACY_POLICY_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -25,6 +29,14 @@ pub enum PrivacyTier {
 }
 
 impl PrivacyTier {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::OpenLocalDefault => "open_local_default",
+            Self::MetricsOnlyRedaction => "metrics_only_redaction",
+            Self::AirgappedLocalOnly => "airgapped_local_only",
+        }
+    }
+
     pub const fn strictness_rank(self) -> u8 {
         match self {
             Self::OpenLocalDefault => 0,
@@ -73,21 +85,268 @@ impl PrivacyTier {
     }
 }
 
+/// On-disk user privacy tier policy stored atomically with `0600` permissions (`FATAL-1`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PersistedPrivacyPolicy {
+    version: u32,
+    tier: PrivacyTier,
+}
+
+/// Authoritative snapshot of active privacy tier and environment floor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PrivacyPolicyStatus {
+    pub tier: PrivacyTier,
+    pub min_floor: PrivacyTier,
+    pub persisted: bool,
+}
+
+/// Resolve the default persisted `privacy.json` path under the user's app config directory:
+/// - `$XDG_CONFIG_HOME/figsmith/privacy.json` when `XDG_CONFIG_HOME` is set
+/// - macOS: `~/Library/Application Support/org.figsmith.desktop/privacy.json`
+/// - Windows: `%APPDATA%/figsmith/privacy.json` (fallback `%USERPROFILE%/.figsmith/privacy.json`)
+/// - Other Unix: `~/.config/figsmith/privacy.json`
+pub fn default_privacy_policy_path() -> Option<PathBuf> {
+    if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME").filter(|s| !s.is_empty()) {
+        return Some(PathBuf::from(xdg).join("figsmith").join("privacy.json"));
+    }
+    #[cfg(target_os = "macos")]
+    {
+        if let Some(home) = std::env::var_os("HOME").filter(|s| !s.is_empty()) {
+            return Some(
+                PathBuf::from(home)
+                    .join("Library")
+                    .join("Application Support")
+                    .join("org.figsmith.desktop")
+                    .join("privacy.json"),
+            );
+        }
+    }
+    #[cfg(windows)]
+    {
+        if let Some(appdata) = std::env::var_os("APPDATA").filter(|s| !s.is_empty()) {
+            return Some(PathBuf::from(appdata).join("figsmith").join("privacy.json"));
+        }
+        if let Some(profile) = std::env::var_os("USERPROFILE").filter(|s| !s.is_empty()) {
+            return Some(PathBuf::from(profile).join(".figsmith").join("privacy.json"));
+        }
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        if let Some(home) = std::env::var_os("HOME").filter(|s| !s.is_empty()) {
+            return Some(
+                PathBuf::from(home)
+                    .join(".config")
+                    .join("figsmith")
+                    .join("privacy.json"),
+            );
+        }
+    }
+    None
+}
+
+#[cfg(unix)]
+fn current_unix_uid() -> u32 {
+    extern "C" {
+        fn geteuid() -> u32;
+    }
+    unsafe { geteuid() }
+}
+
+/// Load a persisted `PrivacyTier` from `path` using bounded `O_NOFOLLOW | O_NONBLOCK` reads.
+///
+/// - Missing file (`NotFound`) returns `PrivacyTier::OpenLocalDefault`.
+/// - Any unreadable, symlinked, foreign-owned, oversized, or corrupted policy file fails **CLOSED**
+///   to `PrivacyTier::AirgappedLocalOnly` so tampering or disk corruption can never silently
+///   downgrade an air-gapped configuration (`FATAL-1`).
+pub fn load_persisted_privacy_tier(path: &Path) -> PrivacyTier {
+    if let Some(parent) = path.parent() {
+        if let Ok(pmd) = fs::symlink_metadata(parent) {
+            if pmd.file_type().is_symlink() || !pmd.is_dir() {
+                return PrivacyTier::AirgappedLocalOnly;
+            }
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::MetadataExt;
+                if pmd.uid() != current_unix_uid() {
+                    return PrivacyTier::AirgappedLocalOnly;
+                }
+            }
+        }
+    }
+
+    match fs::symlink_metadata(path) {
+        Ok(md) => {
+            if md.file_type().is_symlink() || !md.is_file() {
+                return PrivacyTier::AirgappedLocalOnly;
+            }
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::MetadataExt;
+                if md.uid() != current_unix_uid() {
+                    return PrivacyTier::AirgappedLocalOnly;
+                }
+            }
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return PrivacyTier::OpenLocalDefault;
+        }
+        Err(_) => {
+            return PrivacyTier::AirgappedLocalOnly;
+        }
+    }
+
+    let file = match figsmith_cli::workspace::Workspace::open_regular_no_follow(path, "/privacy") {
+        Ok(f) => f,
+        Err(f) if f.code == figsmith_core::FailureCode::NotFound => {
+            return PrivacyTier::OpenLocalDefault;
+        }
+        Err(_) => return PrivacyTier::AirgappedLocalOnly,
+    };
+    let Ok(md) = file.metadata() else {
+        return PrivacyTier::AirgappedLocalOnly;
+    };
+    if !md.is_file() || md.len() > MAX_PRIVACY_POLICY_BYTES {
+        return PrivacyTier::AirgappedLocalOnly;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if md.uid() != current_unix_uid() {
+            return PrivacyTier::AirgappedLocalOnly;
+        }
+    }
+
+    let mut bytes = Vec::with_capacity(md.len().min(MAX_PRIVACY_POLICY_BYTES) as usize);
+    if file
+        .take(MAX_PRIVACY_POLICY_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .is_err()
+        || bytes.len() as u64 > MAX_PRIVACY_POLICY_BYTES
+    {
+        return PrivacyTier::AirgappedLocalOnly;
+    }
+
+    match serde_json::from_slice::<PersistedPrivacyPolicy>(&bytes) {
+        Ok(policy) if policy.version == PRIVACY_POLICY_VERSION => policy.tier,
+        _ => PrivacyTier::AirgappedLocalOnly,
+    }
+}
+
+/// Atomically persist `tier` to `path` with owner-only `0600` permissions (refusing symlinks).
+pub fn persist_privacy_tier_atomic(path: &Path, tier: PrivacyTier) -> Result<(), DesktopError> {
+    let parent = path.parent().ok_or_else(|| {
+        DesktopError::BadRequest("Privacy policy path has no parent directory".to_string())
+    })?;
+    if let Ok(pmd) = fs::symlink_metadata(parent) {
+        if pmd.file_type().is_symlink() || !pmd.is_dir() {
+            return Err(DesktopError::Forbidden(
+                "Refusing symlinked or non-directory privacy config directory".to_string(),
+            ));
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            if pmd.uid() != current_unix_uid() {
+                return Err(DesktopError::Forbidden(
+                    "Refusing foreign-owned privacy config directory".to_string(),
+                ));
+            }
+        }
+    }
+    fs::create_dir_all(parent)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(parent, fs::Permissions::from_mode(0o700))?;
+    }
+
+    if let Ok(tmd) = fs::symlink_metadata(path) {
+        if tmd.file_type().is_symlink() || !tmd.is_file() {
+            return Err(DesktopError::Forbidden(
+                "Refusing symlinked or non-regular privacy policy file".to_string(),
+            ));
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            if tmd.uid() != current_unix_uid() {
+                return Err(DesktopError::Forbidden(
+                    "Refusing foreign-owned privacy policy file".to_string(),
+                ));
+            }
+        }
+    }
+
+    let mut raw_nonce = [0u8; 8];
+    let nonce = if getrandom::fill(&mut raw_nonce).is_ok() {
+        raw_nonce.iter().map(|b| format!("{b:02x}")).collect::<String>()
+    } else {
+        format!(
+            "{:x}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        )
+    };
+    let tmp = parent.join(format!(".privacy.json.tmp.{}.{nonce}", std::process::id()));
+    let payload = serde_json::to_vec_pretty(&PersistedPrivacyPolicy {
+        version: PRIVACY_POLICY_VERSION,
+        tier,
+    })?;
+
+    let write_res: Result<(), DesktopError> = (|| {
+        let mut opts = OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        let mut file = opts.open(&tmp)?;
+        file.write_all(&payload)?;
+        file.write_all(b"\n")?;
+        file.sync_all()?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&tmp, fs::Permissions::from_mode(0o600))?;
+        }
+        Ok(())
+    })();
+
+    if let Err(err) = write_res {
+        let _ = fs::remove_file(&tmp);
+        return Err(err);
+    }
+    if let Err(err) = fs::rename(&tmp, path) {
+        let _ = fs::remove_file(&tmp);
+        return Err(err.into());
+    }
+    Ok(())
+}
+
 /// Authoritative server-side Privacy Shield policy managed in Tauri `State`.
 ///
 /// Stores an immutable `min_floor` (from `FIGSMITH_PRIVACY_TIER` / `FIGSMITH_PRIVACY_MODE`)
-/// so runtime IPC calls can escalate privacy protection but can NEVER downgrade below an
-/// environment-enforced floor (`SEC-04`).
+/// AND persists runtime selections atomically (`0600`) to `policy_path` when configured, so
+/// restarts load `max(persisted_tier, env_floor_tier)` and never silently downgrade (`FATAL-1`).
 #[derive(Debug, Clone)]
 pub struct PrivacyState {
     tier: Arc<RwLock<PrivacyTier>>,
     min_floor: PrivacyTier,
+    policy_path: Option<PathBuf>,
 }
 
 impl Default for PrivacyState {
     fn default() -> Self {
-        let initial = PrivacyTier::from_env_fail_closed();
-        Self::with_floor(initial, initial)
+        let env_floor = PrivacyTier::from_env_fail_closed();
+        match default_privacy_policy_path() {
+            Some(path) => Self::load_from_path(path, env_floor),
+            None => Self::with_floor(env_floor, env_floor),
+        }
     }
 }
 
@@ -101,11 +360,27 @@ impl PrivacyState {
         Self {
             tier: Arc::new(RwLock::new(effective)),
             min_floor,
+            policy_path: None,
+        }
+    }
+
+    /// Load persisted user selection from `policy_path` and apply `max(persisted, env_floor)`.
+    pub fn load_from_path(policy_path: PathBuf, env_floor: PrivacyTier) -> Self {
+        let persisted = load_persisted_privacy_tier(&policy_path);
+        let effective = PrivacyTier::strictest(persisted, env_floor);
+        Self {
+            tier: Arc::new(RwLock::new(effective)),
+            min_floor: env_floor,
+            policy_path: Some(policy_path),
         }
     }
 
     pub const fn min_floor(&self) -> PrivacyTier {
         self.min_floor
+    }
+
+    pub fn policy_path(&self) -> Option<&Path> {
+        self.policy_path.as_deref()
     }
 
     pub fn get(&self) -> Result<PrivacyTier, DesktopError> {
@@ -115,20 +390,92 @@ impl PrivacyState {
             .map_err(|_| DesktopError::ToolError("PrivacyState lock poisoned".to_string()))
     }
 
+    pub fn status(&self) -> Result<PrivacyPolicyStatus, DesktopError> {
+        Ok(PrivacyPolicyStatus {
+            tier: self.get()?,
+            min_floor: self.min_floor,
+            persisted: self.policy_path.is_some(),
+        })
+    }
+
     pub fn set(&self, tier: PrivacyTier) -> Result<PrivacyTier, DesktopError> {
-        if tier.strictness_rank() < self.min_floor.strictness_rank() {
-            return Err(DesktopError::Forbidden(format!(
-                "Cannot downgrade privacy tier below environment-enforced floor ({:?})",
-                self.min_floor
-            )));
-        }
         let mut guard = self
             .tier
             .write()
             .map_err(|_| DesktopError::ToolError("PrivacyState lock poisoned".to_string()))?;
+        if tier.strictness_rank() < self.min_floor.strictness_rank() {
+            return Err(DesktopError::Forbidden(format!(
+                "Cannot downgrade privacy tier to '{}' below environment-enforced floor ('{}'); active tier remains '{}'",
+                tier.as_str(),
+                self.min_floor.as_str(),
+                guard.as_str()
+            )));
+        }
+        if let Some(ref path) = self.policy_path {
+            persist_privacy_tier_atomic(path, tier)?;
+        }
         *guard = tier;
         Ok(tier)
     }
+}
+
+/// Top-level WebView `on_navigation` guard (`R13 MAJOR-3`).
+///
+/// - Always allows FigSmith's own app-internal origins: `tauri://localhost`,
+///   `http://tauri.localhost`, `https://tauri.localhost`, `about:blank` (plus dev-only
+///   `http://localhost:5173` / `http://127.0.0.1:5173` when `allow_dev_localhost` is true).
+/// - Under `airgapped_local_only`: blocks EVERY other top-level navigation (`false`).
+/// - Under non-airgap tiers: blocks all external non-`https://` schemes (`http://`, `file://`,
+///   `javascript:`, `data:`, `ftp://`, etc.) and any URL containing userinfo (`@`) or control chars.
+pub fn is_webview_navigation_allowed(
+    url_str: &str,
+    tier: PrivacyTier,
+    allow_dev_localhost: bool,
+) -> bool {
+    if url_str.is_empty()
+        || url_str.len() > 4096
+        || url_str.bytes().any(|b| b <= 0x20 || b == 0x7F)
+    {
+        return false;
+    }
+    if url_str.eq_ignore_ascii_case("about:blank") {
+        return true;
+    }
+    let Some((scheme_raw, rest)) = url_str.split_once("://") else {
+        return false;
+    };
+    if scheme_raw.is_empty()
+        || !scheme_raw
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
+    {
+        return false;
+    }
+    let scheme = scheme_raw.to_ascii_lowercase();
+    let auth_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..auth_end];
+    if authority.is_empty() || authority.contains('@') || authority.contains('\\') {
+        return false;
+    }
+
+    let is_internal_origin = match scheme.as_str() {
+        "tauri" => authority.eq_ignore_ascii_case("localhost"),
+        "http" | "https" => {
+            authority.eq_ignore_ascii_case("tauri.localhost")
+                || (allow_dev_localhost
+                    && scheme == "http"
+                    && (authority.eq_ignore_ascii_case("localhost:5173")
+                        || authority == "127.0.0.1:5173"))
+        }
+        _ => false,
+    };
+    if is_internal_origin {
+        return true;
+    }
+    if tier == PrivacyTier::AirgappedLocalOnly {
+        return false;
+    }
+    scheme == "https"
 }
 
 /// Whole-document sensitivity summary (including hidden, clipped, nested, off-page,
@@ -395,5 +742,138 @@ mod tests {
         // Downgrade below floor forbidden
         let err = state.set(PrivacyTier::OpenLocalDefault).unwrap_err();
         assert_eq!(err.code(), "FORBIDDEN");
+    }
+
+    #[test]
+    fn privacy_state_persists_atomically_0600_and_enforces_monotonic_env_floor_across_restarts() {
+        let dir = tempdir().unwrap();
+        let policy_path = dir.path().join("figsmith").join("privacy.json");
+
+        // Fresh launch with OpenLocalDefault env floor starts at OpenLocalDefault.
+        let s1 = PrivacyState::load_from_path(policy_path.clone(), PrivacyTier::OpenLocalDefault);
+        assert_eq!(s1.get().unwrap(), PrivacyTier::OpenLocalDefault);
+        assert!(s1.status().unwrap().persisted);
+
+        // User enables AirgappedLocalOnly -> atomically persisted with 0600 permissions.
+        assert_eq!(
+            s1.set(PrivacyTier::AirgappedLocalOnly).unwrap(),
+            PrivacyTier::AirgappedLocalOnly
+        );
+        assert!(policy_path.is_file());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(&policy_path).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o600);
+        }
+
+        // Simulated restart with OpenLocalDefault env floor MUST stay AirgappedLocalOnly (`FATAL-1`)!
+        let s2 = PrivacyState::load_from_path(policy_path.clone(), PrivacyTier::OpenLocalDefault);
+        assert_eq!(s2.get().unwrap(), PrivacyTier::AirgappedLocalOnly);
+
+        // User explicitly relaxes to OpenLocalDefault (allowed when env floor is OpenLocalDefault).
+        assert_eq!(
+            s2.set(PrivacyTier::OpenLocalDefault).unwrap(),
+            PrivacyTier::OpenLocalDefault
+        );
+
+        // Restart with MetricsOnlyRedaction env floor takes max(persisted=Open, floor=Metrics) = Metrics!
+        let s3 =
+            PrivacyState::load_from_path(policy_path.clone(), PrivacyTier::MetricsOnlyRedaction);
+        assert_eq!(s3.get().unwrap(), PrivacyTier::MetricsOnlyRedaction);
+        assert_eq!(s3.min_floor(), PrivacyTier::MetricsOnlyRedaction);
+        let err = s3.set(PrivacyTier::OpenLocalDefault).unwrap_err();
+        assert_eq!(err.code(), "FORBIDDEN");
+        assert!(err.to_string().contains("metrics_only_redaction"));
+
+        // Corrupt policy file MUST fail CLOSED to AirgappedLocalOnly.
+        fs::write(&policy_path, b"{not valid json").unwrap();
+        let s4 = PrivacyState::load_from_path(policy_path.clone(), PrivacyTier::OpenLocalDefault);
+        assert_eq!(s4.get().unwrap(), PrivacyTier::AirgappedLocalOnly);
+
+        // Symlinked policy file MUST fail CLOSED to AirgappedLocalOnly and refuse overwrite.
+        #[cfg(unix)]
+        {
+            let real = dir.path().join("real-policy.json");
+            fs::write(&real, br#"{"version":1,"tier":"open_local_default"}"#).unwrap();
+            let sym = dir.path().join("sym-policy.json");
+            std::os::unix::fs::symlink(&real, &sym).unwrap();
+            let s5 = PrivacyState::load_from_path(sym.clone(), PrivacyTier::OpenLocalDefault);
+            assert_eq!(s5.get().unwrap(), PrivacyTier::AirgappedLocalOnly);
+            let err = s5.set(PrivacyTier::OpenLocalDefault).unwrap_err();
+            assert_eq!(err.code(), "FORBIDDEN");
+        }
+    }
+
+    #[test]
+    fn webview_navigation_guard_blocks_external_under_airgap_and_non_https_always() {
+        // Internal app origins allowed in all tiers
+        for internal in [
+            "tauri://localhost/index.html",
+            "http://tauri.localhost/index.html",
+            "https://tauri.localhost/index.html",
+            "about:blank",
+        ] {
+            assert!(is_webview_navigation_allowed(
+                internal,
+                PrivacyTier::AirgappedLocalOnly,
+                false
+            ));
+            assert!(is_webview_navigation_allowed(
+                internal,
+                PrivacyTier::OpenLocalDefault,
+                false
+            ));
+        }
+
+        // Dev server allowed ONLY when allow_dev_localhost=true
+        assert!(is_webview_navigation_allowed(
+            "http://localhost:5173/",
+            PrivacyTier::AirgappedLocalOnly,
+            true
+        ));
+        assert!(!is_webview_navigation_allowed(
+            "http://localhost:5173/",
+            PrivacyTier::AirgappedLocalOnly,
+            false
+        ));
+
+        // Air-gapped blocks ALL external URLs (including https and lookalikes)
+        for blocked in [
+            "https://example.com/",
+            "https://tauri.localhost.evil.com/",
+            "https://github.com/jameshyojaelee/FigSmith",
+            "http://127.0.0.1:8080/",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "data:text/html,<h1>x</h1>",
+            "mailto:test@example.com",
+        ] {
+            assert!(
+                !is_webview_navigation_allowed(blocked, PrivacyTier::AirgappedLocalOnly, false),
+                "expected {blocked} blocked under AirgappedLocalOnly"
+            );
+        }
+
+        // Non-airgap allows external https:// only, blocking http://, file://, javascript:, userinfo
+        assert!(is_webview_navigation_allowed(
+            "https://github.com/jameshyojaelee/FigSmith",
+            PrivacyTier::OpenLocalDefault,
+            false
+        ));
+        for always_blocked in [
+            "http://example.com/",
+            "file:///etc/passwd",
+            "ftp://example.com/a",
+            "javascript:alert(1)",
+            "data:text/html,x",
+            "https://user@example.com/",
+            "https://example.com/\r\nX-Inject: 1",
+        ] {
+            assert!(
+                !is_webview_navigation_allowed(always_blocked, PrivacyTier::OpenLocalDefault, false),
+                "expected {always_blocked} blocked even under OpenLocalDefault"
+            );
+        }
     }
 }

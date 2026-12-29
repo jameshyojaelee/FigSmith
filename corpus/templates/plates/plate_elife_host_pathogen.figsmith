@@ -52,10 +52,7 @@
         "MESH:D003713",
         "Servier",
         "antigen presenting cell",
-        "cDC1",
-        "cDC2",
-        "dendritic cell",
-        "pDC"
+        "dendritic cell"
       ],
       "title": "dendritic cell 1",
       "viewBox": [
@@ -117,30 +114,10 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/945",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0003674",
         "GO:0004888",
-        "GO:0005215",
-        "GO:0005694",
-        "GPCR",
-        "HDR",
-        "MESH:D004247",
-        "MESH:D011506",
         "MESH:D011956",
-        "MHC-I",
-        "MHC-II",
-        "NHEJ",
-        "PD-1",
-        "PD-L1",
-        "RT-qPCR",
-        "RTK",
-        "SO:0000352",
-        "TCR"
+        "receptor",
+        "signaling"
       ],
       "title": "Surface Receptor",
       "viewBox": [
@@ -187,30 +164,14 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/967",
       "spdx": "US-Gov-PD",
       "tags": [
-        "AAV",
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "DNA",
-        "GO:0005694",
-        "HDR",
-        "LNP",
-        "MESH:D004247",
         "MESH:D014780",
         "NCBITaxon:10239",
-        "NHEJ",
-        "Pathogen",
-        "RT-qPCR",
-        "SO:0000352",
-        "bacteriophage",
-        "capsid",
-        "dsDNA",
-        "enveloped virus",
         "infectious disease",
         "pathogen",
-        "plasmid"
+        "virall",
+        "virion",
+        "virology",
+        "virus"
       ],
       "title": "Virus",
       "viewBox": [
@@ -374,32 +335,12 @@
       "visible": true,
       "widthMm": 20
     },
-    "b_bar": {
-      "corner": "br",
+    "b_fov": {
       "creditIds": [],
-      "fontPt": 6,
-      "id": "b_bar",
-      "ink": "#FFFFFF",
-      "insetMm": [
-        3,
-        3
-      ],
-      "lengthUm": 0.2,
+      "heightMm": 54,
+      "id": "b_fov",
       "locked": false,
-      "name": "Scale Bar (0.2 nm)",
-      "opacity": 1,
-      "panelId": "b_em",
-      "strokePt": 1.25,
-      "type": "scale_bar",
-      "unit": "nm",
-      "visible": true
-    },
-    "b_em": {
-      "creditIds": [],
-      "heightMm": 56,
-      "id": "b_em",
-      "locked": false,
-      "name": "Pixelogy Cryo-TEM",
+      "name": "Cryo-TEM Virion Micrograph (Synthetic)",
       "opacity": 1,
       "originMm": [
         94,
@@ -407,46 +348,300 @@
       ],
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_em",
+      "sourceId": "b_fov",
       "type": "linked_panel",
       "visible": true,
       "widthMm": 82
     },
+    "b_sbar": {
+      "corner": "br",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "b_sbar",
+      "ink": "#0F172A",
+      "insetMm": [
+        3,
+        2.5
+      ],
+      "lengthUm": 0.2,
+      "locked": false,
+      "name": "Scale Bar (0.2 nm)",
+      "opacity": 1,
+      "panelId": "b_fov",
+      "strokePt": 1.5,
+      "type": "scale_bar",
+      "unit": "nm",
+      "visible": true
+    },
     "c_flow": {
       "creditIds": [],
+      "fontSizePt": 8.6,
       "heightMm": 60,
       "id": "c_flow",
       "locked": false,
-      "name": "FlowCyto Lung Infiltrate",
+      "name": "Lung Myeloid Infiltrate (Synthetic)",
       "opacity": 1,
       "originMm": [
         5,
         84
       ],
+      "plotKind": "scatter",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "c_flow",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "gated_pos",
+          "label": "Ly6G+ Neutrophils",
+          "points": [
+            {
+              "x": 3.52,
+              "y": 3.83
+            },
+            {
+              "x": 4.28,
+              "y": 3.99
+            },
+            {
+              "x": 3.95,
+              "y": 4.37
+            },
+            {
+              "x": 3.55,
+              "y": 3.8
+            },
+            {
+              "x": 3.63,
+              "y": 4.43
+            },
+            {
+              "x": 3.93,
+              "y": 4.16
+            },
+            {
+              "x": 3.73,
+              "y": 4.1
+            },
+            {
+              "x": 3.51,
+              "y": 4.54
+            },
+            {
+              "x": 3.77,
+              "y": 3.74
+            },
+            {
+              "x": 4.47,
+              "y": 4.02
+            },
+            {
+              "x": 4.05,
+              "y": 4.26
+            },
+            {
+              "x": 3.95,
+              "y": 4.57
+            },
+            {
+              "x": 3.72,
+              "y": 3.86
+            },
+            {
+              "x": 4.01,
+              "y": 3.83
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "background",
+          "label": "Alveolar Mac.",
+          "points": [
+            {
+              "x": 1.79,
+              "y": 1.68
+            },
+            {
+              "x": 2.38,
+              "y": 2
+            },
+            {
+              "x": 2.43,
+              "y": 1.52
+            },
+            {
+              "x": 2.26,
+              "y": 1.1
+            },
+            {
+              "x": 1.73,
+              "y": 1.76
+            },
+            {
+              "x": 2.45,
+              "y": 1.34
+            },
+            {
+              "x": 2.48,
+              "y": 1.99
+            },
+            {
+              "x": 2.47,
+              "y": 1.94
+            },
+            {
+              "x": 2.06,
+              "y": 1.63
+            },
+            {
+              "x": 1.64,
+              "y": 1.53
+            }
+          ],
+          "shape": "triangle"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "Lung Myeloid Infiltrate (Synthetic)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 80
+      "widthMm": 80,
+      "xLabel": "CD11b (log10 MFI)",
+      "xRange": [
+        0.5,
+        5
+      ],
+      "yLabel": "Ly6G (log10 MFI)",
+      "yRange": [
+        0.5,
+        5
+      ]
     },
     "d_sig": {
       "creditIds": [],
+      "fontSizePt": 8.6,
       "heightMm": 60,
       "id": "d_sig",
       "locked": false,
-      "name": "SigCurve Viral Titer",
+      "name": "Lung Viral Titer (Synthetic)",
       "opacity": 1,
       "originMm": [
         94,
         84
       ],
+      "plotKind": "bar_points",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "d_sig",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "ctrl",
+          "label": "Mock (ND)",
+          "points": [
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 2,
+              "y": 0
+            },
+            {
+              "x": 2,
+              "y": 0
+            },
+            {
+              "x": 2,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 0
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "trt",
+          "label": "Infected (PFU)",
+          "points": [
+            {
+              "x": 1,
+              "y": 3.6
+            },
+            {
+              "x": 1,
+              "y": 3.9
+            },
+            {
+              "x": 1,
+              "y": 4.1
+            },
+            {
+              "x": 2,
+              "y": 5.9
+            },
+            {
+              "x": 2,
+              "y": 6.2
+            },
+            {
+              "x": 2,
+              "y": 6.5
+            },
+            {
+              "x": 3,
+              "y": 5.1
+            },
+            {
+              "x": 3,
+              "y": 5.4
+            },
+            {
+              "x": 3,
+              "y": 5.7
+            }
+          ],
+          "shape": "square"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "Lung Viral Titer (Synthetic)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 82
+      "widthMm": 82,
+      "xLabel": "Days Post-Infection",
+      "xRange": [
+        0.4,
+        3.6
+      ],
+      "yLabel": "log10 PFU/mL",
+      "yRange": [
+        0,
+        7.5
+      ]
     },
     "panel_a": {
       "children": [
@@ -487,8 +682,8 @@
     },
     "panel_b": {
       "children": [
-        "b_em",
-        "b_bar"
+        "b_fov",
+        "b_sbar"
       ],
       "creditIds": [],
       "id": "panel_b",
@@ -584,112 +779,40 @@
     }
   },
   "provenance": {
-    "b_em": {
+    "b_fov": {
       "history": [
         {
-          "appVersion": "1.0.0",
+          "appVersion": "0.4.0",
           "audit": [],
           "media": {
-            "bytes": 65536,
+            "bytes": 587375,
             "embeddedBarVerified": false,
             "mime": "image/png",
             "nativePx": [
-              2048,
-              1400
+              1230,
+              810
             ],
-            "sha256": "efd8a5db0bc521894edf0e79121d5c72dd88d80e81e8ef4a08e327a374fd5f18",
-            "umPerPx": 0.001
+            "sha256": "f3a6511a48dccaf8e56fe0b9a4f416a91e97647e180c0b61f4943e1e142c9996",
+            "umPerPx": 0.0012
           },
           "modality": "em",
-          "rawInputSha256s": [
-            "e36712bdd9f5b2081b5a83bc91bbd128151cf86021ea96fc240c3cef842eadd7"
-          ],
-          "reproScriptSha256": "db77696b7533a9a463b00de5889bf9a290e40c9b4a2f5f79f2d58b872a0798b2",
-          "sourceSha256": "b21efcf200c8f393d6c2fa8aa162dec8d72b0eb3a35afd7ba9426300a7ede90a"
+          "rawInputSha256s": [],
+          "reproScriptSha256": "cf183c4785b9af1da792ca3800163ce36b0a77f2012709992e586e52777e34be",
+          "sourceSha256": "f3a6511a48dccaf8e56fe0b9a4f416a91e97647e180c0b61f4943e1e142c9996"
         }
       ],
       "render": {
-        "dpi": 600,
+        "dpi": 381,
         "format": "png",
-        "heightMm": 56,
+        "heightMm": 54,
         "preset": "elife",
         "widthMm": 82
       },
       "selector": {
-        "app": "pixelogy",
-        "file": "data/microscopy/virion_tem.tiff",
-        "key": "tem_virion",
-        "kind": "panel"
-      }
-    },
-    "c_flow": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "418a6f04d0af3e2169009839ad675cf85a0f2c23dae33de7ba3d980c922f8fb4",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "42c029f0c44fd3381adfb6cec4062337f7840d25261f9b7ecbfd897478772cc9"
-          ],
-          "reproScriptSha256": "1b03a8c04f22748b20f985b8486182c8254df1c065b1c06482ba7bc1c0942fce",
-          "sourceSha256": "bb1806ba2e73b5fcc7c0956c7be6e1f6c0f25906fb2f86e8e9a912d6f073035e"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
-        "heightMm": 60,
-        "preset": "elife",
-        "widthMm": 80
-      },
-      "selector": {
-        "app": "flowcyto",
-        "file": "data/fcs/lung_neutrophils.fcs",
-        "key": "ly6g_gate",
-        "kind": "gate"
-      }
-    },
-    "d_sig": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "1d7a588f43c49172807b2c5484892f0eac3eded85aef6fac2a2602831340c2eb",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "025a5e94fd79fe15f77372447633d63f4a7241c143c38375873f33a72274408d"
-          ],
-          "reproScriptSha256": "39a120ad9c8c6280c04440e0e900f73bbbde2a475403108a3f13d3013b0c07ac",
-          "sourceSha256": "84e4068e0d78760a392c5afb8664da7602906deab49d9607a393b3ee4455859e"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
-        "heightMm": 60,
-        "preset": "elife",
-        "widthMm": 82
-      },
-      "selector": {
-        "app": "sigcurve",
-        "file": "data/assays/pfu_kinetics.csv",
-        "key": "viral_titer",
-        "kind": "plot"
+        "app": "local",
+        "file": "fixtures/virion_cryo_tem.png",
+        "key": "b_fov",
+        "kind": "image"
       }
     }
   },

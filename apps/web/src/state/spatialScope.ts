@@ -1,5 +1,6 @@
 // Spatial Lasso-to-Prompt (`ScopedRunPolicy`) & Canvas-Anchored Comment Pins (`CanvasCommentPin`).
 // Enforces strict region containment for Copilot edits while permitting required shared ledger updates.
+import type { PrivacyTier } from "../bridge/platform";
 import { mm3 } from "../scene/canonical";
 import { parentMap, worldBounds, worldMatrix, type Mat, type ParentMap } from "../scene/geometry";
 import type { Box, Edit, FigSmithDocV1, Id, Mm, NodeType, SceneNode } from "../scene/types";
@@ -354,10 +355,12 @@ export function buildScopedRunPolicy(
   };
 }
 
-function summarizeNodeDetail(node: SceneNode): string | undefined {
+function summarizeNodeDetail(node: SceneNode, redact: boolean): string | undefined {
   switch (node.type) {
     case "text":
-      return `text="${node.runs.map((r) => r.text).join("").slice(0, 60)}"`;
+      return redact
+        ? `text=[REDACTED_R18] (${node.runs.length} run${node.runs.length === 1 ? "" : "s"}, ${node.fontPt}pt)`
+        : `text="${node.runs.map((r) => r.text).join("").slice(0, 60)}"`;
     case "icon":
       return `iconId=${node.iconId}`;
     case "connector":
@@ -374,6 +377,12 @@ function summarizeNodeDetail(node: SceneNode): string | undefined {
       return `labware=${node.kind}`;
     case "microplate":
       return `${node.format}-well plate`;
+    case "data_plot":
+      return redact
+        ? `data_plot=${node.plotKind} (${node.series.length} series, [REDACTED_R18])`
+        : `data_plot=${node.plotKind} (${node.series.length} series)`;
+    case "parametric_protein":
+      return `protein=${node.renderStyle ?? "cartoon_ribbon"} (${node.pinnedResidues?.length ?? 0} pinned)`;
     default:
       return undefined;
   }
@@ -381,16 +390,20 @@ function summarizeNodeDetail(node: SceneNode): string | undefined {
 
 /**
  * Build a deterministic prompt-context envelope anchoring Copilot strictly to the lassoed region.
+ * Under `metrics_only_redaction` / `airgapped_local_only`, scrubs raw `TextNode` strings,
+ * user-authored node names, and custom region labels so sensitive text never leaks (R13-FATAL-5).
  */
 export function buildSpatialPromptEnvelope(
   doc: FigSmithDocV1,
   region: LassoRegion,
   userPrompt: string,
   policy: ScopedRunPolicy = buildScopedRunPolicy(doc, region),
+  privacyTier: PrivacyTier = "open_local_default",
 ): SpatialPromptEnvelope {
+  const redact = privacyTier !== "open_local_default";
   const pm = parentMap(doc);
   const rb = policy.regionBoundsMm;
-  const labelPrefix = region.label ? `${region.label} — ` : "";
+  const labelPrefix = !redact && region.label ? `${region.label} — ` : "";
   const geomDesc =
     region.kind === "rect"
       ? `rect (${mm3(rb.x)}, ${mm3(rb.y)}, ${mm3(rb.w)}x${mm3(rb.h)} mm)`
@@ -405,11 +418,11 @@ export function buildSpatialPromptEnvelope(
     editableNodeSummaries.push({
       id,
       type: node.type,
-      name: node.name,
+      name: redact ? id : node.name,
       boundsMm: bounds
         ? { x: mm3(bounds.x), y: mm3(bounds.y), w: mm3(bounds.w), h: mm3(bounds.h) }
         : null,
-      detail: summarizeNodeDetail(node),
+      detail: summarizeNodeDetail(node, redact),
     });
   }
 
@@ -420,7 +433,8 @@ export function buildSpatialPromptEnvelope(
             const bStr = s.boundsMm
               ? `[${s.boundsMm.x},${s.boundsMm.y} ${s.boundsMm.w}x${s.boundsMm.h}mm]`
               : "[unbounded]";
-            return `- ${s.id} (${s.type}, "${s.name}") ${bStr}${s.detail ? ` · ${s.detail}` : ""}`;
+            const namePart = redact ? "" : `, "${s.name}"`;
+            return `- ${s.id} (${s.type}${namePart}) ${bStr}${s.detail ? ` · ${s.detail}` : ""}`;
           })
           .join("\n")
       : "- (none — empty region; you may add new nodes strictly inside this region)";

@@ -12,7 +12,7 @@ export interface Reviewer2DemoBannerProps {
   /** Live Reviewer #2 audit summary for the active demo figure. */
   audit: Reviewer2DemoAuditSummary;
   /** Optional baseline score shown in the progression pill once fixed (defaults to 58). */
-  beforeScore?: number;
+  beforeScore?: number | null;
   /** Invoked when the user triggers the 1-Click Reviewer #2 Fix action. */
   onAutoFix: () => void;
   /** Invoked when the user clicks Reset Demo to restore the 4 intentional flaws. */
@@ -32,8 +32,13 @@ export function Reviewer2DemoBanner({
   onInspectFindings,
 }: Reviewer2DemoBannerProps) {
   const isPass = audit.isCleanPass;
+  const isIncompleteClean = !isPass && audit.statusLabel === "Incomplete" && audit.errorCount === 0 && audit.warningCount === 0;
   const failingSet = new Set<string>(audit.failingRules);
-  const initialScore = beforeScore ?? (isPass ? 58 : audit.effectiveScore);
+  const initialScore = beforeScore ?? (isPass || isIncompleteClean ? 58 : audit.effectiveScore ?? audit.estimatedScore);
+  const blockedScoreText =
+    audit.effectiveScore !== null
+      ? `${audit.effectiveScore}/100 · ${audit.errorCount}E ${audit.warningCount}W`
+      : `${audit.errorCount}E ${audit.warningCount}W`;
 
   return (
     <aside
@@ -96,12 +101,14 @@ export function Reviewer2DemoBanner({
             {isPass ? <ShieldCheck size={13} aria-hidden="true" /> : <ShieldAlert size={13} aria-hidden="true" />}
             {isPass
               ? `100/100 Pass · 0E 0W`
-              : `Before: Blocked (${audit.effectiveScore}/100 · ${audit.errorCount}E ${audit.warningCount}W)`}
+              : isIncompleteClean
+                ? `Incomplete (TS fallback) · 0E 0W`
+                : `Before: Blocked (${blockedScoreText})`}
           </span>
 
           <ArrowRight size={13} style={{ color: "var(--muted)", flexShrink: 0 }} aria-hidden="true" />
 
-          {!isPass ? (
+          {!isPass && !isIncompleteClean ? (
             <>
               <button
                 type="button"
@@ -151,8 +158,16 @@ export function Reviewer2DemoBanner({
               }}
             >
               <span>
-                Fixed from <strong style={{ fontFamily: "var(--mono)", color: "var(--text)" }}>{initialScore}/100</strong>{" "}
-                in 1 undoable step (<kbd>⌘Z</kbd>)
+                {isPass ? (
+                  <>
+                    Fixed from <strong style={{ fontFamily: "var(--mono)", color: "var(--text)" }}>{initialScore}/100</strong>{" "}
+                    in 1 undoable step (<kbd>⌘Z</kbd>)
+                  </>
+                ) : (
+                  <>
+                    0E · 0W locally — waiting on Rust WASM auditor for {audit.incompleteRules.join(", ") || "full verification"} (<kbd>⌘Z</kbd> to undo)
+                  </>
+                )}
               </span>
             </span>
           )}

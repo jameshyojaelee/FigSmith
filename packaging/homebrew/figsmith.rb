@@ -1,4 +1,7 @@
-# Homebrew Cask for FigSmith Desktop (macOS Apple Silicon + Intel)
+# RELEASE TEMPLATE — Populated by release.yml / release stamping from SHA256SUMS.txt.
+# Do not install directly from git HEAD without stamping the SHA-256 digests below.
+#
+# Homebrew Cask template for FigSmith Desktop (macOS Apple Silicon + Intel).
 # Companion Homebrew CLI Formula template (`class Figsmith < Formula`) is included
 # in the `__END__` section below for `jameshyojaelee/homebrew-tap` (`Formula/figsmith.rb`).
 #
@@ -19,12 +22,12 @@ cask "figsmith" do
   version "0.4.0"
 
   on_arm do
-    # Stamp from SHA256SUMS.txt attached to GitHub Release v#{version} before submitting to homebrew/cask.
+    # Populated by release.yml / release stamping from SHA256SUMS.txt for GitHub Release v#{version}.
     sha256 "REPLACE_WITH_MACOS_ARM64_DMG_SHA256"
   end
 
   on_intel do
-    # Stamp from SHA256SUMS.txt attached to GitHub Release v#{version} before submitting to homebrew/cask.
+    # Populated by release.yml / release stamping from SHA256SUMS.txt for GitHub Release v#{version}.
     sha256 "REPLACE_WITH_MACOS_X64_DMG_SHA256"
   end
 
@@ -54,10 +57,13 @@ cask "figsmith" do
     FigSmith ships native macOS binaries for Apple Silicon (arm64) and Intel (x64)
     with zero unsigned Quick Look/Spotlight .appex plugins (Ruling R-08).
 
+    Verify the download SHA-256 digest against SHA256SUMS.txt before bypassing Gatekeeper:
+      shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+
     Verify code signature & Gatekeeper notarization after install:
       spctl --assess --type execute --verbose /Applications/FigSmith.app
 
-    If macOS Gatekeeper flags a pre-notarization open-source build on first launch:
+    If macOS Gatekeeper flags a pre-notarization open-source build on first launch (after SHA-256 verification):
       1. Open System Settings -> Privacy & Security -> Click "Open Anyway", OR
       2. Remove the download quarantine attribute:
          xattr -cr /Applications/FigSmith.app

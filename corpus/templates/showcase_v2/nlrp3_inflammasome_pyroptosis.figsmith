@@ -7,6 +7,69 @@
     "widthMm": 174
   },
   "attribution": {
+    "bioicons_servier_servier_channel_membrane_red_2": {
+      "author": "Servier",
+      "id": "bioicons_servier_servier_channel_membrane_red_2",
+      "modifications_history": [
+        "Ingested verbatim from Bioicons (firewall-cleared)",
+        "FigSmith v1.0: stripped 0B metadata, canonicalized to 256x128 tight viewBox, tier=PreserveVerbatimSanitized, theme=FigSmithEditorial, preserve_natural_hue=false"
+      ],
+      "normalization_tier": "PreserveVerbatimSanitized",
+      "notice": "channel membrane red 2 by Servier (CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/)",
+      "ports": [
+        {
+          "name": "north",
+          "x": 127.5,
+          "y": 47.5
+        },
+        {
+          "name": "south",
+          "x": 127.5,
+          "y": 80.5
+        },
+        {
+          "name": "west",
+          "x": 6.5,
+          "y": 63.5
+        },
+        {
+          "name": "east",
+          "x": 248.5,
+          "y": 63.5
+        },
+        {
+          "name": "extracellular",
+          "x": 127.5,
+          "y": 47.5
+        },
+        {
+          "name": "membrane_mid",
+          "x": 127.5,
+          "y": 63.5
+        },
+        {
+          "name": "intracellular",
+          "x": 127.5,
+          "y": 80.5
+        }
+      ],
+      "sha256_norm": "62b9d92172f66c9ca089a937cbba3d62ababde6630f05676d88de8257a85c72c",
+      "sha256_raw": "f54be8bc78ee29e1663c568b7fdc1c6dda147b1acad724b5e948deeae4086803",
+      "sha256_verbatim": "62b9d92172f66c9ca089a937cbba3d62ababde6630f05676d88de8257a85c72c",
+      "source": "bioicons_servier",
+      "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Receptors_channels/Servier/channel-membrane-red-2.svg",
+      "spdx": "CC-BY-3.0",
+      "tags": [
+        "Receptors_channels",
+        "Servier"
+      ],
+      "title": "channel membrane red 2",
+      "viewBox": [
+        256,
+        128
+      ],
+      "zero_attribution_eligible": false
+    },
     "bioicons_servier_servier_macrophage": {
       "author": "Servier",
       "id": "bioicons_servier_servier_macrophage",
@@ -61,68 +124,6 @@
         128
       ],
       "zero_attribution_eligible": false
-    },
-    "niaid_422": {
-      "author": "Ryan Kissinger",
-      "id": "niaid_422",
-      "modifications_history": [
-        "Ingested verbatim from NIAID BioArt (NIAID Visual & Medical Arts)",
-        "FigSmith v1.0: stripped 38B metadata, canonicalized to 128x128 tight viewBox, tier=HarmonizeFull, theme=FigSmithEditorial, preserve_natural_hue=false"
-      ],
-      "normalization_tier": "HarmonizeFull",
-      "notice": "Protein Pore by Ryan Kissinger (US-Gov-PD, https://bioart.niaid.nih.gov/terms)",
-      "ports": [
-        {
-          "name": "north",
-          "x": 63.5,
-          "y": 16.5
-        },
-        {
-          "name": "south",
-          "x": 63.5,
-          "y": 114.5
-        },
-        {
-          "name": "west",
-          "x": 8.5,
-          "y": 63.5
-        },
-        {
-          "name": "east",
-          "x": 119.5,
-          "y": 63.5
-        }
-      ],
-      "sha256_norm": "c53e2010528e2bbb944913d5570f1ae71c16aa327daf6216e9515b74c2bcecef",
-      "sha256_raw": "a7902c80ead89d618619e8791cd46a8eca2195dc756eb2f0e7dc48961ebb6cff",
-      "sha256_verbatim": "c53e2010528e2bbb944913d5570f1ae71c16aa327daf6216e9515b74c2bcecef",
-      "source": "niaid_bioart",
-      "source_url": "https://bioart.niaid.nih.gov/bioart/422",
-      "spdx": "US-Gov-PD",
-      "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CRISPR",
-        "Cas9",
-        "Cells and Organelles",
-        "ChIP-seq",
-        "Cryo-EM",
-        "DNA",
-        "HDR",
-        "NHEJ",
-        "Protein pore",
-        "RT-qPCR",
-        "cellular processes",
-        "cytokine",
-        "dsDNA",
-        "enzyme"
-      ],
-      "title": "Protein Pore",
-      "viewBox": [
-        128,
-        128
-      ],
-      "zero_attribution_eligible": true
     },
     "niaid_452": {
       "author": "Ryan Kissinger",
@@ -2155,12 +2156,12 @@
     },
     "c_pore": {
       "creditIds": [
-        "niaid_422"
+        "bioicons_servier_servier_channel_membrane_red_2"
       ],
-      "iconId": "niaid_422",
+      "iconId": "bioicons_servier_servier_channel_membrane_red_2",
       "id": "c_pore",
       "locked": false,
-      "name": "GSDMD pore",
+      "name": "GSDMD lytic membrane pore",
       "opacity": 1,
       "originMm": [
         75.5,

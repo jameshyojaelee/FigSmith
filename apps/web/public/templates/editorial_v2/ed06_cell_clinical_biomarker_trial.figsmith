@@ -784,7 +784,7 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 100",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         18,
         64
@@ -807,7 +807,7 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 25",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         18,
         84.25
@@ -830,7 +830,7 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 50",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         18,
         77.5
@@ -853,7 +853,7 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 75",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         18,
         70.75
@@ -2663,7 +2663,7 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 10",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         103,
         83.286
@@ -2686,7 +2686,7 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 20",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         103,
         75.571
@@ -2709,7 +2709,7 @@
       "kind": "line",
       "locked": false,
       "name": "Grid 30",
-      "opacity": 0.65,
+      "opacity": 1,
       "originMm": [
         103,
         67.857
@@ -2965,7 +2965,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 1 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         83.286
@@ -2988,7 +2988,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 1 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         82.514
@@ -3077,7 +3077,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 2 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         80.971
@@ -3100,7 +3100,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 2 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         81.743
@@ -3189,7 +3189,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 3 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         85.6
@@ -3212,7 +3212,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 3 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         84.829
@@ -3301,7 +3301,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 4 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         78.657
@@ -3324,7 +3324,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 4 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         79.429
@@ -3413,7 +3413,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 5 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         82.514
@@ -3436,7 +3436,7 @@
       "kind": "line",
       "locked": false,
       "name": "Non-responder 5 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         84.057
@@ -3525,7 +3525,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 1 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         84.829
@@ -3547,7 +3547,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 1 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         77.886
@@ -3635,7 +3635,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 2 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         81.743
@@ -3657,7 +3657,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 2 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         75.571
@@ -3745,7 +3745,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 3 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         84.057
@@ -3767,7 +3767,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 3 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         80.2
@@ -3855,7 +3855,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 4 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         79.429
@@ -3877,7 +3877,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 4 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         72.486
@@ -3965,7 +3965,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 5 seg 0",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         106.444,
         86.371
@@ -3987,7 +3987,7 @@
       "kind": "line",
       "locked": false,
       "name": "Responder 5 seg 1",
-      "opacity": 0.88,
+      "opacity": 1,
       "originMm": [
         134,
         81.743

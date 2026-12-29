@@ -2,7 +2,7 @@
   "artboard": {
     "backgroundHex": "#FFFFFF",
     "bleedMm": 0,
-    "heightMm": 156,
+    "heightMm": 158,
     "unit": "mm",
     "widthMm": 85
   },
@@ -47,16 +47,10 @@
       "tags": [
         "CHEBI:23888",
         "Human_physiology",
-        "IC50",
-        "LNP",
         "MESH:D004364",
         "Servier",
-        "compound",
-        "drug",
         "pharmacology",
-        "small molecule",
-        "therapeutic",
-        "vaccine"
+        "therapeutic"
       ],
       "title": "drug capsule 1",
       "viewBox": [
@@ -103,19 +97,15 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/665",
       "spdx": "US-Gov-PD",
       "tags": [
+        "3D culture",
         "CL:0000034",
         "Cells and Organelles",
         "Cellular Processes",
-        "ESC",
-        "HSC",
-        "MESH:D013234",
+        "MESH:D000077274",
         "Organoid; technique;",
         "Techniques",
-        "differentiation",
-        "iPSC",
         "organoid",
-        "pluripotent",
-        "stem cell"
+        "spheroid"
       ],
       "title": "Organoid",
       "viewBox": [
@@ -162,30 +152,11 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/86",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CHEBI:23888",
-        "CRISPR",
-        "Cas9",
-        "ChIP-seq",
-        "Cryo-EM",
-        "DNA",
         "EFO:0002770",
-        "GO:0005694",
-        "H&E",
-        "HDR",
-        "IF",
-        "IHC",
-        "MESH:D004247",
-        "MESH:D004364",
         "MESH:D008853",
-        "NHEJ",
-        "RT-qPCR",
-        "SO:0000352",
-        "compound",
-        "confocal",
-        "drug",
-        "dsDNA"
+        "imaging",
+        "microscope",
+        "microscopy"
       ],
       "title": "Confocal Microscope",
       "viewBox": [
@@ -347,32 +318,12 @@
       "visible": true,
       "widthMm": 18
     },
-    "b_bar": {
-      "corner": "br",
+    "b_fov": {
       "creditIds": [],
-      "fontPt": 6,
-      "id": "b_bar",
-      "ink": "#FFFFFF",
-      "insetMm": [
-        2.5,
-        2.5
-      ],
-      "lengthUm": 25,
+      "heightMm": 42,
+      "id": "b_fov",
       "locked": false,
-      "name": "Scale Bar (25 µm)",
-      "opacity": 1,
-      "panelId": "b_img",
-      "strokePt": 1.25,
-      "type": "scale_bar",
-      "unit": "µm",
-      "visible": true
-    },
-    "b_img": {
-      "creditIds": [],
-      "heightMm": 44,
-      "id": "b_img",
-      "locked": false,
-      "name": "Pixelogy Confocal Max Projection",
+      "name": "Confocal Organoid Projection (Synthetic)",
       "opacity": 1,
       "originMm": [
         5,
@@ -380,28 +331,297 @@
       ],
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "b_img",
+      "sourceId": "b_fov",
       "type": "linked_panel",
       "visible": true,
       "widthMm": 75
     },
+    "b_sbar": {
+      "corner": "br",
+      "creditIds": [],
+      "fontPt": 7.5,
+      "id": "b_sbar",
+      "ink": "#FFFFFF",
+      "insetMm": [
+        3,
+        2.5
+      ],
+      "lengthUm": 25,
+      "locked": false,
+      "name": "Scale Bar (25.0 µm)",
+      "opacity": 1,
+      "panelId": "b_fov",
+      "strokePt": 1.5,
+      "type": "scale_bar",
+      "unit": "µm",
+      "visible": true
+    },
     "c_plot": {
       "creditIds": [],
-      "heightMm": 40,
+      "fontSizePt": 8.6,
+      "heightMm": 42,
       "id": "c_plot",
       "locked": false,
-      "name": "SigCurve Viability Curve",
+      "name": "Organoid Viability (Synthetic)",
       "opacity": 1,
       "originMm": [
         5,
         111
       ],
+      "plotKind": "dose_response",
       "rotationDeg": 0,
       "scale": 1,
-      "sourceId": "c_plot",
-      "type": "linked_panel",
+      "series": [
+        {
+          "color": "#0072B2",
+          "id": "treated",
+          "label": "Patient Organoid",
+          "points": [
+            {
+              "x": -10,
+              "y": 96.68
+            },
+            {
+              "x": -10,
+              "y": 99.09
+            },
+            {
+              "x": -10,
+              "y": 97.66
+            },
+            {
+              "x": -9.5,
+              "y": 97.95
+            },
+            {
+              "x": -9.5,
+              "y": 100.91
+            },
+            {
+              "x": -9.5,
+              "y": 98.06
+            },
+            {
+              "x": -9,
+              "y": 96.85
+            },
+            {
+              "x": -9,
+              "y": 93.3
+            },
+            {
+              "x": -9,
+              "y": 90.99
+            },
+            {
+              "x": -8.5,
+              "y": 89.37
+            },
+            {
+              "x": -8.5,
+              "y": 91.61
+            },
+            {
+              "x": -8.5,
+              "y": 93.45
+            },
+            {
+              "x": -8,
+              "y": 77.17
+            },
+            {
+              "x": -8,
+              "y": 77.57
+            },
+            {
+              "x": -8,
+              "y": 79.1
+            },
+            {
+              "x": -7.5,
+              "y": 51.72
+            },
+            {
+              "x": -7.5,
+              "y": 42.1
+            },
+            {
+              "x": -7.5,
+              "y": 49.28
+            },
+            {
+              "x": -7,
+              "y": 25.55
+            },
+            {
+              "x": -7,
+              "y": 25.06
+            },
+            {
+              "x": -7,
+              "y": 24.1
+            },
+            {
+              "x": -6.5,
+              "y": 12.22
+            },
+            {
+              "x": -6.5,
+              "y": 13.85
+            },
+            {
+              "x": -6.5,
+              "y": 7.96
+            },
+            {
+              "x": -6,
+              "y": 9.13
+            },
+            {
+              "x": -6,
+              "y": 6.57
+            },
+            {
+              "x": -6,
+              "y": 3.62
+            }
+          ],
+          "shape": "circle"
+        },
+        {
+          "color": "#D55E00",
+          "id": "control",
+          "label": "DMSO Control",
+          "points": [
+            {
+              "x": -10,
+              "y": 95.34
+            },
+            {
+              "x": -10,
+              "y": 101.12
+            },
+            {
+              "x": -10,
+              "y": 99.13
+            },
+            {
+              "x": -9.5,
+              "y": 95.43
+            },
+            {
+              "x": -9.5,
+              "y": 96.52
+            },
+            {
+              "x": -9.5,
+              "y": 97.54
+            },
+            {
+              "x": -9,
+              "y": 95.61
+            },
+            {
+              "x": -9,
+              "y": 97.81
+            },
+            {
+              "x": -9,
+              "y": 98.02
+            },
+            {
+              "x": -8.5,
+              "y": 97.91
+            },
+            {
+              "x": -8.5,
+              "y": 97.04
+            },
+            {
+              "x": -8.5,
+              "y": 98.51
+            },
+            {
+              "x": -8,
+              "y": 98.06
+            },
+            {
+              "x": -8,
+              "y": 99.38
+            },
+            {
+              "x": -8,
+              "y": 97.27
+            },
+            {
+              "x": -7.5,
+              "y": 94.31
+            },
+            {
+              "x": -7.5,
+              "y": 97.02
+            },
+            {
+              "x": -7.5,
+              "y": 100.7
+            },
+            {
+              "x": -7,
+              "y": 95.53
+            },
+            {
+              "x": -7,
+              "y": 95.45
+            },
+            {
+              "x": -7,
+              "y": 95.65
+            },
+            {
+              "x": -6.5,
+              "y": 96.42
+            },
+            {
+              "x": -6.5,
+              "y": 92.88
+            },
+            {
+              "x": -6.5,
+              "y": 97.86
+            },
+            {
+              "x": -6,
+              "y": 94.42
+            },
+            {
+              "x": -6,
+              "y": 101.25
+            },
+            {
+              "x": -6,
+              "y": 98.84
+            }
+          ],
+          "shape": "square"
+        }
+      ],
+      "showIndividuals": true,
+      "showLegend": true,
+      "showTrend": false,
+      "title": "Organoid Viability (Synthetic)",
+      "type": "data_plot",
       "visible": true,
-      "widthMm": 75
+      "widthMm": 75,
+      "xLabel": "log10 [Compound] (M)",
+      "xRange": [
+        -10.2,
+        -5.8
+      ],
+      "yLabel": "Viability (%)",
+      "yRange": [
+        0,
+        110
+      ]
     },
     "panel_a": {
       "children": [
@@ -442,8 +662,8 @@
     },
     "panel_b": {
       "children": [
-        "b_img",
-        "b_bar"
+        "b_fov",
+        "b_sbar"
       ],
       "creditIds": [],
       "id": "panel_b",
@@ -488,7 +708,7 @@
       ],
       "panel": {
         "frame": {
-          "h": 49,
+          "h": 51,
           "w": 81,
           "x": 2,
           "y": 105
@@ -507,77 +727,40 @@
     }
   },
   "provenance": {
-    "b_img": {
+    "b_fov": {
       "history": [
         {
-          "appVersion": "1.0.0",
+          "appVersion": "0.4.0",
           "audit": [],
           "media": {
-            "bytes": 65536,
+            "bytes": 189563,
             "embeddedBarVerified": false,
             "mime": "image/png",
             "nativePx": [
-              1500,
-              880
+              1200,
+              672
             ],
-            "sha256": "7fc5c016b44b1e69fb6845ff77328b80fb800795e5cd73d303795c2e9c4b1a0b",
-            "umPerPx": 0.2
+            "sha256": "5055fba020e2f5812e1cfe30acfabd03cfad4afeede65c5a797c408f82542b23",
+            "umPerPx": 0.16
           },
           "modality": "fluorescence",
-          "rawInputSha256s": [
-            "c344501bf519ad386cf94fb9bb8f1e5714c5e6daf89fe7b049a0f18eabaa9355"
-          ],
-          "reproScriptSha256": "b27f148c620b921b25c66dbc2ba0963115afd3f6febe93aab3f7dfd62d95015d",
-          "sourceSha256": "f8d952e92f61a68987d83ac4ecd05fff41cb0c2db318a17a4b45672b1d5f6f28"
+          "rawInputSha256s": [],
+          "reproScriptSha256": "a67542ebbe06e412305e2aa3ae5b3849ebcae468d034b7af9d0da8d3e2ec27dd",
+          "sourceSha256": "5055fba020e2f5812e1cfe30acfabd03cfad4afeede65c5a797c408f82542b23"
         }
       ],
       "render": {
-        "dpi": 600,
+        "dpi": 406,
         "format": "png",
-        "heightMm": 44,
-        "preset": "cell-1col",
-        "widthMm": 75
-      },
-      "selector": {
-        "app": "pixelogy",
-        "file": "data/microscopy/organoid_zproj.tiff",
-        "key": "organoid_confocal",
-        "kind": "panel"
-      }
-    },
-    "c_plot": {
-      "history": [
-        {
-          "appVersion": "1.0.0",
-          "audit": [],
-          "media": {
-            "bytes": 18432,
-            "embeddedBarVerified": false,
-            "mime": "image/svg+xml",
-            "nativePx": null,
-            "sha256": "4272b2fe6deba279c042dd9a4c7ec547b14eade99d8acfed65edf8204ea6659c",
-            "umPerPx": null
-          },
-          "modality": "plot",
-          "rawInputSha256s": [
-            "0f113cceb8adb90e68e8c27ccd943ef1d772bb9ba301c6c5c87ce631185c89a6"
-          ],
-          "reproScriptSha256": "3a2575642678d313a7dbc36754389f913a4173f2de44b190542a3de17168175c",
-          "sourceSha256": "59bcf3358c323c8802c4dafe7a9d79d0e22fe7c218a9dbed4250519f1e08ccc1"
-        }
-      ],
-      "render": {
-        "dpi": 600,
-        "format": "svg",
         "heightMm": 42,
         "preset": "cell-1col",
         "widthMm": 75
       },
       "selector": {
-        "app": "sigcurve",
-        "file": "data/assays/organoid_viability.csv",
-        "key": "viability_4pl",
-        "kind": "plot"
+        "app": "local",
+        "file": "fixtures/organoid_confocal.png",
+        "key": "b_fov",
+        "kind": "image"
       }
     }
   },

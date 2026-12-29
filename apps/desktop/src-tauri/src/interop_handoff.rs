@@ -1095,6 +1095,7 @@ pub fn handoff_svg_to_external_app_with_privacy(
         write_handoff_svg_atomic(&handoff_dir, &sanitized.clean_xml, file_stem)?;
     let (program, args) = build_launch_command_spec(&app, &svg_path)?;
 
+    #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
     let mut child = Command::new(&program)
         .args(&args)
         .stdin(Stdio::null())
@@ -1119,7 +1120,7 @@ pub fn handoff_svg_to_external_app_with_privacy(
 
     #[cfg(not(target_os = "macos"))]
     {
-        let _ = &mut child;
+        reap_detached_child(child);
     }
 
     if let Some(dir) = audit_dir {
@@ -1141,6 +1142,17 @@ pub fn handoff_svg_to_external_app_with_privacy(
         byte_len,
         launched: true,
     })
+}
+
+/// Reap a detached non-macOS external editor child process on a lightweight background waiter
+/// thread so Linux never leaks `<defunct>` zombie processes (`R13 MINOR-5`).
+#[cfg(any(not(target_os = "macos"), test))]
+pub(crate) fn reap_detached_child(mut child: std::process::Child) {
+    let _ = std::thread::Builder::new()
+        .name("figsmith-handoff-reaper".to_string())
+        .spawn(move || {
+            let _ = child.wait();
+        });
 }
 
 /// Convenience wrapper using environment-derived privacy tier and default audit directory.
@@ -1521,5 +1533,29 @@ mod tests {
         assert!(written.is_file());
         cleanup_handoff_dir_at(&hdir);
         assert!(!written.exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn r13_minor5_reap_detached_child_prevents_zombie_process() {
+        let child = Command::new("/bin/true")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("spawn /bin/true");
+        let pid = child.id();
+        reap_detached_child(child);
+
+        // Poll up to 2s for the reaper thread to wait() the exited child so it leaves no zombie.
+        let mut reaped = false;
+        for _ in 0..80 {
+            if !figsmith_cli::biosuite_client::is_pid_alive(pid) {
+                reaped = true;
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        assert!(reaped, "detached child pid {pid} was not reaped (zombie leak)");
     }
 }

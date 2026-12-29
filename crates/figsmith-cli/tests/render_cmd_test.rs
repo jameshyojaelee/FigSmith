@@ -560,13 +560,22 @@ fn plugin_and_packaging_deliverables_exist_and_are_well_formed() {
 
     let typst_lib = fs::read_to_string(root.join("plugins/typst/lib.typ")).unwrap();
     assert!(typst_lib.contains("#let figsmith-figure("));
+    assert!(typst_lib.contains("#let figsmith-image("));
+    assert!(typst_lib.contains("#let figsmith-sidecar-path("));
     assert!(typst_lib.contains("out-dir: none"));
     assert!(typst_lib.contains("height: auto"));
-    assert!(typst_lib.contains("figsmith_typst.wasm"));
+    assert!(
+        !typst_lib.contains("figsmith_typst.wasm"),
+        "plugins/typst/lib.typ must not reference nonexistent figsmith_typst.wasm"
+    );
 
     let typst_readme = fs::read_to_string(root.join("plugins/typst/README.md")).unwrap();
-    assert!(typst_readme.contains("wasm-minimal-protocol"));
+    assert!(typst_readme.contains("#figsmith-figure"));
     assert!(typst_readme.contains("out-dir: \"build/figures\""));
+    assert!(
+        !typst_readme.contains("figsmith_typst.wasm"),
+        "plugins/typst/README.md must not reference nonexistent figsmith_typst.wasm"
+    );
 
     let quarto_ext = fs::read_to_string(root.join("plugins/quarto/_extension.yml")).unwrap();
     assert!(quarto_ext.contains("version: 0.4.0"));
@@ -954,5 +963,69 @@ fn workspace_confinement_collision_detection_and_portable_isolation() {
     assert!(
         !port_dir.join(".figsmith-cache").exists(),
         ".figsmithz render must NOT create .figsmith-cache inside input source directory"
+    );
+}
+
+#[test]
+fn fresh_checkout_without_figsmith_cache_audits_all_five_linked_panel_plates() {
+    let root = repo_root();
+    let plates_src = root.join("corpus/templates/plates");
+    let fixtures_src = plates_src.join("fixtures");
+
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let dst_plates = tmp.path().join("plates");
+    let dst_fixtures = dst_plates.join("fixtures");
+    fs::create_dir_all(&dst_fixtures).expect("mkdir fixtures");
+
+    // Copy ONLY tracked PNG fixtures and the 5 linked-panel plates — explicitly NO `.figsmith-cache/`.
+    for entry in fs::read_dir(&fixtures_src).expect("read fixtures dir") {
+        let entry = entry.expect("fixture entry");
+        if entry.path().is_file() {
+            fs::copy(entry.path(), dst_fixtures.join(entry.file_name())).expect("copy fixture");
+        }
+    }
+    assert!(
+        !dst_plates.join(".figsmith-cache").exists(),
+        "test workspace must start with zero .figsmith-cache/"
+    );
+
+    let five_plates = [
+        "plate_nature_1col_crispr_blot.figsmith",
+        "plate_nature_2col_tme_multiomics.figsmith",
+        "plate_cell_1col_organoid_screen.figsmith",
+        "plate_pnas_neuro_circuit.figsmith",
+        "plate_elife_host_pathogen.figsmith",
+    ];
+    for name in five_plates {
+        let dst = dst_plates.join(name);
+        fs::copy(plates_src.join(name), &dst).expect("copy plate");
+        let out = figsmith_bin()
+            .args(["audit", dst.to_str().unwrap(), "--json"])
+            .output()
+            .expect("run figsmith audit");
+        assert_eq!(
+            out.status.code(),
+            Some(0),
+            "fresh-checkout audit failed for {name}: stdout={} stderr={}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let parsed: serde_json::Value =
+            serde_json::from_slice(&out.stdout).expect("parse audit json");
+        assert_eq!(parsed["status"], "pass", "non-pass status for {name}: {parsed}");
+        assert_eq!(
+            parsed["errors"].as_array().map(Vec::len),
+            Some(0),
+            "errors for {name}: {parsed}"
+        );
+        assert_eq!(
+            parsed["warnings"].as_array().map(Vec::len),
+            Some(0),
+            "warnings for {name}: {parsed}"
+        );
+    }
+    assert!(
+        !dst_plates.join(".figsmith-cache").exists(),
+        "read-only audit must not mutate fresh checkout with .figsmith-cache/"
     );
 }

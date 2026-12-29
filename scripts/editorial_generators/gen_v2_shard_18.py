@@ -50,10 +50,10 @@ class MoleculeRegistry:
 
     def __init__(self) -> None:
         self.records: List[Dict[str, Any]] = []
-        self.seen_ids: set[str] = set()
+        prior_paths = [svg_kit.EXPANSION_50K_DIR / f"shard_v2_{i:02d}.jsonl.zst" for i in range(13, SHARD_INDEX)]
+        self.seen_ik, self.seen_geom, self.seen_ids = chem_kit.load_prior_shard_dedup(prior_paths)
         self.seen_smiles: set[str] = set()
         self.seen_full: set[str] = set()
-        self.seen_geom: set[str] = set()
         self.skipped_dup: int = 0
         self.skipped_err: int = 0
         self.error_samples: List[str] = []
@@ -87,6 +87,10 @@ class MoleculeRegistry:
             return False
 
         try:
+            ik = chem_kit.canonical_fixed_h_inchikey(smiles)
+            if ik in self.seen_ik:
+                self.skipped_dup += 1
+                return False
             svg_text, formula, mw = chem_kit.smiles_to_svg(
                 smiles,
                 title,
@@ -115,6 +119,7 @@ class MoleculeRegistry:
 
         self.seen_ids.add(iid)
         self.seen_smiles.add(smiles)
+        self.seen_ik.add(ik)
         self.seen_full.add(h_full)
         self.seen_geom.add(h_geom)
 
@@ -808,7 +813,7 @@ def build_section_2_functional_groups(reg: MoleculeRegistry, target: int = 1400)
         ("ncs", "NCS (N-Chlorosuccinimide)", "O=C1CCC(=O)N1Cl", "sage_teal", "halogenating-reagent"),
         ("nis", "NIS (N-Iodosuccinimide)", "O=C1CCC(=O)N1I", "dusty_plum", "halogenating-reagent"),
         ("dbdmh", "1,3-Dibromo-5,5-dimethylhydantoin", "CC1(C)C(=O)N(Br)C(=O)N1Br", "terracotta", "halogenating-reagent"),
-        ("selectfluor_core", "Chloromethyl-DABCO Core (Electrophilic Fluorination)", "ClC[N+]12CCN(F)(CC1)CC2", "sage_teal", "fluorinating-reagent"),
+        ("selectfluor_core", "Chloromethyl-DABCO Core (Electrophilic Fluorination)", "ClC[N+]12CC[N+](F)(CC1)CC2", "sage_teal", "fluorinating-reagent"),
         ("oxalyl_chloride", "Oxalyl Chloride (Swern Reagent)", "O=C(Cl)C(=O)Cl", "sage_teal", "oxidant"),
         ("thionyl_chloride", "Thionyl Chloride", "O=S(Cl)Cl", "muted_ochre", "chlorinating-reagent"),
         ("sulfuryl_chloride", "Sulfuryl Chloride", "O=S(=O)(Cl)Cl", "muted_ochre", "chlorinating-reagent"),

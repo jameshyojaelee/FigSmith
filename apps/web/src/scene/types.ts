@@ -184,7 +184,15 @@ export type SpeciesMode =
   | "mouse_mgi"
   | "mgi"
   | "bacterial"
-  | "prokaryotic";
+  | "prokaryotic"
+  | "zebrafish_zfin"
+  | "zfin"
+  | "drosophila_flybase"
+  | "flybase"
+  | "wormbase_celegans"
+  | "wormbase"
+  | "yeast_sgd"
+  | "sgd";
 export type ProteinFormat = "pdb" | "mmcif" | "cif" | "PDB" | "MMCIF" | "CIF";
 export type ProteinRenderStyle = "cartoon_ribbon" | "goodsell_silhouette" | "backbone_tube" | "surface_dots";
 export type ProteinColorMode = "secondary_structure" | "alphafold_plddt" | "chain" | "hydrophobicity" | "monochrome";
@@ -245,8 +253,6 @@ export type ParametricDnaNode = Base & Pose & {
 export type ParametricProteinNode = Base & Pose & {
   type: "parametric_protein";
   pdbOrCif: string;
-  xMm?: Mm;
-  yMm?: Mm;
   widthMm: Mm;
   heightMm: Mm;
   format?: ProteinFormat;
@@ -491,6 +497,8 @@ export type Edit =
   | { op: "title"; title: string }
   | { op: "caption"; refs: string[] | null }
   | { op: "motion"; motion: Motion | null }
+  | { op: "motionHooks"; motionHooks: Record<Id, MotionHook> | undefined }
+  | { op: "provenance"; provenance: Record<Id, Source> }
   | { op: "symbols"; symbols: Record<Id, SymbolDef> | undefined }
   | { op: "artboards"; artboards: ArtboardSpec[] | undefined };
 export type Camera = { world: Box; cssPx: Size; dpr: number };

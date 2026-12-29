@@ -500,6 +500,7 @@
       "strokePt": 0.75,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 36
     },
     "a_att_t1": {
@@ -1001,7 +1002,7 @@
     "a_tok_t3": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 7,
+      "fontPt": 10,
       "id": "a_tok_t3",
       "locked": false,
       "name": "Label: 10^6 bp window",
@@ -1338,6 +1339,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 36
     },
     "b_p2_t1": {
@@ -1538,6 +1540,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 36
     },
     "b_p4_t1": {
@@ -1866,6 +1869,7 @@
       "strokePt": 0.7,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 21.5
     },
     "c_s1_t1": {
@@ -2794,7 +2798,7 @@
           "bold": true,
           "ink": "#0F172A",
           "italic": false,
-          "text": "Predicted vs experimental assay tracks"
+          "text": "Predicted vs experimental assay tracks (synthetic)"
         }
       ],
       "scale": 1,

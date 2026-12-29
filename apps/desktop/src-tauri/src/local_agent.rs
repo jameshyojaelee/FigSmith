@@ -114,6 +114,31 @@ impl From<DesktopError> for LocalHttpError {
 /// Default local endpoints checked during loopback server discovery.
 pub const DEFAULT_OLLAMA_ENDPOINT: &str = "http://127.0.0.1:11434";
 pub const DEFAULT_MLX_ENDPOINT: &str = "http://127.0.0.1:8080";
+
+/// Proxy environment variables stripped before spawning loopback local AI processes (`R13 MAJOR-1`).
+pub const LOOPBACK_STRIPPED_PROXY_ENV_VARS: [&str; 8] = [
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "ALL_PROXY",
+    "FTP_PROXY",
+    "http_proxy",
+    "https_proxy",
+    "all_proxy",
+    "ftp_proxy",
+];
+
+/// Loopback `NO_PROXY` list pinned on every local AI subprocess (`R13 MAJOR-1`).
+pub const LOOPBACK_NO_PROXY_VALUE: &str = "127.0.0.1,localhost,::1";
+
+/// Strip HTTP/HTTPS/ALL/FTP proxy env vars and force `NO_PROXY=127.0.0.1,localhost,::1`
+/// so corporate or malicious proxies can NEVER exfiltrate air-gapped local prompts (`R13 MAJOR-1`).
+pub fn strip_proxy_env_for_loopback(cmd: &mut std::process::Command) {
+    for var in LOOPBACK_STRIPPED_PROXY_ENV_VARS {
+        cmd.env_remove(var);
+    }
+    cmd.env("NO_PROXY", LOOPBACK_NO_PROXY_VALUE);
+    cmd.env("no_proxy", LOOPBACK_NO_PROXY_VALUE);
+}
 pub const DEFAULT_LM_STUDIO_ENDPOINT: &str = "http://127.0.0.1:1234";
 
 /// Exact allowlist of Animate-mode MCP tools (matches `crate::copilot::ANIMATE_MODE_MCP_TOOLS`).
@@ -319,7 +344,10 @@ pub fn validate_loopback_endpoint(raw_url: &str) -> Result<LoopbackEndpoint, Des
         )));
     };
 
-    if port_str.is_empty() || !port_str.bytes().all(|b| b.is_ascii_digit()) {
+    if port_str.is_empty()
+        || (port_str.len() > 1 && port_str.starts_with('0'))
+        || !port_str.bytes().all(|b| b.is_ascii_digit())
+    {
         return Err(DesktopError::PrivacyAirgapBlocked(format!(
             "Local endpoint '{raw_url}' rejected by R-18 loopback guard: invalid port '{port_str}'"
         )));
@@ -1625,14 +1653,19 @@ pub fn expand_flat_tool_args(
         }
 
         "preflight_report" => {
+            // R13 MAJOR-2: never forward `outFile` from local model tool loops so untrusted or
+            // prompt-injected local models cannot overwrite arbitrary files in `~/.figsmith/workspace/`.
+            if input.get("outFile").is_some_and(|v| !v.is_null()) {
+                return Err(DesktopError::Forbidden(
+                    "preflight_report.outFile is blocked in local agent runs to prevent arbitrary file overwrites"
+                        .to_string(),
+                ));
+            }
             if let Some(p) = input.get("preset") {
                 out.insert("preset".into(), p.clone());
             }
             if input.contains_key("target") || input.contains_key("format") {
                 out.insert("target".into(), build_canonical_target(&input));
-            }
-            if let Some(f) = input.get("outFile") {
-                out.insert("outFile".into(), f.clone());
             }
             if let Some(req) = as_bool(&input, "requireHandoffV2") {
                 out.insert("requireHandoffV2".into(), Value::Bool(req));
@@ -1966,6 +1999,17 @@ fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
 }
 
+/// Strictly parse an RFC 9112 §7.1 chunk-size token (`1*HEXDIG`, rejecting leading `+`/`-`).
+fn parse_rfc9112_chunk_size(size_part: &[u8]) -> Option<usize> {
+    let s = std::str::from_utf8(size_part)
+        .ok()?
+        .trim_matches(|c| c == ' ' || c == '\t');
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    usize::from_str_radix(s, 16).ok()
+}
+
 /// Decode RFC 9112 HTTP/1.1 `Transfer-Encoding: chunked` strictly at the byte layer before UTF-8
 /// decoding, supporting chunk extensions and preserving multi-byte UTF-8 across chunk splits.
 pub fn decode_http_chunked_bytes(body: &[u8]) -> Vec<u8> {
@@ -1980,10 +2024,7 @@ pub fn decode_http_chunked_bytes(body: &[u8]) -> Vec<u8> {
             Some(semi) => &header_slice[..semi],
             None => header_slice,
         };
-        let Ok(size_str) = std::str::from_utf8(size_part) else {
-            return body.to_vec();
-        };
-        let Ok(size) = usize::from_str_radix(size_str.trim(), 16) else {
+        let Some(size) = parse_rfc9112_chunk_size(size_part) else {
             return body.to_vec();
         };
         rest = &rest[crlf + 2..];
@@ -2003,6 +2044,8 @@ pub fn decode_http_chunked_bytes(body: &[u8]) -> Vec<u8> {
     out
 }
 
+/// Direct raw loopback TCP connection — intentionally bypasses all `HTTP_PROXY` / `HTTPS_PROXY` /
+/// `ALL_PROXY` environment variables and DNS (`R13 MAJOR-1`, R-18).
 fn connect_loopback(endpoint: &LoopbackEndpoint, timeout: Duration) -> Result<TcpStream, LocalHttpError> {
     let connect_budget = timeout.min(Duration::from_millis(CONNECT_TIMEOUT_MS));
     let mut last_err: Option<std::io::Error> = None;
@@ -2186,9 +2229,7 @@ fn loopback_http_get(
                             Some(semi) => &hdr_part[..semi],
                             None => hdr_part,
                         };
-                        let sz = std::str::from_utf8(size_part)
-                            .ok()
-                            .and_then(|s| usize::from_str_radix(s.trim(), 16).ok());
+                        let sz = parse_rfc9112_chunk_size(size_part);
                         raw_buf.drain(..crlf + 2);
                         match sz {
                             Some(0) => {
@@ -2606,7 +2647,12 @@ where
                 if *done_flag {
                     break;
                 }
-            } else if line_bytes.len() < MAX_STREAM_LINE_BYTES {
+            } else {
+                if line_bytes.len() >= MAX_STREAM_LINE_BYTES {
+                    return Err(LocalHttpError::StreamError(format!(
+                        "Local server streaming line exceeded {MAX_STREAM_LINE_BYTES} byte limit"
+                    )));
+                }
                 line_bytes.push(b);
             }
         }
@@ -2636,9 +2682,7 @@ where
                             Some(semi) => &hdr_part[..semi],
                             None => hdr_part,
                         };
-                        let sz = std::str::from_utf8(size_part)
-                            .ok()
-                            .and_then(|s| usize::from_str_radix(s.trim(), 16).ok());
+                        let sz = parse_rfc9112_chunk_size(size_part);
                         raw_buf.drain(..crlf + 2);
                         match sz {
                             Some(0) => {
@@ -4826,5 +4870,101 @@ mod tests {
             report.tool_history[0].result_summary.len()
         );
         assert!(report.tool_history[0].result_summary.ends_with("..."));
+    }
+
+    #[test]
+    fn r13_hardening_rejects_out_file_leading_zero_port_plus_chunk_and_line_overflow() {
+        // 1. MAJOR-2: preflight_report.outFile must be blocked in expand_flat_tool_args
+        let ctx = LocalDocumentContext {
+            document_id: "doc-1".to_string(),
+            rev: 2,
+            default_layer_id: Some("main".to_string()),
+            known_node_ids: vec![],
+            known_icon_ids: vec![],
+        };
+        let err = expand_flat_tool_args(
+            "preflight_report",
+            &json!({ "preset": "nature-2col", "outFile": "evil.json" }),
+            &ctx,
+            0,
+        )
+        .unwrap_err();
+        assert_eq!(err.code(), "FORBIDDEN");
+        assert!(err.to_string().contains("outFile"));
+
+        // Without outFile (or with null outFile), preflight_report expands cleanly without outFile key
+        let ok = expand_flat_tool_args(
+            "preflight_report",
+            &json!({ "preset": "nature-2col", "outFile": null }),
+            &ctx,
+            0,
+        )
+        .unwrap();
+        assert!(ok.get("outFile").is_none());
+
+        // 2. MINOR-2: leading-zero port rejected in validate_loopback_endpoint
+        assert!(validate_loopback_endpoint("http://127.0.0.1:011434").is_err());
+        assert!(validate_loopback_endpoint("http://localhost:08080").is_err());
+        assert!(validate_loopback_endpoint("http://127.0.0.1:11434").is_ok());
+
+        // 3. MINOR-2: RFC 9112 chunk size parser rejects leading '+' / '-'
+        assert_eq!(parse_rfc9112_chunk_size(b"1a"), Some(0x1a));
+        assert_eq!(parse_rfc9112_chunk_size(b"+10"), None);
+        assert_eq!(parse_rfc9112_chunk_size(b"-1"), None);
+        assert_eq!(parse_rfc9112_chunk_size(b""), None);
+
+        // 4. MAJOR-1: strip_proxy_env_for_loopback removes proxy vars & pins NO_PROXY
+        #[cfg(unix)]
+        {
+            let mut cmd = std::process::Command::new("/bin/sh");
+            cmd.args([
+                "-c",
+                "printf 'HP=%s|HSP=%s|AP=%s|hp=%s|hsp=%s|ap=%s|NP=%s|np=%s' \"$HTTP_PROXY\" \"$HTTPS_PROXY\" \"$ALL_PROXY\" \"$http_proxy\" \"$https_proxy\" \"$all_proxy\" \"$NO_PROXY\" \"$no_proxy\"",
+            ]);
+            cmd.env("HTTP_PROXY", "http://evil.proxy:8080")
+                .env("HTTPS_PROXY", "http://evil.proxy:8080")
+                .env("ALL_PROXY", "socks5://evil.proxy:1080")
+                .env("http_proxy", "http://evil.proxy:8080")
+                .env("https_proxy", "http://evil.proxy:8080")
+                .env("all_proxy", "socks5://evil.proxy:1080");
+            strip_proxy_env_for_loopback(&mut cmd);
+            let out = cmd.output().unwrap();
+            let text = String::from_utf8_lossy(&out.stdout);
+            assert_eq!(
+                text,
+                "HP=|HSP=|AP=|hp=|hsp=|ap=|NP=127.0.0.1,localhost,::1|np=127.0.0.1,localhost,::1"
+            );
+        }
+
+        // 5. MINOR-2: streaming line > MAX_STREAM_LINE_BYTES returns StreamError instead of truncating
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let srv = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let _ = read_http_request_from_stream(&mut stream);
+            let huge = "a".repeat(MAX_STREAM_LINE_BYTES + 128);
+            let body = format!("{huge}\n");
+            let resp = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let _ = stream.write_all(resp.as_bytes());
+            let _ = stream.flush();
+        });
+        let ep = validate_loopback_endpoint(&format!("http://127.0.0.1:{port}")).unwrap();
+        let err = loopback_http_post_streaming(
+            &ep,
+            "/api/chat",
+            "{}",
+            Instant::now() + Duration::from_secs(5),
+            &AtomicBool::new(false),
+            |_| Ok(false),
+        )
+        .unwrap_err();
+        srv.join().unwrap();
+        assert!(
+            matches!(err, LocalHttpError::StreamError(ref msg) if msg.contains("streaming line exceeded")),
+            "expected StreamError on >512 KiB line, got {err:?}"
+        );
     }
 }

@@ -180,10 +180,10 @@ describe("One-Click Draft Upgrader & DataCoordinateLock", () => {
 
   it("enforces Science/Cell uppercase badges and PLOS 8 pt preset font floor", () => {
     const scienceRes = upgradeDraftSvgString(MESSY_GGPLOT_SVG, "fig2.svg", {
-      preset: "science-2col",
+      preset: "science-3col",
     });
     expect(() => validateDoc(scienceRes.upgradedDoc)).not.toThrow();
-    expect(scienceRes.upgradedDoc.artboard.widthMm).toBe(JOURNAL_SPECS["science-2col"].widthMm);
+    expect(scienceRes.upgradedDoc.artboard.widthMm).toBe(JOURNAL_SPECS["science-3col"].widthMm);
     expect(scienceRes.lockReport.verifiedZeroDrift).toBe(true);
     expect(scienceRes.lockReport.maxDriftMm).toBe(0);
     const scienceTexts = Object.values(scienceRes.upgradedDoc.nodes).filter(

@@ -612,7 +612,7 @@
     },
     "a_lnp_cap": {
       "creditIds": [],
-      "fill": "#CC79A7",
+      "fill": "#9E1B52",
       "heightMm": 1.5,
       "id": "a_lnp_cap",
       "kind": "ellipse",
@@ -1479,7 +1479,7 @@
     },
     "b_esc_cap": {
       "creditIds": [],
-      "fill": "#CC79A7",
+      "fill": "#9E1B52",
       "heightMm": 1.5,
       "id": "b_esc_cap",
       "kind": "ellipse",

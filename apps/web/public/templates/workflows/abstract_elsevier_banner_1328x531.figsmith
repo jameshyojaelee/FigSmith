@@ -47,16 +47,10 @@
       "tags": [
         "CHEBI:23888",
         "Human_physiology",
-        "IC50",
-        "LNP",
         "MESH:D004364",
         "Servier",
-        "compound",
-        "drug",
         "pharmacology",
-        "small molecule",
-        "therapeutic",
-        "vaccine"
+        "therapeutic"
       ],
       "title": "drug capsule 1",
       "viewBox": [
@@ -103,18 +97,13 @@
       "source_url": "https://raw.githubusercontent.com/duerrsimon/bioicons/main/static/icons/cc-by-3.0/Human_physiology/Servier/heart-one-color.svg",
       "spdx": "CC-BY-3.0",
       "tags": [
-        "H&E",
         "Human_physiology",
-        "MASH",
-        "MASLD",
-        "MESH:D000715",
+        "MESH:D006321",
         "Servier",
-        "UBERON:0000062",
-        "anatomy",
-        "histology",
-        "organ",
-        "physiology",
-        "spatial transcriptomics"
+        "UBERON:0000948",
+        "cardiac",
+        "heart",
+        "organ"
       ],
       "title": "heart one color",
       "viewBox": [
@@ -161,30 +150,17 @@
       "source_url": "https://bioart.niaid.nih.gov/bioart/352",
       "spdx": "US-Gov-PD",
       "tags": [
-        "ATAC-seq",
-        "B-DNA",
-        "CHEBI:23888",
-        "CRISPR",
-        "Cas9",
         "Cells and Organelles",
-        "ChIP-seq",
-        "DNA",
-        "GO:0005694",
-        "HDR",
-        "IC50",
-        "LNP",
-        "MESH:D004247",
-        "MESH:D004364",
-        "NHEJ",
-        "RT-qPCR",
-        "SO:0000352",
-        "compound",
-        "drug",
-        "dsDNA",
+        "GO:0005739",
+        "MESH:D008928",
+        "OXPHOS",
+        "SL:0173",
         "medicine",
-        "pharmacology",
-        "plasmid",
-        "qPCR"
+        "mitochondria",
+        "mitochondrion",
+        "organelle",
+        "science",
+        "simple"
       ],
       "title": "Mitochondria",
       "viewBox": [
@@ -323,7 +299,7 @@
       },
       "strands": [
         "slot1",
-        "slot2"
+        "slot4"
       ],
       "type": "parametric_dna",
       "visible": true
@@ -394,7 +370,7 @@
     "t1": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 7,
       "id": "t1",
       "locked": false,
       "name": "Label: Compound",
@@ -420,7 +396,7 @@
     "t2": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 7,
       "id": "t2",
       "locked": false,
       "name": "Label: OXPHOS Rescue",
@@ -446,7 +422,7 @@
     "t3": {
       "align": "center",
       "creditIds": [],
-      "fontPt": 6.5,
+      "fontPt": 7,
       "id": "t3",
       "locked": false,
       "name": "Label: Cardiac Recovery",

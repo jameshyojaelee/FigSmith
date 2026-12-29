@@ -226,6 +226,227 @@ pub fn srgb_icc_v2() -> Vec<u8> {
     out
 }
 
+fn linear_to_srgb(c: f64) -> f64 {
+    let c = c.clamp(0.0, 1.0);
+    if c <= 0.0031308 {
+        12.92 * c
+    } else {
+        1.055 * c.powf(1.0 / 2.4) - 0.055
+    }
+}
+
+fn xyz_d50_to_lab(xyz: [f64; 3]) -> [f64; 3] {
+    let f = |t: f64| {
+        let t = t.max(0.0);
+        if t > 216.0 / 24389.0 {
+            t.cbrt()
+        } else {
+            (841.0 / 108.0) * t + 4.0 / 29.0
+        }
+    };
+    let fx = f(xyz[0] / D50[0]);
+    let fy = f(xyz[1] / D50[1]);
+    let fz = f(xyz[2] / D50[2]);
+    let l = (116.0 * fy - 16.0).clamp(0.0, 100.0);
+    let a = (500.0 * (fx - fy)).clamp(-128.0, 127.0);
+    let b = (200.0 * (fy - fz)).clamp(-128.0, 127.0);
+    [l, a, b]
+}
+
+fn lab_to_xyz_d50(lab: [f64; 3]) -> [f64; 3] {
+    let finv = |t: f64| {
+        if t > 6.0 / 29.0 {
+            t * t * t
+        } else {
+            (108.0 / 841.0) * (t - 4.0 / 29.0)
+        }
+    };
+    let fy = (lab[0] + 16.0) / 116.0;
+    let fx = fy + lab[1] / 500.0;
+    let fz = fy - lab[2] / 200.0;
+    [D50[0] * finv(fx), D50[1] * finv(fy), D50[2] * finv(fz)]
+}
+
+fn build_lut8_tag(in_ch: u8, out_ch: u8, grid_pts: u8, clut: &[u8]) -> Vec<u8> {
+    let expected = (grid_pts as usize).pow(in_ch as u32) * (out_ch as usize);
+    debug_assert_eq!(clut.len(), expected);
+    let mut tag = Vec::with_capacity(48 + (in_ch as usize + out_ch as usize) * 256 + clut.len());
+    tag.extend_from_slice(b"mft1");
+    tag.extend_from_slice(&[0; 4]);
+    tag.push(in_ch);
+    tag.push(out_ch);
+    tag.push(grid_pts);
+    tag.push(0); // padding
+    // 3x3 identity matrix in s15Fixed16
+    for row in [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] {
+        for v in row {
+            tag.extend_from_slice(&s15f16(v));
+        }
+    }
+    // Input tables: identity 0..=255 per input channel
+    for _ in 0..in_ch {
+        for i in 0..=255u8 {
+            tag.push(i);
+        }
+    }
+    tag.extend_from_slice(clut);
+    // Output tables: identity 0..=255 per output channel
+    for _ in 0..out_ch {
+        for i in 0..=255u8 {
+            tag.push(i);
+        }
+    }
+    tag
+}
+
+/// Build a clean-room `CC0-1.0` ICC **v2.1** CMYK Output (`prtr` / `CMYK` / `Lab `) profile
+/// calibrated to FigSmith's coated-offset GCR/TAC curve (K-only pure black, 280% TAC limit).
+///
+/// Contains all mandatory ICC.1:1998-09 Table 15 Output (`prtr`) tags (`desc`, `cprt`, `wtpt`,
+/// `bkpt`, `A2B0`..`A2B2`, `B2A0`..`B2A2`, `gamt`). Deterministic (zero timestamp).
+pub fn cmyk_icc_v2() -> Vec<u8> {
+    let desc_str = b"FigSmith Press CMYK Coated v2 (CC0)\0";
+    let mut desc = Vec::new();
+    desc.extend_from_slice(b"desc");
+    desc.extend_from_slice(&[0; 4]);
+    desc.extend_from_slice(&(desc_str.len() as u32).to_be_bytes());
+    desc.extend_from_slice(desc_str);
+    desc.extend_from_slice(&[0; 4]); // Unicode language code
+    desc.extend_from_slice(&[0; 4]); // Unicode count
+    desc.extend_from_slice(&[0; 2]); // ScriptCode code
+    desc.push(0); // ScriptCode count
+    desc.extend_from_slice(&[0; 67]); // ScriptCode string
+
+    let cprt_str = b"CC0-1.0 Public Domain. Clean-room CMYK coated output profile by FigSmith.\0";
+    let mut cprt = Vec::new();
+    cprt.extend_from_slice(b"text");
+    cprt.extend_from_slice(&[0; 4]);
+    cprt.extend_from_slice(cprt_str);
+
+    let wtpt = xyz_tag(D50);
+    let bkpt = xyz_tag([0.0, 0.0, 0.0]);
+
+    // Matrix from linear sRGB -> D50 XYZ (columns = [r, g, b] colorants) and its inverse.
+    let col = srgb_colorants_d50();
+    let rgb_to_xyz = [
+        [col[0][0], col[1][0], col[2][0]],
+        [col[0][1], col[1][1], col[2][1]],
+        [col[0][2], col[1][2], col[2][2]],
+    ];
+    let xyz_to_rgb = mat_inv(&rgb_to_xyz);
+
+    // A2B (4-in CMYK -> 3-out CIE Lab PCS), 5^4 = 625 grid points.
+    const A2B_GRID: usize = 5;
+    let mut a2b_clut = Vec::with_capacity(A2B_GRID.pow(4) * 3);
+    for ci in 0..A2B_GRID {
+        let c = ci as f64 / (A2B_GRID - 1) as f64;
+        for mi in 0..A2B_GRID {
+            let m = mi as f64 / (A2B_GRID - 1) as f64;
+            for yi in 0..A2B_GRID {
+                let y = yi as f64 / (A2B_GRID - 1) as f64;
+                for ki in 0..A2B_GRID {
+                    let k = ki as f64 / (A2B_GRID - 1) as f64;
+                    let sr = (1.0 - c) * (1.0 - k);
+                    let sg = (1.0 - m) * (1.0 - k);
+                    let sb = (1.0 - y) * (1.0 - k);
+                    let lin = [srgb_to_linear(sr), srgb_to_linear(sg), srgb_to_linear(sb)];
+                    let xyz = mat_vec(&rgb_to_xyz, lin);
+                    let lab = xyz_d50_to_lab(xyz);
+                    a2b_clut.push((lab[0] * 255.0 / 100.0).round().clamp(0.0, 255.0) as u8);
+                    a2b_clut.push((lab[1] + 128.0).round().clamp(0.0, 255.0) as u8);
+                    a2b_clut.push((lab[2] + 128.0).round().clamp(0.0, 255.0) as u8);
+                }
+            }
+        }
+    }
+    let a2b = build_lut8_tag(4, 3, A2B_GRID as u8, &a2b_clut);
+
+    // B2A (3-in CIE Lab PCS -> 4-out CMYK), 5^3 = 125 grid points.
+    const B2A_GRID: usize = 5;
+    let gcr = crate::cmyk_jpeg::GcrParams::offset_coated();
+    let mut b2a_clut = Vec::with_capacity(B2A_GRID.pow(3) * 4);
+    for li in 0..B2A_GRID {
+        let l = li as f64 * 100.0 / (B2A_GRID - 1) as f64;
+        for ai in 0..B2A_GRID {
+            let a = (ai as f64 * 255.0 / (B2A_GRID - 1) as f64) - 128.0;
+            for bi in 0..B2A_GRID {
+                let b = (bi as f64 * 255.0 / (B2A_GRID - 1) as f64) - 128.0;
+                let xyz = lab_to_xyz_d50([l, a, b]);
+                let lin = mat_vec(&xyz_to_rgb, xyz);
+                let r8 = (linear_to_srgb(lin[0]) * 255.0).round().clamp(0.0, 255.0) as u8;
+                let g8 = (linear_to_srgb(lin[1]) * 255.0).round().clamp(0.0, 255.0) as u8;
+                let b8 = (linear_to_srgb(lin[2]) * 255.0).round().clamp(0.0, 255.0) as u8;
+                let cmyk = crate::cmyk_jpeg::rgb_to_cmyk_gcr(r8, g8, b8, gcr);
+                b2a_clut.extend_from_slice(&cmyk.to_u8());
+            }
+        }
+    }
+    let b2a = build_lut8_tag(3, 4, B2A_GRID as u8, &b2a_clut);
+
+    // gamt (3-in CIE Lab PCS -> 1-out gamut flag, 0 = in gamut), 2^3 = 8 grid points.
+    let gamt = build_lut8_tag(3, 1, 2, &[0u8; 8]);
+
+    let payloads: [Vec<u8>; 7] = [desc, cprt, wtpt, bkpt, a2b, b2a, gamt];
+    let table: [(&[u8; 4], usize); 11] = [
+        (b"desc", 0),
+        (b"cprt", 1),
+        (b"wtpt", 2),
+        (b"bkpt", 3),
+        (b"A2B0", 4),
+        (b"A2B1", 4),
+        (b"A2B2", 4),
+        (b"B2A0", 5),
+        (b"B2A1", 5),
+        (b"B2A2", 5),
+        (b"gamt", 6),
+    ];
+
+    let header_and_table = 128 + 4 + table.len() * 12;
+    let mut offsets = Vec::with_capacity(payloads.len());
+    let mut data = Vec::new();
+    for p in &payloads {
+        offsets.push((header_and_table + data.len(), p.len()));
+        data.extend_from_slice(p);
+        while data.len() % 4 != 0 {
+            data.push(0);
+        }
+    }
+    let total = (header_and_table + data.len()) as u32;
+
+    let mut out = Vec::with_capacity(total as usize);
+    out.extend_from_slice(&total.to_be_bytes()); // 0 size
+    out.extend_from_slice(&[0; 4]); // 4 CMM
+    out.extend_from_slice(&[0x02, 0x10, 0x00, 0x00]); // 8 version 2.1.0
+    out.extend_from_slice(b"prtr"); // 12 device class: Output
+    out.extend_from_slice(b"CMYK"); // 16 colour space: CMYK
+    out.extend_from_slice(b"Lab "); // 20 PCS: CIE Lab
+    out.extend_from_slice(&[0; 12]); // 24 date (deterministic zero)
+    out.extend_from_slice(b"acsp"); // 36 signature
+    out.extend_from_slice(&[0; 4]); // 40 platform
+    out.extend_from_slice(&[0; 4]); // 44 flags
+    out.extend_from_slice(&[0; 4]); // 48 manufacturer
+    out.extend_from_slice(&[0; 4]); // 52 model
+    out.extend_from_slice(&[0; 8]); // 56 attributes
+    out.extend_from_slice(&[0; 4]); // 64 rendering intent: perceptual
+    for c in D50 {
+        out.extend_from_slice(&s15f16(c)); // 68 PCS illuminant
+    }
+    out.extend_from_slice(b"FGSM"); // 80 creator
+    out.extend_from_slice(&[0; 44]); // 84 profile id + reserved
+    debug_assert_eq!(out.len(), 128);
+
+    out.extend_from_slice(&(table.len() as u32).to_be_bytes());
+    for (sig, idx) in table {
+        let (off, len) = offsets[idx];
+        out.extend_from_slice(sig);
+        out.extend_from_slice(&(off as u32).to_be_bytes());
+        out.extend_from_slice(&(len as u32).to_be_bytes());
+    }
+    out.extend_from_slice(&data);
+    debug_assert_eq!(out.len() as u32, total);
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

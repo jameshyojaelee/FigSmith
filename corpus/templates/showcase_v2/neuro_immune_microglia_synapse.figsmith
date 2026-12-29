@@ -247,8 +247,8 @@
       "name": "Neuro-Immune Synapse Plate",
       "roots": [
         "panel_a",
-        "panel_b",
-        "panel_c"
+        "panel_c",
+        "panel_b"
       ],
       "visible": true
     }
@@ -418,6 +418,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 13
     },
     "a_btn_stalk": {
@@ -923,6 +924,7 @@
       "strokePt": 0.6,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 13
     },
     "a_tag_stalk": {
@@ -1425,6 +1427,7 @@
       "strokePt": 0.8,
       "type": "shape",
       "visible": true,
+      "visualRole": "context",
       "widthMm": 16
     },
     "b_eng_cup_rim": {
@@ -1451,7 +1454,7 @@
     },
     "b_eng_lyso": {
       "creditIds": [],
-      "fill": "#CC79A7",
+      "fill": "#9E1B52",
       "heightMm": 3.2,
       "id": "b_eng_lyso",
       "kind": "ellipse",

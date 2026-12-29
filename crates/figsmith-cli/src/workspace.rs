@@ -232,7 +232,7 @@ impl Workspace {
             }
             return Err(forbidden("/cache"));
         }
-        atomic_write(&path, bytes).map_err(|_| Failure::new(FailureCode::Io, "/cache"))?;
+        atomic_write_private(&path, bytes).map_err(|_| Failure::new(FailureCode::Io, "/cache"))?;
         HashHex::new(hash).map_err(|_| Failure::new(FailureCode::Io, "/cache"))
     }
 
@@ -256,6 +256,44 @@ impl Workspace {
             Ok(_) => CacheRead::Mismatch,
         }
     }
+
+    /// Resolve verified media bytes for `hash`: first check `.figsmith-cache/<hash>`, and if
+    /// missing there (for example on a fresh Git checkout where `.figsmith-cache/` is gitignored),
+    /// fall back to any `App::Local` provenance source in `doc` whose recorded `media.sha256` and
+    /// `source_sha256` equal `hash` and whose confined on-disk `selector.file` hashes identically
+    /// to `hash`. Never bypasses a tampered or symlinked `.figsmith-cache/` entry (`Mismatch`).
+    pub fn media_get(
+        &self,
+        doc: &figsmith_core::schema::FigSmithDocV1,
+        hash: &HashHex,
+    ) -> CacheRead {
+        match self.cache_get(hash) {
+            CacheRead::Ok(b) => return CacheRead::Ok(b),
+            CacheRead::Mismatch => return CacheRead::Mismatch,
+            CacheRead::Missing => {}
+        }
+        for src in doc.provenance.values() {
+            if src.selector.app != figsmith_core::schema::App::Local {
+                continue;
+            }
+            let Some(ev) = src.current() else {
+                continue;
+            };
+            if ev.media.sha256 != *hash || ev.source_sha256 != *hash {
+                continue;
+            }
+            if let Ok(bytes) = self.read(
+                &src.selector.file,
+                "/provenance",
+                figsmith_core::io::MAX_SCENE_OR_MEDIA_BYTES,
+            ) {
+                if sha256_hex(&bytes) == hash.as_str() {
+                    return CacheRead::Ok(bytes);
+                }
+            }
+        }
+        CacheRead::Missing
+    }
 }
 
 /// Result of a verified cache read.
@@ -266,16 +304,33 @@ pub enum CacheRead {
     Mismatch,
 }
 
-fn is_macos_system_root_alias(p: &Path) -> bool {
-    matches!(
+fn is_trusted_os_ancestor_symlink(p: &Path, md: &fs::Metadata) -> bool {
+    if matches!(
         p.to_str(),
-        Some("/var" | "/tmp" | "/etc")
-    )
+        Some("/var" | "/tmp" | "/etc" | "/home" | "/scratch" | "/gpfs" | "/var/tmp" | "/var/run")
+    ) {
+        return true;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        // Permit standard root-owned OS/HPC mount aliases (e.g. `/mnt/scratch`, `/private/var`)
+        // as read-only ancestor directories while rejecting every user-created symlink ancestor
+        // and all leaf symlinks (`R14-m3`).
+        let euid = unsafe { libc::geteuid() };
+        if euid != 0 && md.uid() == 0 && p.components().count() <= 3 {
+            return true;
+        }
+    }
+    let _ = md;
+    false
 }
 
-/// Owner-only (0600) sibling temp file, fsync, atomic rename, directory sync.
-/// Refuses symlink targets and symlink parent directories.
-pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+fn create_new_default(path: &Path) -> std::io::Result<File> {
+    OpenOptions::new().write(true).create_new(true).open(path)
+}
+
+fn atomic_write_impl(path: &Path, bytes: &[u8], private_mode: bool) -> std::io::Result<()> {
     if let Ok(md) = fs::symlink_metadata(path) {
         if md.file_type().is_symlink() {
             return Err(std::io::Error::new(
@@ -292,17 +347,25 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         let mut cur = PathBuf::new();
         for comp in dir.components() {
             cur.push(comp.as_os_str());
-            if cur == Path::new("/") || cur == Path::new(".") || is_macos_system_root_alias(&cur) {
+            if cur == Path::new("/") || cur == Path::new(".") {
                 continue;
             }
             if let Ok(md) = fs::symlink_metadata(&cur) {
-                if md.file_type().is_symlink() || !md.is_dir() {
+                if md.file_type().is_symlink() {
+                    if is_trusted_os_ancestor_symlink(&cur, &md)
+                        && fs::metadata(&cur).is_ok_and(|target| target.is_dir())
+                    {
+                        continue;
+                    }
                     return Err(std::io::Error::new(
                         std::io::ErrorKind::PermissionDenied,
-                        format!(
-                            "refusing symlink or non-directory ancestor '{}'",
-                            cur.display()
-                        ),
+                        format!("refusing symlink ancestor '{}'", cur.display()),
+                    ));
+                }
+                if !md.is_dir() {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        format!("refusing non-directory ancestor '{}'", cur.display()),
                     ));
                 }
             }
@@ -316,7 +379,12 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut n = 0u32;
     let (tmp, mut f) = loop {
         let tmp = dir.join(format!(".{name}.figsmith-tmp-{}-{n}", std::process::id()));
-        match create_new_private(&tmp) {
+        let opened = if private_mode {
+            create_new_private(&tmp)
+        } else {
+            create_new_default(&tmp)
+        };
+        match opened {
             Ok(f) => break (tmp, f),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && n < 1000 => n += 1,
             Err(e) => return Err(e),
@@ -346,6 +414,18 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     res
 }
 
+/// Sibling temp file (umask-respecting permissions), fsync, atomic rename, directory sync (`R14-m2`).
+/// Refuses symlink targets and non-system symlink parent directories (`R14-m3`).
+pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    atomic_write_impl(path, bytes, false)
+}
+
+/// Owner-only (`0600`) sibling temp file, fsync, atomic rename, directory sync — for bearer
+/// tokens, cache blobs, and receipts (`R14-m2`, `R14-M2`).
+pub fn atomic_write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    atomic_write_impl(path, bytes, true)
+}
+
 /// Exclusive create with owner-only permissions.
 pub fn create_new_private(path: &Path) -> std::io::Result<File> {
     let mut o = OpenOptions::new();
@@ -365,18 +445,27 @@ pub fn create_private_dir(path: &Path) -> std::io::Result<()> {
     let mut cur = PathBuf::new();
     for comp in path.components() {
         cur.push(comp.as_os_str());
-        if cur == Path::new("/") || cur == Path::new(".") || is_macos_system_root_alias(&cur) {
+        if cur == Path::new("/") || cur == Path::new(".") {
             continue;
         }
         match fs::symlink_metadata(&cur) {
             Ok(md) => {
-                if md.file_type().is_symlink() || !md.is_dir() {
+                if md.file_type().is_symlink() {
+                    if cur != path
+                        && is_trusted_os_ancestor_symlink(&cur, &md)
+                        && fs::metadata(&cur).is_ok_and(|target| target.is_dir())
+                    {
+                        continue;
+                    }
                     return Err(std::io::Error::new(
                         std::io::ErrorKind::PermissionDenied,
-                        format!(
-                            "refusing symlink or non-directory component '{}'",
-                            cur.display()
-                        ),
+                        format!("refusing symlink component '{}'", cur.display()),
+                    ));
+                }
+                if !md.is_dir() {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        format!("refusing non-directory component '{}'", cur.display()),
                     ));
                 }
             }

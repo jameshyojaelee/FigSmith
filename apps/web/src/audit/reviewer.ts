@@ -240,6 +240,16 @@ export function runReviewer(doc: FigSmithDocV1, rev: number, target: Target, ctx
           }
           break;
         }
+        case "data_plot": {
+          for (const s of n.series) {
+            if (!s.color || !/^#[0-9A-Fa-f]{6}$/.test(s.color)) continue;
+            const h = s.color.toUpperCase() as Hex;
+            recordEncoding(`data_plot:${n.id}`, h, n.id);
+            recordEncoding("categorical", h, n.id);
+            nodeFills.push(h);
+          }
+          break;
+        }
         default:
           break;
       }
@@ -329,7 +339,14 @@ export function runReviewer(doc: FigSmithDocV1, rev: number, target: Target, ctx
   // FIG-006 page geometry
   set("FIG-006", "complete");
   const ab = doc.artboard;
-  if (Math.abs(ab.widthMm - spec.widthMm) > 0.5) add({ rule: "FIG-006", severity: "error", code: "WIDTH", nodeIds: [], metrics: [{ name: "width", value: ab.widthMm, unit: "mm", relation: "ne", limit: spec.widthMm }], fixAction: null });
+  if (doc.journalPreset === "plos-pace") {
+    // PLOS-PACE permits any figure width in [66.8, 190.5] mm (matching Rust auditor.rs)
+    if (ab.widthMm < 66.8 - 0.5 || ab.widthMm > 190.5 + 0.5) {
+      add({ rule: "FIG-006", severity: "error", code: "WIDTH", nodeIds: [], metrics: [{ name: "width", value: ab.widthMm, unit: "mm", relation: "ne", limit: spec.widthMm }], fixAction: null });
+    }
+  } else if (Math.abs(ab.widthMm - spec.widthMm) > 0.5) {
+    add({ rule: "FIG-006", severity: "error", code: "WIDTH", nodeIds: [], metrics: [{ name: "width", value: ab.widthMm, unit: "mm", relation: "ne", limit: spec.widthMm }], fixAction: null });
+  }
   const fixedH = spec.targetPx !== null || doc.journalPreset === "poster-48x36";
   if (ab.heightMm > spec.maxHeightMm + 1e-9 || (fixedH && Math.abs(ab.heightMm - spec.maxHeightMm) > 0.5)) add({ rule: "FIG-006", severity: "error", code: "HEIGHT", nodeIds: [], metrics: [{ name: "height", value: ab.heightMm, unit: "mm", relation: fixedH ? "ne" : "gt", limit: spec.maxHeightMm }], fixAction: null });
   else if (ab.heightMm > spec.safeHeightMm + 1e-9) add({ rule: "FIG-006", severity: "warning", code: "CAPTION_SPACE", nodeIds: [], metrics: [{ name: "height", value: ab.heightMm, unit: "mm", relation: "gt", limit: spec.safeHeightMm }], fixAction: null });
@@ -370,14 +387,35 @@ export function runReviewer(doc: FigSmithDocV1, rev: number, target: Target, ctx
     }
   }
 
-  // FIG-008 line weight & text contrast
-  const stroked = nodes.filter((n) => (n.type === "shape" && n.stroke && n.strokePt > 0) || n.type === "connector" || n.type === "scale_bar");
+  // FIG-008 line weight & text contrast (includes Shape, VectorPath, Connector, ScaleBar & extraStrokes)
+  const stroked = nodes.filter(
+    (n) =>
+      ((n.type === "shape" || n.type === "vector_path") &&
+        ((n.stroke && n.strokePt > 0) || Boolean(n.extraStrokes?.some((es) => es.strokePt > 0)))) ||
+      n.type === "connector" ||
+      n.type === "scale_bar",
+  );
   if (!stroked.length && !texts.length) set("FIG-008", "not_applicable");
   else {
     set("FIG-008", "complete");
     for (const n of stroked) {
-      const pt = (n as { strokePt: number }).strokePt * (n.type === "connector" ? 1 : n.type === "scale_bar" ? effScale(n.panelId) : effScale(n.id));
-      const fixable = !n.locked && (n.type === "shape" || n.type === "connector" || n.type === "scale_bar");
+      const scaleFactor = n.type === "connector" ? 1 : n.type === "scale_bar" ? effScale(n.panelId) : effScale(n.id);
+      const strokeCandidates: number[] = [];
+      if (n.type === "shape" || n.type === "vector_path") {
+        if (n.stroke && n.strokePt > 0) strokeCandidates.push(n.strokePt * scaleFactor);
+        if (n.extraStrokes) {
+          for (const es of n.extraStrokes) {
+            if (es.strokePt > 0) strokeCandidates.push(es.strokePt * scaleFactor);
+          }
+        }
+      } else {
+        strokeCandidates.push((n as { strokePt: number }).strokePt * scaleFactor);
+      }
+      if (strokeCandidates.length === 0) continue;
+      const pt = Math.min(...strokeCandidates);
+      const fixable =
+        !n.locked &&
+        (n.type === "shape" || n.type === "vector_path" || n.type === "connector" || n.type === "scale_bar");
       if (pt < 0.25) add({ rule: "FIG-008", severity: "error", code: "HAIRLINE", nodeIds: [n.id], metrics: [{ name: "stroke_pt", value: r6(pt), unit: "pt", relation: "lt", limit: 0.25 }], fixAction: fixable ? "stroke_floor" : null });
       else if (pt < 0.5) add({ rule: "FIG-008", severity: "warning", code: "THIN", nodeIds: [n.id], metrics: [{ name: "stroke_pt", value: r6(pt), unit: "pt", relation: "lt", limit: 0.5 }], fixAction: fixable ? "stroke_floor" : null });
     }

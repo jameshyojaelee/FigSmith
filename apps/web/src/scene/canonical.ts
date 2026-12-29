@@ -99,6 +99,7 @@ export function encodeCanonical(value: unknown): string {
 }
 
 const OMIT_WHEN_FALSE = new Set(["flipX", "flipY", "shadow"]);
+const MAX_JSON_DEPTH = 256;
 
 function encodeValue(v: unknown, depth: number, pointer: string): string {
   if (v === null) return "null";
@@ -113,10 +114,15 @@ function encodeValue(v: unknown, depth: number, pointer: string): string {
   }
   if (typeof v === "object") {
     const rec = v as Record<string, unknown>;
+    const isPosedNode = Object.hasOwn(rec, "originMm") && typeof rec.type === "string";
+    const isArtboardObj =
+      (Object.hasOwn(rec, "widthMm") && Object.hasOwn(rec, "heightMm") && Object.hasOwn(rec, "bleedMm")) &&
+      (rec.unit === "mm" || Object.hasOwn(rec, "preset"));
     const keys = Object.keys(rec).filter((k) => {
       const val = rec[k];
       if (val === undefined) return false;
-      if (val === false && OMIT_WHEN_FALSE.has(k)) return false;
+      if (isPosedNode && val === false && OMIT_WHEN_FALSE.has(k)) return false;
+      if (isArtboardObj && k === "guides" && Array.isArray(val) && val.length === 0) return false;
       return true;
     });
     if (keys.length === 0) return "{}";
@@ -150,7 +156,9 @@ export function parseStrict(text: string): unknown {
   const ws = () => {
     while (i < text.length && (text[i] === " " || text[i] === "\n" || text[i] === "\r" || text[i] === "\t")) i++;
   };
-  const value = (ptr: string): unknown => {
+  const numRe = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  const value = (ptr: string, depth: number): unknown => {
+    if (depth > MAX_JSON_DEPTH) err(`JSON nesting depth exceeds ${MAX_JSON_DEPTH}`, ptr);
     ws();
     const c = text[i];
     if (c === "{") {
@@ -171,7 +179,7 @@ export function parseStrict(text: string): unknown {
         ws();
         if (text[i] !== ":") err("expected ':'", ptr);
         i++;
-        obj[k] = value(`${ptr}/${escapePointer(k)}`);
+        obj[k] = value(`${ptr}/${escapePointer(k)}`, depth + 1);
         ws();
         if (text[i] === ",") {
           i++;
@@ -193,7 +201,7 @@ export function parseStrict(text: string): unknown {
         return arr;
       }
       for (;;) {
-        arr.push(value(`${ptr}/${arr.length}`));
+        arr.push(value(`${ptr}/${arr.length}`, depth + 1));
         ws();
         if (text[i] === ",") {
           i++;
@@ -219,7 +227,8 @@ export function parseStrict(text: string): unknown {
       i += 4;
       return null;
     }
-    const m = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/.exec(text.slice(i, i + 64));
+    numRe.lastIndex = i;
+    const m = numRe.exec(text);
     if (!m) return err("unexpected token", ptr);
     i += m[0].length;
     const n = Number(m[0]);
@@ -256,7 +265,7 @@ export function parseStrict(text: string): unknown {
       i++;
     }
   };
-  const v = value("");
+  const v = value("", 0);
   ws();
   if (i !== text.length) err("trailing characters");
   return v;

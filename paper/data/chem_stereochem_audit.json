@@ -1,0 +1,2797 @@
+{
+  "audit_metadata": {
+    "audit_version": "v2_hardened_fixed_h_no_nh_rescue",
+    "commit_sha": "ce2e299",
+    "commit_sha_full": "ce2e29981912098cb39c2c28dfe3b4413d51ebca",
+    "rdkit_version": "2026.09.3",
+    "pilot_per_shard": 0,
+    "runtime_seconds": 4.94,
+    "shards_audited": [
+      "corpus/editorial_scientific/expansion_50k/shard_v2_13.jsonl.zst",
+      "corpus/editorial_scientific/expansion_50k/shard_v2_14.jsonl.zst",
+      "corpus/editorial_scientific/expansion_50k/shard_v2_15.jsonl.zst",
+      "corpus/editorial_scientific/expansion_50k/shard_v2_16.jsonl.zst",
+      "corpus/editorial_scientific/expansion_50k/shard_v2_17.jsonl.zst",
+      "corpus/editorial_scientific/expansion_50k/shard_v2_18.jsonl.zst",
+      "corpus/editorial_scientific/expansion_50k/shard_v2_19.jsonl.zst",
+      "corpus/editorial_scientific/expansion_50k/shard_v2_20.jsonl.zst",
+      "corpus/editorial_scientific/expansion_v3/shard_v3_16.jsonl.zst"
+    ]
+  },
+  "release_gate_verdict": {
+    "zero_invalid_smiles": true,
+    "raw_svg_sanitization_ge_99_5": true,
+    "fixed_h_const_match_ge_99_5": true,
+    "iupac_gr212_heteroatom_h_ge_99_5": true,
+    "strict_cip_rs_ge_99_5": true,
+    "strict_ez_ge_99_5": true,
+    "reported_formula_match_100": true,
+    "reported_mw_match_100": true,
+    "zero_cross_shard_inchikey_duplicates": true,
+    "zero_cross_shard_svg_duplicates": true,
+    "zero_flat_steroids": true,
+    "ALL_HARD_GATES_PASSED": true
+  },
+  "global_deduplication": {
+    "unique_ids": 41000,
+    "duplicate_ids": 0,
+    "unique_fixed_h_inchikeys": 39400,
+    "duplicate_fixed_h_inchikey_groups": 0,
+    "duplicate_fixed_h_inchikey_extra_records": 0,
+    "unique_svg_geometry_hashes": 41000,
+    "duplicate_svg_hash_groups": 0,
+    "duplicate_svg_hash_extra_records": 0
+  },
+  "summary_all_41k": {
+    "total_records": 41000,
+    "with_smiles": 39400,
+    "without_smiles_inorganic_schematics": 1600,
+    "src_smiles_rdkit_valid": 39400,
+    "src_smiles_rdkit_invalid": 0,
+    "src_smiles_rdkit_valid_pct": 100.0,
+    "src_invalid_reasons": {},
+    "reported_formula_matches_rdkit": 39400,
+    "reported_formula_match_pct": 100.0,
+    "reported_mw_matches_rdkit": 39400,
+    "reported_mw_match_pct": 100.0,
+    "svg_parse_ok": 39400,
+    "svg_raw_rdkit_sanitized": 39400,
+    "svg_raw_rdkit_sanitized_pct": 100.0,
+    "svg_rdkit_errors": {},
+    "connectivity_formula_match": 39400,
+    "skeleton_connectivity_match": 39400,
+    "fixed_h_constitutional_match": 39400,
+    "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+    "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+    "iupac_gr212_heteroatom_h_compliant": 39400,
+    "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+    "const_mismatch_reasons": {},
+    "svg_parser_diagnostics": {
+      "unknown_glyph_records_on_valid_smiles": 0,
+      "unpaired_multi_records_on_valid_smiles": 0,
+      "pi_circle_records_on_valid_smiles": 0,
+      "crossed_alkene_records_on_valid_smiles": 1742
+    },
+    "full_fixed_h_inchi_match_strict": 39384,
+    "full_fixed_h_inchi_match_strict_pct_of_valid_src": 99.959,
+    "specified_stereo_and_fixed_h_const_match_strict": 39384,
+    "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 99.959,
+    "multicharge_audit": {
+      "total": 1,
+      "fixed_h_exact": 1,
+      "exact_pct": 100.0
+    },
+    "radical_audit": {
+      "total": 7,
+      "fixed_h_exact": 7,
+      "exact_pct": 100.0
+    },
+    "isotope_audit": {
+      "total": 0,
+      "fixed_h_exact": 0,
+      "exact_pct": 0.0
+    },
+    "flat_steroids_count": 0,
+    "wedge_orientation_audit": {
+      "total_rendered_wedges_and_dashes": 48934,
+      "tip_on_chiral_center_forward": 48925,
+      "tip_on_nonchiral_backwards_iupac_violation": 0,
+      "both_ends_chiral": 9,
+      "neither_end_chiral": 0,
+      "backwards_pct": 0.0
+    },
+    "tetrahedral_stereo_strict": {
+      "n_chiral_mols_valid_src": 12700,
+      "n_chiral_mols_svg_rdkit_ok": 12700,
+      "n_chiral_mols_const_ok": 12700,
+      "mol_level_counts": {
+        "exact_match": 12700
+      },
+      "mol_exact_match_pct_of_const_ok": 100.0,
+      "mol_exact_match_pct_of_all_chiral_src": 100.0,
+      "per_center_total": 48886,
+      "per_center_exact": 48886,
+      "per_center_inverted": 0,
+      "per_center_lost_unassigned": 0,
+      "per_center_spurious": 0,
+      "per_center_exact_pct": 100.0,
+      "per_center_inverted_pct": 0.0,
+      "per_center_lost_pct": 0.0,
+      "per_center_exact_among_assigned_pct": 100.0
+    },
+    "ez_double_bond_stereo": {
+      "n_ez_mols_valid_src": 3814,
+      "n_ez_mols_const_ok": 3814,
+      "status_counts": {
+        "exact_match": 3814
+      },
+      "exact_match_pct_of_const_ok": 100.0,
+      "exact_match_pct_of_all_ez_src": 100.0,
+      "spurious_ez_count": 16,
+      "unspecified_src_alkenes_2d_assigned_count": 0
+    },
+    "geometry_sanity": {
+      "n_checked": 41000,
+      "collapsed_atom_collision_count": 0,
+      "collapsed_atom_collision_pct": 0.0,
+      "overlap_lt_015_count": 1,
+      "overlap_lt_015_pct": 0.002,
+      "overlap_lt_030_count": 10,
+      "overlap_lt_030_pct": 0.024,
+      "distorted_gt_25_count": 211,
+      "distorted_gt_25_pct": 0.515,
+      "zero_len_bonds_mols": 0,
+      "clipped_viewbox_count": 0
+    }
+  },
+  "summary_v2_40k": {
+    "total_records": 40000,
+    "with_smiles": 38400,
+    "without_smiles_inorganic_schematics": 1600,
+    "src_smiles_rdkit_valid": 38400,
+    "src_smiles_rdkit_invalid": 0,
+    "src_smiles_rdkit_valid_pct": 100.0,
+    "src_invalid_reasons": {},
+    "reported_formula_matches_rdkit": 38400,
+    "reported_formula_match_pct": 100.0,
+    "reported_mw_matches_rdkit": 38400,
+    "reported_mw_match_pct": 100.0,
+    "svg_parse_ok": 38400,
+    "svg_raw_rdkit_sanitized": 38400,
+    "svg_raw_rdkit_sanitized_pct": 100.0,
+    "svg_rdkit_errors": {},
+    "connectivity_formula_match": 38400,
+    "skeleton_connectivity_match": 38400,
+    "fixed_h_constitutional_match": 38400,
+    "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+    "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+    "iupac_gr212_heteroatom_h_compliant": 38400,
+    "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+    "const_mismatch_reasons": {},
+    "svg_parser_diagnostics": {
+      "unknown_glyph_records_on_valid_smiles": 0,
+      "unpaired_multi_records_on_valid_smiles": 0,
+      "pi_circle_records_on_valid_smiles": 0,
+      "crossed_alkene_records_on_valid_smiles": 1730
+    },
+    "full_fixed_h_inchi_match_strict": 38384,
+    "full_fixed_h_inchi_match_strict_pct_of_valid_src": 99.958,
+    "specified_stereo_and_fixed_h_const_match_strict": 38384,
+    "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 99.958,
+    "multicharge_audit": {
+      "total": 1,
+      "fixed_h_exact": 1,
+      "exact_pct": 100.0
+    },
+    "radical_audit": {
+      "total": 7,
+      "fixed_h_exact": 7,
+      "exact_pct": 100.0
+    },
+    "isotope_audit": {
+      "total": 0,
+      "fixed_h_exact": 0,
+      "exact_pct": 0.0
+    },
+    "flat_steroids_count": 0,
+    "wedge_orientation_audit": {
+      "total_rendered_wedges_and_dashes": 48402,
+      "tip_on_chiral_center_forward": 48395,
+      "tip_on_nonchiral_backwards_iupac_violation": 0,
+      "both_ends_chiral": 7,
+      "neither_end_chiral": 0,
+      "backwards_pct": 0.0
+    },
+    "tetrahedral_stereo_strict": {
+      "n_chiral_mols_valid_src": 12462,
+      "n_chiral_mols_svg_rdkit_ok": 12462,
+      "n_chiral_mols_const_ok": 12462,
+      "mol_level_counts": {
+        "exact_match": 12462
+      },
+      "mol_exact_match_pct_of_const_ok": 100.0,
+      "mol_exact_match_pct_of_all_chiral_src": 100.0,
+      "per_center_total": 48354,
+      "per_center_exact": 48354,
+      "per_center_inverted": 0,
+      "per_center_lost_unassigned": 0,
+      "per_center_spurious": 0,
+      "per_center_exact_pct": 100.0,
+      "per_center_inverted_pct": 0.0,
+      "per_center_lost_pct": 0.0,
+      "per_center_exact_among_assigned_pct": 100.0
+    },
+    "ez_double_bond_stereo": {
+      "n_ez_mols_valid_src": 3762,
+      "n_ez_mols_const_ok": 3762,
+      "status_counts": {
+        "exact_match": 3762
+      },
+      "exact_match_pct_of_const_ok": 100.0,
+      "exact_match_pct_of_all_ez_src": 100.0,
+      "spurious_ez_count": 16,
+      "unspecified_src_alkenes_2d_assigned_count": 0
+    },
+    "geometry_sanity": {
+      "n_checked": 40000,
+      "collapsed_atom_collision_count": 0,
+      "collapsed_atom_collision_pct": 0.0,
+      "overlap_lt_015_count": 1,
+      "overlap_lt_015_pct": 0.003,
+      "overlap_lt_030_count": 10,
+      "overlap_lt_030_pct": 0.025,
+      "distorted_gt_25_count": 208,
+      "distorted_gt_25_pct": 0.52,
+      "zero_len_bonds_mols": 0,
+      "clipped_viewbox_count": 0
+    }
+  },
+  "summary_v3_1k": {
+    "total_records": 1000,
+    "with_smiles": 1000,
+    "without_smiles_inorganic_schematics": 0,
+    "src_smiles_rdkit_valid": 1000,
+    "src_smiles_rdkit_invalid": 0,
+    "src_smiles_rdkit_valid_pct": 100.0,
+    "src_invalid_reasons": {},
+    "reported_formula_matches_rdkit": 1000,
+    "reported_formula_match_pct": 100.0,
+    "reported_mw_matches_rdkit": 1000,
+    "reported_mw_match_pct": 100.0,
+    "svg_parse_ok": 1000,
+    "svg_raw_rdkit_sanitized": 1000,
+    "svg_raw_rdkit_sanitized_pct": 100.0,
+    "svg_rdkit_errors": {},
+    "connectivity_formula_match": 1000,
+    "skeleton_connectivity_match": 1000,
+    "fixed_h_constitutional_match": 1000,
+    "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+    "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+    "iupac_gr212_heteroatom_h_compliant": 1000,
+    "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+    "const_mismatch_reasons": {},
+    "svg_parser_diagnostics": {
+      "unknown_glyph_records_on_valid_smiles": 0,
+      "unpaired_multi_records_on_valid_smiles": 0,
+      "pi_circle_records_on_valid_smiles": 0,
+      "crossed_alkene_records_on_valid_smiles": 12
+    },
+    "full_fixed_h_inchi_match_strict": 1000,
+    "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+    "specified_stereo_and_fixed_h_const_match_strict": 1000,
+    "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+    "multicharge_audit": {
+      "total": 0,
+      "fixed_h_exact": 0,
+      "exact_pct": 0.0
+    },
+    "radical_audit": {
+      "total": 0,
+      "fixed_h_exact": 0,
+      "exact_pct": 0.0
+    },
+    "isotope_audit": {
+      "total": 0,
+      "fixed_h_exact": 0,
+      "exact_pct": 0.0
+    },
+    "flat_steroids_count": 0,
+    "wedge_orientation_audit": {
+      "total_rendered_wedges_and_dashes": 532,
+      "tip_on_chiral_center_forward": 530,
+      "tip_on_nonchiral_backwards_iupac_violation": 0,
+      "both_ends_chiral": 2,
+      "neither_end_chiral": 0,
+      "backwards_pct": 0.0
+    },
+    "tetrahedral_stereo_strict": {
+      "n_chiral_mols_valid_src": 238,
+      "n_chiral_mols_svg_rdkit_ok": 238,
+      "n_chiral_mols_const_ok": 238,
+      "mol_level_counts": {
+        "exact_match": 238
+      },
+      "mol_exact_match_pct_of_const_ok": 100.0,
+      "mol_exact_match_pct_of_all_chiral_src": 100.0,
+      "per_center_total": 532,
+      "per_center_exact": 532,
+      "per_center_inverted": 0,
+      "per_center_lost_unassigned": 0,
+      "per_center_spurious": 0,
+      "per_center_exact_pct": 100.0,
+      "per_center_inverted_pct": 0.0,
+      "per_center_lost_pct": 0.0,
+      "per_center_exact_among_assigned_pct": 100.0
+    },
+    "ez_double_bond_stereo": {
+      "n_ez_mols_valid_src": 52,
+      "n_ez_mols_const_ok": 52,
+      "status_counts": {
+        "exact_match": 52
+      },
+      "exact_match_pct_of_const_ok": 100.0,
+      "exact_match_pct_of_all_ez_src": 100.0,
+      "spurious_ez_count": 0,
+      "unspecified_src_alkenes_2d_assigned_count": 0
+    },
+    "geometry_sanity": {
+      "n_checked": 1000,
+      "collapsed_atom_collision_count": 0,
+      "collapsed_atom_collision_pct": 0.0,
+      "overlap_lt_015_count": 0,
+      "overlap_lt_015_pct": 0.0,
+      "overlap_lt_030_count": 0,
+      "overlap_lt_030_pct": 0.0,
+      "distorted_gt_25_count": 3,
+      "distorted_gt_25_pct": 0.3,
+      "zero_len_bonds_mols": 0,
+      "clipped_viewbox_count": 0
+    }
+  },
+  "by_shard": {
+    "shard_v2_13.jsonl.zst": {
+      "total_records": 5000,
+      "with_smiles": 5000,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 5000,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 5000,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 5000,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 5000,
+      "svg_raw_rdkit_sanitized": 5000,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 5000,
+      "skeleton_connectivity_match": 5000,
+      "fixed_h_constitutional_match": 5000,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 5000,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 293
+      },
+      "full_fixed_h_inchi_match_strict": 5000,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 5000,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 11204,
+        "tip_on_chiral_center_forward": 11204,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 4525,
+        "n_chiral_mols_svg_rdkit_ok": 4525,
+        "n_chiral_mols_const_ok": 4525,
+        "mol_level_counts": {
+          "exact_match": 4525
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 11198,
+        "per_center_exact": 11198,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 39,
+        "n_ez_mols_const_ok": 39,
+        "status_counts": {
+          "exact_match": 39
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 5000,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 52,
+        "distorted_gt_25_pct": 1.04,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "shard_v2_14.jsonl.zst": {
+      "total_records": 5000,
+      "with_smiles": 5000,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 5000,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 5000,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 5000,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 5000,
+      "svg_raw_rdkit_sanitized": 5000,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 5000,
+      "skeleton_connectivity_match": 5000,
+      "fixed_h_constitutional_match": 5000,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 5000,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 67
+      },
+      "full_fixed_h_inchi_match_strict": 5000,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 5000,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 9924,
+        "tip_on_chiral_center_forward": 9917,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 7,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 2108,
+        "n_chiral_mols_svg_rdkit_ok": 2108,
+        "n_chiral_mols_const_ok": 2108,
+        "mol_level_counts": {
+          "exact_match": 2108
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 9924,
+        "per_center_exact": 9924,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 3050,
+        "n_ez_mols_const_ok": 3050,
+        "status_counts": {
+          "exact_match": 3050
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 5000,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 2,
+        "overlap_lt_030_pct": 0.04,
+        "distorted_gt_25_count": 0,
+        "distorted_gt_25_pct": 0.0,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "shard_v2_15.jsonl.zst": {
+      "total_records": 5000,
+      "with_smiles": 5000,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 5000,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 5000,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 5000,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 5000,
+      "svg_raw_rdkit_sanitized": 5000,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 5000,
+      "skeleton_connectivity_match": 5000,
+      "fixed_h_constitutional_match": 5000,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 5000,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 21
+      },
+      "full_fixed_h_inchi_match_strict": 5000,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 5000,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 24576,
+        "tip_on_chiral_center_forward": 24576,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 4808,
+        "n_chiral_mols_svg_rdkit_ok": 4808,
+        "n_chiral_mols_const_ok": 4808,
+        "mol_level_counts": {
+          "exact_match": 4808
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 24534,
+        "per_center_exact": 24534,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 0,
+        "n_ez_mols_const_ok": 0,
+        "status_counts": {},
+        "exact_match_pct_of_const_ok": 0.0,
+        "exact_match_pct_of_all_ez_src": 0.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 5000,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 76,
+        "distorted_gt_25_pct": 1.52,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "shard_v2_16.jsonl.zst": {
+      "total_records": 5000,
+      "with_smiles": 5000,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 5000,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 5000,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 5000,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 5000,
+      "svg_raw_rdkit_sanitized": 5000,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 5000,
+      "skeleton_connectivity_match": 5000,
+      "fixed_h_constitutional_match": 5000,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 5000,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 177
+      },
+      "full_fixed_h_inchi_match_strict": 5000,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 5000,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 162,
+        "tip_on_chiral_center_forward": 162,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 54,
+        "n_chiral_mols_svg_rdkit_ok": 54,
+        "n_chiral_mols_const_ok": 54,
+        "mol_level_counts": {
+          "exact_match": 54
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 162,
+        "per_center_exact": 162,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 13,
+        "n_ez_mols_const_ok": 13,
+        "status_counts": {
+          "exact_match": 13
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 5000,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 1,
+        "overlap_lt_015_pct": 0.02,
+        "overlap_lt_030_count": 1,
+        "overlap_lt_030_pct": 0.02,
+        "distorted_gt_25_count": 3,
+        "distorted_gt_25_pct": 0.06,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "shard_v2_17.jsonl.zst": {
+      "total_records": 5000,
+      "with_smiles": 5000,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 5000,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 5000,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 5000,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 5000,
+      "svg_raw_rdkit_sanitized": 5000,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 5000,
+      "skeleton_connectivity_match": 5000,
+      "fixed_h_constitutional_match": 5000,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 5000,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 791
+      },
+      "full_fixed_h_inchi_match_strict": 5000,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 5000,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 12,
+        "tip_on_chiral_center_forward": 12,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 2,
+        "n_chiral_mols_svg_rdkit_ok": 2,
+        "n_chiral_mols_const_ok": 2,
+        "mol_level_counts": {
+          "exact_match": 2
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 12,
+        "per_center_exact": 12,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 0,
+        "n_ez_mols_const_ok": 0,
+        "status_counts": {},
+        "exact_match_pct_of_const_ok": 0.0,
+        "exact_match_pct_of_all_ez_src": 0.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 5000,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 30,
+        "distorted_gt_25_pct": 0.6,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "shard_v2_18.jsonl.zst": {
+      "total_records": 5000,
+      "with_smiles": 5000,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 5000,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 5000,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 5000,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 5000,
+      "svg_raw_rdkit_sanitized": 5000,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 5000,
+      "skeleton_connectivity_match": 5000,
+      "fixed_h_constitutional_match": 5000,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 5000,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 147
+      },
+      "full_fixed_h_inchi_match_strict": 5000,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 5000,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 6,
+        "fixed_h_exact": 6,
+        "exact_pct": 100.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 110,
+        "tip_on_chiral_center_forward": 110,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 86,
+        "n_chiral_mols_svg_rdkit_ok": 86,
+        "n_chiral_mols_const_ok": 86,
+        "mol_level_counts": {
+          "exact_match": 86
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 110,
+        "per_center_exact": 110,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 94,
+        "n_ez_mols_const_ok": 94,
+        "status_counts": {
+          "exact_match": 94
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 5000,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 5,
+        "distorted_gt_25_pct": 0.1,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "shard_v2_19.jsonl.zst": {
+      "total_records": 5000,
+      "with_smiles": 5000,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 5000,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 5000,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 5000,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 5000,
+      "svg_raw_rdkit_sanitized": 5000,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 5000,
+      "skeleton_connectivity_match": 5000,
+      "fixed_h_constitutional_match": 5000,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 5000,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 94
+      },
+      "full_fixed_h_inchi_match_strict": 4984,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 99.68,
+      "specified_stereo_and_fixed_h_const_match_strict": 4984,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 99.68,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 2414,
+        "tip_on_chiral_center_forward": 2414,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 879,
+        "n_chiral_mols_svg_rdkit_ok": 879,
+        "n_chiral_mols_const_ok": 879,
+        "mol_level_counts": {
+          "exact_match": 879
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 2414,
+        "per_center_exact": 2414,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 462,
+        "n_ez_mols_const_ok": 462,
+        "status_counts": {
+          "exact_match": 462
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 16,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 5000,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 7,
+        "overlap_lt_030_pct": 0.14,
+        "distorted_gt_25_count": 41,
+        "distorted_gt_25_pct": 0.82,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "shard_v2_20.jsonl.zst": {
+      "total_records": 5000,
+      "with_smiles": 3400,
+      "without_smiles_inorganic_schematics": 1600,
+      "src_smiles_rdkit_valid": 3400,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 3400,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 3400,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 3400,
+      "svg_raw_rdkit_sanitized": 3400,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 3400,
+      "skeleton_connectivity_match": 3400,
+      "fixed_h_constitutional_match": 3400,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 3400,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 140
+      },
+      "full_fixed_h_inchi_match_strict": 3400,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 3400,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 1,
+        "fixed_h_exact": 1,
+        "exact_pct": 100.0
+      },
+      "radical_audit": {
+        "total": 1,
+        "fixed_h_exact": 1,
+        "exact_pct": 100.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 0,
+        "tip_on_chiral_center_forward": 0,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 0,
+        "n_chiral_mols_svg_rdkit_ok": 0,
+        "n_chiral_mols_const_ok": 0,
+        "mol_level_counts": {},
+        "mol_exact_match_pct_of_const_ok": 0.0,
+        "mol_exact_match_pct_of_all_chiral_src": 0.0,
+        "per_center_total": 0,
+        "per_center_exact": 0,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 0.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 0.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 104,
+        "n_ez_mols_const_ok": 104,
+        "status_counts": {
+          "exact_match": 104
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 5000,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 1,
+        "distorted_gt_25_pct": 0.02,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "shard_v3_16.jsonl.zst": {
+      "total_records": 1000,
+      "with_smiles": 1000,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 1000,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 1000,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 1000,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 1000,
+      "svg_raw_rdkit_sanitized": 1000,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 1000,
+      "skeleton_connectivity_match": 1000,
+      "fixed_h_constitutional_match": 1000,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 1000,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 12
+      },
+      "full_fixed_h_inchi_match_strict": 1000,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 1000,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 532,
+        "tip_on_chiral_center_forward": 530,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 2,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 238,
+        "n_chiral_mols_svg_rdkit_ok": 238,
+        "n_chiral_mols_const_ok": 238,
+        "mol_level_counts": {
+          "exact_match": 238
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 532,
+        "per_center_exact": 532,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 52,
+        "n_ez_mols_const_ok": 52,
+        "status_counts": {
+          "exact_match": 52
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 1000,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 3,
+        "distorted_gt_25_pct": 0.3,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    }
+  },
+  "by_chemical_class": {
+    "achiral_no_stereo": {
+      "total_records": 24225,
+      "with_smiles": 24225,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 24225,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 24225,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 24225,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 24225,
+      "svg_raw_rdkit_sanitized": 24225,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 24225,
+      "skeleton_connectivity_match": 24225,
+      "fixed_h_constitutional_match": 24225,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 24225,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 1417
+      },
+      "full_fixed_h_inchi_match_strict": 24209,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 99.934,
+      "specified_stereo_and_fixed_h_const_match_strict": 24209,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 99.934,
+      "multicharge_audit": {
+        "total": 1,
+        "fixed_h_exact": 1,
+        "exact_pct": 100.0
+      },
+      "radical_audit": {
+        "total": 7,
+        "fixed_h_exact": 7,
+        "exact_pct": 100.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 48,
+        "tip_on_chiral_center_forward": 48,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 0,
+        "n_chiral_mols_svg_rdkit_ok": 0,
+        "n_chiral_mols_const_ok": 0,
+        "mol_level_counts": {},
+        "mol_exact_match_pct_of_const_ok": 0.0,
+        "mol_exact_match_pct_of_all_chiral_src": 0.0,
+        "per_center_total": 0,
+        "per_center_exact": 0,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 0.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 0.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 0,
+        "n_ez_mols_const_ok": 0,
+        "status_counts": {},
+        "exact_match_pct_of_const_ok": 0.0,
+        "exact_match_pct_of_all_ez_src": 0.0,
+        "spurious_ez_count": 16,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 24225,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 5,
+        "overlap_lt_030_pct": 0.021,
+        "distorted_gt_25_count": 65,
+        "distorted_gt_25_pct": 0.268,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "single_chiral_center": {
+      "total_records": 1627,
+      "with_smiles": 1627,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 1627,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 1627,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 1627,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 1627,
+      "svg_raw_rdkit_sanitized": 1627,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 1627,
+      "skeleton_connectivity_match": 1627,
+      "fixed_h_constitutional_match": 1627,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 1627,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 28
+      },
+      "full_fixed_h_inchi_match_strict": 1627,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 1627,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 1627,
+        "tip_on_chiral_center_forward": 1627,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 1627,
+        "n_chiral_mols_svg_rdkit_ok": 1627,
+        "n_chiral_mols_const_ok": 1627,
+        "mol_level_counts": {
+          "exact_match": 1627
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 1627,
+        "per_center_exact": 1627,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 442,
+        "n_ez_mols_const_ok": 442,
+        "status_counts": {
+          "exact_match": 442
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 1627,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 1,
+        "overlap_lt_030_pct": 0.061,
+        "distorted_gt_25_count": 0,
+        "distorted_gt_25_pct": 0.0,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "multi_chiral_center": {
+      "total_records": 11073,
+      "with_smiles": 11073,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 11073,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 11073,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 11073,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 11073,
+      "svg_raw_rdkit_sanitized": 11073,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 11073,
+      "skeleton_connectivity_match": 11073,
+      "fixed_h_constitutional_match": 11073,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 11073,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 291
+      },
+      "full_fixed_h_inchi_match_strict": 11073,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 11073,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 47259,
+        "tip_on_chiral_center_forward": 47250,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 9,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 11073,
+        "n_chiral_mols_svg_rdkit_ok": 11073,
+        "n_chiral_mols_const_ok": 11073,
+        "mol_level_counts": {
+          "exact_match": 11073
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 47259,
+        "per_center_exact": 47259,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 897,
+        "n_ez_mols_const_ok": 897,
+        "status_counts": {
+          "exact_match": 897
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 11073,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 1,
+        "overlap_lt_015_pct": 0.009,
+        "overlap_lt_030_count": 4,
+        "overlap_lt_030_pct": 0.036,
+        "distorted_gt_25_count": 131,
+        "distorted_gt_25_pct": 1.183,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "sugars_carbohydrates": {
+      "total_records": 6440,
+      "with_smiles": 6440,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 6440,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 6440,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 6440,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 6440,
+      "svg_raw_rdkit_sanitized": 6440,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 6440,
+      "skeleton_connectivity_match": 6440,
+      "fixed_h_constitutional_match": 6440,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 6440,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 68
+      },
+      "full_fixed_h_inchi_match_strict": 6440,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 6440,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 29891,
+        "tip_on_chiral_center_forward": 29891,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 6240,
+        "n_chiral_mols_svg_rdkit_ok": 6240,
+        "n_chiral_mols_const_ok": 6240,
+        "mol_level_counts": {
+          "exact_match": 6240
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 29843,
+        "per_center_exact": 29843,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 4,
+        "n_ez_mols_const_ok": 4,
+        "status_counts": {
+          "exact_match": 4
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 6440,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 128,
+        "distorted_gt_25_pct": 1.988,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "amino_acids_peptides": {
+      "total_records": 3012,
+      "with_smiles": 3012,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 3012,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 3012,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 3012,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 3012,
+      "svg_raw_rdkit_sanitized": 3012,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 3012,
+      "skeleton_connectivity_match": 3012,
+      "fixed_h_constitutional_match": 3012,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 3012,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 234
+      },
+      "full_fixed_h_inchi_match_strict": 3012,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 3012,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 5538,
+        "tip_on_chiral_center_forward": 5538,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 2821,
+        "n_chiral_mols_svg_rdkit_ok": 2821,
+        "n_chiral_mols_const_ok": 2821,
+        "mol_level_counts": {
+          "exact_match": 2821
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 5538,
+        "per_center_exact": 5538,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 59,
+        "n_ez_mols_const_ok": 59,
+        "status_counts": {
+          "exact_match": 59
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 3012,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 0,
+        "distorted_gt_25_pct": 0.0,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "steroids": {
+      "total_records": 621,
+      "with_smiles": 621,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 621,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 621,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 621,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 621,
+      "svg_raw_rdkit_sanitized": 621,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 621,
+      "skeleton_connectivity_match": 621,
+      "fixed_h_constitutional_match": 621,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 621,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 2
+      },
+      "full_fixed_h_inchi_match_strict": 621,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 621,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 5124,
+        "tip_on_chiral_center_forward": 5117,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 7,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 621,
+        "n_chiral_mols_svg_rdkit_ok": 621,
+        "n_chiral_mols_const_ok": 621,
+        "mol_level_counts": {
+          "exact_match": 621
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 5124,
+        "per_center_exact": 5124,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 82,
+        "n_ez_mols_const_ok": 82,
+        "status_counts": {
+          "exact_match": 82
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 621,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 2,
+        "overlap_lt_030_pct": 0.322,
+        "distorted_gt_25_count": 0,
+        "distorted_gt_25_pct": 0.0,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "fused_ring_systems": {
+      "total_records": 12092,
+      "with_smiles": 12092,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 12092,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 12092,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 12092,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 12092,
+      "svg_raw_rdkit_sanitized": 12092,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 12092,
+      "skeleton_connectivity_match": 12092,
+      "fixed_h_constitutional_match": 12092,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 12092,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 323
+      },
+      "full_fixed_h_inchi_match_strict": 12076,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 99.868,
+      "specified_stereo_and_fixed_h_const_match_strict": 12076,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 99.868,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 2,
+        "fixed_h_exact": 2,
+        "exact_pct": 100.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 13654,
+        "tip_on_chiral_center_forward": 13647,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 7,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 3002,
+        "n_chiral_mols_svg_rdkit_ok": 3002,
+        "n_chiral_mols_const_ok": 3002,
+        "mol_level_counts": {
+          "exact_match": 3002
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 13654,
+        "per_center_exact": 13654,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 433,
+        "n_ez_mols_const_ok": 433,
+        "status_counts": {
+          "exact_match": 433
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 16,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 12092,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 1,
+        "overlap_lt_015_pct": 0.008,
+        "overlap_lt_030_count": 10,
+        "overlap_lt_030_pct": 0.083,
+        "distorted_gt_25_count": 205,
+        "distorted_gt_25_pct": 1.695,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "charged": {
+      "total_records": 3707,
+      "with_smiles": 3707,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 3707,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 3707,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 3707,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 3707,
+      "svg_raw_rdkit_sanitized": 3707,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 3707,
+      "skeleton_connectivity_match": 3707,
+      "fixed_h_constitutional_match": 3707,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 3707,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 60
+      },
+      "full_fixed_h_inchi_match_strict": 3703,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 99.892,
+      "specified_stereo_and_fixed_h_const_match_strict": 3703,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 99.892,
+      "multicharge_audit": {
+        "total": 1,
+        "fixed_h_exact": 1,
+        "exact_pct": 100.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 2639,
+        "tip_on_chiral_center_forward": 2639,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 1141,
+        "n_chiral_mols_svg_rdkit_ok": 1141,
+        "n_chiral_mols_const_ok": 1141,
+        "mol_level_counts": {
+          "exact_match": 1141
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 2639,
+        "per_center_exact": 2639,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 811,
+        "n_ez_mols_const_ok": 811,
+        "status_counts": {
+          "exact_match": 811
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 4,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 3707,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 2,
+        "overlap_lt_030_pct": 0.054,
+        "distorted_gt_25_count": 4,
+        "distorted_gt_25_pct": 0.108,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "zwitterionic": {
+      "total_records": 3201,
+      "with_smiles": 3201,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 3201,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 3201,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 3201,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 3201,
+      "svg_raw_rdkit_sanitized": 3201,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 3201,
+      "skeleton_connectivity_match": 3201,
+      "fixed_h_constitutional_match": 3201,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 3201,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 38
+      },
+      "full_fixed_h_inchi_match_strict": 3198,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 99.906,
+      "specified_stereo_and_fixed_h_const_match_strict": 3198,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 99.906,
+      "multicharge_audit": {
+        "total": 1,
+        "fixed_h_exact": 1,
+        "exact_pct": 100.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 2407,
+        "tip_on_chiral_center_forward": 2407,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 1081,
+        "n_chiral_mols_svg_rdkit_ok": 1081,
+        "n_chiral_mols_const_ok": 1081,
+        "mol_level_counts": {
+          "exact_match": 1081
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 2407,
+        "per_center_exact": 2407,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 708,
+        "n_ez_mols_const_ok": 708,
+        "status_counts": {
+          "exact_match": 708
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 3,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 3201,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 2,
+        "overlap_lt_030_pct": 0.062,
+        "distorted_gt_25_count": 1,
+        "distorted_gt_25_pct": 0.031,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "multicharged": {
+      "total_records": 1,
+      "with_smiles": 1,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 1,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 1,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 1,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 1,
+      "svg_raw_rdkit_sanitized": 1,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 1,
+      "skeleton_connectivity_match": 1,
+      "fixed_h_constitutional_match": 1,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 1,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 0
+      },
+      "full_fixed_h_inchi_match_strict": 1,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 1,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 1,
+        "fixed_h_exact": 1,
+        "exact_pct": 100.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 0,
+        "tip_on_chiral_center_forward": 0,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 0,
+        "n_chiral_mols_svg_rdkit_ok": 0,
+        "n_chiral_mols_const_ok": 0,
+        "mol_level_counts": {},
+        "mol_exact_match_pct_of_const_ok": 0.0,
+        "mol_exact_match_pct_of_all_chiral_src": 0.0,
+        "per_center_total": 0,
+        "per_center_exact": 0,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 0.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 0.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 0,
+        "n_ez_mols_const_ok": 0,
+        "status_counts": {},
+        "exact_match_pct_of_const_ok": 0.0,
+        "exact_match_pct_of_all_ez_src": 0.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 1,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 0,
+        "distorted_gt_25_pct": 0.0,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    },
+    "ez_alkenes": {
+      "total_records": 3814,
+      "with_smiles": 3814,
+      "without_smiles_inorganic_schematics": 0,
+      "src_smiles_rdkit_valid": 3814,
+      "src_smiles_rdkit_invalid": 0,
+      "src_smiles_rdkit_valid_pct": 100.0,
+      "src_invalid_reasons": {},
+      "reported_formula_matches_rdkit": 3814,
+      "reported_formula_match_pct": 100.0,
+      "reported_mw_matches_rdkit": 3814,
+      "reported_mw_match_pct": 100.0,
+      "svg_parse_ok": 3814,
+      "svg_raw_rdkit_sanitized": 3814,
+      "svg_raw_rdkit_sanitized_pct": 100.0,
+      "svg_rdkit_errors": {},
+      "connectivity_formula_match": 3814,
+      "skeleton_connectivity_match": 3814,
+      "fixed_h_constitutional_match": 3814,
+      "fixed_h_constitutional_match_pct_of_sanitized": 100.0,
+      "fixed_h_constitutional_match_pct_of_valid_src": 100.0,
+      "iupac_gr212_heteroatom_h_compliant": 3814,
+      "iupac_gr212_heteroatom_h_compliant_pct": 100.0,
+      "const_mismatch_reasons": {},
+      "svg_parser_diagnostics": {
+        "unknown_glyph_records_on_valid_smiles": 0,
+        "unpaired_multi_records_on_valid_smiles": 0,
+        "pi_circle_records_on_valid_smiles": 0,
+        "crossed_alkene_records_on_valid_smiles": 6
+      },
+      "full_fixed_h_inchi_match_strict": 3814,
+      "full_fixed_h_inchi_match_strict_pct_of_valid_src": 100.0,
+      "specified_stereo_and_fixed_h_const_match_strict": 3814,
+      "specified_stereo_and_fixed_h_const_match_strict_pct_of_valid_src": 100.0,
+      "multicharge_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "radical_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "isotope_audit": {
+        "total": 0,
+        "fixed_h_exact": 0,
+        "exact_pct": 0.0
+      },
+      "flat_steroids_count": 0,
+      "wedge_orientation_audit": {
+        "total_rendered_wedges_and_dashes": 4422,
+        "tip_on_chiral_center_forward": 4422,
+        "tip_on_nonchiral_backwards_iupac_violation": 0,
+        "both_ends_chiral": 0,
+        "neither_end_chiral": 0,
+        "backwards_pct": 0.0
+      },
+      "tetrahedral_stereo_strict": {
+        "n_chiral_mols_valid_src": 1339,
+        "n_chiral_mols_svg_rdkit_ok": 1339,
+        "n_chiral_mols_const_ok": 1339,
+        "mol_level_counts": {
+          "exact_match": 1339
+        },
+        "mol_exact_match_pct_of_const_ok": 100.0,
+        "mol_exact_match_pct_of_all_chiral_src": 100.0,
+        "per_center_total": 4422,
+        "per_center_exact": 4422,
+        "per_center_inverted": 0,
+        "per_center_lost_unassigned": 0,
+        "per_center_spurious": 0,
+        "per_center_exact_pct": 100.0,
+        "per_center_inverted_pct": 0.0,
+        "per_center_lost_pct": 0.0,
+        "per_center_exact_among_assigned_pct": 100.0
+      },
+      "ez_double_bond_stereo": {
+        "n_ez_mols_valid_src": 3814,
+        "n_ez_mols_const_ok": 3814,
+        "status_counts": {
+          "exact_match": 3814
+        },
+        "exact_match_pct_of_const_ok": 100.0,
+        "exact_match_pct_of_all_ez_src": 100.0,
+        "spurious_ez_count": 0,
+        "unspecified_src_alkenes_2d_assigned_count": 0
+      },
+      "geometry_sanity": {
+        "n_checked": 3814,
+        "collapsed_atom_collision_count": 0,
+        "collapsed_atom_collision_pct": 0.0,
+        "overlap_lt_015_count": 0,
+        "overlap_lt_015_pct": 0.0,
+        "overlap_lt_030_count": 0,
+        "overlap_lt_030_pct": 0.0,
+        "distorted_gt_25_count": 15,
+        "distorted_gt_25_pct": 0.393,
+        "zero_len_bonds_mols": 0,
+        "clipped_viewbox_count": 0
+      }
+    }
+  },
+  "inorganic_coordination_schematics": {
+    "shard_v2_20.jsonl.zst": {
+      "count": 1600,
+      "typed_chemistry_inorganic_schematic": 1600,
+      "with_formula_and_mw": 1600,
+      "porphyrins_checked": 120,
+      "porphyrins_11_double_bonds_ok": 120,
+      "unknown_glyph_records": 0,
+      "overlap_lt_015": 0,
+      "clipped_viewbox": 0
+    }
+  },
+  "stereoisomer_families_all_41k": {
+    "n_distinct_stereoisomer_families": 1444,
+    "n_unique_stereoisomers_in_families": 4095,
+    "n_stereoisomer_pairs_total": 6475,
+    "pairs_identical_svg_pixels": 0,
+    "pairs_collapsed_same_reconstructed_inchi_strict": 0,
+    "pairs_swapped_enantiomers_strict": 0,
+    "pairs_both_exact_strict": 6475,
+    "pairs_both_exact_strict_pct": 100.0
+  },
+  "stereoisomer_families_v2_40k": {
+    "n_distinct_stereoisomer_families": 1425,
+    "n_unique_stereoisomers_in_families": 4057,
+    "n_stereoisomer_pairs_total": 6456,
+    "pairs_identical_svg_pixels": 0,
+    "pairs_collapsed_same_reconstructed_inchi_strict": 0,
+    "pairs_swapped_enantiomers_strict": 0,
+    "pairs_both_exact_strict": 6456,
+    "pairs_both_exact_strict_pct": 100.0
+  },
+  "representative_failures": {
+    "src_invalid_smiles": [],
+    "svg_raw_sanitize_failed": [],
+    "fixed_h_constitutional_mismatch": [],
+    "tetrahedral_mismatch_strict": [],
+    "ez_alkene_mismatch": [
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_butyric_acid",
+        "title": "meso-Substituted Porphyrin Core Butyric Acid",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(CCCC(=O)O)c1n2",
+        "src_inchi_fh": "InChI=1/C24H20N4O2/c29-24(30)3-1-2-21-22-10-8-19(27-22)13-17-6-4-15(25-17)12-16-5-7-18(26-16)14-20-9-11-23(21)28-20/h4-14,25,28H,1-3H2,(H,29,30)/f/h29H",
+        "svg_inchi_fh_strict": "InChI=1/C24H20N4O2/c29-24(30)3-1-2-21-22-10-8-19(27-22)13-17-6-4-15(25-17)12-16-5-7-18(26-16)14-20-9-11-23(21)28-20/h4-14,25,28H,1-3H2,(H,29,30)/b15-12-,16-12-,17-13-,18-14-,19-13-,20-14-,22-21-,23-21-/f/h29H",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 6,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 9.008,
+            "min_bond_len": 8.984,
+            "max_bond_len": 9.109,
+            "bond_len_ratio": 1.014,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 14.588,
+            "min_nonbond_ratio": 1.619,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      },
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_butyryl_alkyne",
+        "title": "meso-Substituted Porphyrin Core Butyryl Propargylamide",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(CCCC(=O)NCC#C)c1n2",
+        "src_inchi_fh": "InChI=1/C27H23N5O/c1-2-14-28-27(33)5-3-4-24-25-12-10-22(31-25)16-20-8-6-18(29-20)15-19-7-9-21(30-19)17-23-11-13-26(24)32-23/h1,6-13,15-17,29,32H,3-5,14H2,(H,28,33)/f/h28H",
+        "svg_inchi_fh_strict": "InChI=1/C27H23N5O/c1-2-14-28-27(33)5-3-4-24-25-12-10-22(31-25)16-20-8-6-18(29-20)15-19-7-9-21(30-19)17-23-11-13-26(24)32-23/h1,6-13,15-17,29,32H,3-5,14H2,(H,28,33)/b18-15-,19-15-,20-16-,21-17-,22-16-,23-17-,25-24-,26-24-/f/h28H",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 6,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 7.084,
+            "min_bond_len": 7.061,
+            "max_bond_len": 7.168,
+            "bond_len_ratio": 1.015,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 11.469,
+            "min_nonbond_ratio": 1.619,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      },
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_butyryl_azide",
+        "title": "meso-Substituted Porphyrin Core Butyryl Azide",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(CCCC(=O)NCCN=[N+]=[N-])c1n2",
+        "src_inchi_fh": "InChI=1/C26H24N8O/c27-34-29-13-12-28-26(35)3-1-2-23-24-10-8-21(32-24)15-19-6-4-17(30-19)14-18-5-7-20(31-18)16-22-9-11-25(23)33-22/h4-11,14-16,30,33H,1-3,12-13H2,(H,28,35)/f/h28H",
+        "svg_inchi_fh_strict": "InChI=1/C26H24N8O/c27-34-29-13-12-28-26(35)3-1-2-23-24-10-8-21(32-24)15-19-6-4-17(30-19)14-18-5-7-20(31-18)16-22-9-11-25(23)33-22/h4-11,14-16,30,33H,1-3,12-13H2,(H,28,35)/b17-14-,18-14-,19-15-,20-16-,21-15-,22-16-,24-23-,25-23-/f/h28H",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 9,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 6.202,
+            "min_bond_len": 6.181,
+            "max_bond_len": 6.266,
+            "bond_len_ratio": 1.014,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 10.034,
+            "min_nonbond_ratio": 1.618,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      },
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_butyryl_hydrazide",
+        "title": "meso-Substituted Porphyrin Core Butyryl Hydrazide",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(CCCC(=O)NN)c1n2",
+        "src_inchi_fh": "InChI=1/C24H22N6O/c25-30-24(31)3-1-2-21-22-10-8-19(28-22)13-17-6-4-15(26-17)12-16-5-7-18(27-16)14-20-9-11-23(21)29-20/h4-14,26,29H,1-3,25H2,(H,30,31)/f/h30H",
+        "svg_inchi_fh_strict": "InChI=1/C24H22N6O/c25-30-24(31)3-1-2-21-22-10-8-19(28-22)13-17-6-4-15(26-17)12-16-5-7-18(27-16)14-20-9-11-23(21)29-20/h4-14,26,29H,1-3,25H2,(H,30,31)/b15-12-,16-12-,17-13-,18-14-,19-13-,20-14-,22-21-,23-21-/f/h30H",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 7,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 8.26,
+            "min_bond_len": 8.235,
+            "max_bond_len": 8.353,
+            "bond_len_ratio": 1.014,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 13.377,
+            "min_nonbond_ratio": 1.62,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      },
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_butyryl_maleimide",
+        "title": "meso-Substituted Porphyrin Core Butyryl Maleimide",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(CCCC(=O)NCCN8C(=O)C=CC8=O)c1n2",
+        "src_inchi_fh": "InChI=1/C30H26N6O3/c37-28(31-14-15-36-29(38)12-13-30(36)39)3-1-2-25-26-10-8-23(34-26)17-21-6-4-19(32-21)16-20-5-7-22(33-20)18-24-9-11-27(25)35-24/h4-13,16-18,32,35H,1-3,14-15H2,(H,31,37)/f/h31H",
+        "svg_inchi_fh_strict": "InChI=1/C30H26N6O3/c37-28(31-14-15-36-29(38)12-13-30(36)39)3-1-2-25-26-10-8-23(34-26)17-21-6-4-19(32-21)16-20-5-7-22(33-20)18-24-9-11-27(25)35-24/h4-13,16-18,32,35H,1-3,14-15H2,(H,31,37)/b19-16-,20-16-,21-17-,22-18-,23-17-,24-18-,26-25-,27-25-/f/h31H",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 9,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 6.266,
+            "min_bond_len": 6.248,
+            "max_bond_len": 6.335,
+            "bond_len_ratio": 1.014,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 10.136,
+            "min_nonbond_ratio": 1.618,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      },
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_butyryl_nhs",
+        "title": "meso-Substituted Porphyrin Core Butyryl NHS Ester",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(CCCC(=O)ON8C(=O)CCC8=O)c1n2",
+        "src_inchi_fh": "InChI=1/C28H23N5O4/c34-26-12-13-27(35)33(26)37-28(36)3-1-2-23-24-10-8-21(31-24)15-19-6-4-17(29-19)14-18-5-7-20(30-18)16-22-9-11-25(23)32-22/h4-11,14-16,29,32H,1-3,12-13H2",
+        "svg_inchi_fh_strict": "InChI=1/C28H23N5O4/c34-26-12-13-27(35)33(26)37-28(36)3-1-2-23-24-10-8-21(31-24)15-19-6-4-17(29-19)14-18-5-7-20(30-18)16-22-9-11-25(23)32-22/h4-11,14-16,29,32H,1-3,12-13H2/b17-14-,18-14-,19-15-,20-16-,21-15-,22-16-,24-23-,25-23-",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 9,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 7.173,
+            "min_bond_len": 7.148,
+            "max_bond_len": 7.245,
+            "bond_len_ratio": 1.014,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 9.181,
+            "min_nonbond_ratio": 1.28,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      },
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_carboxyl",
+        "title": "meso-Substituted Porphyrin Core Carboxylic Acid",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(C(=O)O)c1n2",
+        "src_inchi_fh": "InChI=1/C21H14N4O2/c26-21(27)20-18-7-5-16(24-18)10-14-3-1-12(22-14)9-13-2-4-15(23-13)11-17-6-8-19(20)25-17/h1-11,22,25H,(H,26,27)/f/h26H",
+        "svg_inchi_fh_strict": "InChI=1/C21H14N4O2/c26-21(27)20-18-7-5-16(24-18)10-14-3-1-12(22-14)9-13-2-4-15(23-13)11-17-6-8-19(20)25-17/h1-11,22,25H,(H,26,27)/b12-9-,13-9-,14-10-,15-11-,16-10-,17-11-,20-18+,20-19+/f/h26H",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 6,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 12.513,
+            "min_bond_len": 12.469,
+            "max_bond_len": 12.636,
+            "bond_len_ratio": 1.013,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 20.265,
+            "min_nonbond_ratio": 1.62,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      },
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_ethynyl",
+        "title": "meso-Substituted Porphyrin Core Ethynyl",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(C#C)c1n2",
+        "src_inchi_fh": "InChI=1/C22H14N4/c1-2-20-21-9-7-18(25-21)12-16-5-3-14(23-16)11-15-4-6-17(24-15)13-19-8-10-22(20)26-19/h1,3-13,23,26H",
+        "svg_inchi_fh_strict": "InChI=1/C22H14N4/c1-2-20-21-9-7-18(25-21)12-16-5-3-14(23-16)11-15-4-6-17(24-15)13-19-8-10-22(20)26-19/h1,3-13,23,26H/b14-11-,15-11-,16-12-,17-13-,18-12-,19-13-,21-20-,22-20-",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 4,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 12.623,
+            "min_bond_len": 12.581,
+            "max_bond_len": 12.742,
+            "bond_len_ratio": 1.013,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 20.444,
+            "min_nonbond_ratio": 1.62,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      },
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_methyl_amine",
+        "title": "meso-Substituted Porphyrin Core Aminomethyl",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(CN)c1n2",
+        "src_inchi_fh": "InChI=1/C21H17N5/c22-12-19-20-7-5-17(25-20)10-15-3-1-13(23-15)9-14-2-4-16(24-14)11-18-6-8-21(19)26-18/h1-11,23,26H,12,22H2",
+        "svg_inchi_fh_strict": "InChI=1/C21H17N5/c22-12-19-20-7-5-17(25-20)10-15-3-1-13(23-15)9-14-2-4-16(24-14)11-18-6-8-21(19)26-18/h1-11,23,26H,12,22H2/b13-9-,14-9-,15-10-,16-11-,17-10-,18-11-,20-19-,21-19-",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 5,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 12.511,
+            "min_bond_len": 12.479,
+            "max_bond_len": 12.631,
+            "bond_len_ratio": 1.012,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 20.268,
+            "min_nonbond_ratio": 1.62,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      },
+      {
+        "id": "fs_ed_chm_prb_polycyclic_porphyrin_meso_methyl_azide",
+        "title": "meso-Substituted Porphyrin Core Azidomethyl",
+        "shard": "shard_v2_19.jsonl.zst",
+        "smiles": "c1cc2cc3ccc([nH]3)cc3ccc(n3)cc3ccc([nH]3)c(CN=[N+]=[N-])c1n2",
+        "src_inchi_fh": "InChI=1/C21H15N7/c22-28-23-12-19-20-7-5-17(26-20)10-15-3-1-13(24-15)9-14-2-4-16(25-14)11-18-6-8-21(19)27-18/h1-11,24,27H,12H2",
+        "svg_inchi_fh_strict": "InChI=1/C21H15N7/c22-28-23-12-19-20-7-5-17(26-20)10-15-3-1-13(24-15)9-14-2-4-16(25-14)11-18-6-8-21(19)27-18/h1-11,24,27H,12H2/b13-9-,14-9-,15-10-,16-11-,17-10-,18-11-,20-19-,21-19-",
+        "failure_category": "ez:spurious",
+        "detail": {
+          "tet_strict": "achiral_ok",
+          "ez": "spurious",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 7,
+            "n_wedge_forward": 0,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 9.919,
+            "min_bond_len": 9.879,
+            "max_bond_len": 10.015,
+            "bond_len_ratio": 1.014,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 16.059,
+            "min_nonbond_ratio": 1.619,
+            "overlap_lt_015": false,
+            "overlap_lt_030": false,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      }
+    ],
+    "geometry_severe_overlap": [
+      {
+        "id": "fs_ed_chm_pha_artemisinin",
+        "title": "Artemisinin",
+        "shard": "shard_v2_16.jsonl.zst",
+        "smiles": "C[C@@H]1CC[C@H]2[C@@H](C)C(=O)O[C@@H]3O[C@@]4(C)CC[C@@H]1[C@]23OO4",
+        "src_inchi_fh": "InChI=1/C15H22O5/c1-8-4-5-11-9(2)12(16)17-13-15(11)10(8)6-7-14(3,18-13)19-20-15/h8-11,13H,4-7H2,1-3H3/t8-,9-,10+,11+,13-,14-,15+/m1/s1",
+        "svg_inchi_fh_strict": "InChI=1/C15H22O5/c1-8-4-5-11-9(2)12(16)17-13-15(11)10(8)6-7-14(3,18-13)19-20-15/h8-11,13H,4-7H2,1-3H3/t8-,9-,10+,11+,13-,14-,15+/m1/s1",
+        "failure_category": "overlap_lt_015",
+        "detail": {
+          "tet_strict": "exact_match",
+          "ez": "no_ez_ok",
+          "wedges": {
+            "n_heteroatoms_explicitly_checked": 5,
+            "n_wedge_forward": 7,
+            "n_wedge_backwards": 0,
+            "n_wedge_both_chiral": 0,
+            "n_wedge_neither_chiral": 0
+          },
+          "geom": {
+            "med_bond_len": 15.212,
+            "min_bond_len": 13.603,
+            "max_bond_len": 15.38,
+            "bond_len_ratio": 1.131,
+            "zero_len_bonds": 0,
+            "min_nonbond_dist": 2.044,
+            "min_nonbond_ratio": 0.134,
+            "overlap_lt_015": true,
+            "overlap_lt_030": true,
+            "distorted_gt_25": false,
+            "clipped_viewbox": false,
+            "collapsed_atom_collision": false
+          }
+        }
+      }
+    ]
+  }
+}

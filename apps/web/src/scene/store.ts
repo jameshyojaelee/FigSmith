@@ -118,6 +118,15 @@ export function applyEdits(base: FigSmithDocV1, edits: Edit[], resolveCredit: Cr
           });
           doc.motion = { ...doc.motion, tracks: prunedTracks, beats: prunedBeats };
         }
+        if (doc.motionHooks && Object.hasOwn(doc.motionHooks, e.nodeId)) {
+          const nextHooks = { ...doc.motionHooks };
+          delete nextHooks[e.nodeId];
+          if (Object.keys(nextHooks).length === 0) {
+            delete doc.motionHooks;
+          } else {
+            doc.motionHooks = nextHooks;
+          }
+        }
         break;
       }
       case "layers":
@@ -157,6 +166,16 @@ export function applyEdits(base: FigSmithDocV1, edits: Edit[], resolveCredit: Cr
         } else {
           doc.artboards = e.artboards;
         }
+        break;
+      case "motionHooks":
+        if (!e.motionHooks || Object.keys(e.motionHooks).length === 0) {
+          delete doc.motionHooks;
+        } else {
+          doc.motionHooks = { ...e.motionHooks };
+        }
+        break;
+      case "provenance":
+        doc.provenance = { ...e.provenance };
         break;
     }
   }
@@ -272,6 +291,12 @@ export class DocStore {
     const artboardsChanged =
       this._doc.artboards !== next.artboards &&
       JSON.stringify(this._doc.artboards ?? null) !== JSON.stringify(next.artboards ?? null);
+    const motionHooksChanged =
+      this._doc.motionHooks !== next.motionHooks &&
+      JSON.stringify(this._doc.motionHooks ?? null) !== JSON.stringify(next.motionHooks ?? null);
+    const provenanceChanged =
+      this._doc.provenance !== next.provenance &&
+      JSON.stringify(this._doc.provenance) !== JSON.stringify(next.provenance);
     const meta =
       this._doc.title !== next.title ||
       this._doc.journalPreset !== next.journalPreset ||
@@ -281,7 +306,9 @@ export class DocStore {
       this._doc.theme !== next.theme ||
       motionChanged ||
       symbolsChanged ||
-      artboardsChanged;
+      artboardsChanged ||
+      motionHooksChanged ||
+      provenanceChanged;
     this._preview = null;
     if (!changed.length && !meta) {
       this.emit();

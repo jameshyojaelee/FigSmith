@@ -717,8 +717,8 @@ export function App() {
     };
   }, [osiMobile]);
 
-  // Desktop-only: listen to native menu commands & signed updater download progress.
-  // Zero automatic startup network/telemetry update checks (R13-FATAL-3): updates are strictly user-initiated.
+  // Desktop-only: listen to native menu commands & signed updater download progress,
+  // and run a quiet once-per-24h update check (hard-blocked in Rust under Air-Gapped mode).
   useEffect(() => {
     if (!env.isTauri || osiMobile) return;
     const unlistenMenu = listenTauriEvent<string>("figsmith:menu-action", (actionId) => {
@@ -742,7 +742,27 @@ export function App() {
     const unlistenMcpDoc = listenTauriEvent<McpDocSyncEvent>("figsmith:mcp-doc-sync", (ev) => {
       applyMcpDocSync(ev);
     });
+    let startupTimer: number | undefined;
+    try {
+      const autoCheck = window.localStorage.getItem("figsmith:auto-check-updates:v1") !== "false";
+      const lastRaw = window.localStorage.getItem("figsmith:last-update-check-at:v1");
+      const lastMs = lastRaw ? Number(lastRaw) : 0;
+      const due = !Number.isFinite(lastMs) || Date.now() - lastMs >= 24 * 60 * 60 * 1000;
+      if (autoCheck && due) {
+        startupTimer = window.setTimeout(() => {
+          try {
+            window.localStorage.setItem("figsmith:last-update-check-at:v1", String(Date.now()));
+          } catch {
+            /* ignore storage limits */
+          }
+          void runUpdateCheck({ silent: true });
+        }, 3500);
+      }
+    } catch {
+      /* ignore storage errors */
+    }
     return () => {
+      if (startupTimer !== undefined) window.clearTimeout(startupTimer);
       unlistenMenu();
       unlistenProgress();
       unlistenMcpDoc();

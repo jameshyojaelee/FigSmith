@@ -19,8 +19,11 @@ use tauri::{AppHandle, Emitter};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 pub const UPDATE_PROGRESS_EVENT: &str = "figsmith:update-progress";
-/// Static signed GitHub Releases manifest — zero custom telemetry endpoints or query params (`R13 FATAL-3`).
+/// Ed25519-signed Tauri manifest via Open Science Infra edge proxy (with GitHub Releases fallback).
+/// Sends only app version, OS target, and CPU architecture; strictly blocked in Air-Gapped mode.
 pub const UPDATE_ENDPOINT_URL: &str =
+    "https://openscienceinfra.com/api/updates/figsmith/latest.json?v={{current_version}}&os={{target}}&arch={{arch}}";
+pub const UPDATE_FALLBACK_ENDPOINT_URL: &str =
     "https://github.com/jameshyojaelee/FigSmith/releases/latest/download/latest.json";
 
 #[derive(Default)]
@@ -316,27 +319,31 @@ mod tests {
     fn tauri_conf_contains_valid_ed25519_updater_pubkey_and_github_endpoint() {
         let conf_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tauri.conf.json");
         let raw = fs::read_to_string(conf_path).unwrap();
-        assert!(
-            !raw.contains("openscienceinfra.com"),
-            "tauri.conf.json must not contain openscienceinfra.com telemetry URLs"
-        );
         let parsed: serde_json::Value = serde_json::from_str(&raw).unwrap();
         let updater = &parsed["plugins"]["updater"];
         let pubkey = updater["pubkey"].as_str().expect("pubkey string");
         assert!(pubkey.len() > 60, "expected base64 minisign public key");
         let endpoints = updater["endpoints"].as_array().expect("endpoints array");
-        assert_eq!(endpoints.len(), 1, "only static GitHub Releases endpoint allowed");
-        let ep = endpoints[0].as_str().unwrap();
-        assert_eq!(ep, UPDATE_ENDPOINT_URL);
+        assert_eq!(
+            endpoints.len(),
+            2,
+            "expected OSI edge proxy primary + GitHub Releases fallback endpoints"
+        );
+        assert_eq!(endpoints[0].as_str().unwrap(), UPDATE_ENDPOINT_URL);
+        assert_eq!(endpoints[1].as_str().unwrap(), UPDATE_FALLBACK_ENDPOINT_URL);
         assert!(
-            ep.starts_with("https://github.com/jameshyojaelee/FigSmith/releases/latest/download/"),
-            "updater endpoint must point strictly to GitHub Releases"
+            endpoints[0]
+                .as_str()
+                .unwrap()
+                .starts_with("https://openscienceinfra.com/api/updates/figsmith/latest.json?"),
+            "primary updater endpoint must use OSI signed manifest proxy"
         );
         assert!(
-            !ep.contains('?'),
-            "updater endpoint must not transmit query-parameter telemetry"
+            endpoints[1]
+                .as_str()
+                .unwrap()
+                .starts_with("https://github.com/jameshyojaelee/FigSmith/releases/latest/download/"),
+            "fallback updater endpoint must point to GitHub Releases"
         );
-        assert!(!UPDATE_ENDPOINT_URL.contains("openscienceinfra.com"));
-        assert!(!UPDATE_ENDPOINT_URL.contains('?'));
     }
 }

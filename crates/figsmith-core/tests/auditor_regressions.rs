@@ -1,4 +1,4 @@
-//! Wave B Worker W2-A regression suite proving all fixes for `R02_auditor_math.md`
+//! Auditor math & geometry regression suite for `figsmith-core`:
 //! (`F-02..F-09`, `M-01..M-10`), `C2_forensics_svg_security.md` (`FATAL-1`, `FATAL-2`,
 //! `MAJOR-2`, `MAJOR-3`), `R13_desktop_security_airgap.md` (`FATAL-2`), `R03_geom_math.md`
 //! (`FATAL-12`), and `R04_protein_3d.md` (`MAJOR-09`).
@@ -54,7 +54,7 @@ fn paint(s: &str) -> Paint {
 }
 
 fn empty_doc(preset: Preset) -> FigSmithDocV1 {
-    let mut d = FigSmithDocV1::new_empty(id("w2a"), "W2-A Regression", preset, 140.0);
+    let mut d = FigSmithDocV1::new_empty(id("audit-reg"), "Auditor Regression", preset, 140.0);
     d.theme = PaletteId::OkabeIto.theme();
     d
 }

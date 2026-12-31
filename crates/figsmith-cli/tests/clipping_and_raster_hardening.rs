@@ -1,4 +1,4 @@
-//! Loop 12 regression tests for FigSmith (P0 Clippy/CI, P1-FS-1..3, P2-FS-1..2).
+//! Clipping, raster, and export hardening regression tests for FigSmith.
 
 use figsmith_core::biosuite::verify_osi_handoff_v2_bytes;
 use figsmith_core::figsmith_svg::osi_canonical::{checked_osi_svg_for_contract, sanitize_osi_svg};
@@ -87,7 +87,7 @@ fn make_envelope_bytes(
         "fileName": file_name,
         "fromApp": "pixelogy",
         "handoffId": id,
-        "label": "Loop 12 raster test",
+        "label": "Hardening raster test",
         "mimeType": "image/svg+xml",
         "payloadContract": contract,
         "provenance": {

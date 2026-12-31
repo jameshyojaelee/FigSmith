@@ -3876,7 +3876,7 @@ pub fn validate(doc: &FigSmithDocV1) -> Result<SceneTree, Failure> {
 }
 
 #[cfg(test)]
-mod wave3_regression_tests {
+mod schema_v4_regression_tests {
     use super::*;
 
     fn minimal_pdb() -> String {

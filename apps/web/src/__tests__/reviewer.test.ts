@@ -228,8 +228,8 @@ describe("FIG-004 semantic scope & continuous microplate ramp (Astra 6.3)", () =
     expect(zero.items.every((x) => x.icon.zero_attribution_eligible && allowedSources.has(x.icon.sourceKey))).toBe(true);
   });
 
-  it("Loop 5: preserves 0.25 mm row tolerance in panelSequence, checks connector CVD strokes, and populates remediation hints", () => {
-    const s = store(emptyDoc("loop5-ts", "nature-2col", 120));
+  it("preserves 0.25 mm row tolerance in panelSequence, checks connector CVD strokes, and populates remediation hints", () => {
+    const s = store(emptyDoc("reviewer-row-tol-ts", "nature-2col", 120));
     const panels = plateGrid(s.doc, 1, 2, 4, 4);
     panels[0] = { ...panels[0], originMm: [5, 10.05] };
     panels[1] = { ...panels[1], originMm: [95, 10.0] };

@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-12-29T02:17:07.700816+00:00",
-  "figsmith_binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+  "figsmith_binary": "bin/figsmith-postfix",
   "track1_svg_corpus": {
     "corpus_source": "corpus/packs+packs-index.json",
     "corpus_tested": 1200,
@@ -1781,7 +1781,7 @@
       "ZIP_path_traversal_rejected": {
         "caught": true,
         "returncode": 1,
-        "detail": "Error: load error /scratch/jameslee/tmp/fix_w4d_pubval/out/track5_microscopy/trap_traversal.figsmithz (INVALID_INPUT): \n"
+        "detail": "Error: load error out/track5_microscopy/trap_traversal.figsmithz (INVALID_INPUT): \n"
       },
       "FIG-013_duplicated_microscopy": {
         "caught": true,
@@ -1891,7 +1891,7 @@
     "git_one_line_diff_ok": true,
     "privacy_metrics_only_pixel_redacted": true,
     "privacy_airgap_cloud_cli_blocked": true,
-    "showcase_png": "/scratch/jameslee/tmp/fix_w4d_pubval/public_validation_showcase.png",
+    "showcase_png": "out/public_validation_showcase.png",
     "showcase_png_bytes": 724945
   },
   "total_run_seconds": 360.14,

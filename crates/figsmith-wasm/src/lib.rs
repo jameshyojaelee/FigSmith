@@ -3901,7 +3901,7 @@ mod tests {
     }
 
     #[test]
-    fn wave3_wasm_dto_parity_camera_deny_unknown_and_route_camel_case() {
+    fn wasm_dto_parity_camera_deny_unknown_and_route_camel_case() {
         let mut pdb = String::new();
         for i in 0..8 {
             let theta = (i as f64) * 100.0_f64.to_radians();
@@ -3999,7 +3999,7 @@ mod tests {
     }
 
     #[test]
-    fn wave3_wasm_lower_shaders_varwidth_extra_strokes_boolean_flip_and_sub_sup() {
+    fn wasm_lower_shaders_varwidth_extra_strokes_boolean_flip_and_sub_sup() {
         use figsmith_core::schema::{
             id, Baseline, BooleanOpKind, ExtraStroke, GroupNode, Paint, PathAnchor, Preset, Run,
             SceneNode, ShapeKind, ShapeNode, TextAlign, TextNode, VectorPathNode, WidthStopSpec,
@@ -4286,7 +4286,7 @@ mod tests {
     }
 
     #[test]
-    fn review5_load_pack_bytes_replaces_duplicate_zero_svg_dup_and_get_icon_credits_json() {
+    fn load_pack_bytes_replaces_duplicate_zero_svg_dup_and_get_icon_credits_json() {
         let mut sess = WasmSession::new();
         let pack_bytes = std::fs::read(repo_root().join("corpus/packs/pack-core-hero.fspack"))
             .expect("pack-core-hero.fspack exists");
@@ -5189,7 +5189,7 @@ mod tests {
         let canon = canonical_json_inner(&raw_doc).expect("canonical_json succeeds");
         assert!(canon.contains("\"schemaVersion\": \"figsmith-v1.0.0\""));
 
-        // 4. bio_typeset_json supports Wave B model-organism species modes
+        // 4. bio_typeset_json supports model-organism species modes
         let zf: Value =
             serde_json::from_str(&bio_typeset_json("tp53 gene", "zebrafish_zfin", "gene")).unwrap();
         assert!(

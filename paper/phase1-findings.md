@@ -1,15 +1,15 @@
-# FigSmith Paper — Phase 0 & Phase 1 Audit Findings, Wave A–D Remediation & Phase 2 Readiness
+# FigSmith Paper — Phase 0 & Phase 1 Audit Findings, Remediation & Phase 2 Readiness
 
 - **Repository / Branch:** `FigSmith` (`feat/paper-phase0-phase1`)
-- **Base Commit (plus Wave A–D uncommitted fixes verified live):** `ce2e299` (`ce2e29981912098cb39c2c28dfe3b4413d51ebca`)
+- **Base Commit (plus post-audit fixes verified live):** `ce2e299` (`ce2e29981912098cb39c2c28dfe3b4413d51ebca`)
 - **Post-Fix Engine:** `figsmith 0.4.0` (`schema_version = 1.0.0`, binary SHA-256 `a208167e4e01f07baa7574c9c92ac0de715bda56125973190fbe41e0a2badddf`, **38** live MCP tools, **7** prompts, **8** resources)
 - **Verified Evidence Artifacts (regenerated post-fix; every number below programmatically cross-checked with 0 mismatches):**
   - `paper/data/templates_95_preflix.json` (immutable pre-fix baseline on `figsmith-prefix`)
   - `paper/data/templates_95_postfix.json` (post-fix strict audit on `figsmith-postfix`)
   - `paper/data/controlled_3000.json` (3,050-case deduplicated deterministic adversarial conformance suite on `figsmith-postfix`)
   - `paper/data/pmc_120_dev_audit.json` (120-figure PMC OA dev-only diagnostic audit on `figsmith-postfix`; `locked_480` untouched)
-  - `paper/data/chem_stereochem_audit.json` (post-W1-E 41,000-compound RDKit `2026.09.3` Fixed-H InChI stereochemical audit)
-  - `paper/data/catalog_83k_audit.json` (post-W3-D 83,341-entry / 76,934-icon reconciliation, raw-vs-renorm IoU separation, 293-query MCP search scaling)
+  - `paper/data/chem_stereochem_audit.json` (post-rebuild 41,000-compound RDKit `2026.09.3` Fixed-H InChI stereochemical audit)
+  - `paper/data/catalog_83k_audit.json` (post-rebuild 83,341-entry / 76,934-icon reconciliation, raw-vs-renorm IoU separation, 293-query MCP search scaling)
   - `paper/data/export_roundtrip.json` (16-preset × 8-format external parity + real parsed matplotlib SVG plot parity + real RCSB protein structural geometry + `FIG-013` adversarial/Western-blot FP suite)
   - `docs/public_validation_metrics.json` & `docs/PUBLIC_DATA_VALIDATION_REPORT.md` (8-track live public-data validation suite, `overall_status = PASS`)
   - `paper/manifests/pmc_600.json` & `paper/blinded_grading_kit/` (`RUBRIC.md`, leak-free `annotator_{A,B}_{dev_120,locked_480}.csv`, `score_agreement.py`)
@@ -18,7 +18,7 @@
 
 ## 1. Executive Summary & Go/No-Go Gate Status
 
-Phase 0, Phase 1, and the Wave A–D audit-remediation cycle evaluated every claim of FigSmith using independent external verifiers (`RDKit 2026.09.3`, `Poppler 26.05.0`, `Ghostscript 10.01.2`, `Pillow 13.0.0`, `lxml 6.2.1`, `pypdf 7.4.2`, `python-pptx 1.0.2`, `matplotlib 3.11.2`). Two severe Phase-1 failures — **3.927% pre-rebuild stereochemical fidelity on the 41k chemistry library** and **catalog/search latency (`736.3 ms` p50), 184 shared-hash collisions, and `"falcon"` trademark leaks** — were remediated in Waves A–C and independently re-verified below. One Phase-1 experimental design flaw — **passing flattened single-panel PMC OA web JPEGs through an authoring-time scene-graph auditor** — has been resolved methodologically by **decoupling Phase 2** into (a) a human PMC OA defect-prevalence study on archival full-resolution figures and (b) automated `Reviewer #2` validation on native multi-panel vector/hybrid `.figsmith` scenes (`locked_480` remains strictly unblinded and untouched).
+Phase 0, Phase 1, and the audit-remediation cycle evaluated every claim of FigSmith using independent external verifiers (`RDKit 2026.09.3`, `Poppler 26.05.0`, `Ghostscript 10.01.2`, `Pillow 13.0.0`, `lxml 6.2.1`, `pypdf 7.4.2`, `python-pptx 1.0.2`, `matplotlib 3.11.2`). Two severe Phase-1 failures — **3.927% pre-rebuild stereochemical fidelity on the 41k chemistry library** and **catalog/search latency (`736.3 ms` p50), 184 shared-hash collisions, and `"falcon"` trademark leaks** — were remediated and independently re-verified below. One Phase-1 experimental design flaw — **passing flattened single-panel PMC OA web JPEGs through an authoring-time scene-graph auditor** — has been resolved methodologically by **decoupling Phase 2** into (a) a human PMC OA defect-prevalence study on archival full-resolution figures and (b) automated `Reviewer #2` validation on native multi-panel vector/hybrid `.figsmith` scenes (`locked_480` remains strictly unblinded and untouched).
 
 | Verification Track | Pre-Fix Phase-1 Baseline | Observed Post-Fix Result | Status | Primary Evidence |
 | :--- | :--- | :--- | :---: | :--- |
@@ -53,7 +53,7 @@ Comparing the frozen pre-fix baseline (`paper/data/templates_95_preflix.json` on
   - `FIG-001`, `FIG-002`, `FIG-004`, `FIG-005`, `FIG-006`, `FIG-008`, `FIG-010`, `FIG-014`, `FIG-015`: **`95` complete / `0` not_applicable**
   - `FIG-007`: **`74` complete / `21` not_applicable** (single-panel schematics without multi-panel grids)
   - `FIG-011`: **`8` complete / `87` not_applicable** (`5` linked-panel plates + `3` provenance-bound `v4_fusion` plots)
-  - `FIG-003`, `FIG-012`, `FIG-013`: **`5` complete / `90` not_applicable** (restored real multimodal plates, up from `0` in the pre-Wave-C draft!)
+  - `FIG-003`, `FIG-012`, `FIG-013`: **`5` complete / `90` not_applicable** (restored real multimodal plates, up from `0` in the pre-remediation draft!)
   - `FIG-009`: **`4` complete / `91` not_applicable** (restored microscopy plates with calibrated scale bars, up from `0`!)
 
 ---
@@ -114,9 +114,9 @@ Comparing the frozen pre-fix baseline (`paper/data/templates_95_preflix.json` on
 
 ---
 
-## 5. 41,000-Compound RDKit Fixed-H Stereochemical Audit (Post-W1-E Rebuild)
+## 5. 41,000-Compound RDKit Fixed-H Stereochemical Audit (Post-RDKit Rebuild)
 
-**Historical Phase-1 baseline disclosure:** Prior to Wave A (`W1-E`), the initial Phase-1 RDKit audit revealed critical stereochemical failures in the custom `chem_kit.py` renderer: `842` invalid V2 SMILES, only `3.927%` (`380/9,676`) strict tetrahedral CIP `R`/`S` exact match (`36.908%` backwards wedges), and `33.424%` (`741/2,217`) `E`/`Z` match. **Option A was executed in Wave A (`W1-E`):** `scripts/editorial_generators/chem_kit.py` was rebuilt on RDKit `2026.09.3` (`Chem.MolFromSmiles`, `rdDepictor.Compute2DCoords`, `Chem.WedgeMolBonds`, explicit IUPAC GR-2.1.2 Kekulé heteroatom H), all 9 chemistry shards (`41,000` records) were regenerated and deduplicated, and `paper/scripts/audit_chem_stereochem.py` (`v2_hardened_fixed_h_no_nh_rescue`, `4.94 s`) verified every record (`paper/data/chem_stereochem_audit.json`, **`ALL_HARD_GATES_PASSED: true`**).
+**Historical Phase-1 baseline disclosure:** Prior to the RDKit chemistry rebuild, the initial Phase-1 RDKit audit revealed critical stereochemical failures in the custom `chem_kit.py` renderer: `842` invalid V2 SMILES, only `3.927%` (`380/9,676`) strict tetrahedral CIP `R`/`S` exact match (`36.908%` backwards wedges), and `33.424%` (`741/2,217`) `E`/`Z` match. **Full RDKit replacement was executed:** `scripts/editorial_generators/chem_kit.py` was rebuilt on RDKit `2026.09.3` (`Chem.MolFromSmiles`, `rdDepictor.Compute2DCoords`, `Chem.WedgeMolBonds`, explicit IUPAC GR-2.1.2 Kekulé heteroatom H), all 9 chemistry shards (`41,000` records) were regenerated and deduplicated, and `paper/scripts/audit_chem_stereochem.py` (`v2_hardened_fixed_h_no_nh_rescue`, `4.94 s`) verified every record (`paper/data/chem_stereochem_audit.json`, **`ALL_HARD_GATES_PASSED: true`**).
 
 ### 5.1 Quantitative Post-Rebuild Breakdown (`paper/data/chem_stereochem_audit.json`)
 
@@ -147,11 +147,11 @@ Comparing the frozen pre-fix baseline (`paper/data/templates_95_preflix.json` on
 
 ## 6. 83,341-Entry / 76,934-Icon Catalog, Normalization IoU & Sub-ms MCP Search
 
-All post-W3-D measurements come directly from `paper/data/catalog_83k_audit.json` run on `figsmith-postfix` and rebuilt `norm_bench` (`54.59 s`).
+All post-rebuild measurements come directly from `paper/data/catalog_83k_audit.json` run on `figsmith-postfix` and rebuilt `norm_bench` (`54.59 s`).
 
 ### 6.1 Multi-Pack Catalog Reconciliation & Zero-Leak Trademark Firewall
 - **All 8 `.fspack` packs (`corpus/packs/`):** **`83,341`** total manifest entries (`pack-core-hero` `56,934`, `pack-editorial-v3` `20,000`, `pack-bioicons-community` `2,264`, `pack-zero-attribution-cc0` `1,761`, `pack-niaid-bioart` `818`, `pack-reactome-molecular` `647`, `pack-health-clinical-cc0` `482`, `pack-scidraw-models` `435`).
-- **Cross-pack deduplication & zero hash collisions:** `3,461` cross-pack duplicate ID extra entries across `2,879` multi-pack IDs (`0` hash divergences) → **`79,880` unique icon IDs = `79,880` unique `sha256_norm` SVGs** (**`0` shared-hash collision groups**, down from `184` extra entries pre-W3-D!). Integrity: `0` missing SVGs, `0` SHA-256 mismatches, `79,880/79,880` (`100.0%`) XML well-formed & firewall pass, `0` disallowed SPDX licenses (`76,995/79,880` = `96.39%` zero-attribution eligible: `76,185` CC0-1.0, `810` US-Gov-PD, `1,520` CC-BY-4.0, `1,357` CC-BY-3.0, `8` MIT).
+- **Cross-pack deduplication & zero hash collisions:** `3,461` cross-pack duplicate ID extra entries across `2,879` multi-pack IDs (`0` hash divergences) → **`79,880` unique icon IDs = `79,880` unique `sha256_norm` SVGs** (**`0` shared-hash collision groups**, down from `184` extra entries pre-rebuild!). Integrity: `0` missing SVGs, `0` SHA-256 mismatches, `79,880/79,880` (`100.0%`) XML well-formed & firewall pass, `0` disallowed SPDX licenses (`76,995/79,880` = `96.39%` zero-attribution eligible: `76,185` CC0-1.0, `810` US-Gov-PD, `1,520` CC-BY-4.0, `1,357` CC-BY-3.0, `8` MIT).
 - **Web 2-pack catalog (`pack-core-hero` + `pack-editorial-v3`):** **`76,934`** unique icon IDs = `76,934` unique `sha256_norm` SVGs (`40,000` chemistry `fs_ed_chm_*` + `36,934` non-chemistry; `75,816/76,934` = `98.55%` zero-attribution; exact SHA-256 parity with `apps/web/public/` and exact 1:1 ID parity with `v4_search_index`; `2,946` specialty-only IDs reside solely in the other 6 packs).
 - **Trademark firewall audit (`83,341` entries across `id`, `title`, `author`, AND `semantics.synonyms`):** **`0` brand leaks** (all 3 Phase-1 `"falcon"` leaks scrubbed; denylist expanded with `falcon`, `illumina`, `sybr`, `matrigel`, `ficoll`, `sephadex`, `tween-80`).
 
@@ -163,7 +163,7 @@ All post-W3-D measurements come directly from `paper/data/catalog_83k_audit.json
 | **Raw → Norm:** Live unseen public raw SVGs (PhyloPic + Reactome) | `30` | **`30` (`100.0%`)** | **`0.9539` / `0.9491` / `0.8535`** | **`1.0000` / `1.0000`** | **`0` (`0.00%`)** | — | `0` (`0.00%`) |
 | **Re-Norm Idempotency (`norm(pack_svg)`):** Stratified corpus (`500`) | `500` | `429` (`85.80%`) | **`1.0000` / `0.9967` / `0.9922`** *(pooled `1.0000` / `0.9972`)* | **`1.0000` / `0.9990`** | **`17` (`3.40%`)** *(down from `50` / `10.0%`)* | `0.9000` / `0.8814` | `54` (`10.80%`) |
 
-*Honest disclosure:* Re-normalizing already-packed SVGs (`norm(pack_svg)`) dropped kill-switch fallback from `50/500` (`10.0%`) pre-W1-C to `17/500` (`3.40%`) post-W1-C, and live unseen raw SVGs dropped to `0/30` fallbacks (`30/30` actively restyled, `1.0000` foreground recall). The residual `17/500` fallbacks occur on legacy pre-W1-C `pack-bioicons-community` icons containing deeply nested matrix transforms; those icons safely fall back verbatim without silhouette loss.
+*Honest disclosure:* Re-normalizing already-packed SVGs (`norm(pack_svg)`) dropped kill-switch fallback from `50/500` (`10.0%`) pre-fix to `17/500` (`3.40%`) post-fix, and live unseen raw SVGs dropped to `0/30` fallbacks (`30/30` actively restyled, `1.0000` foreground recall). The residual `17/500` fallbacks occur on legacy pre-fix `pack-bioicons-community` icons containing deeply nested matrix transforms; those icons safely fall back verbatim without silhouette loss.
 
 ### 6.3 293-Query Live MCP Ontology Search Scaling & Token-Bounded Accuracy
 Evaluated via `figsmith-postfix mcp stdio` across `293` queries (`50` gold-labeled biomedical queries with token-boundary matching fixing the `"er"`→`"sERviER"` substring bug, `233` ontology/wet-lab queries, and `10` trademark probes):
@@ -175,7 +175,7 @@ Evaluated via `figsmith-postfix mcp stdio` across `293` queries (`50` gold-label
 | `bio_only_8_packs_43341` | `43,341` | `4.961 s` | `100.0%` (`293/293`) | `98.0%` | `98.0%` | `98.0%` | `0.980` | `0.0%` / `0.00%` | `0.595 / 1.817 / 11.875 ms` | **`0`** |
 | `full_8_packs_83341` | `83,341` | `9.785 s` | **`100.0%`** (`293/293`) | **`98.0%`** | **`98.0%`** | **`98.0%`** | **`0.980`** | **`0.0%`** / `0.14%` | **`0.821 / 4.033 / 16.038 ms`** | **`0`** |
 
-Wave C's inverted search index reduced 8-pack p50 query latency from `736.3 ms` to **`0.821 ms`** (~**897×** speedup) while raising `true P@1` from `84.0%` to **`98.0%`**, `true P@5` from `68.4%` to **`98.0%`**, and maintaining **`0.0%`** gold-query chemistry dilution and **`0`** trademark leaks.
+The inverted search index reduced 8-pack p50 query latency from `736.3 ms` to **`0.821 ms`** (~**897×** speedup) while raising `true P@1` from `84.0%` to **`98.0%`**, `true P@5` from `68.4%` to **`98.0%`**, and maintaining **`0.0%`** gold-query chemistry dilution and **`0`** trademark leaks.
 
 ---
 
@@ -212,7 +212,7 @@ All **`15 / 15`** renders (`4` PDB styles + mmCIF `cartoon_ribbon` × 3 RCSB str
 | `6VXX` | SARS-CoV-2 Spike trimer | `22,812 / 2,916 / 0 / 3` | `52,374 / 52,374` | `10,508 / 51,097 / 30,626` | **`66/66` `3_10` helix PDB==mmCIF parity**, PDB==mmCIF quad parity, **`LYS444→GLY447` `4.113 Å` C–N break** yields **`2` disjoint ribbon components** on res 440–452 |
 
 ### 7.4 `WorkspaceDuplicationScanner` (`FIG-013`) Whole-Panel D4 Scope & Honest Limitations
-Post-W2-D algorithm: exact SHA-256 + `32×32` per-channel variance-normalized grid (`max(std_r, std_g, std_b, std_luma) >= 2.0`) + doubly-centered 2D Laplacian residual gating + signed D4 dihedral `|NCC| >= 0.96` (`Error` for exact/near-1.0, `Warning` for heuristic cross-file matches).
+Post-fix algorithm: exact SHA-256 + `32×32` per-channel variance-normalized grid (`max(std_r, std_g, std_b, std_luma) >= 2.0`) + doubly-centered 2D Laplacian residual gating + signed D4 dihedral `|NCC| >= 0.96` (`Error` for exact/near-1.0, `Warning` for heuristic cross-file matches).
 - **D4 dihedral group invariance:** **`8 / 8` (`100.0%`)** detected (`error`, score `1.0`).
 - **Adversarial duplication & false-positive controls:**
   - Inverted Western blot (`255 - I`): **detected** (`error`, score `1.0`).
@@ -241,7 +241,7 @@ Post-W2-D algorithm: exact SHA-256 + `32×32` per-channel variance-normalized gr
 ## 8. Live 8-Track Public-Data Validation Suite (`docs/public_validation_metrics.json`)
 
 Re-executed live via `scripts/validate_public_data.py` on `figsmith-postfix` (`360.14 s`, **`overall_status = PASS`** across all 8 tracks):
-- **Track 1 (Open SVG Corpus & Themes):** `1,199/1,200` (`99.92%` fallback packs corpus — disclosing 1 expected post-W1-C firewall rejection on `niaid_866` exceeding `url(#id)` nesting depth `4`), `56/56` unseen SVGs, `15/15` adversarial SVG bombs blocked, `880/880` theme passes, median silhouette IoU `1.0`.
+- **Track 1 (Open SVG Corpus & Themes):** `1,199/1,200` (`99.92%` fallback packs corpus — disclosing 1 expected post-fix firewall rejection on `niaid_866` exceeding `url(#id)` nesting depth `4`), `56/56` unseen SVGs, `15/15` adversarial SVG bombs blocked, `880/880` theme passes, median silhouette IoU `1.0`.
 - **Track 2 (Bio-Geometry):** `30` pass + `2` graceful unsupported / `32` RNA structures, `20/20` gene/plasmid loci, `15/15` vesicles, `22` SVG / `22` PDF / `22` PNG verified.
 - **Track 3 (PubChem Microplates):** All `6` formats (`6..384`-well), continuous & categorical clean, corrupted ramp & red/green traps caught.
 - **Track 4 (Reactome + 16 Presets + 95 Templates):** `10/10` Reactome composed (`10` `0`-err after fix), `16/16` presets PDF verified, `95/95` templates PDF verified (`95` pass/warn, `0` blocked).
@@ -256,4 +256,4 @@ Re-executed live via `scripts/validate_public_data.py` on `figsmith-postfix` (`3
 
 1. **Archival High-Resolution PMC Acquisition & Blinded Dual Grading:** Use `paper/scripts/fetch_pmc_600.py --from-manifest` (with archival `.tif`/full-res priority and rebuttal/appendix/copyright filters) to acquire archival PMC OA packages for the frozen 600 PMCIDs, calibrate dual annotators on `annotator_{A,B}_dev_120.csv` via `paper/blinded_grading_kit/score_agreement.py` (cluster-bootstrap CIs, Gwet's AC1 + Cohen's $\kappa$), and run the single pre-registered evaluation on `locked_480` only after calibration locks.
 2. **Automated `Reviewer #2` Native-Scene Study:** Evaluate `Reviewer #2` precision/recall on native multi-panel vector/hybrid `.figsmith` scenes (including FlowCyto `osi-handoff-v2` dogfooding plates) where all 15 rules are genuinely assessable.
-3. **Optional External Cross-Checks:** Run `paper/scripts/run_export_roundtrip.py` on a host with `inkscape` CLI installed if Inkscape SVG→PDF parity is requested in Supplementary Methods, and optionally re-pack the 17 legacy `pack-bioicons-community` icons through post-W1-C `figsmith-svg` to bring re-normalization idempotency fallback from `3.40%` to `0.0%`.
+3. **Optional External Cross-Checks:** Run `paper/scripts/run_export_roundtrip.py` on a host with `inkscape` CLI installed if Inkscape SVG→PDF parity is requested in Supplementary Methods, and optionally re-pack the 17 legacy `pack-bioicons-community` icons through post-fix `figsmith-svg` to bring re-normalization idempotency fallback from `3.40%` to `0.0%`.

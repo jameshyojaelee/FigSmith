@@ -1,8 +1,4 @@
-//! Comprehensive Wave C Worker W3-A regression tests covering every defect fixed across
-//! `crates/figsmith-cli/`:
-//! - `R14-F1..F5`, `R14-M1..M10`, `R14-m2..m6`
-//! - `C1-M08`, `C2-FATAL-1/2`, `C2-MAJOR-1/6/8`, `C3-FATAL-4`, `C4-FATAL-01/08`
-//! - `R02-F-07/F-09/M-06`, `R05-M06/M07`, `R13-MAJOR-1`
+//! Comprehensive CLI and MCP regression tests for `crates/figsmith-cli/`.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -51,7 +47,7 @@ fn empty_render_inputs<'a>() -> RenderInputs<'a> {
 }
 
 fn minimal_doc(preset: Preset, h: f64) -> FigSmithDocV1 {
-    FigSmithDocV1::new_empty(id("w3a-doc"), "W3-A Regression", preset, h)
+    FigSmithDocV1::new_empty(id("cli-reg-doc"), "CLI MCP Regression", preset, h)
 }
 
 fn posed_node_json(mut obj: Value) -> Value {
@@ -896,9 +892,9 @@ fn w3a_07_audit_fix_figsmithz_loud_io_error_no_silent_resequence_and_workspace_c
         Catalog::default(),
         PrivacyPolicy::default(),
     );
-    h.insert_doc(id("w3a-doc"), Branch::open(doc_ord).unwrap());
-    let _ = repair_loop(&mut h, "w3a-doc", Target::svg()).unwrap();
-    let d_after = &h.branch("w3a-doc").unwrap().doc;
+    h.insert_doc(id("cli-reg-doc"), Branch::open(doc_ord).unwrap());
+    let _ = repair_loop(&mut h, "cli-reg-doc", Target::svg()).unwrap();
+    let d_after = &h.branch("cli-reg-doc").unwrap().doc;
     let SceneNode::Group(g_left) = &d_after.nodes[&id("p_left")] else {
         panic!("p_left");
     };
@@ -909,8 +905,8 @@ fn w3a_07_audit_fix_figsmithz_loud_io_error_no_silent_resequence_and_workspace_c
     );
 
     // Explicit opt-in `allow_resequence = true` DOES resequence when requested
-    let _ = repair_loop_with_options(&mut h, "w3a-doc", Target::svg(), true).unwrap();
-    let d_reseq = &h.branch("w3a-doc").unwrap().doc;
+    let _ = repair_loop_with_options(&mut h, "cli-reg-doc", Target::svg(), true).unwrap();
+    let d_reseq = &h.branch("cli-reg-doc").unwrap().doc;
     let SceneNode::Group(g_left2) = &d_reseq.nodes[&id("p_left")] else {
         panic!("p_left");
     };

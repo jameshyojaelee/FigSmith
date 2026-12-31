@@ -1,8 +1,8 @@
-//! Wave B Worker W2-B comprehensive regression & verification suite covering:
-//! - `data_plot.rs` (C1-F01..F03, C1-M02..M06, C5)
-//! - `bio_typeset.rs` & `typeset.rs` (R05 F-01, F-02, M-01, M-02, m-01)
-//! - `salience.rs` (R05 F-03, F-04, M-08)
-//! - `editorial_shaders.rs` (R05 M-03, m-02)
+//! Data-plot, scientific nomenclature, salience, and shader regression & verification suite covering:
+//! - `data_plot.rs`
+//! - `bio_typeset.rs` & `typeset.rs`
+//! - `salience.rs`
+//! - `editorial_shaders.rs`
 
 use figsmith_core::auditor::{audit, AuditInputs, Rule, Target};
 use figsmith_core::bio_typeset::{
@@ -43,8 +43,8 @@ fn pt(x: f64, y: f64) -> DataPlotPoint {
 
 fn make_plot(kind: DataPlotKind, series: Vec<DataPlotSeries>) -> DataBoundPlotNode {
     DataBoundPlotNode {
-        id: id("w2b_plot"),
-        name: "W2B Test Plot".to_owned(),
+        id: id("test_plot"),
+        name: "Test Plot".to_owned(),
         visible: true,
         locked: false,
         opacity: 1.0,

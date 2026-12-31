@@ -578,7 +578,7 @@ pub fn check_staleness(
 }
 
 // ---------------------------------------------------------------------------------------------
-// Closed `osi-handoff-v2` Envelope & Structured Panel Verification Summary (`P0-FS-1` + Loop 5)
+// Closed `osi-handoff-v2` Envelope & Structured Panel Verification Summary
 // ---------------------------------------------------------------------------------------------
 
 /// Closed `osi-handoff-v2` Vault envelope (`<Vault>/Handoff/<uuid>/envelope.json`).

@@ -263,7 +263,7 @@ export const SUB_SUP_LETTER_SPACING_EM = 0.015;
 /** Lines of a text node (explicit LF breaks), each a list of runs. */
 export type TextLineRun = { text: string; bold: boolean; italic: boolean; baseline: "normal" | "sub" | "super"; ink: string };
 
-// ---- Deterministic Scientific Nomenclature Lexer (exact mirror of Wave B Rust `BioTypesetLexer`) ----
+// ---- Deterministic Scientific Nomenclature Lexer (exact mirror of Rust `BioTypesetLexer`) ----
 const BIO_UNICODE_MINUS = "\u2212";
 const BIO_UNICODE_TIMES = "\u00D7";
 const BIO_UNICODE_THIN_SPACE = "\u2009";
@@ -1303,7 +1303,7 @@ function bioTypesetLineText(
   return out;
 }
 
-/** Apply deterministic scientific nomenclature typesetting to `TextNode.runs` (matches Wave B Rust `BioTypesetLexer`). */
+/** Apply deterministic scientific nomenclature typesetting to `TextNode.runs` (matches Rust `BioTypesetLexer`). */
 export function bioTypesetRuns(
   runs: readonly Run[],
   speciesMode?: SpeciesMode | string,

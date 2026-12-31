@@ -415,7 +415,7 @@ hardware_trade_dress = ["hyper-seq"]
             Err(FirewallError::DtdDisallowed)
         ));
 
-        // Loop 2 #53 #1: XML-comment splitting inside <style> and element children inside <style>
+        // XML-comment splitting inside <style> and element children inside <style>
         let split_style_url = r##"<svg xmlns="http://www.w3.org/2000/svg"><style>.x { background: ur<!-- -->l(https://evil.example/x.png); }</style><rect width="5" height="5"/></svg>"##;
         assert!(matches!(
             sanitize_and_validate(split_style_url, &FirewallConfig::default()),
@@ -432,7 +432,7 @@ hardware_trade_dress = ["hyper-seq"]
             Err(FirewallError::ForbiddenElement(_))
         ));
 
-        // Loop 2 #53 #2: Namespaced x:id is dropped (never promoted to unprefixed id), duplicate id rejected
+        // Namespaced x:id is dropped (never promoted to unprefixed id), duplicate id rejected
         let ns_id_svg = r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:x="http://example.invalid/x"><defs><g x:id="g30"><circle r="2"/></g></defs><use href="#g30"/></svg>"##;
         let ns_clean = sanitize_and_validate(ns_id_svg, &FirewallConfig::default()).unwrap();
         assert!(
@@ -446,7 +446,7 @@ hardware_trade_dress = ["hyper-seq"]
             Err(FirewallError::XmlParse(_))
         ));
 
-        // Loop 2 #53 #3: CSS newline string desync, unclosed CSS quote, and image-set() blocked
+        // CSS newline string desync, unclosed CSS quote, and image-set() blocked
         let css_nl_desync = "<svg xmlns=\"http://www.w3.org/2000/svg\"><style>.x { --a: \"x\n\"/*; background: url(https://evil.example/leak); --b: \"*/\"; }</style><rect width=\"5\" height=\"5\"/></svg>";
         assert!(matches!(
             sanitize_and_validate(css_nl_desync, &FirewallConfig::default()),
@@ -463,7 +463,7 @@ hardware_trade_dress = ["hyper-seq"]
             Err(FirewallError::UnsafeUriOrHandler { .. })
         ));
 
-        // Loop 2 #53 #4: UTF-8 BOM + multi-byte chars never panic; unclosed <metadata> fails closed in O(N)
+        // UTF-8 BOM + multi-byte chars never panic; unclosed <metadata> fails closed in O(N)
         let bom_svg = "\u{FEFF}<svg xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"5\" height=\"5\"/></svg>";
         assert!(sanitize_and_validate(bom_svg, &FirewallConfig::default()).is_ok());
         let unclosed_meta = format!(
@@ -475,7 +475,7 @@ hardware_trade_dress = ["hyper-seq"]
             Err(FirewallError::XmlParse(_))
         ));
 
-        // Loop 2 #53 #9: Raw href smuggling (`/*x*/#y`, `\23 /path`) rejected
+        // Raw href smuggling (`/*x*/#y`, `\23 /path`) rejected
         let raw_href_comment = r##"<svg xmlns="http://www.w3.org/2000/svg"><a href="/*x*/#y"><rect width="5" height="5"/></a></svg>"##;
         assert!(matches!(
             sanitize_and_validate(raw_href_comment, &FirewallConfig::default()),

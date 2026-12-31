@@ -1,7 +1,7 @@
 {
   "schema_version": "figsmith.paper_external_datasets.v1",
   "generated_utc": "2026-12-28T18:13:01Z",
-  "external_storage_root": "/scratch/jameslee/paper-data/figsmith/external",
+  "external_storage_root": "data/external",
   "git_exclusion_note": "All raw external downloads (PDB/mmCIF structures, unseen PhyloPic/Reactome SVGs, Wikimedia microscopy images) and rendered export artifacts live strictly outside Git under external_storage_root.",
   "summary": {
     "total_assets": 38,

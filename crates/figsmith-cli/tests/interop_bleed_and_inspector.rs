@@ -1,4 +1,4 @@
-//! Loop 10 Cross-Studio Interop (`P0-1`, `P0-SEAM-1`, `P0-SEAM-2`), Linked-SVG Physical Unit
+//! Cross-Studio Interop, Linked-SVG Physical Unit
 //! Scaling (`P0-SEAM-3`), and Print PDF `/TrimBox` + `/BleedBox` + `artboard.bleed_mm` Export
 //! Suite (`P0-SEAM-5`).
 
@@ -63,7 +63,7 @@ fn extract_pdf_box(pdf: &[u8], box_key: &str) -> [f64; 4] {
 // =================================================================================================
 
 #[test]
-fn loop10_1_cross_studio_10_of_10_osi_core_svg_cleansha256_parity_png_strip_and_svg_raster_scale_bar() {
+fn cross_studio_10_of_10_osi_core_svg_cleansha256_parity_png_strip_and_svg_raster_scale_bar() {
     let td = tempfile::tempdir().unwrap();
     let density_png = sample_png_bytes(180, 160);
     let density_b64 = base64::engine::general_purpose::STANDARD.encode(&density_png);
@@ -223,7 +223,7 @@ fn loop10_1_cross_studio_10_of_10_osi_core_svg_cleansha256_parity_png_strip_and_
         }
     }
 
-    // Exact 182-byte `osi-core::svg_firewall::sanitize_svg` golden match (`loop_09_rev-studios.md` P0-3):
+    // Exact 182-byte `osi-core::svg_firewall::sanitize_svg` golden match:
     let mixed_in = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><text x="10" y="20">Hello <tspan font-weight="700">World</tspan>!</text></svg>"#;
     let mixed_out = sanitize_osi_svg(mixed_in).unwrap();
     assert_eq!(
@@ -543,7 +543,7 @@ fn loop10_1_cross_studio_10_of_10_osi_core_svg_cleansha256_parity_png_strip_and_
 // =================================================================================================
 
 #[test]
-fn loop10_2_linked_svg_physical_viewbox_unit_scaling_and_scientific_notation() {
+fn linked_svg_physical_viewbox_unit_scaling_and_scientific_notation() {
     let td = tempfile::tempdir().unwrap();
     let ws = Workspace::new(td.path());
     let insp = CachedSvgInspector { ws: &ws };
@@ -606,7 +606,7 @@ fn loop10_2_linked_svg_physical_viewbox_unit_scaling_and_scientific_notation() {
 // =================================================================================================
 
 #[test]
-fn loop10_3_pdf_trimbox_bleedbox_and_unclipped_bleed_export_across_formats() {
+fn pdf_trimbox_bleedbox_and_unclipped_bleed_export_across_formats() {
     let td = tempfile::tempdir().unwrap();
     let ws = Workspace::new(td.path());
 

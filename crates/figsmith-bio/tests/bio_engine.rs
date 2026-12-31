@@ -1097,7 +1097,7 @@ fn ssrna_strands_lay_out_at_nucleotide_pitch() {
     assert!(figsmith_bio::nucleic::build_ssrna_along(&sp, &"A".repeat(200), &rp).is_err());
 }
 
-// ---------------------------------------------------------------- Wave A W1-B R05 regressions
+// ---------------------------------------------------------------- Bio engine nomenclature & color regressions
 
 /// Minimal exact sRGB -> linear -> CIE Lab + CIEDE2000 + Viénot CVD/Grayscale check.
 fn srgb_to_lab(r: u8, g: u8, b: u8) -> (f64, f64, f64) {

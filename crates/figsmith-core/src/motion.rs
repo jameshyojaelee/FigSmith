@@ -2232,7 +2232,7 @@ mod tests {
         let rep_cam = validate_motion(&doc);
         assert!(rep_cam.issues.iter().any(|i| i.code == "LOOP_CAMERA_MISMATCH"));
 
-        // 5. Loop 2 #52 #3: fade_out -> fade_in starts visible and ends visible (valid seamless loop)
+        // 5. fade_out -> fade_in starts visible and ends visible (valid seamless loop)
         doc.motion.as_mut().unwrap().tracks[0].actions = vec![
             MotionAction::FadeOut {
                 start_s: 1.0,
@@ -2257,7 +2257,7 @@ mod tests {
             rep_out_in.issues
         );
 
-        // 6. Loop 2 #52 #3: odd-thousandth artboard (112.437 x 44.959) matches 3-dp overview camera
+        // 6. odd-thousandth artboard (112.437 x 44.959) matches 3-dp overview camera
         let mut odd_doc = sample_doc();
         odd_doc.artboard.width_mm = 112.437;
         odd_doc.artboard.height_mm = 44.959;
@@ -2286,7 +2286,7 @@ mod tests {
             rep_odd.issues
         );
 
-        // 7. Loop 2 #52 #7: simultaneous StyleToggle on TWO distinct nodes is valid (per-node scoped)
+        // 7. simultaneous StyleToggle on TWO distinct nodes is valid (per-node scoped)
         let mut two_doc = sample_doc();
         let mut box2 = match two_doc.nodes.get(&id("box-1")).unwrap().clone() {
             SceneNode::Shape(s) => s,

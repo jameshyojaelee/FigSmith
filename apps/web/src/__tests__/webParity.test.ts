@@ -117,7 +117,7 @@ const MINI_HELIX_PDB = [
   "ATOM      5  CA  SER A   5      15.200  -2.000   0.000  1.00 85.00           C",
 ].join("\n");
 
-describe("Wave D · R15-FATAL-4 emitStrokeMarker Geometry & Direction", () => {
+describe("Web Parity · emitStrokeMarker Geometry & Direction", () => {
   it("places markerEnd='arrow' at the end tip pointing +x and cubic markerEnd='tbar' on the curve endpoint", () => {
     let doc = emptyDoc("marker-dir-test");
     const straight: VectorPathNode = {
@@ -196,7 +196,7 @@ describe("Wave D · R15-FATAL-4 emitStrokeMarker Geometry & Direction", () => {
   });
 });
 
-describe("Wave D · Matplotlib <use> Import, Opacity & Non-Vacuous DataCoordinateLock (R15-FATAL-1/2/3)", () => {
+describe("Web Parity · Matplotlib <use> Import, Opacity & Non-Vacuous DataCoordinateLock", () => {
   it("expands matplotlib <defs><use xlink:href='#m_dot'/> scatter SVGs with 100% point retention and non-compounding group opacity", () => {
     const matplotlibSvg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="140mm" height="90mm" viewBox="0 0 140 90">
       <defs>
@@ -348,8 +348,8 @@ describe("Wave D · Matplotlib <use> Import, Opacity & Non-Vacuous DataCoordinat
   });
 });
 
-describe("Wave D · bioTypesetRuns Wave B Parity & Protein Quaternion Ports (R05-F-01, R15-FATAL-5)", () => {
-  it("matches Wave B Rust bio_typeset.rs across nomenclature, SI, acronyms, and sub/sup metrics", () => {
+describe("Web Parity · bioTypesetRuns Rust Parity & Protein Quaternion Ports", () => {
+  it("matches Rust bio_typeset.rs across nomenclature, SI, acronyms, and sub/sup metrics", () => {
     expect(SUB_SUP_SCALE).toBe(0.74);
     expect(SUB_BASELINE_SHIFT_EM).toBe(0.18);
     expect(SUPER_BASELINE_SHIFT_EM).toBe(-0.31);
@@ -439,7 +439,7 @@ describe("Wave D · bioTypesetRuns Wave B Parity & Protein Quaternion Ports (R05
   });
 });
 
-describe("Wave D · DataBoundPlotNode Statistical Parity & SVG Export Security (C1-F01/02/03, C4-FATAL-01, R13-MINOR-3)", () => {
+describe("Web Parity · DataBoundPlotNode Statistical Parity & SVG Export Security", () => {
   it("dodges multi-series bar_points horizontally, clips Kaplan-Meier at xRange without mortality cliff, and scales dot_plot area from zero", () => {
     // 1. Multi-series bar_points dodging
     const barPlot = makeSampleDataPlot();
@@ -547,7 +547,7 @@ describe("Wave D · DataBoundPlotNode Statistical Parity & SVG Export Security (
   });
 });
 
-describe("Wave D · Schema, Canonical, Motion Validation & GhostDiff Lossless Parity (C4-FATAL-01..06, R15-FATAL-7/8)", () => {
+describe("Web Parity · Schema, Canonical, Motion Validation & GhostDiff Lossless Parity", () => {
   it("enforces schema parity, lossless canonical floats, motionHooks deletion pruning, and staggerS overflow validation", async () => {
     // 1. Canonical lossless scientific floats + empty artboard guides omission + >64 char number parsing + depth limit
     expect(encodeCanonical(-0).trim()).toBe("0");
@@ -865,7 +865,7 @@ describe("Wave D · Schema, Canonical, Motion Validation & GhostDiff Lossless Pa
   });
 });
 
-describe("Wave D · R-18 Spatial Scope Redaction, Worker Queue Serialization & Reviewer Fallback (R13-FATAL-5, R15-MAJOR-5/6)", () => {
+describe("Web Parity · Spatial Scope Redaction, Worker Queue Serialization & Reviewer Fallback", () => {
   it("scrubs raw TextNode strings, node names, and region labels under metrics_only_redaction and airgapped_local_only", () => {
     let doc = emptyDoc("r18-lasso-test");
     const secretText = makeText(doc, [20, 20], "Patient ID 99412 BRCA1+ Cohort", 8, "left");

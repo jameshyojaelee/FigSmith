@@ -1,4 +1,4 @@
-//! Loop 5 FigSmith comprehensive security, auditor rigor, and feature regression tests
+//! FigSmith comprehensive security, auditor rigor, and feature regression tests
 //! (`P0-FS-1`, `P1-FS-2..5`, `P2-FS-1..2`, `P2-FS-4..6`, Actionable `FIG-001..015` Remediation
 //! Hints, and Structured `osi-handoff-v2` Panel Verification Summary).
 
@@ -39,7 +39,7 @@ fn tiny_png(w: u32, h: u32) -> Vec<u8> {
 }
 
 fn base_doc(preset: Preset) -> FigSmithDocV1 {
-    FigSmithDocV1::new_empty(id("loop5-doc"), "Loop 5 Test Plate", preset, 100.0)
+    FigSmithDocV1::new_empty(id("hardening-doc"), "Hardening Test Plate", preset, 100.0)
 }
 
 #[test]

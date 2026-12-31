@@ -1153,7 +1153,7 @@ describe("Zero-Dependency Binary Muxers & Exporter Helpers", () => {
   });
 });
 
-describe("Loop 2 Regressions — SPDX Firewall, Catalog URLs, Multi-Action Re-Entrance & 9:16 Safe HUD", () => {
+describe("SPDX Firewall, Catalog URLs, Multi-Action Re-Entrance & 9:16 Safe HUD Regressions", () => {
   it("recomputes CC-BY eligibility strictly from SPDX, blocks < 3s CC-BY exports, and includes CC-BY-3.0 strict warning", async () => {
     const showcase = SHOWCASE_STARTERS[0].build();
     // Spoof persisted `zero_attribution_eligible: true` on all CC-BY credits — MUST NOT bypass attribution!

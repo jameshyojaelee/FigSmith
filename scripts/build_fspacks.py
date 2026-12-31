@@ -6,7 +6,7 @@ Supports:
   --rebuild-all     Rebuild ALL 8 corpus/packs/*.fspack archives, packs-index.json,
                     and apps/web/public/packs/* (pack-core-hero.fspack, pack-editorial-v3.fspack,
                     packs-manifest.json, v4-search-index.json, core-web-catalog.json)
-                    incorporating the RDKit-rebuilt W1-E chemistry shards, tightened ontology
+                    incorporating the RDKit-rebuilt chemistry shards, tightened ontology
                     synonyms, trademark/logo/reagent hygiene, explicit license_url metadata,
                     canonical cross-pack categories, and pack-core-hero hash deduplication.
   --audit           Independently audit all 8 corpus/packs/*.fspack archives + web packs.
@@ -21,11 +21,13 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -825,7 +827,7 @@ def _load_editorial_v1_v2_records() -> Tuple[List[Dict[str, Any]], Dict[str, str
 
 
 def _load_editorial_v3_records() -> Tuple[List[Dict[str, Any]], Dict[str, str]]:
-    """Load all 20 expansion_v3/shard_v3_01..20.jsonl.zst (20,000 icons incl. W1-E shard_v3_16)."""
+    """Load all 20 expansion_v3/shard_v3_01..20.jsonl.zst (20,000 icons incl. RDKit chemistry shard_v3_16)."""
     records: List[Dict[str, Any]] = []
     svgs: Dict[str, str] = {}
     seen: Set[str] = set()
@@ -1164,7 +1166,7 @@ def rebuild_all_packs(rust_helper_bin: Path, work_dir: Path) -> Dict[str, Any]:
             svgs_to_firewall[new_rec["id"]] = new_svg
     print(f"  [studio]   figsmith_studio: {len(studio_records)} icons")
 
-    # Load fresh editorial v1/v2 (5,128 bible + 50,000 shard_v2_01..20 incl. W1-E shard_v2_13..20!)
+    # Load fresh editorial v1/v2 (5,128 bible + 50,000 shard_v2_01..20 incl. RDKit chemistry shard_v2_13..20!)
     raw_ed_v12, raw_ed_v12_svgs = _load_editorial_v1_v2_records()
     ed_v12_records: List[Dict[str, Any]] = []
     for ic in raw_ed_v12:
@@ -1176,7 +1178,7 @@ def rebuild_all_packs(rust_helper_bin: Path, work_dir: Path) -> Dict[str, Any]:
             svgs_to_firewall[new_rec["id"]] = new_svg
     print(f"  [ed v1/v2] figsmith_editorial (bible + shard_v2_01..20): {len(ed_v12_records)} icons")
 
-    # Load fresh editorial v3 (20,000 shard_v3_01..20 incl. W1-E shard_v3_16!)
+    # Load fresh editorial v3 (20,000 shard_v3_01..20 incl. RDKit chemistry shard_v3_16!)
     raw_ed_v3, raw_ed_v3_svgs = _load_editorial_v3_records()
     ed_v3_records: List[Dict[str, Any]] = []
     for ic in raw_ed_v3:
@@ -1332,7 +1334,7 @@ def rebuild_all_packs(rust_helper_bin: Path, work_dir: Path) -> Dict[str, Any]:
         check=True,
     )
 
-    # Pure-Rust verification via fix_w3d_helper (ruzstd + trademark firewall + FsPack::load)
+    # Pure-Rust verification via rust pack helper (ruzstd + trademark firewall + FsPack::load)
     print("[rebuild-all] Running pure-Rust ruzstd + FsPack::load verification on all 8 packs...")
     subprocess.run([str(rust_helper_bin), "verify-packs", str(PACKS_DIR)], check=True)
     subprocess.run([str(rust_helper_bin), "verify-packs", str(WEB_PACKS_DIR)], check=True)
@@ -1470,9 +1472,10 @@ def inspect_fspack_python(pack_path: Path, max_mb: float | None = None) -> Dict[
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build or audit FigSmith .fspack archives")
-    ap.add_argument("--rebuild-all", action="store_true", help="Rebuild all 8 .fspack archives + web packs with full C3 hygiene & W1-E chemistry shards")
-    ap.add_argument("--rust-helper", type=Path, default=None, help="Path to compiled fix_w3d_helper binary for Rust figsmith-svg firewall & ruzstd verification")
-    ap.add_argument("--work-dir", type=Path, default=Path("/scratch/jameslee/tmp/fix_w3d_work"), help="Temporary working directory for batch sanitization")
+    default_work_dir = Path(os.environ.get("FIGSMITH_FSPACK_WORK_DIR", str(Path(tempfile.gettempdir()) / "figsmith_fspack_work")))
+    ap.add_argument("--rebuild-all", action="store_true", help="Rebuild all 8 .fspack archives + web packs with full hygiene & RDKit chemistry shards")
+    ap.add_argument("--rust-helper", type=Path, default=None, help="Path to compiled Rust figsmith-svg pack helper binary for firewall & ruzstd verification")
+    ap.add_argument("--work-dir", type=Path, default=default_work_dir, help="Temporary working directory for batch sanitization")
     ap.add_argument("--build", action="store_true", help="Run figsmith-ingest build-corpus via locked cargo")
     ap.add_argument(
         "--curated-hero",

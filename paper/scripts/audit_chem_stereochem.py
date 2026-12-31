@@ -1753,9 +1753,10 @@ def collect_examples(rows: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any
 
 
 def main() -> int:
+    default_repo_root = Path(os.environ.get("FIGSMITH_REPO_ROOT", Path(__file__).resolve().parents[2]))
     parser = argparse.ArgumentParser(description="Hardened RDKit + Fixed-H InChI audit v2 of FigSmith chemical corpus.")
-    parser.add_argument("--repo-root", default="/scratch/jameslee/projects/FigSmith")
-    parser.add_argument("--out", default="/scratch/jameslee/projects/FigSmith/paper/data/chem_stereochem_audit.json")
+    parser.add_argument("--repo-root", default=str(default_repo_root))
+    parser.add_argument("--out", default=str(default_repo_root / "paper/data/chem_stereochem_audit.json"))
     parser.add_argument("--workers", type=int, default=min(28, os.cpu_count() or 8))
     parser.add_argument("--pilot", type=int, default=0)
     args = parser.parse_args()

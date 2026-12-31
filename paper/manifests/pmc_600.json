@@ -2,7 +2,7 @@
   "schema_version": "figsmith.pmc_sampling_frame/1",
   "seed": 20261228,
   "created_utc": "2026-12-28T18:17:20Z",
-  "raw_storage_root": "/scratch/jameslee/paper-data/figsmith/pmc600",
+  "raw_storage_root": "data/pmc600",
   "sampling_protocol": {
     "total_figures": 600,
     "distinct_articles": 600,

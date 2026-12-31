@@ -1,4 +1,4 @@
-//! Focused regression tests for Wave A W1-D fixes in `figsmith-export`:
+//! Focused regression tests for `figsmith-export`:
 //! - `R14-F1`: `flatten_css_tokens` & `illustrator::export_illustrator_svg` never rewrite `var(...)`
 //!   inside `<text>`, `<tspan>`, `<title>`, `<desc>`, or XML character data.
 //! - `R14-M9`: literal `]]>` in `<text>` survives `clean_svg_from_tree` without XML parse failure.

@@ -1,4 +1,4 @@
-//! Loop 5 SVG security firewall hardening tests (`P0-FS-2`).
+//! SVG security firewall hardening tests.
 
 use base64::Engine as _;
 use figsmith_svg::firewall::{sanitize_and_validate, FirewallConfig, FirewallError};

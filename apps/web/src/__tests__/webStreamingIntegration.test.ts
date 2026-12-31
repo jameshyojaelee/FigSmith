@@ -166,7 +166,7 @@ afterEach(() => {
   setV4SearchIndex(null);
 });
 
-describe("Wave 2 Integration (INT-WEB-B) · 95-Template Gallery", () => {
+describe("Web Streaming Integration · 95-Template Gallery", () => {
   it("validates all 95 entries in public/templates/index.json against CuratedTemplateEntry and verifies every file exists on disk", async () => {
     const { fs } = await loadNodeHelpers();
     const indexUrl = new URL("index.json", PUBLIC_TEMPLATES_BASE);
@@ -219,7 +219,7 @@ describe("Wave 2 Integration (INT-WEB-B) · 95-Template Gallery", () => {
   });
 });
 
-describe("Wave 2 Integration (INT-WEB-B) · 76,934-Icon Stage-1 Index & Catalog Search", () => {
+describe("Web Streaming Integration · 76,934-Icon Stage-1 Index & Catalog Search", () => {
   it("loads real v4-search-index.json + packs-manifest.json (< 1.8 MiB gzipped), finds V3 fs_ed_sc3_*/ch3_*/ai3_* icons across 76,934 entries, and wires catalog.ts search", async () => {
     const { fs, zlib, searchRaw, manifestRaw, searchPayload, manifestPayload } = await loadDiskStage1Payloads();
 
@@ -292,7 +292,7 @@ describe("Wave 2 Integration (INT-WEB-B) · 76,934-Icon Stage-1 Index & Catalog 
   });
 });
 
-describe("Wave 2 Integration (INT-WEB-B) · Lazy On-Demand pack-editorial-v3 Hydration", () => {
+describe("Web Streaming Integration · Lazy On-Demand pack-editorial-v3 Hydration", () => {
   it("keeps cold boot strictly Stage-1 (< 1.8 MiB gzipped) and hydrates pack-editorial-v3 only when requested", async () => {
     const { zlib, searchRaw, manifestRaw, searchPayload, manifestPayload } = await loadDiskStage1Payloads();
     const fakeEdBytes = new Uint8Array(16_384).map((_, i) => (i * 17 + 3) & 0xff);
@@ -388,7 +388,7 @@ describe("Wave 2 Integration (INT-WEB-B) · Lazy On-Demand pack-editorial-v3 Hyd
   });
 });
 
-describe("Wave 2 Integration (INT-WEB-B) · ?demo=reviewer2 Interactive Landing Fixer", () => {
+describe("Web Streaming Integration · ?demo=reviewer2 Interactive Landing Fixer", () => {
   it("loads flawed doc (errors > 0), 1-click fixes to 0 errors / 0 warnings (score=100), and Undo restores flawed state cleanly", () => {
     expect(shouldLaunchReviewer2Demo("?demo=reviewer2")).toBe(true);
     expect(shouldLaunchReviewer2Demo("?view=studio&demo=reviewer2")).toBe(true);
@@ -460,7 +460,7 @@ describe("Wave 2 Integration (INT-WEB-B) · ?demo=reviewer2 Interactive Landing 
   });
 });
 
-describe("Wave 3 Review 5 Regressions · P0-2, P0-3, P1-1, P1-3", () => {
+describe("Web Streaming Pack Hydration & Attribution Regressions", () => {
   afterEach(() => {
     resetPackSvgCacheForTest();
     registerPackSvgFetcher(null, null);

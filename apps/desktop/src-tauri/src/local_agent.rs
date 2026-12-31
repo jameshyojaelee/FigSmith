@@ -4616,7 +4616,7 @@ mod tests {
     }
 
     #[test]
-    fn wave3_review3_chunked_sizeline_dos_trailer_crlf_and_wire_caps() {
+    fn chunked_sizeline_dos_trailer_crlf_and_wire_caps() {
         // 1. Oversized chunk SizeLine (> 4 KiB without CRLF) on GET /v1/models immediately errors.
         let get_listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let get_port = get_listener.local_addr().unwrap().port();
@@ -4738,7 +4738,7 @@ mod tests {
     }
 
     #[test]
-    fn wave3_review3_max_tool_calls_per_round_sse_char_names_and_bounded_invalid_args() {
+    fn max_tool_calls_per_round_sse_char_names_and_bounded_invalid_args() {
         // 1. MAX_TOOL_CALLS_PER_ROUND = 16 enforced on Ollama round with 17 tool calls.
         let cap_listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let cap_port = cap_listener.local_addr().unwrap().port();

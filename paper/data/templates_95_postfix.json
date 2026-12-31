@@ -2,7 +2,7 @@
   "commit_sha": "ce2e299",
   "commit_sha_full": "ce2e29981912098cb39c2c28dfe3b4413d51ebca",
   "git_dirty": true,
-  "binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+  "binary": "bin/figsmith-postfix",
   "binary_sha256": "a208167e4e01f07baa7574c9c92ac0de715bda56125973190fbe41e0a2badddf",
   "total_templates": 95,
   "corpus_inventory": {

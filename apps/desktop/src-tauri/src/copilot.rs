@@ -4627,7 +4627,7 @@ pub fn run_copilot_prompt_with_local_agent(
         });
     }
 
-    // Wave 2 Local Tool-Calling Agent Loop (`LocalToolAgentLoop`) for BOTH Ollama (`/api/chat`)
+    // Local Tool-Calling Agent Loop (`LocalToolAgentLoop`) for BOTH Ollama (`/api/chat`)
     // AND Apple Silicon MLX (`/v1/chat/completions`), bridging directly to the live MCP Harness
     // with authoritative `(documentId, rev)` injection (0 REVISION_CONFLICT) in Build AND Animate!
     if can_use_local_tool_loop {
@@ -6663,14 +6663,14 @@ echo '{"type":"result","status":"success"}'
             Arc::new(|_| {}),
         );
 
-        // Seed a real journal plate document (`fig-wave2`, rev 0) in the live bridge Harness.
+        // Seed a real journal plate document (`fig-local-agent`, rev 0) in the live bridge Harness.
         let seed_exec =
             handle.local_tool_executor(None, false, PrivacyTier::AirgappedLocalOnly);
         let seeded = seed_exec.execute_tool(
             "create_journal_plate",
             serde_json::json!({
-                "documentId": "fig-wave2",
-                "title": "Wave 2 Local Agent Test",
+                "documentId": "fig-local-agent",
+                "title": "Local Agent Test",
                 "preset": "nature-2col",
                 "heightMm": 100.0,
                 "rows": 1,
@@ -6727,7 +6727,7 @@ echo '{"type":"result","status":"success"}'
         };
         let build_exec: Arc<dyn LocalToolExecutor + Send + Sync> = Arc::new(
             handle.local_tool_executor(
-                Some("fig-wave2".to_string()),
+                Some("fig-local-agent".to_string()),
                 false,
                 PrivacyTier::AirgappedLocalOnly,
             ),
@@ -6757,7 +6757,7 @@ echo '{"type":"result","status":"success"}'
         assert_eq!(build_resp.exit_code, Some(0));
         assert_eq!(build_resp.thinking, "Planning CRISPR schematic...");
         assert_eq!(build_resp.stdout, "Built schematic with 0 conflicts.");
-        let (doc_after_build, rev_after_build) = handle.snapshot_doc("fig-wave2").unwrap();
+        let (doc_after_build, rev_after_build) = handle.snapshot_doc("fig-local-agent").unwrap();
         assert_eq!(rev_after_build, 2, "two sequential mutations must land cleanly at rev 2");
         assert!(doc_after_build.nodes.contains_key("box_a"));
         assert!(doc_after_build.nodes.contains_key("lbl_a"));
@@ -6835,7 +6835,7 @@ echo '{"type":"result","status":"success"}'
         };
         let anim_exec: Arc<dyn LocalToolExecutor + Send + Sync> = Arc::new(
             handle.local_tool_executor(
-                Some("fig-wave2".to_string()),
+                Some("fig-local-agent".to_string()),
                 true,
                 PrivacyTier::AirgappedLocalOnly,
             ),
@@ -6873,7 +6873,7 @@ echo '{"type":"result","status":"success"}'
         assert!(!sent_req.contains("Top secret finding"));
 
         // Live document motion is valid and rev incremented monotonically 2 -> 5 with 0 conflicts!
-        let (doc_after_anim, rev_after_anim) = handle.snapshot_doc("fig-wave2").unwrap();
+        let (doc_after_anim, rev_after_anim) = handle.snapshot_doc("fig-local-agent").unwrap();
         assert_eq!(rev_after_anim, 5);
         assert!(doc_after_anim.motion.is_some());
         assert!(figsmith_core::motion::validate_motion(&doc_after_anim).valid);
@@ -6998,7 +6998,7 @@ echo '{"type":"result","status":"success"}'
     }
 
     #[test]
-    fn wave3_review3_ollama_chunked_dos_airgap_zero_cli_fallback_and_typed_error() {
+    fn ollama_chunked_dos_airgap_zero_cli_fallback_and_typed_error() {
         use std::net::TcpListener;
 
         // 1. P0-1: Oversized chunk SizeLine (> 4 KiB) in run_ollama_http_chat_streaming returns HttpError.
@@ -7245,7 +7245,7 @@ echo '{"type":"result","status":"success"}'
     }
 
     #[test]
-    fn wave3_review3_scrubs_and_caps_hallucinated_tool_names_in_stream_events() {
+    fn scrubs_and_caps_hallucinated_tool_names_in_stream_events() {
         let auth = McpLaunchAuth {
             bearer_token: Some("tok_super_secret_bearer_9999".to_string()),
             runtime_dir: None,

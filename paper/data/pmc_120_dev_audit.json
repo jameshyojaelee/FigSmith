@@ -1,9 +1,9 @@
 {
   "schema_version": "figsmith.pmc_dev_audit/2",
   "created_utc": "2026-12-29T02:02:07Z",
-  "binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+  "binary": "bin/figsmith-postfix",
   "binary_sha256": "a208167e4e01f07baa7574c9c92ac0de715bda56125973190fbe41e0a2badddf",
-  "manifest": "/scratch/jameslee/projects/FigSmith/paper/manifests/pmc_600.json",
+  "manifest": "paper/manifests/pmc_600.json",
   "split_audited": "dev",
   "locked_split_touched": false,
   "n_figures": 120,

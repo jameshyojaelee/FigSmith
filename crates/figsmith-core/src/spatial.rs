@@ -1491,7 +1491,7 @@ impl SpatialIndex {
 }
 
 #[cfg(test)]
-mod wave3_protein_flip_tests {
+mod protein_flip_regression_tests {
     use super::*;
     use crate::schema::{id, ParametricProteinNode, Preset};
 

@@ -1,4 +1,4 @@
-//! Loop 9 Feature & Adversarial Hardening Suite for FigSmith:
+//! Feature & Adversarial Hardening Suite for FigSmith:
 //! 1. Recursive `additionalProperties: false` & deep `UNKNOWN_ARGUMENT` + `did_you_mean` / `didYouMean`
 //!    (`executed: false`) across all 35 MCP tools (top-level, nested objects, arrays, `anyOf`, `oneOf`,
 //!    snake_case parameter typos, and JSON-RPC `tools/call` `params` typos).
@@ -62,7 +62,7 @@ fn parse_tool_error(res: rmcp::model::CallToolResult) -> Value {
 // =================================================================================================
 
 #[test]
-fn loop9_1_all_35_mcp_tools_enforce_recursive_closed_schemas_and_deep_unknown_arg_rejection() {
+fn all_35_mcp_tools_enforce_recursive_closed_schemas_and_deep_unknown_arg_rejection() {
     let tools = FigSmithMcpServer::tools_list();
     assert_eq!(tools.len(), 38);
 
@@ -365,7 +365,7 @@ fn loop9_1_all_35_mcp_tools_enforce_recursive_closed_schemas_and_deep_unknown_ar
 // =================================================================================================
 
 #[test]
-fn loop9_2_loopback_auth_origin_crlf_and_verified_panel_push_hardening() {
+fn loopback_auth_origin_crlf_and_verified_panel_push_hardening() {
     // 1. Constant-time comparison fixes length XOR u8-truncation bug (e.g. len diff == 256!)
     let tok = "a".repeat(64);
     let padded_256 = format!("{tok}{}", "\0".repeat(256));
@@ -739,7 +739,7 @@ fn loop9_2_loopback_auth_origin_crlf_and_verified_panel_push_hardening() {
 // =================================================================================================
 
 #[test]
-fn loop9_3_preflight_report_presets_nan_bleed_dpi_font7_okabe_ito_provenance_and_cli_mcp() {
+fn preflight_report_presets_nan_bleed_dpi_font7_okabe_ito_provenance_and_cli_mcp() {
     // 1. Verify all 4 publisher families (`Nature`, `Science`, `Cell`, `PLOS`) cover
     //    `single`, `1.5`, and `double` column mm bounds cleanly.
     let expected_matrix = [
@@ -1201,7 +1201,7 @@ fn loop9_3_preflight_report_presets_nan_bleed_dpi_font7_okabe_ito_provenance_and
 // =================================================================================================
 
 #[test]
-fn loop9_4_live_stdio_and_http_closed_jsonrpc_params_and_duplicate_keys() {
+fn live_stdio_and_http_closed_jsonrpc_params_and_duplicate_keys() {
     use std::io::{BufRead, BufReader, Read, Write};
     use std::net::{SocketAddr, TcpListener, TcpStream};
     use std::process::{Command, Stdio};
@@ -1383,7 +1383,7 @@ fn make_png_chunk(ctype: &[u8; 4], payload: &[u8]) -> Vec<u8> {
 }
 
 #[test]
-fn loop9_5_png_push_crc_polyglot_apng_phi_stripping_and_calibration_dimensions() {
+fn png_push_crc_polyglot_apng_phi_stripping_and_calibration_dimensions() {
     let td = tempfile::tempdir().unwrap();
     let ws = Workspace::new(td.path());
     let mut harness = Harness::new(ws.clone(), Catalog::discover(&[]), PrivacyPolicy::default());
@@ -1579,7 +1579,7 @@ fn loop9_5_png_push_crc_polyglot_apng_phi_stripping_and_calibration_dimensions()
 // =================================================================================================
 
 #[test]
-fn loop9_6_plos_case_insensitive_target_default_preset_override_encode_and_dpi400() {
+fn plos_case_insensitive_target_default_preset_override_encode_and_dpi400() {
     let td = tempfile::tempdir().unwrap();
     let ws = Workspace::new(td.path());
 

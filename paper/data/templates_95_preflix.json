@@ -1,7 +1,7 @@
 {
   "commit_sha": "c1af481",
   "commit_sha_full": "c1af4812f9811c1d745c514d6fa4c88e97d19fdc",
-  "binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-prefix",
+  "binary": "bin/figsmith-prefix",
   "total_templates": 95,
   "summary": {
     "by_status": {

@@ -4126,7 +4126,7 @@ mod tests {
     }
 
     #[test]
-    fn wave3_review3_escalated_min_privacy_tier_and_shadow_proposal_and_pin_safety() {
+    fn escalated_min_privacy_tier_and_shadow_proposal_and_pin_safety() {
         let dir = tempdir().unwrap();
         let runtime_dir = dir.path().join(".figsmith");
         // Server privacy state is OpenLocalDefault, but client escalates request to MetricsOnlyRedaction.

@@ -1,4 +1,4 @@
-//! Loop 5 EPS raster `<image>` emission (`P1-FS-1`) and CSS token quote-breakout (`P2-FS-3`) tests.
+//! EPS raster `<image>` emission and CSS token quote-breakout hardening tests.
 
 use std::collections::BTreeMap;
 

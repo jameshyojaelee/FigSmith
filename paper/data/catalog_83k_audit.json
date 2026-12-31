@@ -7,7 +7,7 @@
     "commit_sha_full": "ce2e29981912098cb39c2c28dfe3b4413d51ebca",
     "git_dirty": true
   },
-  "figsmith_binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+  "figsmith_binary": "bin/figsmith-postfix",
   "figsmith_binary_sha256": "a208167e4e01f07baa7574c9c92ac0de715bda56125973190fbe41e0a2badddf",
   "catalog_reconciliation": {
     "reconciliation_counts": {
@@ -1209,7 +1209,7 @@
         }
       }
     },
-    "live_norm_bench_binary": "/scratch/jameslee/paper-data/figsmith/external/norm_target/release/norm_bench",
+    "live_norm_bench_binary": "bin/norm_bench",
     "live_norm_bench_elapsed_s": 2.276
   },
   "ontology_search_benchmark": {
@@ -1230,7 +1230,7 @@
     "arms": {
       "web_2_packs_bio_only_36934": {
         "arm": "web_2_packs_bio_only_36934",
-        "pack_dir": "/scratch/jameslee/tmp/fix_w4d_cat83k/bio_only_web_2_packs",
+        "pack_dir": "tmp/cat83k/bio_only_web_2_packs",
         "startup_load_s": 2.168,
         "queries_total": 293,
         "hits_nonzero": 288,
@@ -2057,7 +2057,7 @@
       },
       "web_2_packs_76934": {
         "arm": "web_2_packs_76934",
-        "pack_dir": "/scratch/jameslee/tmp/fix_w4d_cat83k/web_2_packs",
+        "pack_dir": "tmp/cat83k/web_2_packs",
         "startup_load_s": 4.038,
         "queries_total": 293,
         "hits_nonzero": 288,
@@ -2884,7 +2884,7 @@
       },
       "bio_only_8_packs_43341": {
         "arm": "bio_only_8_packs_43341",
-        "pack_dir": "/scratch/jameslee/tmp/fix_w4d_cat83k/bio_only_8_packs",
+        "pack_dir": "tmp/cat83k/bio_only_8_packs",
         "startup_load_s": 4.961,
         "queries_total": 293,
         "hits_nonzero": 293,
@@ -3711,7 +3711,7 @@
       },
       "full_8_packs_83341": {
         "arm": "full_8_packs_83341",
-        "pack_dir": "/scratch/jameslee/projects/FigSmith/corpus/packs",
+        "pack_dir": "corpus/packs",
         "startup_load_s": 9.785,
         "queries_total": 293,
         "hits_nonzero": 293,

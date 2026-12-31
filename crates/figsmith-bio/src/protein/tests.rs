@@ -1217,7 +1217,7 @@ fn p0_3_header_ss_cap_and_fast_apply() {
 }
 
 // ---------------------------------------------------------------------------
-// Wave A W1-B Regression Tests (R04 FATAL-01..06, MAJOR-01..08)
+// Protein Structure & Ribbon Projection Regression Tests
 // ---------------------------------------------------------------------------
 
 /// Compute transverse width of a quad shape (minimum of opposite edge pairs).
@@ -1706,9 +1706,11 @@ fn major02_dssp_preserves_terminal_and_break_adjacent_antiparallel_bridge() {
 
 #[test]
 fn real_rcsb_1crn_4oo8_6vxx_structural_biology_invariants() {
-    use std::path::Path;
+    use std::path::PathBuf;
 
-    let ext_dir = Path::new("/scratch/jameslee/paper-data/figsmith/external/pdb");
+    let Some(ext_dir) = std::env::var_os("FIGSMITH_EXTERNAL_PDB_DIR").map(PathBuf::from) else {
+        return;
+    };
     if !ext_dir.exists() {
         return;
     }

@@ -15,7 +15,7 @@
     "dirty": true
   },
   "environment": {
-    "figsmith_binary": "/scratch/jameslee/paper-data/figsmith/bin/figsmith-postfix",
+    "figsmith_binary": "bin/figsmith-postfix",
     "figsmith_binary_sha256": "a208167e4e01f07baa7574c9c92ac0de715bda56125973190fbe41e0a2badddf",
     "figsmith_info": {
       "name": "figsmith",

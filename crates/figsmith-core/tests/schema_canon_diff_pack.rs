@@ -1,4 +1,4 @@
-//! Wave B Worker W2-C regression & verification suite covering:
+//! Schema, canonicalization, diff, and pack regression & verification suite covering:
 //! - `canon.rs` & `io.rs` (`C4` FATAL-03): lossless scientific float serialization & `.figsmithz` round-trip
 //! - `commands.rs` (`C4` FATAL-01, FATAL-06): `motionHooks` pruning on node deletion + `Symbols`/`Artboards`/`MotionHooks` edits
 //! - `diff.rs` (`C4` FATAL-04, FATAL-05): `motionHooks`/`layers`/`provenance` hunks + all 4 merge-crash classes
@@ -1123,8 +1123,8 @@ fn build_ir_test_pack() -> FsPack {
     }
     let manifest = serde_json::json!({
         "schema_version": "figsmith.fspack.v1",
-        "pack_id": "pack-w2c-ir",
-        "title": "W2C IR",
+        "pack_id": "pack-ir-test",
+        "title": "IR Test Pack",
         "icon_count": recs.len(),
         "icons": recs
     });

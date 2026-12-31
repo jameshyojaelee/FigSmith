@@ -140,7 +140,7 @@ pub struct Fix {
     pub action: FixAction,
 }
 
-/// Concrete, actionable remediation hint for every `FIG-001..FIG-015` finding (Loop 5 upgrade).
+/// Concrete, actionable remediation hint for every `FIG-001..FIG-015` finding.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RemediationHint {

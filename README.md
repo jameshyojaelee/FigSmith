@@ -22,7 +22,7 @@
 
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/figsmith-commercial-poster.png" />
-    <img src="assets/figsmith-commercial.webp" alt="FigSmith demo showing biological schematics, the illustration library, journal layouts, the AI copilot, animation tools and the pre-submission check." width="100%" />
+    <img src="assets/figsmith-commercial.webp" alt="FigSmith demo: 76,934 illustrations, membranes, DNA and proteins drawn from parameters, 18 journal and card presets, the Reviewer #2 check going from 50 to 100, Motion Studio, and 38 local MCP tools." width="100%" />
   </picture>
 </div>
 

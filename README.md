@@ -7,6 +7,7 @@
   <p>
     <a href="https://jameshyojaelee.github.io/FigSmith/download/"><img src="assets/btn-download.svg" alt="Download Desktop" height="40" /></a>&nbsp;&nbsp;
     <a href="https://jameshyojaelee.github.io/FigSmith/"><img src="assets/btn-web.svg" alt="Launch Web Studio" height="40" /></a>&nbsp;&nbsp;
+    <a href="https://jameshyojaelee.github.io/FigSmith/guide/"><img src="assets/btn-guide.svg" alt="Interactive Guide Book" height="40" /></a>&nbsp;&nbsp;
     <a href="https://jameshyojaelee.github.io/FigSmith/showcase/"><img src="assets/btn-showcase.svg" alt="Interactive Showcase" height="40" /></a>&nbsp;&nbsp;
     <a href="#quick-start"><img src="assets/btn-cli.svg" alt="CLI &amp; MCP Setup" height="40" /></a>
   </p>

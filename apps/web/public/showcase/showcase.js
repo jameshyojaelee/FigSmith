@@ -13,9 +13,32 @@ function syncThemeButton() {
 }
 syncThemeButton();
 themeBtn.onclick = () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  syncThemeButton();
-  try { localStorage.setItem('figsmith:theme', root.dataset.theme); } catch {}
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  const apply = () => {
+    root.dataset.theme = next;
+    syncThemeButton();
+    try { localStorage.setItem('figsmith:theme', root.dataset.theme); } catch {}
+  };
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !document.startViewTransition || document.hidden) {
+    apply();
+    return;
+  }
+  root.classList.add('vt-active', 'vt-theme');
+  const vt = document.startViewTransition(apply);
+  vt.ready.then(() => {
+    const r = themeBtn.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 480, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+    );
+  }).catch(() => {});
+  vt.finished.catch(() => {}).then(() => {
+    root.classList.remove('vt-active', 'vt-theme');
+  });
 };
 
 function setMenuOpen(open) {
@@ -25,7 +48,14 @@ function setMenuOpen(open) {
 $('#menu').onclick = () => setMenuOpen(!$('#links').classList.contains('open'));
 $('#links').onclick = () => setMenuOpen(false);
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && $('#links').classList.contains('open')) {
+  if (event.key !== 'Escape') return;
+  const dlg = $('#showcase-proof-dialog');
+  if (dlg && dlg.open) {
+    if (dlg.close) dlg.close();
+    else dlg.removeAttribute('open');
+    return;
+  }
+  if ($('#links').classList.contains('open')) {
     setMenuOpen(false);
     $('#menu').focus();
   }
@@ -285,6 +315,7 @@ function renderProtein() {
   const yawDeg = Math.round(((heroState.yaw * 180) / Math.PI) % 360);
   const pitchDeg = Math.round((heroState.pitch * 180) / Math.PI);
   $('#angle-readout').textContent = `yaw ${yawDeg}° · pitch ${pitchDeg}°`;
+  stage.setAttribute('aria-label', `Interactive 3D vector protein (${heroState.style}), yaw ${yawDeg} degrees, pitch ${pitchDeg} degrees. Drag or press arrow keys to rotate.`);
   const modeMap = {
     ribbon: 'CartoonRibbon · SVG',
     goodsell: 'GoodsellSilhouette · SVG',
@@ -1194,3 +1225,310 @@ wireToggleGroup('.filters', (_idx, btn) => {
    Initial Render
    ========================================================================= */
 syncReviewer2();
+
+/* =========================================================================
+   Additive Enhancements: Scroll Progress Rail, Gliding Seg-Group Thumbs,
+   Video & Feature Animation Reel Theater, and Validation Proof Lightbox
+   ========================================================================= */
+(function initShowcaseEnhancements() {
+  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1. Gliding thumb on .seg-group controls */
+  document.querySelectorAll('.seg-group').forEach(group => {
+    if (group.querySelector(':scope > .seg-thumb')) return;
+    const thumb = document.createElement('span');
+    thumb.className = 'seg-thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+    group.prepend(thumb);
+    group.classList.add('has-thumb');
+    let placed = false;
+    function place(glide) {
+      const on = group.querySelector('button[aria-pressed="true"], button[aria-selected="true"]');
+      if (!on || !on.offsetWidth) {
+        placed = false;
+        thumb.style.opacity = '0';
+        return;
+      }
+      thumb.classList.toggle('glide', glide && placed && !reduced());
+      thumb.style.width = `${on.offsetWidth}px`;
+      thumb.style.height = `${on.offsetHeight}px`;
+      thumb.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+      thumb.style.opacity = '1';
+      placed = true;
+    }
+    new MutationObserver(() => place(true)).observe(group, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['aria-pressed', 'aria-selected'],
+    });
+    const ro = new ResizeObserver(() => place(false));
+    ro.observe(group);
+    group.querySelectorAll('button').forEach(b => ro.observe(b));
+    place(false);
+  });
+
+  /* 2. Topbar scroll progress rail & current section indicator */
+  const rail = $('.progress-rail');
+  const navAnchors = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+  const targets = navAnchors
+    .map(a => ({ link: a, el: document.getElementById(a.hash.slice(1)) }))
+    .filter(t => t.el);
+  let queued = false;
+  function updateRail() {
+    queued = false;
+    if (rail) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const frac = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      rail.style.transform = `scaleX(${frac})`;
+    }
+    const line = window.innerHeight * 0.35;
+    let current = null;
+    let best = -Infinity;
+    targets.forEach(t => {
+      const top = t.el.getBoundingClientRect().top;
+      if (top <= line && top > best) { best = top; current = t.link; }
+    });
+    targets.forEach(t => {
+      if (t.link === current) t.link.setAttribute('aria-current', 'location');
+      else t.link.removeAttribute('aria-current');
+    });
+  }
+  function queueRail() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(updateRail);
+  }
+  window.addEventListener('scroll', queueRail, { passive: true });
+  window.addEventListener('resize', queueRail);
+  updateRail();
+
+  /* 3. Video & Feature Animation Reel Theater (accurate v0.4 counts) */
+  // Poster text goes into SVG markup, so a raw & would make the image fail to load.
+  const xmlText = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function makePoster(title, sub) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#141311"/><rect x="44" y="44" width="872" height="452" rx="12" fill="#1c1a17" stroke="rgba(244,241,234,0.16)"/><rect x="44" y="44" width="872" height="4" fill="#de7454"/><text x="80" y="114" fill="#de7454" font-family="ui-monospace,Menlo,monospace" font-size="16" font-weight="700">FIGSMITH v0.4 · 76,934 WEB ICONS · 18 PRESETS · 38 MCP TOOLS</text><text x="80" y="210" fill="#f4f1ea" font-family="-apple-system,Inter,sans-serif" font-size="40" font-weight="700">${xmlText(title)}</text><text x="80" y="260" fill="#c2bcb2" font-family="-apple-system,Inter,sans-serif" font-size="22">${xmlText(sub)}</text></svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+
+  const reels = [
+    {
+      id: 'walkthrough',
+      kind: 'video',
+      src: './media/figsmith-guide-walkthrough.mp4',
+      thumb: './media/demo-bioprimitives-icons.webp',
+      fallback: makePoster('Full Studio Walkthrough', '76,934 web icons · 18 journal presets · Reviewer #2 preflight'),
+      title: 'Full Studio Walkthrough',
+      short: 'End-to-end drafting, icons & preflight',
+      desc: ' — Physical-mm journal plates, 76,934 deduplicated web icons, deterministic Reviewer #2 preflight, and Motion Studio.',
+      meta: 'MP4 · 1280×720 · 19.6 s',
+      guideHref: '../guide/#ch-quickstart',
+    },
+    {
+      id: 'bioprimitives',
+      kind: 'image',
+      src: './media/demo-bioprimitives-icons.webp',
+      thumb: './media/demo-bioprimitives-icons.webp',
+      fallback: makePoster('Bio-Primitives & 76,934 Icons', 'Normal-offset bilayers, 130° B-DNA & RDKit chemistry'),
+      title: 'Bio-Primitives & Icons',
+      short: 'Bilayers, 130° B-DNA & 76,934 icons',
+      desc: ' — Curvature-consistent bilayers, 130° major/minor-groove B-DNA, and instant search across 83,341 8-pack entries.',
+      meta: 'WebP · 960×540 · Animated',
+      guideHref: '../guide/#ch-bioprimitives',
+    },
+    {
+      id: 'plates',
+      kind: 'image',
+      src: './media/demo-journal-plate-handoff.webp',
+      thumb: './media/demo-journal-plate-handoff.webp',
+      fallback: makePoster('Journal Plates & Handoff', '18 presets · BioSuite links · Illustrator named-layer SVG'),
+      title: 'Journal Plates & Handoff',
+      short: '18 presets, BioSuite & Illustrator SVG',
+      desc: ' — Compose Nature, Science, Cell, and PLOS plates with live BioSuite links and clean Illustrator/Inkscape vector handoff.',
+      meta: 'WebP · 960×540 · Animated',
+      guideHref: '../guide/#ch-interop',
+    },
+    {
+      id: 'reviewer',
+      kind: 'image',
+      src: './media/demo-reviewer2-autofix.webp',
+      thumb: './media/demo-reviewer2-autofix.webp',
+      fallback: makePoster('Reviewer #2 Preflight', 'FIG-001–FIG-015 deterministic audit & exit-4 CI gate'),
+      title: 'Reviewer #2 Preflight',
+      short: 'FIG-001–FIG-015, CVD & D4 integrity',
+      desc: ' — Catch print font floors, low-DPI rasters, deuteranopia collisions, missing scale bars, and duplicate microscopy panels.',
+      meta: 'WebP · 960×540 · Animated',
+      guideHref: '../guide/#ch-reviewer',
+    },
+    {
+      id: 'motion',
+      kind: 'image',
+      src: './media/demo-motion-studio-export.webp',
+      thumb: './media/demo-motion-studio-export.webp',
+      fallback: makePoster('Motion Studio & Video Abstracts', 'Declarative timelines · MP4, WebP, GIF & WebM'),
+      title: 'Motion Studio Export',
+      short: 'Declarative timelines & video abstracts',
+      desc: ' — Animate static figures non-destructively using beats, spotlights, and camera pans for talks and journal video abstracts.',
+      meta: 'WebP · 960×540 · Animated',
+      guideHref: '../guide/#ch-motion',
+    },
+  ];
+
+  const screen = $('#showcase-theater-screen');
+  const railEl = $('#showcase-theater-rail');
+  const titleEl = $('#showcase-theater-title');
+  const descEl = $('#showcase-theater-desc');
+  const metaEl = $('#showcase-theater-meta');
+  const guideEl = $('#showcase-theater-guide');
+  let activeShowcaseReelIdx = 0;
+
+  function showReel(idx, forcePlay) {
+    activeShowcaseReelIdx = idx;
+    const item = reels[idx] || reels[0];
+    if (!screen) return;
+    screen.innerHTML = '';
+    if (reduced() && !forcePlay) {
+      const img = document.createElement('img');
+      img.src = item.fallback;
+      img.alt = item.title;
+      const play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'btn btn-primary';
+      play.style.position = 'absolute';
+      play.style.left = '16px';
+      play.style.bottom = '16px';
+      play.textContent = item.kind === 'video' ? 'Play video walkthrough' : 'Play animated clip';
+      play.onclick = () => showReel(idx, true);
+      screen.append(img, play);
+    } else if (item.kind === 'video') {
+      const v = document.createElement('video');
+      v.controls = true;
+      v.playsInline = true;
+      v.muted = true;
+      v.preload = 'metadata';
+      v.poster = item.fallback;
+      v.setAttribute('aria-label', item.title);
+      const s = document.createElement('source');
+      s.src = item.src;
+      s.type = 'video/mp4';
+      v.append(s);
+      v.onerror = () => {
+        screen.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = item.fallback;
+        img.alt = item.title;
+        screen.append(img);
+      };
+      screen.append(v);
+      if (forcePlay) {
+        if (v.play) v.play().catch(() => {});
+        v.focus({ preventScroll: true });
+      }
+    } else {
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = item.title;
+      img.onerror = () => { if (img.src !== item.fallback) img.src = item.fallback; };
+      screen.append(img);
+      if (forcePlay && railEl) {
+        const activeBtn = railEl.querySelector(`.theater-item[data-reel-id="${item.id}"]`);
+        if (activeBtn && activeBtn.focus) activeBtn.focus({ preventScroll: true });
+      }
+    }
+    if (titleEl) titleEl.textContent = item.title;
+    if (descEl) descEl.textContent = item.desc;
+    if (metaEl) metaEl.textContent = item.meta;
+    if (guideEl) guideEl.href = item.guideHref;
+    if (railEl) {
+      railEl.querySelectorAll('.theater-item').forEach((b, i) => {
+        b.setAttribute('aria-pressed', String(i === idx));
+      });
+    }
+  }
+
+  if (railEl && screen) {
+    reels.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theater-item';
+      btn.dataset.reelId = item.id;
+      btn.setAttribute('aria-pressed', String(idx === 0));
+      const img = document.createElement('img');
+      img.src = reduced() ? item.fallback : item.thumb;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = () => { if (img.src !== item.fallback) img.src = item.fallback; };
+      const copy = document.createElement('div');
+      copy.innerHTML = `<strong>${item.title}</strong><span>${item.short}</span>`;
+      btn.append(img, copy);
+      btn.onclick = () => showReel(idx, false);
+      railEl.append(btn);
+    });
+    showReel(0, false);
+  }
+
+  if (window.matchMedia) {
+    const motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionMql.addEventListener) {
+      motionMql.addEventListener('change', () => {
+        if (reduced() && heroState.autoOrbit) {
+          heroState.autoOrbit = false;
+          cancelAnimationFrame(orbitRaf);
+          const orbitBtn = $('#orbit-toggle');
+          if (orbitBtn) orbitBtn.setAttribute('aria-pressed', 'false');
+        }
+        if (railEl) {
+          railEl.querySelectorAll('.theater-item').forEach((btn, i) => {
+            const item = reels[i];
+            const tImg = btn.querySelector('img');
+            if (item && tImg) tImg.src = reduced() ? item.fallback : item.thumb;
+          });
+        }
+        if (screen) showReel(activeShowcaseReelIdx, false);
+      });
+    }
+  }
+
+  /* 4. Proof lightbox dialog */
+  const dlg = $('#showcase-proof-dialog');
+  const openBtn = $('#showcase-proof-open');
+  const closeBtn = $('#showcase-proof-close');
+  const zoomBtn = $('#showcase-proof-zoom');
+  const proofImg = $('#showcase-proof-img');
+  const syncZoomState = () => {
+    if (zoomBtn && dlg) zoomBtn.setAttribute('aria-pressed', String(dlg.classList.contains('zoomed')));
+  };
+  if (proofImg) {
+    proofImg.onerror = () => {
+      if (proofImg.dataset.fallbackApplied) return;
+      proofImg.dataset.fallbackApplied = '1';
+      proofImg.src = makePoster('8-Track Public Data Validation Showcase', 'PubChem, Reactome, Wikimedia & PubMed verified outputs');
+    };
+  }
+  if (openBtn && dlg) {
+    openBtn.onclick = () => {
+      dlg.classList.remove('zoomed');
+      syncZoomState();
+      if (dlg.showModal) dlg.showModal();
+      else dlg.setAttribute('open', '');
+    };
+  }
+  if (closeBtn && dlg) {
+    closeBtn.onclick = () => {
+      if (dlg.close) dlg.close();
+      else dlg.removeAttribute('open');
+    };
+  }
+  if (zoomBtn && dlg) {
+    zoomBtn.onclick = () => {
+      dlg.classList.toggle('zoomed');
+      syncZoomState();
+    };
+  }
+  if (proofImg && dlg) {
+    proofImg.onclick = () => {
+      dlg.classList.toggle('zoomed');
+      syncZoomState();
+    };
+  }
+  if (dlg) dlg.onclick = e => { if (e.target === dlg && dlg.close) dlg.close(); };
+})();

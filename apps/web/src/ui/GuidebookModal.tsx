@@ -323,7 +323,7 @@ function ChapterIllustration({ kind }: { kind: GuideIllustrationKind }) {
           {/* Local MCP Gate */}
           <rect x="212" y="42" width="144" height="80" rx="7" fill="var(--lift)" stroke="var(--accent-border)" />
           <text x="284" y="66" textAnchor="middle" fill="var(--accent-text)" fontSize="9.5" fontFamily="var(--mono)" fontWeight="600">LOCAL MCP :47861</text>
-          <text x="284" y="86" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="600" fontFamily="var(--ui)">34 Schema Tools</text>
+          <text x="284" y="86" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="600" fontFamily="var(--ui)">38 Schema Tools</text>
           <text x="284" y="105" textAnchor="middle" fill="var(--green)" fontSize="9.5" fontFamily="var(--mono)">$0 FigSmith AI fees</text>
           {/* 3 Privacy Tiers */}
           <line x1="356" y1="82" x2="394" y2="82" stroke="var(--accent)" strokeWidth="1.8" />

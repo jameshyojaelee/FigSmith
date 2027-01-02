@@ -10,7 +10,12 @@ on:
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'assets/fonts/**'
+      - 'assets/guide-demos/**'
       - 'corpus/templates/**'
+      - 'corpus/qa/public_validation_showcase.png'
+      - 'docs/site/guide/**'
+      - 'scripts/sync-guide.sh'
+      - 'scripts/stage_guide_media.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -55,8 +60,14 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Sync offline Guide Book into web public directory
+        run: bash scripts/sync-guide.sh
+
       - name: Build WASM + FigSmith Web Studio and Download Portal
         run: npm run build
+
+      - name: Stage guide and showcase media
+        run: node scripts/stage_guide_media.mjs
 
       - name: Inject Cloudflare Web Analytics (GitHub Pages only)
         if: ${{ vars.CF_WEB_ANALYTICS_TOKEN != '' }}

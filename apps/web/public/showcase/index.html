@@ -6,12 +6,7 @@
   <title>FigSmith — Scientific Vector, 3D Protein &amp; Reviewer #2 Studio</title>
   <meta name="description" content="Local-first MIT scientific figure studio: 76,934 deduplicated web vectors (83,341 across 8 packs), pure-Rust 3D AlphaFold/PDB projection, native empirical data plots, deterministic Reviewer #2 preflight, 38 MCP tools, and 9 coding-agent skills.">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <script>
-    try {
-      const saved = localStorage.getItem('figsmith:theme');
-      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
-    } catch {}
-  </script>
+  <script src="theme-init.js"></script>
   <link rel="stylesheet" href="showcase.css">
   <script defer src="showcase.js"></script>
 </head>
@@ -19,6 +14,7 @@
   <a href="#main" class="skip">Skip to content</a>
 
   <header class="topbar">
+    <div class="progress-rail" aria-hidden="true"></div>
     <nav class="shell nav-inner" aria-label="Primary">
       <a class="brand" href="#top">
         <img src="../favicon.svg" width="26" height="26" alt="">
@@ -27,8 +23,10 @@
       </a>
       <div id="links" class="nav-links">
         <a href="#workbench">Workbench</a>
+        <a href="#reel">Walkthroughs</a>
         <a href="#upgrade">Upgrade Draft</a>
         <a href="#gallery">CNS Plates</a>
+        <a href="#validation">Validation</a>
         <a href="#install">Agent Skills</a>
         <a href="../download/">Download</a>
         <a href="../guide/">Guide</a>
@@ -129,7 +127,9 @@
                   <svg
                     id="protein-stage"
                     viewBox="0 0 340 270"
-                    role="img"
+                    role="application"
+                    aria-roledescription="3D protein orbit stage"
+                    aria-describedby="angle-readout"
                     tabindex="0"
                     aria-label="Interactive 3D vector protein ribbon. Drag or press arrow keys to rotate."
                   ></svg>
@@ -191,6 +191,90 @@
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 1B: Video & Feature Animation Reel Theater (Additive)
+         ================================================================ -->
+    <section id="reel" class="band">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow mono">VIDEO WALKTHROUGH &amp; FEATURE REELS</p>
+            <h2>See bio-primitives, journal handoff, Reviewer #2 &amp; Motion Studio live</h2>
+          </div>
+          <div class="section-actions">
+            <a class="btn btn-secondary" href="../guide/#reel">Open Full Interactive Guide →</a>
+          </div>
+        </div>
+
+        <div class="media-theater" id="showcase-media-theater">
+          <div class="theater-main">
+            <div class="theater-screen" id="showcase-theater-screen"></div>
+            <div class="theater-caption">
+              <div>
+                <strong id="showcase-theater-title">Full Studio Walkthrough</strong>
+                <span id="showcase-theater-desc"></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <span class="mono" id="showcase-theater-meta"></span>
+                <a id="showcase-theater-guide" class="foot-link mono" href="../guide/#ch-quickstart">Read in Guide →</a>
+              </div>
+            </div>
+          </div>
+          <div class="theater-rail" id="showcase-theater-rail" role="group" aria-label="FigSmith feature reels"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 1C: Which Figure Do I Need? Quick Chooser (Additive)
+         ================================================================ -->
+    <section id="chooser" class="band">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow mono">QUICK CHOOSER · GUIDE &amp; TEMPLATE ROUTER</p>
+            <h2>Which figure do I need?</h2>
+          </div>
+          <div class="section-actions">
+            <a class="btn btn-secondary" href="../guide/#chooser">Interactive Router in Guide →</a>
+          </div>
+        </div>
+
+        <div class="chooser-grid" aria-label="Quick figure chooser">
+          <a href="../guide/#ch-bioprimitives">
+            <strong>Mechanism &amp; Lipid Bilayer</strong>
+            <span>Normal-offset membranes, 130° B-DNA, receptor docking, and 76,934 icons.</span>
+            <span class="mono">Guide: Bio-Primitives →</span>
+          </a>
+          <a href="../?template=v4_fusion_simpson_cell_subtypes">
+            <strong>Data + Schematic CNS Plate</strong>
+            <span>Bind live CSV/TSV plots beside schematics at 0.000 mm coordinate lock.</span>
+            <span class="mono">Studio: V4 Fusion Plate →</span>
+          </a>
+          <a href="../?template=v3_struct_cryoem_to_atomic_model">
+            <strong>3D AlphaFold / PDB Protein</strong>
+            <span>Project atomic PDB/mmCIF models into Ribbon, Goodsell, or pLDDT vectors.</span>
+            <span class="mono">Studio: Structural Plate →</span>
+          </a>
+          <a href="../guide/#ch-reviewer">
+            <strong>Microscopy &amp; PLOS-PACE TIFF</strong>
+            <span>Run FIG-001–FIG-015, D4 duplicate scan, scale bars, and <= 10 MB LZW TIFF.</span>
+            <span class="mono">Guide: Reviewer #2 Lab →</span>
+          </a>
+          <a href="../guide/#ch-motion">
+            <strong>Video Abstract &amp; Talk Movie</strong>
+            <span>Declarative Motion Studio timelines exported to MP4, WebP, GIF, or WebM.</span>
+            <span class="mono">Guide: Motion Studio →</span>
+          </a>
+          <a href="../guide/#ch-ai-mcp">
+            <strong>AI Agent &amp; Figures-as-Code</strong>
+            <span>38 closed-schema MCP tools, 9 skills, R-18 Privacy Shield, and exit-4 CI.</span>
+            <span class="mono">Guide: 38 MCP &amp; Privacy →</span>
+          </a>
         </div>
       </div>
     </section>
@@ -268,7 +352,7 @@
         </div>
 
         <div class="plate-selector" role="tablist" aria-label="CNS journal plates" id="journals">
-          <button role="tab" id="nature" class="plate-tab" aria-selected="true" aria-controls="proof">
+          <button type="button" role="tab" id="nature" class="plate-tab" aria-selected="true" aria-controls="proof">
             <span class="tab-top">
               <strong class="mono">Nature · 183 mm</strong>
               <span class="score-chip mono">100/100</span>
@@ -276,7 +360,7 @@
             <span class="tab-title">CD8⁺ T-cell states &amp; Simpson’s paradox</span>
             <span class="tab-meta mono">34 nodes · 2 data plots · 3 CC0 icons</span>
           </button>
-          <button role="tab" id="cell" class="plate-tab" aria-selected="false" aria-controls="proof">
+          <button type="button" role="tab" id="cell" class="plate-tab" aria-selected="false" aria-controls="proof">
             <span class="tab-top">
               <strong class="mono">Cell · 174 mm</strong>
               <span class="score-chip mono">100/100</span>
@@ -284,7 +368,7 @@
             <span class="tab-title">CRISPR screen &amp; knockout validation</span>
             <span class="tab-meta mono">29 nodes · 2 data plots · 4 CC0 icons</span>
           </button>
-          <button role="tab" id="science" class="plate-tab" aria-selected="false" aria-controls="proof">
+          <button type="button" role="tab" id="science" class="plate-tab" aria-selected="false" aria-controls="proof">
             <span class="tab-top">
               <strong class="mono">Nature 2-col · 183 mm</strong>
               <span class="score-chip mono">100/100</span>
@@ -340,10 +424,10 @@
 
         <div class="terminal-box">
           <div class="terminal-tabs" role="tablist" aria-label="Agent runtime" id="agents">
-            <button role="tab" id="codex" aria-selected="true" aria-controls="setup">Codex</button>
-            <button role="tab" id="claude" aria-selected="false" aria-controls="setup">Claude Code</button>
-            <button role="tab" id="opencode" aria-selected="false" aria-controls="setup">OpenCode</button>
-            <button role="tab" id="cli" aria-selected="false" aria-controls="setup">CLI · Quarto / Typst</button>
+            <button type="button" role="tab" id="codex" aria-selected="true" aria-controls="setup">Codex</button>
+            <button type="button" role="tab" id="claude" aria-selected="false" aria-controls="setup">Claude Code</button>
+            <button type="button" role="tab" id="opencode" aria-selected="false" aria-controls="setup">OpenCode</button>
+            <button type="button" role="tab" id="cli" aria-selected="false" aria-controls="setup">CLI · Quarto / Typst</button>
           </div>
           <div id="setup" class="terminal-body" role="tabpanel" aria-labelledby="codex">
             <div class="cmd-line">
@@ -404,6 +488,72 @@
         </ul>
       </div>
     </section>
+
+    <!-- ================================================================
+         SECTION 5: 8-Track Audited Validation Highlights Strip (Additive)
+         ================================================================ -->
+    <section id="validation" class="band">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow mono">8-TRACK PUBLIC DATA VALIDATION · OVERALL GATE: PASS</p>
+            <h2>Verified against real PubChem, Reactome, Wikimedia &amp; PubMed data</h2>
+          </div>
+          <div class="section-actions">
+            <button type="button" id="showcase-proof-open" class="btn btn-secondary">Inspect Validation Sheet</button>
+            <a class="btn btn-primary" href="../guide/#validation">Explore All 8 Tracks in Guide →</a>
+          </div>
+        </div>
+
+        <ul class="validation-strip" aria-label="Audited validation track highlights">
+          <li>
+            <strong>15 / 15</strong>
+            <span>Adversarial SVG bombs &amp; bad licenses blocked (100%); 1,199/1,200 corpus &amp; 56/56 unseen SVGs passed.</span>
+          </li>
+          <li>
+            <strong>67 / 67</strong>
+            <span>Bio-geometry stress cases passed (32 RNA, 20 gene/plasmid loci, 15 vesicles; 0 panics, 0 NaN/Inf).</span>
+          </li>
+          <li>
+            <strong>6 / 6 SBS</strong>
+            <span>Live PubChem BioAssay plates (6 to 384 wells) passed OKLab continuous &amp; Okabe-Ito categorical checks.</span>
+          </li>
+          <li>
+            <strong>95 / 95</strong>
+            <span>Starter templates &amp; 16/16 journal presets passed PDF MediaBox verification (0.0 pt error) + 10/10 Reactome.</span>
+          </li>
+          <li>
+            <strong>8 / 8 Traps</strong>
+            <span>Microscopy &amp; ZIP traversal traps caught; PLOS-PACE LZW+Pred2 sRGB TIFF verified at 450 DPI (9.40 MB).</span>
+          </li>
+          <li>
+            <strong>65 / 65</strong>
+            <span>Live NCBI PubMed titles &amp; 12/12 wet-lab Unicode notations selectable in Arimo + STIX Two Math PDFs.</span>
+          </li>
+          <li>
+            <strong>98.0% P@1</strong>
+            <span>293/293 ontology queries hit across 83,341 entries (8 packs), 0.629 ms p50 latency, 0 trademark leaks.</span>
+          </li>
+          <li>
+            <strong>38 / 38 MCP</strong>
+            <span>Live STDIO MCP tools, 7 prompts, 8 resources, 1-line Git diff, and R-18 Privacy Shield verified.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <dialog class="proof-dialog" id="showcase-proof-dialog" aria-labelledby="showcase-proof-title">
+      <div class="proof-bar">
+        <span id="showcase-proof-title">8-Track Public Data Validation Showcase</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="mini-btn" id="showcase-proof-zoom" aria-pressed="false">Toggle 100% Zoom</button>
+          <button type="button" class="mini-btn" id="showcase-proof-close">Close ✕</button>
+        </div>
+      </div>
+      <div class="proof-scroll" tabindex="0" role="region" aria-label="Verification sheet viewport">
+        <img id="showcase-proof-img" src="./media/public_validation_showcase.png" alt="8-Track public data validation contact sheet" loading="lazy">
+      </div>
+    </dialog>
 
     <!-- Hidden SVG filter for live Deuteranopia colorblind simulation -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">

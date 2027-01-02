@@ -3,6 +3,20 @@
    Native visual language aligned with FigSmith Web & Desktop Studio
    ========================================================================= */
 
+/* Same offline face as the guide, used where no system UI sans is installed. */
+@font-face {
+  font-family: "Arimo";
+  src: url("../fonts/Arimo-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Arimo";
+  src: url("../fonts/Arimo-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -15,19 +29,22 @@
   --rim: rgba(244, 241, 234, 0.17);
   --text: #f4f1ea;
   --sub: #c2bcb2;
-  --muted: #8c867c;
+  --muted: #968f85;
   --accent: #de7454;
+  --accent-ink: #de7454;
+  --accent-fill: #de7454;
+  --on-accent: #1b0f0a;
   --accent-hover: #ea8567;
   --accent-soft: rgba(222, 116, 84, 0.14);
   --accent-border: rgba(222, 116, 84, 0.36);
   --blue: #6794b8;
-  --green: #52a386;
+  --green: #5fb294;
   --green-soft: rgba(82, 163, 134, 0.14);
   --green-border: rgba(82, 163, 134, 0.36);
   --amber: #d99b43;
   --amber-soft: rgba(217, 155, 67, 0.15);
   --amber-border: rgba(217, 155, 67, 0.38);
-  --red: #e06c68;
+  --red: #e87d79;
   --red-soft: rgba(224, 108, 104, 0.14);
   --red-border: rgba(224, 108, 104, 0.38);
   --plate-bg: #ffffff;
@@ -35,7 +52,7 @@
   --plate-muted: #5a564f;
   --plate-rule: #dedad2;
   --shadow: 0 22px 54px rgba(0, 0, 0, 0.52), 0 4px 14px rgba(0, 0, 0, 0.36);
-  --sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", "Arimo", system-ui, sans-serif;
   --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 
@@ -50,19 +67,22 @@
   --rim: rgba(23, 22, 20, 0.18);
   --text: #171614;
   --sub: #4a4741;
-  --muted: #6e6a62;
+  --muted: #68645c;
   --accent: #c85a3a;
-  --accent-hover: #b24c2e;
+  --accent-ink: #a8452a;
+  --accent-fill: #b84c2e;
+  --on-accent: #ffffff;
+  --accent-hover: #a8452a;
   --accent-soft: rgba(200, 90, 58, 0.1);
   --accent-border: rgba(200, 90, 58, 0.32);
   --blue: #2f6c96;
-  --green: #1e7d5c;
+  --green: #1a6e51;
   --green-soft: rgba(30, 125, 92, 0.11);
   --green-border: rgba(30, 125, 92, 0.32);
-  --amber: #b47214;
+  --amber: #8c560b;
   --amber-soft: rgba(180, 114, 20, 0.11);
   --amber-border: rgba(180, 114, 20, 0.32);
-  --red: #c4433f;
+  --red: #b53a36;
   --red-soft: rgba(196, 67, 63, 0.1);
   --red-border: rgba(196, 67, 63, 0.32);
   --plate-bg: #ffffff;
@@ -201,8 +221,8 @@ button {
   transition: background 0.14s, transform 0.12s;
 }
 .nav-cta:hover {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 
 .icon-btn {
@@ -302,8 +322,8 @@ button {
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   border: 1px solid transparent;
 }
 .btn-primary:hover {
@@ -351,6 +371,12 @@ button {
   font: 700 20px/1.15 var(--mono);
   letter-spacing: -0.02em;
   color: var(--text);
+}
+/* The last cell holds a sentence, not a number. */
+.telemetry-cell:last-child dd {
+  font: 500 13.5px/1.45 var(--sans);
+  letter-spacing: normal;
+  color: var(--sub);
 }
 
 /* =========================================================================
@@ -432,7 +458,7 @@ button {
 .mini-btn[aria-pressed="true"] {
   background: var(--accent-soft);
   border-color: var(--accent-border);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .r2-pill {
@@ -608,7 +634,7 @@ button {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .r2-dock-hint {
@@ -702,7 +728,7 @@ button {
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--accent);
+  color: var(--accent-ink);
   margin-bottom: 8px;
 }
 
@@ -711,7 +737,8 @@ button {
   font-weight: 730;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  max-width: 28ch;
+  max-width: 34ch;
+  text-wrap: balance;
 }
 
 .section-actions,
@@ -843,8 +870,8 @@ button {
   font-size: 16px;
   font-weight: 700;
   border-radius: 50%;
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
 }
 
@@ -977,7 +1004,7 @@ button {
   text-decoration-color: var(--rim);
 }
 .foot-link:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration-color: var(--accent);
 }
 
@@ -1031,7 +1058,7 @@ button {
 }
 
 .prompt {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
@@ -1054,7 +1081,7 @@ button {
 }
 .copy-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .cmd-note {
@@ -1086,7 +1113,7 @@ button {
 .filters button[aria-pressed="true"] {
   background: var(--accent-soft);
   border-color: var(--accent-border);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .skills-grid {
@@ -1121,7 +1148,7 @@ button {
   padding: 2px 7px;
   border-radius: 4px;
   background: var(--lift);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .skills-grid h3 {
@@ -1162,7 +1189,7 @@ button {
 }
 .footer-meta a:hover,
 .footer-links a:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .footer-links {
@@ -1235,7 +1262,232 @@ button {
   }
 }
 
+@media (max-width: 400px) {
+  .nav-inner { gap: 10px; }
+  .topbar .ver-pill { display: none; }
+  .nav-cta { padding-inline: 10px; white-space: nowrap; }
+}
+@media (max-width: 340px) {
+  .nav-inner,
+  .nav-controls { gap: 6px; }
+}
+
 @media (max-width: 540px) {
   .proof-stage { padding: 6px; }
   .proof-spread { padding: 4px 0; }
+}
+
+/* =========================================================================
+   Additions: scroll progress, gliding segments, theme transition, animation
+   reel, quick chooser, validation strip, proof lightbox, plate loupe.
+   Everything below is new; no rule above is overridden for existing markup.
+   ========================================================================= */
+:root {
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-seat: cubic-bezier(0.3, 1.28, 0.5, 1);
+}
+
+/* Scroll progress. Place inside .topbar; motion.js sets scaleX. */
+.progress-rail {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.nav-links a[aria-current] { color: var(--accent-ink); }
+
+/* Gliding thumb. motion.js adds .has-thumb and the .seg-thumb element. */
+.seg-group.has-thumb { position: relative; }
+.seg-group.has-thumb button { position: relative; z-index: 1; }
+.seg-group.has-thumb button[aria-pressed="true"] { background: none; box-shadow: none; }
+.seg-group .seg-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 4px;
+  background: var(--lift-hover);
+  box-shadow: inset 0 0 0 1px var(--rim), inset 0 -2px 0 var(--accent);
+  pointer-events: none;
+}
+.seg-group.has-thumb .seg-thumb.glide {
+  transition: transform 340ms var(--ease-seat), width 340ms var(--ease-snap), height 340ms var(--ease-snap);
+}
+
+/* Circular theme change. The circle itself is animated from motion.js. */
+html.vt-active *,
+html.vt-active *::before,
+html.vt-active *::after { transition: none !important; }
+::view-transition { pointer-events: none; }
+html.vt-theme::view-transition-old(root),
+html.vt-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.vt-theme::view-transition-new(root) { z-index: 1; }
+
+/* Animation reel */
+.media-theater {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 312px;
+  overflow: hidden;
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.theater-main { min-width: 0; }
+.theater-screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #141311; }
+.theater-screen :is(video, img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.theater-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 13.5px;
+}
+.theater-caption strong { color: var(--text); }
+.theater-caption .mono { flex-shrink: 0; color: var(--muted); font-size: 12px; }
+.theater-rail { display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.theater-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  flex: 1 1 0;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--sub);
+  text-align: left;
+  transition: background 0.14s;
+}
+.theater-item:last-child { border-bottom: 0; }
+.theater-item:hover,
+.theater-item:is([aria-pressed="true"], [aria-selected="true"]) { background: var(--lift); }
+.theater-item:is([aria-pressed="true"], [aria-selected="true"])::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 3px;
+  background: var(--accent);
+}
+.theater-item img { display: block; width: 96px; aspect-ratio: 16 / 9; border-radius: 4px; object-fit: cover; background: #141311; }
+.theater-item strong { display: block; color: var(--text); font-size: 13.5px; line-height: 1.35; }
+.theater-item span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; }
+
+/* Quick chooser: one row of choices, one line of advice */
+.chooser-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  background: var(--line);
+}
+.chooser-grid > * {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 15px 18px 16px;
+  background: var(--panel);
+  color: var(--sub);
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-align: left;
+  transition: background 0.14s;
+}
+.chooser-grid > :is(a, button):hover { background: var(--lift); }
+.chooser-grid > [aria-pressed="true"] { background: var(--lift); box-shadow: inset 0 3px 0 var(--accent); }
+.chooser-grid strong { color: var(--text); font-size: 14.5px; line-height: 1.35; }
+.chooser-grid .mono { margin-top: auto; padding-top: 4px; color: var(--accent-ink); font-size: 12px; }
+
+/* Eight validation tracks */
+.validation-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rim);
+  list-style: none;
+}
+.validation-strip > * {
+  min-width: 0;
+  padding: 15px 16px 17px;
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+.validation-strip > :nth-child(4n + 1) { padding-left: 0; border-left: 0; }
+.validation-strip strong { display: block; margin-bottom: 4px; color: var(--text); font: 700 21px/1.2 var(--mono); letter-spacing: -0.035em; }
+.validation-strip a,
+.validation-strip button { color: var(--accent-ink); font-weight: 600; }
+
+/* Proof lightbox (native <dialog>) */
+.proof-dialog {
+  width: min(1180px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+}
+.proof-dialog[open] { display: flex; flex-direction: column; }
+.proof-dialog::backdrop { background: rgba(10, 9, 8, 0.72); }
+.proof-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-shrink: 0;
+  padding: 10px 14px 10px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+}
+.proof-scroll { overflow: auto; overscroll-behavior: contain; background: var(--well); }
+.proof-scroll img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.proof-dialog.zoomed .proof-scroll img { width: auto; max-width: none; cursor: zoom-out; }
+
+/* Loupe over an illuminated plate. Its parent needs position: relative. */
+.plate-loupe {
+  position: absolute;
+  z-index: 3;
+  width: 168px;
+  height: 168px;
+  overflow: hidden;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--plate-bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.plate-loupe[hidden] { display: none; }
+.plate-loupe > :is(canvas, svg, img) { display: block; width: 100%; height: 100%; }
+
+@media (max-width: 1100px) {
+  .media-theater { grid-template-columns: minmax(0, 1fr); }
+  .theater-rail { flex-direction: row; overflow-x: auto; border-top: 1px solid var(--line); border-left: 0; }
+  .theater-item { grid-template-columns: 96px 150px; flex: 0 0 auto; border-right: 1px solid var(--line); border-bottom: 0; }
+  .theater-item:is([aria-pressed="true"], [aria-selected="true"])::before { inset: 0 0 auto; width: auto; height: 3px; }
+}
+@media (max-width: 760px) {
+  .validation-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .validation-strip > :nth-child(odd) { padding-left: 0; border-left: 0; }
+  .theater-caption { flex-direction: column; gap: 2px; }
+  .plate-loupe { width: 132px; height: 132px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

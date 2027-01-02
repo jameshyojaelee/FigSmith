@@ -1,4 +1,12 @@
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const HAS_STAGED_GUIDE_MEDIA = existsSync(
+  join(__dirname, "..", "dist", "guide", "media", "demo-reviewer2-autofix.webp"),
+);
 
 const REQUIRED_ANCHORS = [
   "#ch-quickstart",
@@ -47,7 +55,7 @@ test("Interactive Guide Book (/guide/) renders hero artboard, media theater, lab
   await artboard.locator("[data-artboard-loupe-btn]").click();
   await expect(artboard.locator("[data-artboard-loupe]")).toBeHidden();
 
-  // Verify Video & Feature Animation Reel Theater clip switch (leads with MP4, not outdated 2,020 poster)
+  // Verify Video & Feature Animation Reel Theater clip switch (leads with MP4, not outdated poster)
   await expect(page.locator("#guide-theater-screen video source")).toHaveAttribute(
     "src",
     "./media/figsmith-guide-walkthrough.mp4",
@@ -55,7 +63,9 @@ test("Interactive Guide Book (/guide/) renders hero artboard, media theater, lab
   await page.locator('#guide-theater-rail [data-reel-id="reviewer"]').click();
   await expect(page.locator("#guide-theater-screen img")).toHaveAttribute(
     "src",
-    "./media/demo-reviewer2-autofix.webp",
+    HAS_STAGED_GUIDE_MEDIA
+      ? "./media/demo-reviewer2-autofix.webp"
+      : /^data:image\/svg\+xml,/,
   );
 
   // Verify Quickstart 4-surface switcher

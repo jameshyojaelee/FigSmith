@@ -211,6 +211,7 @@ jobs:
             else
               npx playwright install --with-deps chromium
             fi
+            node scripts/stage_guide_media.mjs
             npm run test:e2e -w @figsmith/web
           else
             echo "apps/web has no test:e2e script configured yet; skipping Playwright run."

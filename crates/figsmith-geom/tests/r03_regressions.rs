@@ -312,9 +312,10 @@ fn r03_boolean_concentric_400_circles_fast() {
     let t0 = Instant::now();
     let res = boolean_op(&path, &empty, BooleanOp::Unite, FillRule::EvenOdd).unwrap();
     let elapsed_ms = t0.elapsed().as_millis();
+    let budget_ms: u128 = if cfg!(debug_assertions) { 10_000 } else { 1_500 };
     assert!(
-        elapsed_ms < 1500,
-        "400 concentric circles took {elapsed_ms} ms (expected fast)"
+        elapsed_ms < budget_ms,
+        "400 concentric circles took {elapsed_ms} ms (expected < {budget_ms} ms)"
     );
     let (sp, gap) = max_closure_gap(&res);
     assert_eq!(sp, 400);

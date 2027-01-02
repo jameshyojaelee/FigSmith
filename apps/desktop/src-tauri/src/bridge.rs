@@ -974,7 +974,9 @@ fn write_rfc8785_value(value: &serde_json::Value, out: &mut String) -> Result<()
                 }
                 if f == 0.0 {
                     out.push('0');
-                } else if f.fract() == 0.0 && f >= -9007199254740991.0 && f <= 9007199254740991.0 {
+                } else if f.fract() == 0.0
+                    && (-9007199254740991.0..=9007199254740991.0).contains(&f)
+                {
                     out.push_str(&(f as i64).to_string());
                 } else {
                     out.push_str(&f.to_string());
@@ -5290,6 +5292,7 @@ mod tests {
         handle.shutdown_and_cleanup();
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn sign_test_osi_envelope(
         secret: &str,
         envelope_id: &str,

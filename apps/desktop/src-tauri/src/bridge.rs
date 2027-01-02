@@ -23,7 +23,9 @@ use crate::privacy::{
     enforce_preview_privacy, DocumentSensitivity, PrivacyState, PrivacyTier,
 };
 use base64::Engine as _;
-use figsmith_cli::biosuite_push::{self, PushReplayCache, MAX_PUSH_REQUEST_BYTES};
+use figsmith_cli::biosuite_push::{
+    self, PushReplayCache, MAX_DECODED_MEDIA_BYTES, MAX_PUSH_REQUEST_BYTES,
+};
 use figsmith_cli::catalog::Catalog;
 use figsmith_cli::engine::Branch;
 use figsmith_cli::mcp::FigSmithMcpServer;
@@ -31,7 +33,8 @@ use figsmith_cli::tools::Harness;
 use figsmith_cli::workspace::Workspace;
 use figsmith_core::biosuite::PrivacyPolicy;
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use sha2::{Digest, Sha256};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs::{self, DirBuilder, OpenOptions};
 use std::io::{ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -42,10 +45,29 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const MAX_HTTP_CONNS: usize = 64;
+const MAX_OSI_LIVE_REPLAYS: usize = 10_000;
 const HTTP_TOTAL_DEADLINE: Duration = Duration::from_secs(15);
 const MAX_PEER_RUNTIME_BYTES: u64 = 64 * 1024;
 /// Default lifetime of a scoped Build-mode MCP bearer token (also revoked immediately on Drop).
 pub const DEFAULT_BUILD_SCOPE_TTL: Duration = Duration::from_secs(15 * 60);
+
+pub const OSI_LIVE_V2_PROTOCOL: &str = "osi-live-v2";
+pub const SUPPORTED_BIOSUITE_PROTOCOLS: &[&str] = &[
+    "figsmith-panel-push-v1",
+    "osi-handoff-v2",
+    "osi-live-v2",
+];
+const OSI_LIVE_V2_APPS: &[&str] = &[
+    "pixelogy",
+    "flowcyto",
+    "pstash",
+    "figsmith",
+    "sigcurve",
+    "openscienceinfra-ios",
+];
+const MIN_OSI_HMAC_SECRET_BYTES: usize = 16;
+const DEFAULT_OSI_MAX_AGE_MS: i64 = 5 * 60 * 1000;
+const DEFAULT_OSI_MAX_FUTURE_SKEW_MS: i64 = 30 * 1000;
 
 pub const DEFAULT_BRIDGE_PORT: u16 = 47861;
 pub const HEADLESS_FALLBACK_PORT: u16 = 47862;
@@ -216,9 +238,15 @@ struct BridgeSessionState {
     shadow_proposals: HashMap<String, ShadowProposalBranch>,
     /// Insertion order for evicting oldest shadow proposals beyond `MAX_SHADOW_PROPOSALS`
     /// or `MAX_SHADOW_PROPOSALS_BYTES`.
-    shadow_proposal_order: std::collections::VecDeque<String>,
+    shadow_proposal_order: VecDeque<String>,
     /// Total JSON byte footprint of active shadow proposals in `shadow_proposals`.
     shadow_proposals_bytes: usize,
+    /// Bounded replay-nonce cache for `osi-live-v2` (`"{sourceApp}:{nonce}" -> expires_at_ms`).
+    osi_live_replays: HashMap<String, i64>,
+    /// FIFO insertion order for bounded `osi_live_replays` eviction.
+    osi_live_replay_order: VecDeque<String>,
+    /// Live recipe-linked FigSmith panels bound via `osi-live-v2` (`"{figureId}::{panelId}" -> panel JSON`).
+    osi_linked_panels: HashMap<String, serde_json::Value>,
 }
 
 impl BridgeSessionState {
@@ -859,6 +887,1199 @@ fn generate_random_hex(byte_len: usize) -> Result<String, DesktopError> {
     Ok(out)
 }
 
+fn sha256_hex(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    let mut out = String::with_capacity(64);
+    for b in digest {
+        use std::fmt::Write as _;
+        let _ = write!(&mut out, "{b:02x}");
+    }
+    out
+}
+
+/// Pure-Rust RFC 2104 HMAC-SHA256 reusing `sha2::Sha256` (zero extra dependencies).
+pub fn hmac_sha256(key: &[u8], message: &[u8]) -> [u8; 32] {
+    const BLOCK_SIZE: usize = 64;
+    let mut key_block = [0u8; BLOCK_SIZE];
+    if key.len() > BLOCK_SIZE {
+        let hashed = Sha256::digest(key);
+        key_block[..32].copy_from_slice(&hashed);
+    } else {
+        key_block[..key.len()].copy_from_slice(key);
+    }
+    let mut i_key_pad = [0x36u8; BLOCK_SIZE];
+    let mut o_key_pad = [0x5cu8; BLOCK_SIZE];
+    for i in 0..BLOCK_SIZE {
+        i_key_pad[i] ^= key_block[i];
+        o_key_pad[i] ^= key_block[i];
+    }
+    let mut inner = Sha256::new();
+    inner.update(i_key_pad);
+    inner.update(message);
+    let inner_hash = inner.finalize();
+
+    let mut outer = Sha256::new();
+    outer.update(o_key_pad);
+    outer.update(inner_hash);
+    let outer_hash = outer.finalize();
+    let mut out = [0u8; 32];
+    out.copy_from_slice(&outer_hash);
+    out
+}
+
+pub fn hmac_sha256_hex(key: &[u8], message: &[u8]) -> String {
+    let mac = hmac_sha256(key, message);
+    let mut out = String::with_capacity(64);
+    for b in mac {
+        use std::fmt::Write as _;
+        let _ = write!(&mut out, "{b:02x}");
+    }
+    out
+}
+
+fn decode_hex_32(hex: &str) -> Option<[u8; 32]> {
+    if hex.len() != 64 {
+        return None;
+    }
+    let bytes = hex.as_bytes();
+    let mut out = [0u8; 32];
+    for i in 0..32 {
+        let hi = (bytes[i * 2] as char).to_digit(16)? as u8;
+        let lo = (bytes[i * 2 + 1] as char).to_digit(16)? as u8;
+        out[i] = (hi << 4) | lo;
+    }
+    Some(out)
+}
+
+/// Deterministic RFC 8785 (JCS) canonical JSON serialization matching Pixelogy & FigSmith TS
+/// byte-for-byte (UTF-16 code-unit sorted keys, `-0.0 -> 0`, integer-valued floats without `.0`).
+pub fn rfc8785_canonical_json(value: &serde_json::Value) -> Result<String, String> {
+    let mut out = String::new();
+    write_rfc8785_value(value, &mut out)?;
+    Ok(out)
+}
+
+fn write_rfc8785_value(value: &serde_json::Value, out: &mut String) -> Result<(), String> {
+    match value {
+        serde_json::Value::Null => out.push_str("null"),
+        serde_json::Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+        serde_json::Value::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                out.push_str(&i.to_string());
+            } else if let Some(u) = n.as_u64() {
+                out.push_str(&u.to_string());
+            } else if let Some(f) = n.as_f64() {
+                if !f.is_finite() {
+                    return Err("RFC 8785 forbids non-finite numbers".to_string());
+                }
+                if f == 0.0 {
+                    out.push('0');
+                } else if f.fract() == 0.0 && f >= -9007199254740991.0 && f <= 9007199254740991.0 {
+                    out.push_str(&(f as i64).to_string());
+                } else {
+                    out.push_str(&f.to_string());
+                }
+            } else {
+                return Err("Unsupported JSON number".to_string());
+            }
+        }
+        serde_json::Value::String(s) => {
+            let escaped = serde_json::to_string(s).map_err(|e| e.to_string())?;
+            out.push_str(&escaped);
+        }
+        serde_json::Value::Array(arr) => {
+            out.push('[');
+            for (idx, item) in arr.iter().enumerate() {
+                if idx > 0 {
+                    out.push(',');
+                }
+                write_rfc8785_value(item, out)?;
+            }
+            out.push(']');
+        }
+        serde_json::Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+            out.push('{');
+            for (idx, k) in keys.iter().enumerate() {
+                if idx > 0 {
+                    out.push(',');
+                }
+                let escaped_key = serde_json::to_string(k).map_err(|e| e.to_string())?;
+                out.push_str(&escaped_key);
+                out.push(':');
+                write_rfc8785_value(&map[*k], out)?;
+            }
+            out.push('}');
+        }
+    }
+    Ok(())
+}
+
+fn now_unix_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}
+
+/// Pure-Rust RFC 3339 timestamp parser (`YYYY-MM-DDTHH:MM:SS(.frac)(Z|+HH:MM|-HH:MM)` -> Unix ms).
+fn parse_rfc3339_to_unix_ms(input: &str) -> Option<i64> {
+    let bytes = input.as_bytes();
+    if bytes.len() < 20 {
+        return None;
+    }
+    if bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || (bytes[10] != b'T' && bytes[10] != b't')
+        || bytes[13] != b':'
+        || bytes[16] != b':'
+    {
+        return None;
+    }
+    let year: i64 = input[0..4].parse().ok()?;
+    let month: u32 = input[5..7].parse().ok()?;
+    let day: u32 = input[8..10].parse().ok()?;
+    let hour: i64 = input[11..13].parse().ok()?;
+    let minute: i64 = input[14..16].parse().ok()?;
+    let second: i64 = input[17..19].parse().ok()?;
+    if !(1..=12).contains(&month)
+        || !(1..=31).contains(&day)
+        || !(0..=23).contains(&hour)
+        || !(0..=59).contains(&minute)
+        || !(0..=60).contains(&second)
+    {
+        return None;
+    }
+
+    let mut pos = 19usize;
+    let mut millis: i64 = 0;
+    if pos < bytes.len() && bytes[pos] == b'.' {
+        pos += 1;
+        let frac_start = pos;
+        while pos < bytes.len() && bytes[pos].is_ascii_digit() {
+            pos += 1;
+        }
+        let frac_len = pos - frac_start;
+        if frac_len == 0 || frac_len > 9 {
+            return None;
+        }
+        let frac = &input[frac_start..pos];
+        let padded = format!("{frac:0<3}");
+        millis = padded[0..3].parse().ok()?;
+    }
+
+    let tz = &input[pos..];
+    let offset_secs: i64 = if tz == "Z" || tz == "z" {
+        0
+    } else if tz.len() == 6 && (tz.starts_with('+') || tz.starts_with('-')) && &tz[3..4] == ":" {
+        let sign = if tz.starts_with('+') { 1 } else { -1 };
+        let oh: i64 = tz[1..3].parse().ok()?;
+        let om: i64 = tz[4..6].parse().ok()?;
+        if oh > 23 || om > 59 {
+            return None;
+        }
+        sign * (oh * 3600 + om * 60)
+    } else {
+        return None;
+    };
+
+    // Howard Hinnant's days-from-civil algorithm (UTC epoch 1970-01-01).
+    let y = year - i64::from(month <= 2);
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = (y - era * 400) as u64;
+    let m = month as u64;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + (day as u64) - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + (doe as i64) - 719_468;
+
+    let total_secs = days * 86_400 + hour * 3_600 + minute * 60 + second - offset_secs;
+    Some(total_secs * 1000 + millis)
+}
+
+fn is_valid_sha256_hex(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+fn is_valid_osi_nonce(s: &str) -> bool {
+    (16..=128).contains(&s.len())
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
+
+fn is_valid_study_path(s: &str) -> bool {
+    if !s.ends_with(".pixelogy-study") || s.len() <= ".pixelogy-study".len() {
+        return false;
+    }
+    if s.starts_with('/') || s.starts_with('\\') {
+        return false;
+    }
+    if s.bytes().any(|b| b < 0x20 || b == 0x7f) {
+        return false;
+    }
+    !s.split(['/', '\\']).any(|seg| seg == "..")
+}
+
+fn is_okabe_ito_hex(hex: &str) -> bool {
+    matches!(
+        hex.to_ascii_uppercase().as_str(),
+        "#E69F00"
+            | "#56B4E9"
+            | "#009E73"
+            | "#F0E442"
+            | "#0072B2"
+            | "#D55E00"
+            | "#CC79A7"
+            | "#000000"
+            | "#FFFFFF"
+    )
+}
+
+fn record_osi_live_nonce(
+    session: &Arc<Mutex<BridgeSessionState>>,
+    source_app: &str,
+    nonce: &str,
+    now_ms: i64,
+) -> Result<(), (&'static str, String)> {
+    let mut guard = session.lock().map_err(|_| {
+        (
+            "503 Service Unavailable",
+            r#"{"error":{"code":"UNAVAILABLE","message":"Session lock poisoned"}}"#.to_string(),
+        )
+    })?;
+
+    // Prune expired replay entries.
+    guard.osi_live_replays.retain(|_, exp| *exp > now_ms);
+    let key = format!("{source_app}:{nonce}");
+    if guard
+        .osi_live_replays
+        .get(&key)
+        .is_some_and(|exp| *exp > now_ms)
+    {
+        return Err((
+            "409 Conflict",
+            serde_json::json!({
+                "error": {
+                    "code": "OSI_REPLAY_DETECTED",
+                    "message": format!("Replayed OSI nonce detected for sourceApp=\"{source_app}\"")
+                }
+            })
+            .to_string(),
+        ));
+    }
+
+    while guard.osi_live_replays.len() >= MAX_OSI_LIVE_REPLAYS {
+        let Some(oldest) = guard.osi_live_replay_order.pop_front() else {
+            break;
+        };
+        guard.osi_live_replays.remove(&oldest);
+    }
+    guard
+        .osi_live_replays
+        .insert(key.clone(), now_ms + DEFAULT_OSI_MAX_AGE_MS);
+    guard.osi_live_replay_order.push_back(key);
+    Ok(())
+}
+
+/// Verifies header-based `osi-live-v2` HMAC-SHA256 authentication on HTTP/WS upgrade requests
+/// alongside standard Bearer auth (`X-OSI-Protocol`, `X-OSI-Source-App`, `X-OSI-Timestamp`,
+/// `X-OSI-Nonce`, `X-OSI-Signature`).
+fn verify_osi_live_v2_header_auth(
+    method: &str,
+    path: &str,
+    headers: &[(String, String)],
+    secret: &str,
+    session: &Arc<Mutex<BridgeSessionState>>,
+    now_ms: i64,
+) -> Result<String, (&'static str, String)> {
+    if secret.len() < MIN_OSI_HMAC_SECRET_BYTES {
+        return Err((
+            "500 Internal Server Error",
+            r#"{"error":{"code":"OSI_WEAK_SECRET","message":"Server HMAC secret too short"}}"#
+                .to_string(),
+        ));
+    }
+    let proto = header_values(headers, "x-osi-protocol");
+    let source = header_values(headers, "x-osi-source-app");
+    let ts = header_values(headers, "x-osi-timestamp");
+    let nonce = header_values(headers, "x-osi-nonce");
+    let sig = header_values(headers, "x-osi-signature");
+    if proto.len() != 1
+        || proto[0] != OSI_LIVE_V2_PROTOCOL
+        || source.len() != 1
+        || ts.len() != 1
+        || nonce.len() != 1
+        || sig.len() != 1
+    {
+        return Err((
+            "401 Unauthorized",
+            r#"{"error":{"code":"UNAUTHORIZED","message":"Missing required osi-live-v2 HMAC headers"}}"#
+                .to_string(),
+        ));
+    }
+    let source_app = source[0].trim();
+    if !OSI_LIVE_V2_APPS.contains(&source_app) || source_app == "figsmith" {
+        return Err((
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_APP_MISMATCH","message":"Invalid X-OSI-Source-App"}}"#
+                .to_string(),
+        ));
+    }
+    let nonce_str = nonce[0].trim();
+    if !is_valid_osi_nonce(nonce_str) {
+        return Err((
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid X-OSI-Nonce"}}"#
+                .to_string(),
+        ));
+    }
+    let sent_ms = parse_rfc3339_to_unix_ms(ts[0].trim()).ok_or_else(|| {
+        (
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid X-OSI-Timestamp"}}"#
+                .to_string(),
+        )
+    })?;
+    if now_ms - sent_ms > DEFAULT_OSI_MAX_AGE_MS {
+        return Err((
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_EXPIRED_ENVELOPE","message":"osi-live-v2 header timestamp expired"}}"#
+                .to_string(),
+        ));
+    }
+    if sent_ms - now_ms > DEFAULT_OSI_MAX_FUTURE_SKEW_MS {
+        return Err((
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_FUTURE_TIMESTAMP","message":"osi-live-v2 header timestamp in future"}}"#
+                .to_string(),
+        ));
+    }
+
+    let provided_mac = decode_hex_32(sig[0].trim()).ok_or_else(|| {
+        (
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_INVALID_SIGNATURE","message":"Malformed X-OSI-Signature hex"}}"#
+                .to_string(),
+        )
+    })?;
+    let signing_input = format!(
+        "{OSI_LIVE_V2_PROTOCOL}\n{method}\n{path}\n{source_app}\n{}\n{nonce_str}",
+        ts[0].trim()
+    );
+    let expected_mac = hmac_sha256(secret.as_bytes(), signing_input.as_bytes());
+    if !constant_time_eq(&expected_mac, &provided_mac) {
+        return Err((
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_INVALID_SIGNATURE","message":"HMAC-SHA256 header signature mismatch"}}"#
+                .to_string(),
+        ));
+    }
+
+    record_osi_live_nonce(session, source_app, nonce_str, now_ms)?;
+    Ok(source_app.to_string())
+}
+
+/// Cryptographically verifies an `osi-live-v2` JSON envelope using RFC 8785 canonical JSON,
+/// constant-time HMAC-SHA256 comparison, TTL/clock-skew checks, peer allowlist enforcement,
+/// and replay-nonce recording (strictly after signature verification succeeds).
+fn verify_osi_live_v2_envelope(
+    raw_body: &[u8],
+    secret: &[u8],
+    session: &Arc<Mutex<BridgeSessionState>>,
+    now_ms: i64,
+) -> Result<serde_json::Value, (&'static str, String)> {
+    if secret.len() < MIN_OSI_HMAC_SECRET_BYTES {
+        return Err((
+            "500 Internal Server Error",
+            r#"{"error":{"code":"OSI_WEAK_SECRET","message":"HMAC secret must be at least 16 bytes"}}"#
+                .to_string(),
+        ));
+    }
+    let val: serde_json::Value = serde_json::from_slice(raw_body).map_err(|e| {
+        (
+            "400 Bad Request",
+            serde_json::json!({ "error": { "code": "OSI_INVALID_ENVELOPE", "message": e.to_string() } })
+                .to_string(),
+        )
+    })?;
+    let obj = val.as_object().ok_or_else(|| {
+        (
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Envelope must be a JSON object"}}"#
+                .to_string(),
+        )
+    })?;
+
+    if obj.get("protocol").and_then(|v| v.as_str()) != Some(OSI_LIVE_V2_PROTOCOL) {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Envelope protocol must be osi-live-v2"}}"#
+                .to_string(),
+        ));
+    }
+    if obj.get("hmacAlg").and_then(|v| v.as_str()) != Some("HMAC-SHA256") {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Envelope hmacAlg must be HMAC-SHA256"}}"#
+                .to_string(),
+        ));
+    }
+    let envelope_id = obj
+        .get("envelopeId")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty() && s.len() <= 128)
+        .ok_or_else(|| {
+            (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid envelopeId"}}"#
+                    .to_string(),
+            )
+        })?;
+    let source_app = obj
+        .get("sourceApp")
+        .and_then(|v| v.as_str())
+        .filter(|s| OSI_LIVE_V2_APPS.contains(s))
+        .ok_or_else(|| {
+            (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"OSI_APP_MISMATCH","message":"sourceApp is not in osi-live-v2 allowlist"}}"#
+                    .to_string(),
+            )
+        })?;
+    let target_app = obj
+        .get("targetApp")
+        .and_then(|v| v.as_str())
+        .filter(|s| OSI_LIVE_V2_APPS.contains(s))
+        .ok_or_else(|| {
+            (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"OSI_APP_MISMATCH","message":"targetApp is not in osi-live-v2 allowlist"}}"#
+                    .to_string(),
+            )
+        })?;
+    if source_app == target_app || target_app != "figsmith" {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_APP_MISMATCH","message":"Envelope must target figsmith from a distinct OSI peer"}}"#
+                .to_string(),
+        ));
+    }
+    let message_type = obj
+        .get("messageType")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| {
+            (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing messageType"}}"#
+                    .to_string(),
+            )
+        })?;
+    let sent_at_iso = obj
+        .get("sentAtIso")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| {
+            (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing sentAtIso"}}"#
+                    .to_string(),
+            )
+        })?;
+    let sent_at_ms = parse_rfc3339_to_unix_ms(sent_at_iso).ok_or_else(|| {
+        (
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid RFC 3339 sentAtIso"}}"#
+                .to_string(),
+        )
+    })?;
+    if now_ms - sent_at_ms > DEFAULT_OSI_MAX_AGE_MS {
+        return Err((
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_EXPIRED_ENVELOPE","message":"osi-live-v2 envelope expired"}}"#
+                .to_string(),
+        ));
+    }
+    if sent_at_ms - now_ms > DEFAULT_OSI_MAX_FUTURE_SKEW_MS {
+        return Err((
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_FUTURE_TIMESTAMP","message":"osi-live-v2 envelope timestamp exceeds future skew"}}"#
+                .to_string(),
+        ));
+    }
+    let nonce = obj
+        .get("nonce")
+        .and_then(|v| v.as_str())
+        .filter(|s| is_valid_osi_nonce(s))
+        .ok_or_else(|| {
+            (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid osi-live-v2 nonce"}}"#
+                    .to_string(),
+            )
+        })?;
+    let payload = obj.get("payload").ok_or_else(|| {
+        (
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing payload"}}"#.to_string(),
+        )
+    })?;
+    if payload.get("kind").and_then(|v| v.as_str()) != Some(message_type) {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"messageType does not match payload.kind"}}"#
+                .to_string(),
+        ));
+    }
+    let provided_hex = obj
+        .get("hmacSha256")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| {
+            (
+                "401 Unauthorized",
+                r#"{"error":{"code":"OSI_INVALID_SIGNATURE","message":"Missing hmacSha256"}}"#
+                    .to_string(),
+            )
+        })?;
+    let provided_mac = decode_hex_32(provided_hex).ok_or_else(|| {
+        (
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_INVALID_SIGNATURE","message":"Malformed hmacSha256"}}"#
+                .to_string(),
+        )
+    })?;
+
+    let mut unsigned = serde_json::Map::new();
+    unsigned.insert(
+        "protocol".to_string(),
+        serde_json::Value::String(OSI_LIVE_V2_PROTOCOL.to_string()),
+    );
+    unsigned.insert(
+        "envelopeId".to_string(),
+        serde_json::Value::String(envelope_id.to_string()),
+    );
+    unsigned.insert(
+        "sourceApp".to_string(),
+        serde_json::Value::String(source_app.to_string()),
+    );
+    unsigned.insert(
+        "targetApp".to_string(),
+        serde_json::Value::String(target_app.to_string()),
+    );
+    unsigned.insert(
+        "messageType".to_string(),
+        serde_json::Value::String(message_type.to_string()),
+    );
+    unsigned.insert(
+        "sentAtIso".to_string(),
+        serde_json::Value::String(sent_at_iso.to_string()),
+    );
+    unsigned.insert(
+        "nonce".to_string(),
+        serde_json::Value::String(nonce.to_string()),
+    );
+    if let Some(seq) = obj.get("seq") {
+        if seq.as_u64().is_none() {
+            return Err((
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"seq must be a non-negative integer"}}"#
+                    .to_string(),
+            ));
+        }
+        unsigned.insert("seq".to_string(), seq.clone());
+    }
+    unsigned.insert("payload".to_string(), payload.clone());
+
+    let canonical = rfc8785_canonical_json(&serde_json::Value::Object(unsigned)).map_err(|e| {
+        (
+            "422 Unprocessable Entity",
+            serde_json::json!({ "error": { "code": "OSI_INVALID_ENVELOPE", "message": e } })
+                .to_string(),
+        )
+    })?;
+    let signing_input = format!("{OSI_LIVE_V2_PROTOCOL}\n{canonical}");
+    let expected_mac = hmac_sha256(secret, signing_input.as_bytes());
+    if !constant_time_eq(&expected_mac, &provided_mac) {
+        return Err((
+            "401 Unauthorized",
+            r#"{"error":{"code":"OSI_INVALID_SIGNATURE","message":"HMAC-SHA256 verification failed"}}"#
+                .to_string(),
+        ));
+    }
+
+    // Record nonce strictly after cryptographic verification succeeds.
+    record_osi_live_nonce(session, source_app, nonce, now_ms)?;
+    Ok(val)
+}
+
+fn verify_osi_receipt_json(
+    receipt_json: &str,
+    expected_source_sha: &str,
+    expected_quant_sha: &str,
+    expected_recipe_sha: Option<&str>,
+) -> Result<String, (&'static str, String)> {
+    let parsed: serde_json::Value = serde_json::from_str(receipt_json).map_err(|_| {
+        (
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"verifiedReceiptJson is not valid JSON"}}"#
+                .to_string(),
+        )
+    })?;
+    let Some(obj) = parsed.as_object() else {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"verifiedReceiptJson must be a JSON object"}}"#
+                .to_string(),
+        ));
+    };
+    if obj.get("sourceSha256").and_then(|v| v.as_str()) != Some(expected_source_sha) {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"Receipt sourceSha256 mismatch"}}"#
+                .to_string(),
+        ));
+    }
+    if obj.get("quantDagSha256").and_then(|v| v.as_str()) != Some(expected_quant_sha) {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"Receipt quantDagSha256 mismatch"}}"#
+                .to_string(),
+        ));
+    }
+    if let Some(exp_recipe) = expected_recipe_sha {
+        if let Some(rec_recipe) = obj.get("recipeSha256").and_then(|v| v.as_str()) {
+            if rec_recipe != exp_recipe {
+                return Err((
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"Receipt recipeSha256 mismatch"}}"#
+                        .to_string(),
+                ));
+            }
+        }
+    }
+    let canonical = rfc8785_canonical_json(&parsed).map_err(|e| {
+        (
+            "422 Unprocessable Entity",
+            serde_json::json!({ "error": { "code": "OSI_RECEIPT_MISMATCH", "message": e } })
+                .to_string(),
+        )
+    })?;
+    Ok(sha256_hex(canonical.as_bytes()))
+}
+
+fn validate_osi_display_lut_spec(spec: &serde_json::Value) -> Result<bool, (&'static str, String)> {
+    let Some(obj) = spec.as_object() else {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"displayLutSpec must be an object"}}"#
+                .to_string(),
+        ));
+    };
+    let Some(channels) = obj.get("channels").and_then(|v| v.as_array()) else {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"displayLutSpec.channels must be an array"}}"#
+                .to_string(),
+        ));
+    };
+    if channels.is_empty() {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"displayLutSpec.channels cannot be empty"}}"#
+                .to_string(),
+        ));
+    }
+    let mut all_okabe_ito = true;
+    for ch in channels {
+        let visible = ch.get("visible").and_then(|v| v.as_bool()).unwrap_or(true);
+        let Some(hex) = ch.get("colorHex").and_then(|v| v.as_str()) else {
+            return Err((
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Channel colorHex missing"}}"#
+                    .to_string(),
+            ));
+        };
+        if visible && !is_okabe_ito_hex(hex) {
+            all_okabe_ito = false;
+        }
+    }
+    let declared = obj
+        .get("okabeItoCompliant")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(all_okabe_ito);
+    if declared && !all_okabe_ito {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"displayLutSpec claims okabeItoCompliant=true with non-Okabe-Ito colors"}}"#
+                .to_string(),
+        ));
+    }
+    Ok(declared)
+}
+
+fn validate_osi_image_payload(img: &serde_json::Value) -> Result<String, (&'static str, String)> {
+    let Some(obj) = img.as_object() else {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"imagePayload must be an object"}}"#
+                .to_string(),
+        ));
+    };
+    let Some(expected_sha) = obj
+        .get("sha256")
+        .and_then(|v| v.as_str())
+        .filter(|s| is_valid_sha256_hex(s))
+    else {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid imagePayload.sha256"}}"#
+                .to_string(),
+        ));
+    };
+    let Some(b64) = obj.get("dataBase64").and_then(|v| v.as_str()) else {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing imagePayload.dataBase64"}}"#
+                .to_string(),
+        ));
+    };
+    let decoded = base64::engine::general_purpose::STANDARD
+        .decode(b64)
+        .map_err(|_| {
+            (
+                "422 Unprocessable Entity",
+                r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid base64 in imagePayload.dataBase64"}}"#
+                    .to_string(),
+            )
+        })?;
+    if decoded.len() > MAX_DECODED_MEDIA_BYTES {
+        return Err((
+            "413 Payload Too Large",
+            r#"{"error":{"code":"LIMIT","message":"imagePayload exceeds 32 MiB cap"}}"#.to_string(),
+        ));
+    }
+    let computed = sha256_hex(&decoded);
+    if computed != expected_sha {
+        return Err((
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_IMAGE_MISMATCH","message":"imagePayload SHA-256 digest mismatch"}}"#
+                .to_string(),
+        ));
+    }
+    Ok(computed)
+}
+
+fn process_osi_live_v2_envelope(
+    raw_body: &[u8],
+    secret: &str,
+    session: &Arc<Mutex<BridgeSessionState>>,
+) -> (&'static str, String) {
+    let env = match verify_osi_live_v2_envelope(raw_body, secret.as_bytes(), session, now_unix_ms())
+    {
+        Ok(v) => v,
+        Err(err) => return err,
+    };
+    let envelope_id = env
+        .get("envelopeId")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let payload = &env["payload"];
+    let kind = payload.get("kind").and_then(|v| v.as_str()).unwrap_or("");
+
+    match kind {
+        "figsmith.linked_panel.v2" => {
+            let Some(figure_id) = payload
+                .get("figureId")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing figureId"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(panel_id) = payload
+                .get("panelId")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing panelId"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(study_path) = payload
+                .get("studyPath")
+                .and_then(|v| v.as_str())
+                .filter(|s| is_valid_study_path(s))
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid or unsafe .pixelogy-study studyPath"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(source_sha) = payload
+                .get("sourceSha256")
+                .and_then(|v| v.as_str())
+                .filter(|s| is_valid_sha256_hex(s))
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid sourceSha256"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(quant_sha) = payload
+                .get("quantDagSha256")
+                .and_then(|v| v.as_str())
+                .filter(|s| is_valid_sha256_hex(s))
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid quantDagSha256"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(recipe_sha) = payload
+                .get("recipeSha256")
+                .and_then(|v| v.as_str())
+                .filter(|s| is_valid_sha256_hex(s))
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid recipeSha256"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(receipt_json) = payload.get("verifiedReceiptJson").and_then(|v| v.as_str())
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"Missing verifiedReceiptJson"}}"#
+                        .to_string(),
+                );
+            };
+            let receipt_sha = match verify_osi_receipt_json(
+                receipt_json,
+                source_sha,
+                quant_sha,
+                Some(recipe_sha),
+            ) {
+                Ok(h) => h,
+                Err(err) => return err,
+            };
+            let okabe_ito_compliant = match payload
+                .get("displayLutSpec")
+                .ok_or_else(|| {
+                    (
+                        "422 Unprocessable Entity",
+                        r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing displayLutSpec"}}"#
+                            .to_string(),
+                    )
+                })
+                .and_then(validate_osi_display_lut_spec)
+            {
+                Ok(c) => c,
+                Err(err) => return err,
+            };
+            if let Some(img) = payload.get("imagePayload") {
+                if let Err(err) = validate_osi_image_payload(img) {
+                    return err;
+                }
+            }
+
+            let revision = payload
+                .get("revision")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(1);
+            let key = format!("{figure_id}::{panel_id}");
+            if let Ok(mut guard) = session.lock() {
+                guard.osi_linked_panels.insert(key, payload.clone());
+            }
+            (
+                "200 OK",
+                serde_json::json!({
+                    "protocol": OSI_LIVE_V2_PROTOCOL,
+                    "envelopeId": envelope_id,
+                    "status": "bound",
+                    "figureId": figure_id,
+                    "panelId": panel_id,
+                    "studyPath": study_path,
+                    "revision": revision,
+                    "recipeSha256": recipe_sha,
+                    "quantDagSha256": quant_sha,
+                    "okabeItoCompliant": okabe_ito_compliant,
+                    "receiptSha256": receipt_sha
+                })
+                .to_string(),
+            )
+        }
+        "figsmith.panel_refresh.v2" => {
+            let Some(figure_id) = payload
+                .get("figureId")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing figureId"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(panel_id) = payload
+                .get("panelId")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing panelId"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(trigger) = payload.get("trigger").and_then(|v| v.as_str()) else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing trigger"}}"#
+                        .to_string(),
+                );
+            };
+            if !matches!(
+                trigger,
+                "lut_updated"
+                    | "okabe_ito_palette_updated"
+                    | "replicates_updated"
+                    | "scale_bar_updated"
+                    | "recipe_updated"
+            ) {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Unsupported refresh trigger"}}"#
+                        .to_string(),
+                );
+            }
+            let Some(next_rev) = payload
+                .get("revision")
+                .and_then(|v| v.as_u64())
+                .filter(|r| *r >= 1)
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid refresh revision"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(prev_recipe) = payload
+                .get("previousRecipeSha256")
+                .and_then(|v| v.as_str())
+                .filter(|s| is_valid_sha256_hex(s))
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid previousRecipeSha256"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(next_recipe) = payload
+                .get("updatedRecipeSha256")
+                .and_then(|v| v.as_str())
+                .filter(|s| is_valid_sha256_hex(s))
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid updatedRecipeSha256"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(next_quant) = payload
+                .get("quantDagSha256")
+                .and_then(|v| v.as_str())
+                .filter(|s| is_valid_sha256_hex(s))
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Invalid quantDagSha256"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(declared_unchanged) =
+                payload.get("quantDagUnchanged").and_then(|v| v.as_bool())
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Missing quantDagUnchanged"}}"#
+                        .to_string(),
+                );
+            };
+            let Some(receipt_json) = payload.get("verifiedReceiptJson").and_then(|v| v.as_str())
+            else {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"Missing verifiedReceiptJson"}}"#
+                        .to_string(),
+                );
+            };
+
+            let key = format!("{figure_id}::{panel_id}");
+            let existing = match session
+                .lock()
+                .ok()
+                .and_then(|g| g.osi_linked_panels.get(&key).cloned())
+            {
+                Some(p) => p,
+                None => {
+                    return (
+                        "404 Not Found",
+                        r#"{"error":{"code":"NOT_FOUND","message":"Panel is not bound in osi-live-v2 registry"}}"#
+                            .to_string(),
+                    );
+                }
+            };
+            let cur_rev = existing
+                .get("revision")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0);
+            if next_rev <= cur_rev {
+                return (
+                    "409 Conflict",
+                    r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Stale panel refresh revision"}}"#
+                        .to_string(),
+                );
+            }
+            let cur_recipe = existing
+                .get("recipeSha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            if prev_recipe != cur_recipe {
+                return (
+                    "409 Conflict",
+                    r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"previousRecipeSha256 does not match bound panel recipe"}}"#
+                        .to_string(),
+                );
+            }
+            let cur_source = existing
+                .get("sourceSha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let cur_quant = existing
+                .get("quantDagSha256")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let actual_unchanged = next_quant == cur_quant;
+            if declared_unchanged != actual_unchanged {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"quantDagUnchanged flag contradicts quantDagSha256"}}"#
+                        .to_string(),
+                );
+            }
+            if matches!(trigger, "lut_updated" | "okabe_ito_palette_updated") && !actual_unchanged {
+                return (
+                    "422 Unprocessable Entity",
+                    r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"Display != Quantification violation: display trigger mutated quantDagSha256"}}"#
+                        .to_string(),
+                );
+            }
+            let receipt_sha = match verify_osi_receipt_json(
+                receipt_json,
+                cur_source,
+                next_quant,
+                Some(next_recipe),
+            ) {
+                Ok(h) => h,
+                Err(err) => return err,
+            };
+            let mut okabe_ito_compliant = existing
+                .pointer("/displayLutSpec/okabeItoCompliant")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            if let Some(lut) = payload.get("displayLutSpec") {
+                match validate_osi_display_lut_spec(lut) {
+                    Ok(c) => {
+                        if trigger == "okabe_ito_palette_updated" && !c {
+                            return (
+                                "422 Unprocessable Entity",
+                                r#"{"error":{"code":"OSI_RECEIPT_MISMATCH","message":"okabe_ito_palette_updated requires Okabe-Ito compliance"}}"#
+                                    .to_string(),
+                            );
+                        }
+                        okabe_ito_compliant = c;
+                    }
+                    Err(err) => return err,
+                }
+            }
+            let image_updated = if let Some(img) = payload.get("imagePayload") {
+                if let Err(err) = validate_osi_image_payload(img) {
+                    return err;
+                }
+                true
+            } else {
+                false
+            };
+
+            let mut updated = existing;
+            if let Some(obj) = updated.as_object_mut() {
+                obj.insert(
+                    "recipeSha256".to_string(),
+                    serde_json::Value::String(next_recipe.to_string()),
+                );
+                obj.insert(
+                    "quantDagSha256".to_string(),
+                    serde_json::Value::String(next_quant.to_string()),
+                );
+                obj.insert(
+                    "verifiedReceiptJson".to_string(),
+                    serde_json::Value::String(receipt_json.to_string()),
+                );
+                obj.insert("revision".to_string(), serde_json::json!(next_rev));
+                if let Some(lut) = payload.get("displayLutSpec") {
+                    obj.insert("displayLutSpec".to_string(), lut.clone());
+                }
+                if let Some(sb) = payload.get("scaleBarSpec") {
+                    obj.insert("scaleBarSpec".to_string(), sb.clone());
+                }
+                if let Some(rc) = payload.get("replicateCount") {
+                    obj.insert("replicateCount".to_string(), rc.clone());
+                }
+                if let Some(img) = payload.get("imagePayload") {
+                    obj.insert("imagePayload".to_string(), img.clone());
+                }
+            }
+            if let Ok(mut guard) = session.lock() {
+                guard.osi_linked_panels.insert(key, updated);
+            }
+            (
+                "200 OK",
+                serde_json::json!({
+                    "protocol": OSI_LIVE_V2_PROTOCOL,
+                    "envelopeId": envelope_id,
+                    "status": "refreshed",
+                    "figureId": figure_id,
+                    "panelId": panel_id,
+                    "trigger": trigger,
+                    "revision": next_rev,
+                    "recipeSha256": next_recipe,
+                    "quantDagSha256": next_quant,
+                    "quantDagUnchanged": actual_unchanged,
+                    "okabeItoCompliant": okabe_ito_compliant,
+                    "imageUpdated": image_updated,
+                    "scaleBarUpdated": payload.get("scaleBarSpec").is_some(),
+                    "receiptSha256": receipt_sha
+                })
+                .to_string(),
+            )
+        }
+        _ => (
+            "422 Unprocessable Entity",
+            r#"{"error":{"code":"OSI_INVALID_ENVELOPE","message":"Unsupported osi-live-v2 payload kind for FigSmith"}}"#
+                .to_string(),
+        ),
+    }
+}
+
 pub fn format_utc_rfc3339(ts: SystemTime) -> String {
     let secs = ts
         .duration_since(UNIX_EPOCH)
@@ -1189,10 +2410,10 @@ pub fn start_loopback_bridge(
     let mcp_http_url = format!("http://127.0.0.1:{bound_port}/mcp");
     let runtime_file_path = runtime_dir.join("desktop-runtime.json");
 
-    let mut protocols = vec![
-        "figsmith-panel-push-v1".to_string(),
-        "osi-handoff-v2".to_string(),
-    ];
+    let mut protocols: Vec<String> = SUPPORTED_BIOSUITE_PROTOCOLS
+        .iter()
+        .map(|s| (*s).to_string())
+        .collect();
     protocols.sort();
     let started_at = format_utc_rfc3339(SystemTime::now());
 
@@ -2045,6 +3266,8 @@ fn read_bounded_body(
 
 enum AuthScope {
     Full,
+    OsiLiveV2,
+    OsiLiveV2EnvelopeDeferred,
     Animate {
         token: String,
         pinned_document_id: Option<String>,
@@ -2127,9 +3350,11 @@ fn handle_connection(
     }
     let allowed_origin = origin_vals.first().copied();
 
-    // 2. Constant-time Authorization: Bearer <token> check on ALL endpoints (`401` on failure).
-    // Supports the full-session token, a per-run Animate-mode scoped token, or a per-run
-    // expiring Build-mode MCP-only scoped token (`R13 MAJOR-2`).
+    // 2. Constant-time Authorization: Bearer <token> OR osi-live-v2 HMAC-SHA256 authentication.
+    // Supports the full-session Bearer token, per-run Animate-mode scoped Bearer token,
+    // per-run expiring Build-mode MCP-only scoped token (`R13 MAJOR-2`), header-based
+    // `osi-live-v2` HMAC-SHA256 auth, or direct envelope-body HMAC-SHA256 auth on
+    // `/api/biosuite/osi-live-v2`.
     let auth_vals = header_values(&parsed.headers, "authorization");
     let auth_scope = if biosuite_push::verify_bearer_auth_header(&auth_vals, bearer_token) {
         Some(AuthScope::Full)
@@ -2158,6 +3383,29 @@ fn handle_connection(
             }
             matched_build.map(|token| AuthScope::Build { token })
         })
+    } else if auth_vals.is_empty()
+        && !header_values(&parsed.headers, "x-osi-signature").is_empty()
+    {
+        match verify_osi_live_v2_header_auth(
+            &parsed.method,
+            &parsed.path,
+            &parsed.headers,
+            bearer_token,
+            session,
+            now_unix_ms(),
+        ) {
+            Ok(_) => Some(AuthScope::OsiLiveV2),
+            Err((status_line, err_body)) => {
+                write_json_response(&mut stream, status_line, &err_body, allowed_origin);
+                return;
+            }
+        }
+    } else if auth_vals.is_empty()
+        && parsed.method == "POST"
+        && parsed.path == "/api/biosuite/osi-live-v2"
+    {
+        // Verified via constant-time HMAC-SHA256 over the RFC 8785 canonical JSON envelope body.
+        Some(AuthScope::OsiLiveV2EnvelopeDeferred)
     } else {
         None
     };
@@ -2166,7 +3414,7 @@ fn handle_connection(
         write_json_response(
             &mut stream,
             "401 Unauthorized",
-            r#"{"error":{"code":"UNAUTHORIZED","message":"Missing or invalid Bearer token"}}"#,
+            r#"{"error":{"code":"UNAUTHORIZED","message":"Missing or invalid Bearer token or osi-live-v2 HMAC signature"}}"#,
             allowed_origin,
         );
         return;
@@ -2188,12 +3436,24 @@ fn handle_connection(
         return;
     }
 
+    // Header-authenticated `osi-live-v2` peers are restricted to `/ws` and `/api/biosuite/*` (never `/mcp`).
+    if matches!(auth_scope, AuthScope::OsiLiveV2) && parsed.path == "/mcp" {
+        write_json_response(
+            &mut stream,
+            "403 Forbidden",
+            r#"{"error":{"code":"FORBIDDEN","message":"osi-live-v2 HMAC auth is restricted to BioSuite endpoints and /ws"}}"#,
+            allowed_origin,
+        );
+        return;
+    }
+
     // 3. Route multiplexed endpoints: `/ws`, `/api/biosuite/*`, `/mcp`.
     match (parsed.method.as_str(), parsed.path.as_str()) {
         ("GET", "/ws") => {
             handle_ws_upgrade(
                 &mut stream,
                 &parsed.headers,
+                bearer_token,
                 privacy_state,
                 session,
                 mcp_server,
@@ -2204,13 +3464,45 @@ fn handle_connection(
             let status = BioSuiteStatusResponse {
                 app: "figsmith".to_string(),
                 version: 1,
-                protocols: vec![
-                    "figsmith-panel-push-v1".to_string(),
-                    "osi-handoff-v2".to_string(),
-                ],
+                protocols: SUPPORTED_BIOSUITE_PROTOCOLS
+                    .iter()
+                    .map(|s| (*s).to_string())
+                    .collect(),
             };
             let body = serde_json::to_string(&status).unwrap_or_else(|_| "{}".to_string());
             write_json_response(&mut stream, "200 OK", &body, allowed_origin);
+        }
+        ("POST", "/api/biosuite/osi-live-v2") => {
+            let body = match read_bounded_body(
+                &mut stream,
+                &parsed.headers,
+                parsed.body_prefix,
+                MAX_PUSH_REQUEST_BYTES,
+                deadline,
+            ) {
+                Ok(b) => b,
+                Err(413) => {
+                    write_json_response(
+                        &mut stream,
+                        "413 Payload Too Large",
+                        r#"{"error":{"code":"LIMIT","message":"osi-live-v2 payload exceeds 47 MiB cap"}}"#,
+                        allowed_origin,
+                    );
+                    return;
+                }
+                Err(_) => {
+                    write_json_response(
+                        &mut stream,
+                        "400 Bad Request",
+                        r#"{"error":{"code":"INVALID","message":"Failed to read osi-live-v2 body"}}"#,
+                        allowed_origin,
+                    );
+                    return;
+                }
+            };
+            let (status_line, json_body) =
+                process_osi_live_v2_envelope(&body, bearer_token, session);
+            write_json_response(&mut stream, status_line, &json_body, allowed_origin);
         }
         ("POST", "/api/biosuite/push") => {
             let body = match read_bounded_body(
@@ -2290,7 +3582,9 @@ fn handle_connection(
                 }
             };
             let scope_ctx = match &auth_scope {
-                AuthScope::Full => None,
+                AuthScope::Full | AuthScope::OsiLiveV2 | AuthScope::OsiLiveV2EnvelopeDeferred => {
+                    None
+                }
                 AuthScope::Animate {
                     token,
                     pinned_document_id,
@@ -2910,6 +4204,7 @@ fn sha1_rfc6455(input: &[u8]) -> [u8; 20] {
 fn handle_ws_upgrade(
     stream: &mut TcpStream,
     headers: &[(String, String)],
+    bearer_token: &str,
     privacy_state: &PrivacyState,
     session: &Arc<Mutex<BridgeSessionState>>,
     mcp_server: &FigSmithMcpServer,
@@ -2971,7 +4266,13 @@ fn handle_ws_upgrade(
                 let _ = write_ws_frame(stream, 0xA, &payload);
             }
             Ok((0x1, payload)) => {
-                let reply = handle_ws_text_message(&payload, privacy_state, session, mcp_server);
+                let reply = handle_ws_text_message(
+                    &payload,
+                    bearer_token,
+                    privacy_state,
+                    session,
+                    mcp_server,
+                );
                 if write_ws_frame(stream, 0x1, reply.as_bytes()).is_err() {
                     break;
                 }
@@ -2986,6 +4287,7 @@ fn handle_ws_upgrade(
 
 fn handle_ws_text_message(
     payload: &[u8],
+    bearer_token: &str,
     _privacy_state: &PrivacyState,
     session: &Arc<Mutex<BridgeSessionState>>,
     mcp_server: &FigSmithMcpServer,
@@ -2996,10 +4298,36 @@ fn handle_ws_text_message(
     };
     let req_id = val
         .get("requestId")
+        .or_else(|| val.get("envelopeId"))
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string();
     let proto = val.get("protocol").and_then(|v| v.as_str()).unwrap_or("");
+    if proto == OSI_LIVE_V2_PROTOCOL {
+        let (status, body) = process_osi_live_v2_envelope(payload, bearer_token, session);
+        if status.starts_with("200") {
+            let result: serde_json::Value =
+                serde_json::from_str(&body).unwrap_or(serde_json::Value::Null);
+            return serde_json::json!({
+                "requestId": req_id,
+                "envelopeId": req_id,
+                "protocol": OSI_LIVE_V2_PROTOCOL,
+                "ok": true,
+                "result": result
+            })
+            .to_string();
+        }
+        let err: serde_json::Value =
+            serde_json::from_str(&body).unwrap_or(serde_json::Value::Null);
+        return serde_json::json!({
+            "requestId": req_id,
+            "envelopeId": req_id,
+            "protocol": OSI_LIVE_V2_PROTOCOL,
+            "ok": false,
+            "error": err
+        })
+        .to_string();
+    }
     if proto == "figsmith-panel-push-v1" || proto == "osi-handoff-v2" {
         let (status, body) = process_biosuite_push(payload, session, mcp_server);
         if status.starts_with("200") {
@@ -3015,7 +4343,7 @@ fn handle_ws_text_message(
     serde_json::json!({
         "requestId": req_id,
         "ok": true,
-        "result": { "app": "figsmith", "version": 1 }
+        "result": { "app": "figsmith", "version": 1, "protocols": SUPPORTED_BIOSUITE_PROTOCOLS }
     })
     .to_string()
 }
@@ -3955,6 +5283,389 @@ mod tests {
         )
         .unwrap();
         assert_eq!(parsed.privacy_mode, PrivacyTier::AirgappedLocalOnly);
+        assert!(parsed.protocols.contains(&"osi-live-v2".to_string()));
+        assert!(parsed.protocols.contains(&"figsmith-panel-push-v1".to_string()));
+        assert!(parsed.protocols.contains(&"osi-handoff-v2".to_string()));
+
+        handle.shutdown_and_cleanup();
+    }
+
+    fn sign_test_osi_envelope(
+        secret: &str,
+        envelope_id: &str,
+        source_app: &str,
+        target_app: &str,
+        nonce: &str,
+        sent_at_iso: &str,
+        seq: Option<u64>,
+        payload: serde_json::Value,
+    ) -> String {
+        let message_type = payload["kind"].as_str().unwrap().to_string();
+        let mut unsigned = serde_json::Map::new();
+        unsigned.insert("protocol".to_string(), serde_json::json!(OSI_LIVE_V2_PROTOCOL));
+        unsigned.insert("envelopeId".to_string(), serde_json::json!(envelope_id));
+        unsigned.insert("sourceApp".to_string(), serde_json::json!(source_app));
+        unsigned.insert("targetApp".to_string(), serde_json::json!(target_app));
+        unsigned.insert("messageType".to_string(), serde_json::json!(message_type));
+        unsigned.insert("sentAtIso".to_string(), serde_json::json!(sent_at_iso));
+        unsigned.insert("nonce".to_string(), serde_json::json!(nonce));
+        if let Some(s) = seq {
+            unsigned.insert("seq".to_string(), serde_json::json!(s));
+        }
+        unsigned.insert("payload".to_string(), payload);
+
+        let canonical = rfc8785_canonical_json(&serde_json::Value::Object(unsigned.clone())).unwrap();
+        let signing_input = format!("{OSI_LIVE_V2_PROTOCOL}\n{canonical}");
+        let mac = hmac_sha256_hex(secret.as_bytes(), signing_input.as_bytes());
+
+        unsigned.insert("hmacAlg".to_string(), serde_json::json!("HMAC-SHA256"));
+        unsigned.insert("hmacSha256".to_string(), serde_json::json!(mac));
+        serde_json::Value::Object(unsigned).to_string()
+    }
+
+    fn write_masked_ws_text_frame(stream: &mut TcpStream, payload: &[u8]) {
+        let mask = [0x37u8, 0xfa, 0x21, 0x3d];
+        let mut frame = Vec::with_capacity(payload.len() + 14);
+        frame.push(0x81); // FIN + Text
+        if payload.len() < 126 {
+            frame.push(0x80 | (payload.len() as u8));
+        } else if payload.len() <= u16::MAX as usize {
+            frame.push(0x80 | 126);
+            frame.extend_from_slice(&(payload.len() as u16).to_be_bytes());
+        } else {
+            frame.push(0x80 | 127);
+            frame.extend_from_slice(&(payload.len() as u64).to_be_bytes());
+        }
+        frame.extend_from_slice(&mask);
+        for (i, b) in payload.iter().enumerate() {
+            frame.push(b ^ mask[i % 4]);
+        }
+        stream.write_all(&frame).unwrap();
+        stream.flush().unwrap();
+    }
+
+    fn read_unmasked_server_ws_frame(stream: &mut TcpStream) -> std::io::Result<(u8, Vec<u8>)> {
+        let mut head = [0u8; 2];
+        stream.read_exact(&mut head)?;
+        let opcode = head[0] & 0x0F;
+        let masked = (head[1] & 0x80) != 0;
+        if masked {
+            return Err(std::io::Error::new(
+                ErrorKind::InvalidData,
+                "Server WS frame must be unmasked (RFC 6455 §5.1)",
+            ));
+        }
+        let mut len = (head[1] & 0x7F) as u64;
+        if len == 126 {
+            let mut ext = [0u8; 2];
+            stream.read_exact(&mut ext)?;
+            len = u16::from_be_bytes(ext) as u64;
+        } else if len == 127 {
+            let mut ext = [0u8; 8];
+            stream.read_exact(&mut ext)?;
+            len = u64::from_be_bytes(ext);
+        }
+        let mut payload = vec![0u8; len as usize];
+        stream.read_exact(&mut payload)?;
+        Ok((opcode, payload))
+    }
+
+    #[test]
+    fn osi_live_v2_hmac_rfc4231_canonical_json_http_and_ws_panel_loop() {
+        // 1. RFC 4231 Test Case 2 for pure-Rust HMAC-SHA256 (`key = "Jefe"`, `data = "what do ya want for nothing?"`)
+        assert_eq!(
+            hmac_sha256_hex(b"Jefe", b"what do ya want for nothing?"),
+            "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+        );
+        // RFC 8785 key sort + float normalization parity
+        let canon = rfc8785_canonical_json(&serde_json::json!({
+            "z": 1.0,
+            "a": -0.0,
+            "m": { "b": 0.325, "a": true }
+        }))
+        .unwrap();
+        assert_eq!(canon, r#"{"a":0,"m":{"a":true,"b":0.325},"z":1}"#);
+
+        let dir = tempdir().unwrap();
+        let runtime_dir = dir.path().join(".figsmith");
+        let privacy = PrivacyState::new(PrivacyTier::AirgappedLocalOnly);
+        let mut handle = start_loopback_bridge(runtime_dir.clone(), 0, privacy).unwrap();
+        let port = handle.info.port;
+        let secret = handle.handoff_token_for_test().to_string();
+
+        // 2. DesktopRuntimeFile and /api/biosuite/status advertise "osi-live-v2" alongside v1 & handoff-v2
+        let runtime_file: DesktopRuntimeFile = serde_json::from_str(
+            &fs::read_to_string(runtime_dir.join("desktop-runtime.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(runtime_file.protocols.contains(&"osi-live-v2".to_string()));
+        assert!(runtime_file
+            .protocols
+            .contains(&"figsmith-panel-push-v1".to_string()));
+        assert!(runtime_file
+            .protocols
+            .contains(&"osi-handoff-v2".to_string()));
+
+        // 3. Header-based osi-live-v2 HMAC auth works on GET /api/biosuite/status alongside Bearer auth
+        let ts_now = format_utc_rfc3339(SystemTime::now());
+        let hdr_nonce = "header_nonce_pixelogy_0001";
+        let hdr_sig = hmac_sha256_hex(
+            secret.as_bytes(),
+            format!("osi-live-v2\nGET\n/api/biosuite/status\npixelogy\n{ts_now}\n{hdr_nonce}")
+                .as_bytes(),
+        );
+        let status_hmac = send_raw_http(
+            port,
+            &format!(
+                "GET /api/biosuite/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-OSI-Protocol: osi-live-v2\r\nX-OSI-Source-App: pixelogy\r\nX-OSI-Timestamp: {ts_now}\r\nX-OSI-Nonce: {hdr_nonce}\r\nX-OSI-Signature: {hdr_sig}\r\nConnection: close\r\n\r\n"
+            ),
+        );
+        assert!(status_hmac.starts_with("HTTP/1.1 200 OK"), "{status_hmac}");
+        assert!(status_hmac.contains("\"osi-live-v2\""));
+        assert!(status_hmac.contains("\"figsmith-panel-push-v1\""));
+
+        // Replaying the same HMAC header nonce is rejected with 409 OSI_REPLAY_DETECTED
+        let status_replay = send_raw_http(
+            port,
+            &format!(
+                "GET /api/biosuite/status HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-OSI-Protocol: osi-live-v2\r\nX-OSI-Source-App: pixelogy\r\nX-OSI-Timestamp: {ts_now}\r\nX-OSI-Nonce: {hdr_nonce}\r\nX-OSI-Signature: {hdr_sig}\r\nConnection: close\r\n\r\n"
+            ),
+        );
+        assert!(
+            status_replay.starts_with("HTTP/1.1 409 Conflict"),
+            "{status_replay}"
+        );
+        assert!(status_replay.contains("OSI_REPLAY_DETECTED"));
+
+        // 4. POST /api/biosuite/osi-live-v2 with pure envelope HMAC-SHA256 auth (no Bearer header!)
+        let src_sha = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0";
+        let quant_sha = "99887766554433221100ffeeddccbbaa99887766554433221100ffeeddccbbaa";
+        let quant_sha_v2 = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+        let recipe_v1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let recipe_v2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        let recipe_v3 = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+        let receipt_v1 = serde_json::json!({
+            "sourceSha256": src_sha,
+            "quantDagSha256": quant_sha,
+            "recipeSha256": recipe_v1
+        })
+        .to_string();
+        let receipt_v2 = serde_json::json!({
+            "sourceSha256": src_sha,
+            "quantDagSha256": quant_sha,
+            "recipeSha256": recipe_v2
+        })
+        .to_string();
+        let receipt_v3 = serde_json::json!({
+            "sourceSha256": src_sha,
+            "quantDagSha256": quant_sha_v2,
+            "recipeSha256": recipe_v3
+        })
+        .to_string();
+
+        let bind_payload = serde_json::json!({
+            "kind": "figsmith.linked_panel.v2",
+            "figureId": "fig_2",
+            "panelId": "panel_2b",
+            "panelLabel": "b",
+            "studyPath": "studies/liver_fibrosis.pixelogy-study",
+            "sourceSha256": src_sha,
+            "quantDagSha256": quant_sha,
+            "recipeSha256": recipe_v1,
+            "displayLutSpec": {
+                "paletteId": "okabe-ito",
+                "okabeItoCompliant": true,
+                "channels": [
+                    { "channelIndex": 0, "name": "DAPI", "colorHex": "#56B4E9", "minVal": 120, "maxVal": 4200, "gamma": 1, "visible": true },
+                    { "channelIndex": 1, "name": "COL1A1", "colorHex": "#E69F00", "minVal": 200, "maxVal": 8500, "gamma": 1, "visible": true }
+                ]
+            },
+            "scaleBarSpec": {
+                "physicalLength": 50,
+                "unit": "um",
+                "umPerPx": 0.325,
+                "calibrationStatus": "measured",
+                "position": "bottom_right",
+                "colorHex": "#FFFFFF",
+                "showLabel": true
+            },
+            "verifiedReceiptJson": receipt_v1,
+            "revision": 1,
+            "boundAtIso": ts_now
+        });
+
+        let bind_env = sign_test_osi_envelope(
+            &secret,
+            "env_bind_01",
+            "pixelogy",
+            "figsmith",
+            "nonce_bind_pixelogy_0001",
+            &ts_now,
+            Some(1),
+            bind_payload.clone(),
+        );
+
+        // Tampered signature must fail with 401 WITHOUT poisoning nonce cache
+        let tampered_env = bind_env.replace("panel_2b", "panel_2X");
+        let r_tampered = send_raw_http(
+            port,
+            &format!(
+                "POST /api/biosuite/osi-live-v2 HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-OSI-Protocol: osi-live-v2\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                tampered_env.len(),
+                tampered_env
+            ),
+        );
+        assert!(
+            r_tampered.starts_with("HTTP/1.1 401 Unauthorized"),
+            "{r_tampered}"
+        );
+        assert!(r_tampered.contains("OSI_INVALID_SIGNATURE"));
+
+        // Authentic bind succeeds with 200 OK
+        let r_bind = send_raw_http(
+            port,
+            &format!(
+                "POST /api/biosuite/osi-live-v2 HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-OSI-Protocol: osi-live-v2\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                bind_env.len(),
+                bind_env
+            ),
+        );
+        assert!(r_bind.starts_with("HTTP/1.1 200 OK"), "{r_bind}");
+        assert!(r_bind.contains("\"status\":\"bound\""));
+        assert!(r_bind.contains("\"okabeItoCompliant\":true"));
+
+        // Replay of the exact bind envelope is rejected with 409 OSI_REPLAY_DETECTED
+        let r_bind_replay = send_raw_http(
+            port,
+            &format!(
+                "POST /api/biosuite/osi-live-v2 HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-OSI-Protocol: osi-live-v2\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                bind_env.len(),
+                bind_env
+            ),
+        );
+        assert!(
+            r_bind_replay.starts_with("HTTP/1.1 409 Conflict"),
+            "{r_bind_replay}"
+        );
+        assert!(r_bind_replay.contains("OSI_REPLAY_DETECTED"));
+
+        // Display != Quantification violation on lut_updated must be rejected with 422
+        let bad_lut_refresh = sign_test_osi_envelope(
+            &secret,
+            "env_bad_lut_02",
+            "pixelogy",
+            "figsmith",
+            "nonce_bad_lut_0002",
+            &ts_now,
+            Some(2),
+            serde_json::json!({
+                "kind": "figsmith.panel_refresh.v2",
+                "figureId": "fig_2",
+                "panelId": "panel_2b",
+                "revision": 2,
+                "trigger": "lut_updated",
+                "previousRecipeSha256": recipe_v1,
+                "updatedRecipeSha256": recipe_v3,
+                "quantDagSha256": quant_sha_v2,
+                "quantDagUnchanged": false,
+                "verifiedReceiptJson": receipt_v3,
+                "updatedAtIso": ts_now
+            }),
+        );
+        let r_bad_lut = send_raw_http(
+            port,
+            &format!(
+                "POST /api/biosuite/osi-live-v2 HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-OSI-Protocol: osi-live-v2\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                bad_lut_refresh.len(),
+                bad_lut_refresh
+            ),
+        );
+        assert!(
+            r_bad_lut.starts_with("HTTP/1.1 422 Unprocessable Entity"),
+            "{r_bad_lut}"
+        );
+        assert!(r_bad_lut.contains("OSI_RECEIPT_MISMATCH"));
+
+        // 5. WebSocket `/ws` live frame handling for `osi-live-v2` panel refresh (with verified imagePayload)
+        let mut ws = TcpStream::connect(SocketAddr::from(([127, 0, 0, 1], port))).unwrap();
+        ws.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        let ws_req = format!(
+            "GET /ws HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {secret}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+        );
+        ws.write_all(ws_req.as_bytes()).unwrap();
+        let mut buf = [0u8; 512];
+        let n = ws.read(&mut buf).unwrap();
+        assert!(String::from_utf8_lossy(&buf[..n]).starts_with("HTTP/1.1 101 Switching Protocols"));
+
+        let fake_png = [0x89u8, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4];
+        let png_b64 = base64::engine::general_purpose::STANDARD.encode(fake_png);
+        let png_sha = sha256_hex(&fake_png);
+
+        let ws_refresh_env = sign_test_osi_envelope(
+            &secret,
+            "env_ws_refresh_02",
+            "pixelogy",
+            "figsmith",
+            "nonce_ws_refresh_0002",
+            &ts_now,
+            Some(2),
+            serde_json::json!({
+                "kind": "figsmith.panel_refresh.v2",
+                "figureId": "fig_2",
+                "panelId": "panel_2b",
+                "revision": 2,
+                "trigger": "okabe_ito_palette_updated",
+                "previousRecipeSha256": recipe_v1,
+                "updatedRecipeSha256": recipe_v2,
+                "quantDagSha256": quant_sha,
+                "quantDagUnchanged": true,
+                "displayLutSpec": {
+                    "paletteId": "okabe-ito",
+                    "okabeItoCompliant": true,
+                    "channels": [
+                        { "channelIndex": 0, "name": "DAPI", "colorHex": "#0072B2", "minVal": 100, "maxVal": 4000, "gamma": 1, "visible": true },
+                        { "channelIndex": 1, "name": "COL1A1", "colorHex": "#D55E00", "minVal": 180, "maxVal": 8200, "gamma": 1, "visible": true }
+                    ]
+                },
+                "scaleBarSpec": {
+                    "physicalLength": 25,
+                    "unit": "um",
+                    "umPerPx": 0.325,
+                    "calibrationStatus": "measured",
+                    "position": "bottom_left",
+                    "colorHex": "#FFFFFF",
+                    "showLabel": true
+                },
+                "imagePayload": {
+                    "mimeType": "image/png",
+                    "widthPx": 512,
+                    "heightPx": 512,
+                    "sha256": png_sha,
+                    "dataBase64": png_b64
+                },
+                "verifiedReceiptJson": receipt_v2,
+                "updatedAtIso": ts_now
+            }),
+        );
+
+        write_masked_ws_text_frame(&mut ws, ws_refresh_env.as_bytes());
+        let (op, reply_bytes) = read_unmasked_server_ws_frame(&mut ws).unwrap();
+        assert_eq!(op, 0x1);
+        let reply_json: serde_json::Value = serde_json::from_slice(&reply_bytes).unwrap();
+        assert_eq!(reply_json["ok"], true, "{reply_json}");
+        assert_eq!(reply_json["protocol"], "osi-live-v2");
+        assert_eq!(reply_json["result"]["status"], "refreshed");
+        assert_eq!(reply_json["result"]["revision"], 2);
+        assert_eq!(reply_json["result"]["quantDagUnchanged"], true);
+        assert_eq!(reply_json["result"]["imageUpdated"], true);
+        assert_eq!(reply_json["result"]["scaleBarUpdated"], true);
+
+        // Replaying the same WS frame must return ok: false + OSI_REPLAY_DETECTED
+        write_masked_ws_text_frame(&mut ws, ws_refresh_env.as_bytes());
+        let (_, replay_bytes) = read_unmasked_server_ws_frame(&mut ws).unwrap();
+        let replay_json: serde_json::Value = serde_json::from_slice(&replay_bytes).unwrap();
+        assert_eq!(replay_json["ok"], false);
+        assert_eq!(replay_json["error"]["error"]["code"], "OSI_REPLAY_DETECTED");
 
         handle.shutdown_and_cleanup();
     }
